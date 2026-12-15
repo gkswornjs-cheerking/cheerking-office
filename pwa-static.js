@@ -16,11 +16,11 @@
 
   /* ── 1. api/... → data/*.json ───────────────────────────── */
   var SNAPSHOT = {
-    'api/load': 'data/load.json?v=20261216-0516',
-    'api/refresh': 'data/load.json?v=20261216-0516',
-    'api/reports': 'data/load.json?v=20261216-0516',
-    'api/meeting': 'data/meeting.json?v=20261216-0516',
-    'api/meeting/pending': 'data/meeting.json?v=20261216-0516'
+    'api/load': 'data/load.json?v=20261216-0536',
+    'api/refresh': 'data/load.json?v=20261216-0536',
+    'api/reports': 'data/load.json?v=20261216-0536',
+    'api/meeting': 'data/meeting.json?v=20261216-0536',
+    'api/meeting/pending': 'data/meeting.json?v=20261216-0536'
   };
   var nativeFetch = (typeof window.fetch === 'function') ? window.fetch.bind(window) : null;
 
@@ -170,6 +170,7 @@
       '<i class="dot"></i>' +
       '<span class="tx"><b>뷰어 모드</b> — 일정·보고·회의 기록은 피클 앱 <b>치어킹사옥</b>에서 쓰고, ' +
       '여기서는 열어 보기만 합니다.</span>' +
+      '<a class="add" href="pickle://mini-app?id=9fbac8ea-2343-4489-975b-0a087a044a20" data-allow-pickle="1" style="text-decoration:none">피클 사옥 열기 ↗</a>' +
       '<button class="add" id="pwaInstall" hidden>홈 화면에</button>' +
       '<button class="nx" id="pwaNoteX" aria-label="안내 닫기">✕</button>';
     var top = left.querySelector('.topbar');
@@ -235,7 +236,7 @@
         pwaToast('이 버튼은 피클 앱 안에서 동작해요 — 치어킹사옥 미니앱에서 눌러 주세요');
         return;
       }
-      if (/^pickle:\/\//i.test(href)){
+      if (/^pickle:\/\//i.test(href) && !a.hasAttribute('data-allow-pickle')){
         e.preventDefault();
         pwaToast('이 링크는 피클 앱에서만 열립니다');
       }
