@@ -14,6 +14,7 @@ var ASSETS = [
   './app.js',
   './manifest.json',
   './data/load.json',
+  './data/load.js',
   './data/meeting.json',
   './icon-192.png',
   './icon-512.png',

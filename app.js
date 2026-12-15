@@ -1429,8 +1429,9 @@
         S.lastFetch = Date.now();
         if (j && j.note) toast(j.note);
       })
-      .catch(function(){
+      .catch(function(err){
         $('#refreshBtn').classList.remove('spin');
+        if (window.console && window.console.warn) window.console.warn('[office] load failed', err);
         toast('새로 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요', true);
       });
   }
