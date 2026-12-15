@@ -723,12 +723,16 @@
     var show = (long && !M.expanded[m.id]) ? txt.slice(0, 260).replace(/\s+$/, '') + '…' : txt;
     var tag = (m.src === 'doc') ? '<span class="srctag">회의록</span>' : '';
     var more = long ? '<button class="more" data-more="' + esc(m.id) + '">' + (M.expanded[m.id] ? '접기' : '더 보기') + '</button>' : '';
-    var av = isMe ? '' : '<span class="av2">' + avHTML(m.who, w) + '</span>';
-    var nm = isMe ? '' : '<span class="nm">' + esc(m.name || w.name) + (m.tag ? ' · ' + esc(m.tag) : '') + '</span>';
+    var av = '<span class="av2">' + avHTML(m.who, w) + '</span>';
+    var nm = isMe ? '한재권 대표님' : (m.name || w.name) + (m.tag ? ' · ' + m.tag : '');
     var tm = m.at ? (String(m.at).length > 10 ? dayLabel(m.at) + ' ' + hhmm(m.at) : dayLabel(m.at)) : '';
-    var body = '<div class="bubble">' + tag + (show ? linkify(show) : '') + mediaHTML(m.media) + more + '</div>';
-    return '<div class="msg' + (isMe ? ' me' : '') + '" data-mid="' + esc(m.id) + '">' + av +
-      '<div class="col">' + nm + body + '<span class="tm2">' + esc(tm) + '</span></div></div>';
+    return '<article class="post-card' + (isMe ? ' me' : '') + '" data-mid="' + esc(m.id) + '">' +
+      '<div class="post-head">' + av +
+        '<div class="post-meta"><span class="post-who">' + esc(nm) + '</span>' + tag +
+        '<span class="post-tm">' + esc(tm) + '</span></div>' +
+      '</div>' +
+      '<div class="post-body">' + (show ? linkify(show) : '') + mediaHTML(m.media) + more + '</div>' +
+    '</article>';
   }
   function latestBy(who){
     var out = null, i;
