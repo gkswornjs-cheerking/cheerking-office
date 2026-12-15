@@ -785,5 +785,36 @@ a{ color:inherit; }
   text-align:center; padding:36px 18px; color:var(--kt-ink2);
   font-size:13px; line-height:1.6;
 }
+.kt-post{ width:auto !important; padding:0 14px; border-radius:999px !important; font:700 13px/1 inherit; }
+.kt-vbar{
+  display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  padding:8px 12px; border-top:1px solid var(--kt-line);
+  background:var(--kt-bg); font-size:12px; color:var(--kt-ink2);
+}
+.kt-vbar[hidden]{ display:none !important; }
+.kt-vbtn{
+  border:1px solid var(--kt-line); background:rgba(196,154,88,.14);
+  color:var(--kt-ink); border-radius:999px; padding:5px 10px;
+  font:700 11.5px/1.2 inherit; text-decoration:none; cursor:pointer;
+}
+.kt-vx{ margin-left:auto; border:0; background:transparent; color:var(--kt-ink2); font-size:14px; cursor:pointer; }
+.post-card{
+  background:var(--card, rgba(255,255,255,.06));
+  border:1px solid var(--kt-line); border-radius:14px;
+  padding:12px 14px; margin-bottom:10px;
+}
+.post-card.me{
+  border-color:rgba(196,154,88,.55);
+  background:rgba(196,154,88,.08);
+}
+.post-head{
+  display:flex; align-items:center; gap:8px; margin-bottom:7px;
+}
+.post-head .av2{ width:26px; height:26px; flex:0 0 auto; }
+.post-meta{ display:flex; align-items:baseline; gap:6px; flex:1 1 auto; min-width:0; }
+.post-who{ font:700 12.5px/1.2 inherit; color:var(--kt-ink); }
+.post-tm{ font-size:11px; color:var(--kt-ink2); margin-left:auto; white-space:nowrap; }
+.post-body{ font-size:13.5px; line-height:1.55; color:var(--kt-ink); white-space:pre-wrap; word-break:break-word; }
+
 
 

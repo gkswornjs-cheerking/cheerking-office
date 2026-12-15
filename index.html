@@ -302,7 +302,7 @@
   <div class="kt">
     <header class="kt-top">
       <button class="kt-round kt-back" id="chatBack" aria-label="사무실로 돌아가기" title="사무실로"><span class="kt-chev">&#8249;</span><span class="kt-backlab">사무실로</span></button>
-      <div class="kt-title">치패밀리 회의방</div>
+      <div class="kt-title">지시·결정 게시판</div>
       <button class="kt-round" id="chatMore" aria-label="회의 메뉴" aria-expanded="false">···</button>
     </header>
 
@@ -382,10 +382,18 @@
       <a class="kt-savebtn" id="meetingSync" href="prompt:CHEER FAMILY AI OFFICE 치패밀리 회의방의 새 메시지·사진과 회의 끝 3줄 요약을 회의록에 옮겨 적어 줘 (요약이 맨 위)">📝 회의록 저장</a>
     </div>
 
+    <div class="kt-vbar" id="chatVideoBar" hidden>
+      <span>첨부:</span>
+      <button class="kt-vbtn" id="chatAttach">📷 사진</button>
+      <a class="kt-vbtn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">🎬 영상 드라이브 ↗</a>
+      <button class="kt-vbtn" id="chatVideoPaste">🔗 링크</button>
+      <button class="kt-vx" id="chatVideoClose" aria-label="닫기">✕</button>
+    </div>
+
     <div class="kt-input">
-      <button class="kt-plus" id="chatAttach" aria-label="사진 붙이기" title="사진 붙이기">＋</button>
-      <textarea id="chatText" rows="1" placeholder="지시·아이디어를 남겨 두시면 04:30·12:10·22:10에 확인해요"></textarea>
-      <button class="kt-send" id="chatSend" aria-label="보내기">➤</button>
+      <button class="kt-plus" id="chatVideo" aria-label="사진·영상·링크 첨부" title="사진·영상·링크 첨부">＋</button>
+      <textarea id="chatText" rows="1" placeholder="지시·안건·영상 링크를 남겨 주세요"></textarea>
+      <button class="kt-send kt-post" id="chatSend" aria-label="등록">등록</button>
     </div>
   </div>
   <button class="fs-fab-back fs-fab-chat" id="chatFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
@@ -766,7 +774,7 @@
 
 <script src="scene.js"></script>
 <script src="ops.js"></script>
-<script src="data/load.js?v=20261216-0642"></script>
+<script src="data/load.js?v=20261216-0646"></script>
 <script src="pwa-static.js"></script>
 <script src="app.js"></script>
 </body>
