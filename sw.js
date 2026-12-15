@@ -1,7 +1,7 @@
 /* CHEER FAMILY AI OFFICE — GitHub Pages 설치형(PWA) 서비스워커
    앱 껍데기(HTML·CSS·JS·아이콘·화면용 스냅샷)만 이 기기에 담아 두고,
    구글 드라이브·캘린더처럼 바깥으로 나가는 요청은 손대지 않는다. */
-var CACHE = 'cheerking-office-v3';
+var CACHE = 'cheerking-office-20261216-0502';
 var ASSETS = [
   './',
   './index.html',
@@ -52,6 +52,18 @@ self.addEventListener('fetch', function (e) {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;    /* 구글 등 바깥 요청은 그대로 */
   if (url.pathname.indexOf('/api/') !== -1) return;  /* 서버가 없는 앱이지만, 있으면 그대로 */
+
+  /* 화면용 데이터는 늘 새것 우선 (온라인일 때) — 배포 직후 옛 화면이 남지 않게 */
+  if (url.pathname.indexOf('/data/') !== -1) {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        return res;
+      }).catch(function () { return caches.match(req); })
+    );
+    return;
+  }
 
   if (req.mode === 'navigate') {
     e.respondWith(
