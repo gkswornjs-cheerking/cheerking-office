@@ -1216,9 +1216,7 @@
       cb(data);
     }
     v.preload = 'metadata'; v.muted = true; v.playsInline = true;
-    v.onloadeddata = function(){
-      try { v.currentTime = Math.min(0.3, (v.duration || 1) * 0.1); } catch(e){ draw(); }
-    };
+    v.onloadeddata = function(){ draw(); };
     function draw(){
       try {
         var w = v.videoWidth || 480, h = v.videoHeight || 270;
