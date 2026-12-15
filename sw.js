@@ -1,11 +1,20 @@
-/* CHEER FAMILY AI OFFICE — 기본 서비스워커
-   앱 껍데기(HTML·매니페스트·아이콘)만 이 기기에 담아 두고, 구글 드라이브·캘린더처럼
-   바깥으로 나가는 요청은 그대로 네트워크로 보냅니다. */
-var CACHE = 'cheer-family-office-v1';
+/* CHEER FAMILY AI OFFICE — GitHub Pages 설치형(PWA) 서비스워커
+   앱 껍데기(HTML·CSS·JS·아이콘·화면용 스냅샷)만 이 기기에 담아 두고,
+   구글 드라이브·캘린더처럼 바깥으로 나가는 요청은 손대지 않는다. */
+var CACHE = 'cheerking-office-v3';
 var ASSETS = [
   './',
   './index.html',
+  './office.css',
+  './ops.css',
+  './pwa.css',
+  './scene.js',
+  './ops.js',
+  './pwa-static.js',
+  './app.js',
   './manifest.json',
+  './data/load.json',
+  './data/meeting.json',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png'
@@ -14,10 +23,11 @@ var ASSETS = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(ASSETS);
-    }).then(function () {
-      return self.skipWaiting();
-    })
+      /* 한 파일이 없어도 설치가 통째로 죽지 않게 하나씩 담는다 */
+      return Promise.all(ASSETS.map(function (u) {
+        return c.add(u).catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -29,9 +39,7 @@ self.addEventListener('activate', function (e) {
       }).map(function (k) {
         return caches.delete(k);
       }));
-    }).then(function () {
-      return self.clients.claim();
-    })
+    }).then(function () { return self.clients.claim(); })
   );
 });
 
@@ -41,8 +49,8 @@ self.addEventListener('fetch', function (e) {
 
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
-  if (url.origin !== self.location.origin) return;      // 구글 등 바깥 요청은 손대지 않는다
-  if (url.pathname.indexOf('/api/') !== -1) return;     // 서버가 없는 앱이지만, 있으면 그대로 둔다
+  if (url.origin !== self.location.origin) return;    /* 구글 등 바깥 요청은 그대로 */
+  if (url.pathname.indexOf('/api/') !== -1) return;  /* 서버가 없는 앱이지만, 있으면 그대로 */
 
   if (req.mode === 'navigate') {
     e.respondWith(
@@ -57,16 +65,18 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
+  /* 껍데기는 캐시 먼저(빠른 실행), 뒤에서 조용히 새 판으로 바꿔 둔다 */
   e.respondWith(
     caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
+      var net = fetch(req).then(function (res) {
         if (res && res.status === 200 && res.type === 'basic') {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
         return res;
-      }).catch(function () {
+      });
+      if (hit) { net.catch(function () {}); return hit; }
+      return net.catch(function () {
         return caches.match('./index.html');
       });
     })

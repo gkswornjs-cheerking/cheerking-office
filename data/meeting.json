@@ -1,0 +1,17 @@
+{
+ "ok": true,
+ "messages": [],
+ "media": [],
+ "sources": [],
+ "seq": 0,
+ "pending": 0,
+ "decisions": [],
+ "decisionsOpen": 0,
+ "summariesPending": 0,
+ "summary": null,
+ "doc": {
+  "url": "",
+  "attachFolderUrl": ""
+ },
+ "note": "공개 뷰어 모드 — 회의 기록은 피클 앱 치어킹사옥에서 이어집니다."
+}

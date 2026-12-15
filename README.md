@@ -1,39 +1,58 @@
-# CHEER FAMILY AI OFFICE
+# CHEER FAMILY AI OFFICE · 설치형(PWA) 뷰어
 
-치어킹코리아 AI 통합 사무실을 안드로이드 폰 홈 화면에 앱처럼 올려 쓰는 설치형 웹앱(PWA)입니다.
+치어킹코리아 AI 통합 사무실 화면을 **휴대폰 홈 화면에 앱으로 설치해** 여는 판입니다.
+GitHub Pages(정적 호스팅)에 올라가므로 서버가 없고, 그래서 **보기 전용 뷰어 모드**로 동작합니다.
 
-- 주소: https://gkswornjs-cheerking.github.io/cheer-family-office/
-- 홈 화면에 추가: 크롬에서 주소를 연 뒤 오른쪽 위 ⋮ → **홈 화면에 추가**
+- 주소: <https://gkswornjs-cheerking.github.io/cheerking-office/>
+- 설치: 휴대폰 브라우저로 위 주소를 연 뒤 **홈 화면에 추가**
 
-## 이 앱이 하는 일
+## 무엇이 들어 있나
 
-평면도의 방을 눌러 그 방의 일을 엽니다.
-
-| 방 | 쓰임 |
+| 방 | 내용 |
 | --- | --- |
-| 대표이사실 | 오늘 볼 것, 팀 진행·승인 대기, 전체 직원 지시문 |
-| 치킹이·치비서·치부장 사무실 | 각 비서에게 보낼 지시문과 드라이브 원문 링크 |
-| 중앙회의실 | 아이디어회의방·치어킹회의실 폴더, 회의방 주소, 회의 소집 안건 |
-| 업무상황실 | 치어킹 AI팀 회의실 바로가기 |
-| 인사관리실 | AI 직원 명단 추가·수정 |
-| 공동자료실 | 회사 드라이브 폴더 바로가기 |
-| 일정관리실 | 구글 캘린더 바로가기 |
-| 콘텐츠 스튜디오 | 인스타·유튜브·블로그 채널과 제작 요청 |
-| 휴게실 | 아이디어 메모 |
+| ① 대표이사실 | 오늘 일정·진행·승인 대기·팀 문서 요약 |
+| ② 치비서실 | ChatGPT 앱 바로 열기 · Gemini 앱 바로 열기 · 지시문 저장 |
+| ③ 치부장실 | Muse 앱 바로 열기(안드로이드 intent) · 릴스·쇼츠 지시문 |
+| ④ 치킹이실 | 대표 비서(피클) 지시문 |
+| ⑤ 중앙회의실 | 풀스크린 카톡방 · 4인 캐릭터 얼굴 · ⏳ 결정 대기 · 회의 끝 3줄 요약 |
+| ⑥ 업무상황실 | 치어킹 AI팀 회의실과 같은 화면(보고·아이디어·할 일) |
+| ⑦ 인사관리실 · ⑧ 공동자료실 · ⑨ 대표님 일정실 · ⑩ 콘텐츠 스튜디오 · ⑪ 휴게실 | 명단·문서·일정·소재·메모 |
+| 옥상 정원 | 3D 도면 위 장식 |
 
-## 저장되는 것
+## 뷰어 모드에서 되는 것 / 안 되는 것
 
-- 지시문·메모·AI 직원 명단은 **그 기기의 브라우저 저장소(localStorage)**에만 남습니다. 서버로 보내지 않습니다.
-- 구글 드라이브·캘린더 링크는 각자 로그인한 구글 계정 권한으로만 열립니다. 이 저장소에는 회사 문서가 들어 있지 않습니다.
-- 앱을 지우거나 브라우저 저장소를 비우면 적어 둔 내용도 함께 지워집니다.
+- **되는 것**: 화면 열기, 방 이동, 3D 도면, 지시문·메모·직원 명단 저장(이 기기), 앱 바로 열기, 오프라인 실행
+- **안 되는 것**: 회의에 말 걸기, 결정 남기기, 사진 올리기, 회의록 쓰기 — 서버가 필요한 기능입니다.
+  누르면 “피클 앱의 치어킹사옥에서 해 주세요” 안내가 뜹니다.
+- 이 저장소의 `data/load.json`·`data/meeting.json` 은 **공개용 뼈대**입니다.
+  개인 일정, 보고 본문, 회의 대화, 비공개 드라이브 문서 ID 는 들어 있지 않습니다.
 
-## 파일
+## 앱 바로 열기 (안드로이드)
 
-- `index.html` — 화면 전체(평면도·방별 업무)
-- `manifest.json` — 앱 이름·아이콘·색
-- `sw.js` — 오프라인에서도 열리게 하는 서비스워커
-- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — 아이보리·블랙·골드 아이콘
+| 방 | 앱 | 방식 |
+| --- | --- | --- |
+| 치부장실 | Muse | `intent://#Intent;package=com.facebook.hatch;S.browser_fallback_url=https%3A%2F%2Fmuse.ai;end` (안드로이드) / `hatch://` → 1.5초 뒤 <https://muse.ai> |
+| 치비서실 | ChatGPT | <https://chatgpt.com/dots> (앱이 깔려 있으면 앱으로) |
+| 치비서실 | Gemini | `intent://#Intent;package=com.google.android.apps.bard;S.browser_fallback_url=https%3A%2F%2Fgemini.google.com;end` |
 
-## 고칠 때
+## 갱신하는 법
 
-`index.html`을 고쳐 push하면 1~2분 안에 배포본에 반영됩니다. 서비스워커 캐시는 `sw.js`의 `CACHE` 이름을 올리면 새로 받습니다.
+원본은 피클 미니앱 `치어킹사옥`(`mini-apps/cheer-family-office/`)입니다.
+디자인을 고친 뒤 아래 한 줄로 이 저장소까지 다시 올립니다.
+
+```sh
+sh work/cfo-pwa-build/rebuild_and_deploy.sh
+```
+
+1. `refresh_snapshots.py` — 미니앱 백엔드에서 최신 `api/load`·`api/meeting` 스냅샷을 받아 옴
+2. `build_pwa.py` — 원본을 복사·패치하고, 개인정보를 걷어낸 `data/*.json` 을 만들고, 민감정보를 점검
+3. 커밋 → 푸시 → GitHub Pages 반영 확인
+
+## 구성
+
+```
+index.html  office.css  ops.css  scene.js  ops.js  app.js   — 미니앱 원본(패치 최소)
+pwa-static.js  pwa.css                                     — 정적 호스팅용 껍데기
+manifest.json  sw.js  icon-*.png                           — 설치형 앱
+data/load.json  data/meeting.json                          — 공개용 화면 뼈대
+```
