@@ -163,9 +163,38 @@
     for (i = 0; i < rs.length; i++){ if (rs[i].id === id) return rs[i]; }
     return null;
   }
+  var skipNextPop = false;
+  function pushRoomHistory(id){
+    try {
+      if (window.history && window.history.pushState){
+        if (window.history.state && window.history.state.cfoRoom){
+          window.history.replaceState({ cfoRoom: id }, '');
+        } else {
+          window.history.pushState({ cfoRoom: id }, '');
+        }
+      }
+    } catch (e) {}
+  }
+  function popRoomHistory(){
+    try {
+      if (window.history && window.history.state && window.history.state.cfoRoom){
+        skipNextPop = true;
+        window.history.back();
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('popstate', function(){
+    if (skipNextPop){ skipNextPop = false; return; }
+    if (S.room){
+      closeFull(true);
+      closePanel(true);
+    }
+  });
+
   function openRoom(id){
     var r = roomOf(id);
     if (!r) return;
+    pushRoomHistory(id);
     S.room = id;
     if (id === 'meeting' || id === 'ops'){
       buildPlan();
@@ -192,7 +221,7 @@
 
   /* ⑤ 중앙회의실 · ⑥ 업무상황실은 반쪽 시트가 아니라 화면 전체를 채우는 방으로 연다 */
   function openFull(which){
-    closePanel();
+    closePanel(true);
     S.room = which;
     buildPlan();
     updateLegend();
@@ -213,7 +242,7 @@
       if (window.__opsBoot) window.__opsBoot(D);
     }
   }
-  function closeFull(){
+  function closeFull(fromPop){
     var chat = $('#chatFull'), ops = $('#opsFull');
     if (chat) chat.hidden = true;
     if (ops) ops.hidden = true;
@@ -221,8 +250,9 @@
     S.room = null;
     buildPlan();
     updateLegend();
+    if (!fromPop) popRoomHistory();
   }
-  function closePanel(){
+  function closePanel(fromPop){
     $('#panel').classList.remove('open');
     $('#scrim').classList.remove('on');
     S.room = null;
@@ -231,6 +261,7 @@
     if (window.matchMedia && window.matchMedia('(min-width: 880px)').matches && $('#panelEmpty')){
       $('#panelEmpty').style.display = '';
     }
+    if (!fromPop) popRoomHistory();
   }
 
   /* ───────────── 보고·일정·문서 ───────────── */
