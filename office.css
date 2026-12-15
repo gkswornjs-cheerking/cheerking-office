@@ -811,10 +811,12 @@ a{ color:inherit; }
   display:flex; align-items:center; gap:8px; margin-bottom:7px;
 }
 .post-head .av2{ width:26px; height:26px; flex:0 0 auto; }
-.post-meta{ display:flex; align-items:baseline; gap:6px; flex:1 1 auto; min-width:0; }
-.post-who{ font:700 12.5px/1.2 inherit; color:var(--kt-ink); }
-.post-tm{ font-size:11px; color:var(--kt-ink2); margin-left:auto; white-space:nowrap; }
+.post-meta{ display:flex; align-items:center; gap:6px; flex:1 1 auto; min-width:0; }
+.post-who{ font:700 13px/1.2 inherit; color:var(--kt-ink); white-space:nowrap; }
+.post-meta .srctag{ white-space:nowrap; flex:0 0 auto; }
+.post-tm{ font-size:11px; color:var(--kt-ink2); margin-left:auto; white-space:nowrap; flex:0 0 auto; }
 .post-body{ font-size:13.5px; line-height:1.55; color:var(--kt-ink); white-space:pre-wrap; word-break:break-word; }
+.fs-chat.vbar-open .fs-fab-chat{ display:none; }
 
 
 

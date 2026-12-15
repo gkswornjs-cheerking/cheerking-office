@@ -724,7 +724,7 @@
     var tag = (m.src === 'doc') ? '<span class="srctag">회의록</span>' : '';
     var more = long ? '<button class="more" data-more="' + esc(m.id) + '">' + (M.expanded[m.id] ? '접기' : '더 보기') + '</button>' : '';
     var av = '<span class="av2">' + avHTML(m.who, w) + '</span>';
-    var nm = isMe ? '한재권 대표님' : (m.name || w.name) + (m.tag ? ' · ' + m.tag : '');
+    var nm = isMe ? '한재권 대표님' : (m.name || w.name);
     var tm = m.at ? (String(m.at).length > 10 ? dayLabel(m.at) + ' ' + hhmm(m.at) : dayLabel(m.at)) : '';
     return '<article class="post-card' + (isMe ? ' me' : '') + '" data-mid="' + esc(m.id) + '">' +
       '<div class="post-head">' + av +
@@ -1669,9 +1669,13 @@
         this.style.height = Math.min(88, this.scrollHeight) + 'px';
       });
     }
-    var vBtn = $('#chatVideo'), vBar = $('#chatVideoBar'), vClose = $('#chatVideoClose'), vPaste = $('#chatVideoPaste');
-    if (vBtn && vBar) vBtn.addEventListener('click', function(){ vBar.hidden = !vBar.hidden; });
-    if (vClose && vBar) vClose.addEventListener('click', function(){ vBar.hidden = true; });
+    var vBtn = $('#chatVideo'), vBar = $('#chatVideoBar'), vClose = $('#chatVideoClose'), vPaste = $('#chatVideoPaste'), cFull = $('#chatFull');
+    function setVBar(open){
+      if (vBar) vBar.hidden = !open;
+      if (cFull) cFull.classList.toggle('vbar-open', !!open);
+    }
+    if (vBtn && vBar) vBtn.addEventListener('click', function(){ setVBar(vBar.hidden); });
+    if (vClose && vBar) vClose.addEventListener('click', function(){ setVBar(false); });
     if (vPaste) vPaste.addEventListener('click', function(){
       var ta = $('#chatText');
       if (navigator.clipboard && navigator.clipboard.readText){
@@ -1695,7 +1699,7 @@
       }
     });
     var attach = $('#chatAttach'), fileInput = $('#chatFile');
-    if (attach && vBar) attach.addEventListener('click', function(){ vBar.hidden = true; });
+    if (attach && vBar) attach.addEventListener('click', function(){ setVBar(false); });
     if (attach && fileInput){
       attach.addEventListener('click', function(){
         if (!M.open){ toast('오늘 회의는 끝났어요. 새 회의를 소집해 주세요'); return; }
