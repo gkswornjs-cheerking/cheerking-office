@@ -1497,8 +1497,10 @@
     $('#scrim').addEventListener('click', closePanel);
 
     /* 풀스크린 방 — 돌아가기 · ··· 메뉴 · 미디어 · ⓘ */
-    var cBack = $('#chatBack'); if (cBack) cBack.addEventListener('click', closeFull);
-    var oBack = $('#opsBack'); if (oBack) oBack.addEventListener('click', closeFull);
+    var cBack = $('#chatBack'); if (cBack) cBack.addEventListener('click', function(){ closeFull(); });
+    var oBack = $('#opsBack'); if (oBack) oBack.addEventListener('click', function(){ closeFull(); });
+    var cFab = $('#chatFabBack'); if (cFab) cFab.addEventListener('click', function(){ closeFull(); });
+    var oFab = $('#opsFabBack'); if (oFab) oFab.addEventListener('click', function(){ closeFull(); });
     var cMore = $('#chatMore'); if (cMore) cMore.addEventListener('click', function(){
       var menu = $('#chatMenu');
       if (!menu) return;

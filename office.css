@@ -737,3 +737,17 @@ a{ color:inherit; }
   font-size:16px; display:grid; place-items:center; cursor:pointer;
 }
 .kt-send:active{ transform:scale(.95); }
+
+.fs-fab-back{
+  position:fixed; right:16px; bottom:calc(20px + env(safe-area-inset-bottom));
+  z-index:40; display:inline-flex; align-items:center; gap:5px;
+  padding:10px 15px; border-radius:999px;
+  border:1px solid rgba(196,154,88,.45);
+  background:rgba(36,28,22,.86); color:#F9F1E4;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  font:700 13px/1 inherit; box-shadow:0 6px 18px rgba(0,0,0,.24);
+  cursor:pointer;
+}
+.fs-fab-back:active{ transform:scale(.95); }
+.fs-fab-chat{ bottom:calc(74px + env(safe-area-inset-bottom)); }
+
