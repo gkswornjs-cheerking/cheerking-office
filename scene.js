@@ -290,36 +290,10 @@
   /* ── 캐릭터 ─────────────────────────────────────────── */
   /* ── 캐릭터 (실제 생김새 미니 SVG) ─────────────────── */
 
-  /* 대표님 — 갈색 머리 · 검은 뿔테 안경 · 손에 든 마이크 · 네이비 상의 */
+  /* 대표님 — 실제 인형 투명 PNG */
   function charCeo(x, y){
-    var suit = '#2F4266', skin = '#F4D5B8', hair = '#5A3B26';
-    var s = shadow(x, y, 6.4, 1.9);
-    s += '<path d="M' + n(x - 4.6) + ' ' + n(y - 4.8) + ' h9.2 l0.7 4.8 h-10.6 z" fill="#26364F"/>';
-    s += '<path d="M' + n(x - 6.2) + ' ' + n(y - 17.4) + ' q6.2 -3 12.4 0 l1 12.6 q-7.2 2 -14.4 0 z" fill="' + suit + '"/>';
-    s += '<path d="M' + n(x - 2.4) + ' ' + n(y - 17) + ' l2.4 4 l2.4 -4 z" fill="#FBF1DF"/>';
-    s += '<path d="M' + n(x) + ' ' + n(y - 14.6) + ' l1.3 2.2 l-1.3 4.2 l-1.3 -4.2 z" fill="var(--gold)"/>';
-    /* 마이크를 든 오른팔 */
-    s += '<path d="M' + n(x + 5.6) + ' ' + n(y - 15.4) + ' q2.8 1.6 2.5 4.8" fill="none" stroke="' + suit + '" stroke-width="2.8" stroke-linecap="round"/>';
-    s += '<g transform="rotate(-12 ' + n(x + 8.4) + ' ' + n(y - 9.2) + ')">' +
-      RS(x + 7.2, y - 12.4, 2.7, 4.8, '#4A5563', '#2A333D', 0.5, 1.35) +
-      R(x + 8.1, y - 8, 1.1, 2.9, '#2A333D', 0.5) +
-      C(x + 8.55, y - 10, 0.9, '#2A333D') + '</g>';
-    s += R(x - 1.5, y - 19.8, 3, 3.2, skin, 0.9);
-    s += C(x, y - 23, 6.2, skin);
-    /* 갈색 머리 */
-    s += '<path d="M' + n(x - 6.2) + ' ' + n(y - 23) + ' a6.2 6.2 0 0 1 12.4 0 q-3 -3.6 -6.2 -2.3 q-3.2 -1.3 -6.2 2.3 z" fill="' + hair + '"/>';
-    s += '<path d="M' + n(x - 6.3) + ' ' + n(y - 23.4) + ' q-0.6 3 0.4 4.7 l1.8 -0.6 q-1 -2 -0.7 -4.3 z" fill="' + hair + '"/>';
-    s += '<path d="M' + n(x + 6.3) + ' ' + n(y - 23.4) + ' q0.6 3 -0.4 4.7 l-1.8 -0.6 q1 -2 0.7 -4.3 z" fill="' + hair + '"/>';
-    /* 검은 뿔테 안경 */
-    s += '<circle cx="' + n(x - 2.2) + '" cy="' + n(y - 23.2) + '" r="1.95" fill="rgba(255,255,255,.32)" stroke="#241C14" stroke-width="0.9"/>';
-    s += '<circle cx="' + n(x + 2.2) + '" cy="' + n(y - 23.2) + '" r="1.95" fill="rgba(255,255,255,.32)" stroke="#241C14" stroke-width="0.9"/>';
-    s += '<line x1="' + n(x - 0.3) + '" y1="' + n(y - 23.4) + '" x2="' + n(x + 0.3) + '" y2="' + n(y - 23.4) + '" stroke="#241C14" stroke-width="0.9"/>';
-    s += C(x - 2.2, y - 23.2, 0.72, '#2B2119') + C(x + 2.2, y - 23.2, 0.72, '#2B2119');
-    s += '<path d="M' + n(x - 1.5) + ' ' + n(y - 20.3) + ' q1.5 1.5 3 0" fill="none" stroke="#B4705C" stroke-width="0.7" stroke-linecap="round"/>';
-    var cid = 'ceoClip_' + Math.round(Math.abs(x)) + '_' + Math.round(Math.abs(y));
-    s += '<defs><clipPath id="' + cid + '"><circle cx="' + n(x) + '" cy="' + n(y - 22.8) + '" r="8.2"/></clipPath></defs>';
-    s += '<circle cx="' + n(x) + '" cy="' + n(y - 22.8) + '" r="8.8" fill="#F8EFE4" stroke="#C49A58" stroke-width="0.9"/>';
-    s += '<image href="ceo-avatar.jpg" x="' + n(x - 8.2) + '" y="' + n(y - 31) + '" width="16.4" height="16.4" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + cid + ')"/>';
+    var s = shadow(x, y, 6.8, 1.9);
+    s += '<image href="ceo-doll.png" x="' + n(x - 10.5) + '" y="' + n(y - 34) + '" width="21" height="35" preserveAspectRatio="xMidYMax meet"/>';
     return s;
   }
 
