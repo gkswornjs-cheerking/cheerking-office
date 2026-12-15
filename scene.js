@@ -316,6 +316,9 @@
     s += '<line x1="' + n(x - 0.3) + '" y1="' + n(y - 23.4) + '" x2="' + n(x + 0.3) + '" y2="' + n(y - 23.4) + '" stroke="#241C14" stroke-width="0.9"/>';
     s += C(x - 2.2, y - 23.2, 0.72, '#2B2119') + C(x + 2.2, y - 23.2, 0.72, '#2B2119');
     s += '<path d="M' + n(x - 1.5) + ' ' + n(y - 20.3) + ' q1.5 1.5 3 0" fill="none" stroke="#B4705C" stroke-width="0.7" stroke-linecap="round"/>';
+    s += '<defs><clipPath id="ceoDollClip"><circle cx="' + n(x) + '" cy="' + n(y - 22.8) + '" r="8.2"/></clipPath></defs>';
+    s += '<circle cx="' + n(x) + '" cy="' + n(y - 22.8) + '" r="8.8" fill="#F8EFE4" stroke="#C49A58" stroke-width="0.9"/>';
+    s += '<image href="ceo-avatar.jpg" x="' + n(x - 8.2) + '" y="' + n(y - 31) + '" width="16.4" height="16.4" preserveAspectRatio="xMidYMid slice" clip-path="url(#ceoDollClip)"/>';
     return s;
   }
 
@@ -700,6 +703,9 @@
   };
   function faceSvg(id, cls){
     var key = (id === 'me' || id === 'ceo') ? 'ceo' : id;
+    if (key === 'ceo'){
+      return '<img class="' + (cls || 'face-svg') + '" src="ceo-avatar.jpg" alt="대표님" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">';
+    }
     var f = FACES[key];
     if (!f) return '';
     var v = FACE_VIEW[key];
