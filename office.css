@@ -751,3 +751,39 @@ a{ color:inherit; }
 .fs-fab-back:active{ transform:scale(.95); }
 .fs-fab-chat{ bottom:calc(74px + env(safe-area-inset-bottom)); }
 
+.kt-tabs{
+  display:flex; gap:6px; padding:6px 12px;
+  border-bottom:1px solid var(--kt-line);
+  background:var(--kt-bg); flex:0 0 auto;
+}
+.kt-tab{
+  flex:1 1 0; border:1px solid var(--kt-line); background:transparent;
+  color:var(--kt-ink2); border-radius:999px; padding:7px 10px;
+  font:700 12px/1.2 inherit; cursor:pointer; transition:all .15s ease;
+}
+.kt-tab.on{
+  background:var(--kt-me); color:var(--kt-me-ink); border-color:transparent;
+}
+.chat-archive{
+  flex:1 1 auto; overflow-y:auto; padding:14px 14px 86px;
+  display:flex; flex-direction:column; gap:10px;
+}
+.arch-card{
+  background:var(--card, rgba(255,255,255,.06));
+  border:1px solid var(--kt-line); border-radius:14px; padding:12px 14px;
+}
+.arch-head{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-size:11px; color:var(--kt-ink2); margin-bottom:6px;
+}
+.arch-badge{
+  background:rgba(196,154,88,.18); color:var(--gold, #c49a58);
+  padding:3px 8px; border-radius:999px; font-weight:700;
+}
+.arch-body{ font-size:13px; line-height:1.5; color:var(--kt-ink); white-space:pre-wrap; }
+.arch-empty{
+  text-align:center; padding:36px 18px; color:var(--kt-ink2);
+  font-size:13px; line-height:1.6;
+}
+
+

@@ -357,6 +357,11 @@
         </div>
     </div>
 
+    <div class="kt-tabs" id="chatTabs">
+      <button class="kt-tab on" data-ctab="talk">💬 지시·메모함</button>
+      <button class="kt-tab" data-ctab="archive">📌 공식 결정</button>
+    </div>
+
     <div class="decide" id="decideBox">
       <button class="decide-h" id="decideToggle" aria-expanded="false" aria-controls="decideBody">
         <span class="em">⏳</span><span class="t">대표님 결정 대기</span>
@@ -367,6 +372,7 @@
     </div>
 
     <div class="chat-body" id="chatBody"></div>
+    <div class="chat-archive" id="chatArchive" hidden></div>
     <div class="chat-media" id="chatMedia" hidden></div>
     <div class="chat-closed" id="chatClosed" hidden></div>
     <div class="upbar" id="upBar"><span id="upLabel">올리는 중</span><span class="track"><i id="upFill"></i></span></div>
@@ -378,7 +384,7 @@
 
     <div class="kt-input">
       <button class="kt-plus" id="chatAttach" aria-label="사진 붙이기" title="사진 붙이기">＋</button>
-      <textarea id="chatText" rows="1" placeholder="대표님, 말씀해 주세요"></textarea>
+      <textarea id="chatText" rows="1" placeholder="지시·아이디어를 남겨 두시면 04:30·12:10·22:10에 확인해요"></textarea>
       <button class="kt-send" id="chatSend" aria-label="보내기">➤</button>
     </div>
   </div>
@@ -760,7 +766,7 @@
 
 <script src="scene.js"></script>
 <script src="ops.js"></script>
-<script src="data/load.js?v=20261216-0621"></script>
+<script src="data/load.js?v=20261216-0642"></script>
 <script src="pwa-static.js"></script>
 <script src="app.js"></script>
 </body>

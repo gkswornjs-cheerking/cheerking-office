@@ -710,6 +710,11 @@
         '<span class="pl">▶</span><span>' + esc(m.name || '동영상') + '</span></a>';
     }).join('') + '</div>';
   }
+  function linkify(s){
+    return esc(s || '').replace(/(https?:\/\/[^\s<>"']+)/g, function(u){
+      return '<a href="' + u + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;word-break:break-all">' + u + '</a>';
+    });
+  }
   function bubbleHTML(m){
     var isMe = (m.who === 'me');
     var w = WHO[m.who] || WHO.doc;
@@ -721,7 +726,7 @@
     var av = isMe ? '' : '<span class="av2">' + avHTML(m.who, w) + '</span>';
     var nm = isMe ? '' : '<span class="nm">' + esc(m.name || w.name) + (m.tag ? ' · ' + esc(m.tag) : '') + '</span>';
     var tm = m.at ? (String(m.at).length > 10 ? dayLabel(m.at) + ' ' + hhmm(m.at) : dayLabel(m.at)) : '';
-    var body = '<div class="bubble">' + tag + (show ? esc(show) : '') + mediaHTML(m.media) + more + '</div>';
+    var body = '<div class="bubble">' + tag + (show ? linkify(show) : '') + mediaHTML(m.media) + more + '</div>';
     return '<div class="msg' + (isMe ? ' me' : '') + '" data-mid="' + esc(m.id) + '">' + av +
       '<div class="col">' + nm + body + '<span class="tm2">' + esc(tm) + '</span></div></div>';
   }
@@ -808,6 +813,37 @@
     if (M.summary) html = summaryHTML(M.summary) + html;
     body.innerHTML = html;
     body.scrollTop = body.scrollHeight;
+  }
+  function renderArchive(){
+    var host = $('#chatArchive');
+    if (!host) return;
+    var items = [];
+    if (M.summary){
+      var s = M.summary;
+      var lines = [];
+      if (s.decide) lines.push('• 결정: ' + s.decide);
+      if (s.assign) lines.push('• 담당: ' + s.assign);
+      if (s.next) lines.push('• 다음: ' + s.next);
+      if (lines.length) items.push({ badge:'회의 요약', at: s.at || '', body: lines.join('\n') });
+    }
+    (M.msgs || []).forEach(function(m){
+      var t = String(m.text || '');
+      if (/합의\s*완료|공식\s*결정|\[결정\]|📌/.test(t)){
+        items.push({ badge: (m.name || '치패밀리'), at: m.at || '', body: t });
+      }
+    });
+    (M.decisions || []).forEach(function(d){
+      if (d.done || d.answer){
+        items.push({ badge: '대표님 결정', at: d.at || '', body: (d.title ? d.title + '\n→ ' : '') + (d.answer || '완료') });
+      }
+    });
+    if (!items.length){
+      host.innerHTML = '<div class="arch-empty">아직 모아 둔 공식 결정이 없어요.<br>새벽 04:30 회의나 지시·메모함에서 합의된 결정이 여기 날짜별로 쌓입니다 📌</div>';
+      return;
+    }
+    host.innerHTML = items.map(function(it){
+      return '<div class="arch-card"><div class="arch-head"><span class="arch-badge">' + esc(it.badge) + '</span><span>' + esc(it.at || '') + '</span></div><div class="arch-body">' + linkify(it.body) + '</div></div>';
+    }).join('');
   }
   function renderMedia(){
     var host = $('#chatMedia');
@@ -922,7 +958,14 @@
     }
     $$('.ctab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-ctab') === M.tab); });
     $('#chatBody').hidden = (M.tab !== 'talk');
+    var arch = $('#chatArchive');
+    if (arch) arch.hidden = (M.tab !== 'archive');
     $('#chatMedia').hidden = (M.tab !== 'media');
+    $$('#chatTabs .kt-tab').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-ctab') === M.tab);
+    });
+    var inp = $('.kt-input');
+    if (inp) inp.hidden = (M.tab === 'archive');
     var mb = $('#chatMediaBtn');
     if (mb){
       var onMedia = (M.tab === 'media');
@@ -932,12 +975,13 @@
     var sr = $('#chatSaveRow');
     if (sr){
       var miss = (M.pending || 0) + (M.summariesPending || 0);
-      sr.hidden = !miss;
+      sr.hidden = !miss || (M.tab === 'archive');
       var sh = $('#chatSaveHint');
       if (sh) sh.textContent = miss ? ('회의록에 못 옮긴 말 ' + miss + '개') : '';
     }
     renderDecisions();
     renderChatBody();
+    renderArchive();
     renderMedia();
     var note = $('#chatFootNote');
     if (note){
@@ -1497,6 +1541,14 @@
     $('#scrim').addEventListener('click', closePanel);
 
     /* 풀스크린 방 — 돌아가기 · ··· 메뉴 · 미디어 · ⓘ */
+    var archEl = $('#chatArchive');
+    var cTabs = $('#chatTabs');
+    if (cTabs) cTabs.addEventListener('click', function(e){
+      var btn = e.target.closest('[data-ctab]');
+      if (!btn) return;
+      M.tab = btn.getAttribute('data-ctab') || 'talk';
+      renderChat();
+    });
     var cBack = $('#chatBack'); if (cBack) cBack.addEventListener('click', function(){ closeFull(); });
     var oBack = $('#opsBack'); if (oBack) oBack.addEventListener('click', function(){ closeFull(); });
     var cFab = $('#chatFabBack'); if (cFab) cFab.addEventListener('click', function(){ closeFull(); });
