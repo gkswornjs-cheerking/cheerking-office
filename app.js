@@ -1203,6 +1203,37 @@
     reader.onerror = function(){ cb(null); };
     reader.readAsDataURL(file);
   }
+  function videoThumb(file, cb){
+    var url;
+    try { url = URL.createObjectURL(file); } catch(e){ cb(null); return; }
+    var v = document.createElement('video'), settled = false;
+    var timer = setTimeout(function(){ finish(null); }, 4500);
+    function finish(data){
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { URL.revokeObjectURL(url); } catch(e){}
+      cb(data);
+    }
+    v.preload = 'metadata'; v.muted = true; v.playsInline = true;
+    v.onloadeddata = function(){
+      try { v.currentTime = Math.min(0.3, (v.duration || 1) * 0.1); } catch(e){ draw(); }
+    };
+    function draw(){
+      try {
+        var w = v.videoWidth || 480, h = v.videoHeight || 270;
+        var scale = Math.min(1, 640 / Math.max(w, h));
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(w * scale));
+        cv.height = Math.max(1, Math.round(h * scale));
+        cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+        finish(cv.toDataURL('image/jpeg', 0.65));
+      } catch(e){ finish(null); }
+    }
+    v.onseeked = draw;
+    v.onerror = function(){ finish(null); };
+    v.src = url;
+  }
   function uploadFiles(files){
     var images = [], videos = [], skipped = 0;
     Array.prototype.slice.call(files).forEach(function(f){
@@ -1215,18 +1246,17 @@
       var vLines = videos.map(function(v){ return '🎬 [영상 첨부] ' + v.name + ' (DriveSync 확인)'; }).join('\n');
       if (ta){
         ta.value = (ta.value ? ta.value + '\n' : '') + vLines;
-        ta.focus();
       }
-      toast('영상 파일명을 입력창에 넣었어요! 등록 누르시면 저희가 DriveSync에서 찾아요 👍');
     }
     if (skipped){
       toast('문서는 구글 드라이브에 올린 뒤 링크를 붙여 주세요', true);
     }
-    if (!images.length) return;
+    var total = images.length + videos.length;
+    if (!total) return;
     var bar = $('#upBar'), fill = $('#upFill'), label = $('#upLabel');
     if (bar) bar.classList.add('on');
     var done = 0, media = [];
-    label.textContent = '사진 올리는 중 0/' + images.length;
+    label.textContent = '올리는 중 0/' + total;
     var chain = Promise.resolve();
     images.slice(0, 6).forEach(function(f){
       chain = chain.then(function(){
@@ -1245,8 +1275,29 @@
               resolve();
             }).catch(function(){ resolve(); });
             done++;
-            label.textContent = '사진 올리는 중 ' + done + '/' + images.length;
-            if (fill) fill.style.width = Math.round(done / images.length * 100) + '%';
+            label.textContent = '올리는 중 ' + done + '/' + total;
+            if (fill) fill.style.width = Math.round(done / total * 100) + '%';
+          });
+        });
+      });
+    });
+    videos.slice(0, 3).forEach(function(vf){
+      chain = chain.then(function(){
+        return new Promise(function(resolve){
+          videoThumb(vf, function(data){
+            done++;
+            label.textContent = '영상 썸네일 추출 ' + done + '/' + total;
+            if (fill) fill.style.width = Math.round(done / total * 100) + '%';
+            if (!data){ resolve(); return; }
+            fetch('api/meeting/attach', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: 'thumb_' + vf.name + '.jpg', type: 'image/jpeg', data: data })
+            }).then(function(r){ return r.json(); }).then(function(j){
+              if (j && j.ok){
+                media.push({ file: j.file, kind: 'image', name: vf.name + ' 썸네일', bytes: j.bytes });
+              }
+              resolve();
+            }).catch(function(){ resolve(); });
           });
         });
       });
@@ -1254,12 +1305,12 @@
     chain.then(function(){
       if (bar) bar.classList.remove('on');
       if (fill) fill.style.width = '0%';
-      if (!media.length) return;
+      if (!media.length && !videos.length) return;
       var text = ($('#chatText').value || '').trim();
       return postSay({ text: text, media: media }).then(function(){
         $('#chatText').value = '';
         fetchMeeting(false);
-        toast(media.length + '장 올렸어요 · 모두가 같이 볼 수 있어요');
+        toast(videos.length ? '영상 썸네일이랑 파일명을 올렸어요 👍' : (media.length + '장 올렸어요 · 모두가 같이 볼 수 있어요'));
       });
     });
   }
