@@ -1204,13 +1204,23 @@
     reader.readAsDataURL(file);
   }
   function uploadFiles(files){
-    var images = [], skipped = 0;
+    var images = [], videos = [], skipped = 0;
     Array.prototype.slice.call(files).forEach(function(f){
       if (/^image\//.test(f.type)) images.push(f);
+      else if (/^video\//.test(f.type)) videos.push(f);
       else skipped++;
     });
+    if (videos.length){
+      var ta = $('#chatText');
+      var vLines = videos.map(function(v){ return '🎬 [영상 첨부] ' + v.name + ' (DriveSync 확인)'; }).join('\n');
+      if (ta){
+        ta.value = (ta.value ? ta.value + '\n' : '') + vLines;
+        ta.focus();
+      }
+      toast('영상 파일명을 입력창에 넣었어요! 등록 누르시면 저희가 DriveSync에서 찾아요 👍');
+    }
     if (skipped){
-      toast('동영상·문서는 구글 드라이브에 올린 뒤 링크를 붙여 주세요', true);
+      toast('문서는 구글 드라이브에 올린 뒤 링크를 붙여 주세요', true);
     }
     if (!images.length) return;
     var bar = $('#upBar'), fill = $('#upFill'), label = $('#upLabel');
@@ -1669,37 +1679,7 @@
         this.style.height = Math.min(88, this.scrollHeight) + 'px';
       });
     }
-    var vBtn = $('#chatVideo'), vBar = $('#chatVideoBar'), vClose = $('#chatVideoClose'), vPaste = $('#chatVideoPaste'), cFull = $('#chatFull');
-    function setVBar(open){
-      if (vBar) vBar.hidden = !open;
-      if (cFull) cFull.classList.toggle('vbar-open', !!open);
-    }
-    if (vBtn && vBar) vBtn.addEventListener('click', function(){ setVBar(vBar.hidden); });
-    if (vClose && vBar) vClose.addEventListener('click', function(){ setVBar(false); });
-    if (vPaste) vPaste.addEventListener('click', function(){
-      var ta = $('#chatText');
-      if (navigator.clipboard && navigator.clipboard.readText){
-        navigator.clipboard.readText().then(function(txt){
-          if (ta && txt){
-            ta.value = (ta.value ? ta.value + '\n' : '') + txt.trim();
-            ta.focus();
-            if (vBar) vBar.hidden = true;
-            toast('클립보드 링크를 넣었어요!');
-          } else {
-            if (ta) ta.focus();
-            toast('복사한 링크를 입력창에 길게 눌러 붙여 넣어 주세요');
-          }
-        }).catch(function(){
-          if (ta) ta.focus();
-          toast('입력창을 길게 눌러 복사한 링크를 붙여 넣어 주세요');
-        });
-      } else {
-        if (ta) ta.focus();
-        toast('입력창을 길게 눌러 복사한 링크를 붙여 넣어 주세요');
-      }
-    });
     var attach = $('#chatAttach'), fileInput = $('#chatFile');
-    if (attach && vBar) attach.addEventListener('click', function(){ setVBar(false); });
     if (attach && fileInput){
       attach.addEventListener('click', function(){
         if (!M.open){ toast('오늘 회의는 끝났어요. 새 회의를 소집해 주세요'); return; }

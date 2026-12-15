@@ -382,17 +382,9 @@
       <a class="kt-savebtn" id="meetingSync" href="prompt:CHEER FAMILY AI OFFICE 치패밀리 회의방의 새 메시지·사진과 회의 끝 3줄 요약을 회의록에 옮겨 적어 줘 (요약이 맨 위)">📝 회의록 저장</a>
     </div>
 
-    <div class="kt-vbar" id="chatVideoBar" hidden>
-      <span>첨부:</span>
-      <button class="kt-vbtn" id="chatAttach">📷 사진</button>
-      <a class="kt-vbtn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">🎬 영상 드라이브 ↗</a>
-      <button class="kt-vbtn" id="chatVideoPaste">🔗 링크</button>
-      <button class="kt-vx" id="chatVideoClose" aria-label="닫기">✕</button>
-    </div>
-
     <div class="kt-input">
-      <button class="kt-plus" id="chatVideo" aria-label="사진·영상·링크 첨부" title="사진·영상·링크 첨부">＋</button>
-      <textarea id="chatText" rows="1" placeholder="지시·안건·영상 링크를 남겨 주세요"></textarea>
+      <button class="kt-plus" id="chatAttach" aria-label="갤러리에서 사진·영상 올리기" title="갤러리에서 사진·영상 올리기">＋</button>
+      <textarea id="chatText" rows="1" placeholder="지시·안건·링크를 남겨 주세요"></textarea>
       <button class="kt-send kt-post" id="chatSend" aria-label="등록">등록</button>
     </div>
   </div>
@@ -770,7 +762,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </template>
-<input type="file" id="chatFile" accept="image/*" multiple hidden>
+<input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
 <script src="scene.js"></script>
 <script src="ops.js"></script>
