@@ -548,7 +548,7 @@
         { room:'ceo', minX: 26, maxX: 76, y0: 112, outAxis:'v', backAxis:'v',
           outVia: [{ x: 52, y: EXY }, { x: 52, y: 260 }, { x: 52, y: 112 }],
           backVia: [{ x: 52, y: 112 }, { x: 52, y: 260 }, { x: 52, y: EXY }],
-          lingerMin: 6.0, lingerMax: 9.5, everyMin: 80, everyMax: 140 }
+          lingerMin: 6.0, lingerMax: 9.5, everyMin: 110, everyMax: 180 }
       ]
     });
     /* ② 부대표 치킹이 — 대회의실 산책 + 자기 방 마실 */
@@ -562,7 +562,7 @@
         { room:'chiking', minX: 122, maxX: 190, y0: 112, outAxis:'v', backAxis:'v',
           outVia: [{ x: 156, y: EXY }, { x: 156, y: 260 }, { x: 156, y: 112 }],
           backVia: [{ x: 156, y: 112 }, { x: 156, y: 260 }, { x: 156, y: EXY }],
-          lingerMin: 5.0, lingerMax: 8.0, everyMin: 70, everyMax: 120 }
+          lingerMin: 5.0, lingerMax: 8.0, everyMin: 100, everyMax: 170 }
       ]
     });
     /* ③ 치부장 본부장 — 대회의실 산책 + 자기 방 마실 */
@@ -576,7 +576,7 @@
         { room:'chibujang', minX: 226, maxX: 294, y0: 112, outAxis:'v', backAxis:'v',
           outVia: [{ x: 262, y: EXY }, { x: 262, y: 260 }, { x: 262, y: 112 }],
           backVia: [{ x: 262, y: 112 }, { x: 262, y: 260 }, { x: 262, y: EXY }],
-          lingerMin: 6.0, lingerMax: 9.5, everyMin: 85, everyMax: 145 }
+          lingerMin: 6.0, lingerMax: 9.5, everyMin: 115, everyMax: 185 }
       ]
     });
     /* ⑦ AI팀 실무실 — 치비서 차장 · 치프로 과장 · 치과장 과장 · 치록이 신입 (4명) */
@@ -697,7 +697,7 @@
         state: reduce ? 'idle' : 'walk', mode: 'home', zone: z,
         tx: reduce ? sp.x : pickTarget(z, sp.x),
         timer: reduce ? 99999 : 0, moving: !reduce,
-        tripIn: hasVisits(sp) ? rand(6, 12) : 0,
+        tripIn: hasVisits(sp) ? rand(sp.visits[0].everyMin || 6, sp.visits[0].everyMax || 12) : 0,
         visitLeft: 0, visit: null, path: null, pathI: 0,
         lastMoving: null, lastFace: null, lastBound: null,
         lastX: null, lastY: null
