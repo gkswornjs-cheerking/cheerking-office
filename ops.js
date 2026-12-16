@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261216-1644';
+  link.href = 'ops.css?v=20261216-2212';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -92,6 +92,18 @@
     { id:'chiking-6', ai:'chiking', status:'대기', short:'김포 센터 점검',
       title:'센터 대관 공개 전환 확인',
       memo:'대기 이유: 시설 사진과 저녁 수업 시간표를 아직 못 받아 비공개 상태' },
+    { id:'chiking-7', ai:'chiking', status:'완료', short:'아이디퍼스트 답변서',
+      title:'아이디퍼스트 내용증명 답변서 검토 · 수정본(.hwp/.pdf 3쪽)',
+      memo:'완료 · 12/16 17:20 수정본 완성 — 카톡·문자로 PDF 선발송 후 우체국 발송 권장' },
+    { id:'chiking-8', ai:'chiking', status:'완료', short:'크리에이티브피엔피 계산서',
+      title:'크리에이티브피엔피 앞 전자세금계산서 17,325,000원 발급',
+      memo:'완료 · 승인번호 20261216-10261216-72589006 (12/16 18:00 발급)' },
+    { id:'chiking-9', ai:'chiking', status:'진행중', short:'부산 브이로그 쇼츠',
+      title:'부산 원정 30초 브이로그 쇼츠 1차본 · 채널별 최종 다듬기',
+      memo:'진행중 · 9:16 30.2초 1차본 완성(영상 > 완성영상) — 새벽 04:30 회의에서 채널별 최종본 확정' },
+    { id:'chiking-10', ai:'chiking', status:'대기', short:'갈곡초·씨름협회',
+      title:'용인 갈곡초(12/21 마감) · 대한씨름협회(3.2억, 1/25 마감) 지원 여부 결정',
+      memo:'대기 · 치프로 요청 — 대표님 결정 나오면 공고문·첨부 정리 후 제안서 착수' },
 
     { id:'chibiseo-1', ai:'chibiseo', status:'완료', short:'영업 메일 2건',
       title:'영업 제안 메일 2건 발송 완료',
