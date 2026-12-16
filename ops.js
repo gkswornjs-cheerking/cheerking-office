@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261216-1424';
+  link.href = 'ops.css?v=20261216-1425';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1261,7 +1261,7 @@
     if(!walkers.length) return { start:function(){} };
 
     function blocked(w, ns){
-      var p = point(ns);
+      var p = point(ns), cur = point(w.s);
       for(var j = 0; j < walkers.length; j++){
         var o = walkers[j];
         if(o === w) continue;
@@ -1269,7 +1269,11 @@
         var ahead = w.dir > 0 ? d : (d === 0 ? 0 : LOOP - d);
         if(ahead > 0 && ahead < GAP_LOOP) return true;
         var dx = o.x - p.x, dy = o.y - p.y;
-        if(dx * dx + dy * dy < GAP_PX * GAP_PX) return true;
+        if(dx * dx + dy * dy < GAP_PX * GAP_PX){
+          /* 지금보다 더 가까워질 때만 막는다 — 서로 마주 보고 교착으로 멈춰 있는 걸 녹인다 */
+          var cx = o.x - cur.x, cy = o.y - cur.y;
+          if(dx * dx + dy * dy <= cx * cx + cy * cy) return true;
+        }
       }
       return false;
     }
