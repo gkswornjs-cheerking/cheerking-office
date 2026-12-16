@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>verify 7room</title>
+<style>html,body{margin:0;background:#777}iframe{width:390px;height:844px;border:0;display:block;background:#fff}</style></head>
+<body>
+<iframe id="f"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+var sc = q.get('s') || 'home';
+var f = document.getElementById('f');
+function click(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true, view:f.contentWindow })); }
+f.addEventListener('load', function(){
+  setTimeout(function(){
+    try{
+      var d = f.contentDocument, w = f.contentWindow;
+      if (sc === 'ceo'){ click(d.querySelector('.rm-hit[data-room="ceo"]')); }
+      if (sc === 'sched' || sc === 'schedweek'){
+        click(d.querySelector('.cal-hit'));
+        if (sc === 'schedweek') setTimeout(function(){ var b = d.getElementById('schedBody'); if (b) b.scrollTop = b.scrollHeight; }, 500);
+      }
+      if (sc === 'staff'){ click(d.querySelector('.chiproom[data-room="staff"]')); }
+      if (sc === 'staff2'){ click(d.querySelector('.chiproom[data-room="staff"]'));
+        setTimeout(function(){ var p = d.getElementById('panel'); if (p) p.scrollTop = 300; }, 500); }
+      if (sc.indexOf('ops') === 0){
+        click(d.querySelector('.chiproom[data-room="ops"]'));
+        setTimeout(function(){
+          try{
+            var sr = d.getElementById('opsHost').shadowRoot;
+            if (sc === 'ops-role'){ click(sr.querySelector('#tab-role')); }
+            if (sc === 'ops-detail'){ click(sr.querySelector('#tab-detail')); }
+            if (sc === 'ops-run'){ click(sr.querySelector('#tab-run')); }
+            if (sc === 'ops-filter'){ click(sr.querySelector('.filters .chip[data-filter="chisiljang"]')); }
+            if (sc === 'ops-rolescroll'){ click(sr.querySelector('#tab-role')); setTimeout(function(){ var p = sr.querySelector('#panel-role'); if(p) p.scrollIntoView(); }, 300); }
+          }catch(e){ document.title = 'ERR2 ' + e; }
+        }, 900);
+      }
+      if (sc === 'refresh'){ setTimeout(function(){ click(d.getElementById('refreshBtn')); }, 1500); }
+      if (sc === 'refreshcheck'){
+        setTimeout(function(){ click(d.getElementById('refreshBtn')); }, 1200);
+      }
+    }catch(e){ document.title = 'ERR ' + e; }
+  }, 1300);
+});
+f.src = 'index.html?t=' + Date.now();
+</script>
+</body></html>
