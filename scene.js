@@ -540,7 +540,7 @@
     /* 대표님 인형 — 대회의실 안을 천천히 아장아장 (가끔 대표님실로 마실) */
     list.push({
       key:'ceo', kind:'ceo', room:'execroom',
-      x: 62, y0: EXY, minX: 26, maxX: 92, face: 1,
+      x: 62, y0: EXY, minX: 34, maxX: 94, face: 1,
       scale: 1.55, head: 34, speed: 15,
       idleMin: 2.0, idleMax: 4.8, bd: -0.5,
       tag: { text:'대표님', color:'var(--gold-d)' }, bubble: true,
@@ -1004,12 +1004,12 @@
     for (var fy = wallH + 6; fy < H; fy += 8.5) s += R(3, fy, w - 6, 0.5, 'rgba(255,255,255,.05)', 0);
 
     /* 짙은 버건디 카펫 + 금테 */
-    s += RS(38, 64, w - 76, H - 70, 'var(--exec-rug)', 'var(--gold-d)', 0.9, 8);
-    s += RS(43.5, 69.2, w - 87, H - 80, 'none', 'rgba(226,190,120,.45)', 0.45, 6);
-    s += E(w / 2, (64 + H - 6) / 2 + 6, 34, 11, 'rgba(226,190,120,.08)');
+    s += RS(38, 62, w - 76, H - 68, 'var(--exec-rug)', 'rgba(226,190,120,.55)', 0.9, 8);
+    s += RS(43.5, 67.2, w - 87, H - 78, 'none', 'rgba(226,190,120,.40)', 0.45, 6);
+    s += E(w / 2, (62 + H - 6) / 2 + 4, 34, 11, 'rgba(226,190,120,.07)');
 
     /* 대회의 테이블 */
-    var ty = H - 32;
+    var ty = H - 24;
     s += shadow(w / 2, ty + 18.2, 58, 4.4);
     s += R(w / 2 - 29, ty + 1.6, 6, 15, 'var(--gold-d)', 1.4);
     s += R(w / 2 + 23, ty + 1.6, 6, 15, 'var(--gold-d)', 1.4);
@@ -1026,7 +1026,7 @@
     s += P.cup(106, ty - 2.4) + P.cup(172, ty - 2.4) + P.cup(184, ty - 3.4);
 
     /* 임원 의자 3개 — 테이블 앞쪽 */
-    s += execChair(88, H - 9, 1.14) + execChair(w / 2, H - 5.5, 1.22) + execChair(w - 88, H - 9, 1.14);
+    s += execChair(88, H - 6, 1.14) + execChair(w / 2, H - 3, 1.22) + execChair(w - 88, H - 6, 1.14);
 
     /* 좌우 금장 스탠드 조명 */
     s += P.lamp(20, H - 6) + P.lamp(w - 20, H - 6);
