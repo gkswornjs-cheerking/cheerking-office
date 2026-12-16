@@ -495,7 +495,7 @@
       scale: 1.80, head: 25.5, speed: 29,
       idleMin: 1.1, idleMax: 3.2, bd: -1.1,
       tag: { text:'부대표 치킹이', color:'var(--gold-d)' }, bubble: true,
-      visit: { room:'meeting', minX: 278, maxX: 284, y0: 112,
+      visit: { room:'meeting', minX: 285, maxX: 287, y0: 112,
                outAxis: 'h', backAxis: 'v',
                lingerMin: 5.0, lingerMax: 8.0, due: 5, everyMin: 16, everyMax: 28 }
     });
