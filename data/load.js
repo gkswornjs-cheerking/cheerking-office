@@ -1,6 +1,6 @@
 window.initialData = {
- "as_of": "2026-12-16 22:12",
- "today": "2026-12-16",
+ "as_of": "2026-12-17 04:41",
+ "today": "2026-12-17",
  "count": 4,
  "note": "공개 뷰어 모드 — 일정·보고 원문은 피클 앱 치어킹사옥에서 열립니다.",
  "events": [],
@@ -8,31 +8,31 @@ window.initialData = {
   {
    "kind": "doc",
    "name": "치패밀리 회의방",
-   "modified": "2026-12-16 22:12",
+   "modified": "2026-12-17 04:42",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
    "name": "치어킹회의치킹이",
-   "modified": "2026-12-16 22:12",
+   "modified": "2026-12-17 04:41",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "doc",
+   "name": "치어킹회의치부장",
+   "modified": "2026-12-17 00:00",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "doc",
+   "name": "치어킹회의치비서",
+   "modified": "2026-12-16 23:59",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
    "name": "치프로_회의보고_20261216",
    "modified": "2026-12-16 19:06",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치어킹회의치부장",
-   "modified": "2026-12-16 18:01",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치어킹회의치비서",
-   "modified": "2026-12-16 17:59",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -83,7 +83,7 @@ window.initialData = {
    "ai": "chiking",
    "name": "치킹이",
    "ok": true,
-   "modified": "2026-12-16 22:12",
+   "modified": "2026-12-17 04:41",
    "done": [],
    "doing": "",
    "decide": "",
@@ -94,7 +94,7 @@ window.initialData = {
    "ai": "chibiseo",
    "name": "치비서",
    "ok": true,
-   "modified": "2026-12-16 17:59",
+   "modified": "2026-12-16 23:59",
    "done": [],
    "doing": "",
    "decide": "",
@@ -105,7 +105,7 @@ window.initialData = {
    "ai": "chibujang",
    "name": "치부장",
    "ok": true,
-   "modified": "2026-12-16 18:01",
+   "modified": "2026-12-17 00:00",
    "done": [],
    "doing": "",
    "decide": "",
