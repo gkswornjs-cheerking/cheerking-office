@@ -145,6 +145,9 @@ a{ color:inherit; }
 .rm-sel.on{ opacity:1; }
 .rm-name{ font-family:var(--font-title); font-size:10.4px; fill:var(--ink); text-anchor:middle; }
 .rm-en{ font-size:4.4px; fill:var(--ink3); text-anchor:middle; letter-spacing:.12em; }
+/* ⑧ 임원진 회의방 금장 명패 */
+.rm-plate-t{ font-family:var(--font-title); font-size:9.8px; fill:var(--butter); text-anchor:middle; letter-spacing:-.01em; }
+.rm-plate-en{ font-size:3.1px; fill:rgba(226,190,120,.9); text-anchor:middle; letter-spacing:.16em; }
 .ch-name{ font-size:6.6px; fill:var(--ink); text-anchor:middle; font-weight:700; }
 .ch-name.lg{ font-size:8.25px; }
 /* 로비 도면 캐릭터 — 걷기(통통 튀는 걸음 + 좌우 흔들림) / 멈춰서 숨쉬기 */
