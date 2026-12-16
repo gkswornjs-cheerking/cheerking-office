@@ -1025,7 +1025,6 @@
         s += P.monitor(tm.cx - 9, 88, 18);
         s += P.cup(tm.cx + 20, 88);
         s += P.chair(tm.cx, 116, 'var(--slate)');
-        s += nameplate(tm.cx, 63, tm.name, tm.c, 1.0);
       }
     }
 
