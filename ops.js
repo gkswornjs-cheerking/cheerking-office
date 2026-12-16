@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261216-1420';
+  link.href = 'ops.css?v=20261216-1424';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1293,12 +1293,17 @@
         var bottom = ((VB_H - headY) / VB_H) * 100 + 1.4;
         var cx = (w.x / VB_W) * 100;
         cx = Math.max(0.6 + BUB_W / 2, Math.min(99.4 - BUB_W / 2, cx));
-        /* 말풍선끼리 겹치면 앞에 놓은 말풍선 위로 올린다 */
+        /* 말풍선끼리 겹치면: 조금 겹칠 땐 좌우로 살짝 비키고, 많이 겹칠 땐 위로 올린다 */
         for(var pass = 0; pass < 3; pass++){
           var moved = false;
           for(var k = 0; k < placed.length; k++){
             var p = placed[k];
             if(Math.abs(cx - p.cx) < BUB_W + 0.5 && bottom < p.top && bottom + hpct > p.bottom){
+              var need = (BUB_W + 0.6) - Math.abs(cx - p.cx);
+              if(need <= 9){
+                var nx = p.cx + (cx >= p.cx ? 1 : -1) * (BUB_W + 0.6);
+                if(nx >= 0.6 + BUB_W / 2 && nx <= 99.4 - BUB_W / 2){ cx = nx; moved = true; continue; }
+              }
               bottom = p.top + 0.9; moved = true;
             }
           }
