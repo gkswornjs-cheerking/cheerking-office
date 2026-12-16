@@ -17,8 +17,8 @@
   --fl-chibiseo:#DFEFE4; --fl-chibujang:#E4E9F7; --fl-hr:#F5E7D2; --fl-archive:#F1E5CF;
   --fl-lounge:#FCEACB; --fl-schedule:#E2EDF2; --fl-studio:#F8E2D6; --fl-terrace:#DCEFD4; --fl-staff:#EFE7D8;
   /* 👑 임원진 회의방 — 남색 벽 · 월넛 바닥 · 금장 */
-  --fl-exec:#4B3B2D; --wall-exec:#2C3B52; --exec-table:#5B452E; --exec-seat:#EFE3CB;
-  --exec-seat2:#DCC7A2; --exec-rug:#6C2F36; --exec-sky:#9FBBD4; --exec-plate:#1E2C42;
+  --fl-exec:#5D4938; --wall-exec:#2E3D55; --exec-table:#634C37; --exec-seat:#EFE3CB;
+  --exec-seat2:#DCC7A2; --exec-rug:#79343F; --exec-sky:#9FBBD4; --exec-plate:#1E2C42;
 
   --wall-cream:#FBEEDC; --wall-peach:#FAE3D2; --wall-mint:#E8F2E9; --wall-sky:#E9F1F8;
   --wall-rose:#FBE6E8; --wall-lilac:#EDE8F7; --wall-butter:#FBF1D6;
@@ -48,8 +48,8 @@
     --fl-ceo:#3A2E1E; --fl-meeting:#3A2A20; --fl-ops:#262E26; --fl-chiking:#3A2429;
     --fl-chibiseo:#223227; --fl-chibujang:#242A38; --fl-hr:#332B20; --fl-archive:#2F281F;
     --fl-lounge:#382C1D; --fl-schedule:#222C33; --fl-studio:#38261F; --fl-terrace:#233021; --fl-staff:#2C2820;
-    --fl-exec:#2E241A; --wall-exec:#1B2536; --exec-table:#4A3726; --exec-seat:#D8C7A6;
-    --exec-seat2:#BFA983; --exec-rug:#4B2229; --exec-sky:#3D5468; --exec-plate:#141F32;
+    --fl-exec:#31271E; --wall-exec:#1C2637; --exec-table:#4E3B29; --exec-seat:#D8C7A6;
+    --exec-seat2:#BFA983; --exec-rug:#542730; --exec-sky:#3D5468; --exec-plate:#141F32;
 
     --wall-cream:#3A2F23; --wall-peach:#3B2B22; --wall-mint:#243027; --wall-sky:#232D36;
     --wall-rose:#392528; --wall-lilac:#2C2938; --wall-butter:#3A3321;
