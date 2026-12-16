@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>verify-run</title>
+<style>html,body{margin:0;padding:0;background:#888}iframe{width:390px;height:844px;border:0;display:block;background:#fff}</style></head>
+<body>
+<iframe id="mf" src="./index.html?verify=run1"></iframe>
+<script>
+(function(){
+  try{
+    var DK='ck_idea_details';
+    var arr=[]; try{ arr=JSON.parse(localStorage.getItem(DK)||'[]'); }catch(e){ arr=[]; }
+    if(!Array.isArray(arr)) arr=[];
+    var vText='[검증용] 영상 인계 첫 장면 옆에 공개 승인 여부·현장 음원 포함 여부를 표시한다';
+    if(!arr.some(function(x){ return x && x.id==='dtverify01'; })){
+      arr.push({ id:'dtverify01', by:'chibiseo', byName:'치비서', text:vText, kind:'detail', question:'', status:'답변 완료', answer:'검증용 상세 답변: 첫 장면 PNG 옆에 공개 승인 여부와 현장 음원 포함 여부를 표시해 저장본과 게시 가능본을 구분합니다.', requestedAt:'2026-12-16T07:00:00.000Z', answeredAt:'2026-12-16T08:00:00.000Z', ideaId:'nverify001', docKey:'hverify01', ideaKey:'hverify01' });
+      localStorage.setItem(DK, JSON.stringify(arr));
+      localStorage.setItem('ck_idea_nverify001', JSON.stringify({ id:'nverify001', docKey:'hverify01', by:'chibiseo', cat:'', status:'아이디어', text:vText, made:'2026-12-16T06:00:00.000Z', hidden:true, hiddenByDetail:'dtverify01' }));
+    }
+  }catch(e){}
+})();
+</script>
+</body></html>
