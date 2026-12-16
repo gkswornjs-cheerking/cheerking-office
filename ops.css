@@ -208,6 +208,8 @@
   .scene .item-sh{ fill:#3A2C20; opacity:.14; }
 
   .avatar{ cursor:pointer; }
+  .avatar:focus{ outline:none; }
+  .avatar:focus-visible .ring{ opacity:1; stroke-width:3; }
   .avatar .spot{ fill:url(#spotGlow); opacity:0; transition:opacity .2s ease; }
   @media (prefers-color-scheme: dark){ .avatar .spot{ opacity:1; } }
   .avatar .halo{ fill:var(--c); opacity:0; transition:opacity .22s ease; }
