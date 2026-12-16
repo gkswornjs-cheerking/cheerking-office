@@ -540,7 +540,7 @@
     /* 대표님 인형 — 대회의실 안을 천천히 아장아장 (가끔 대표님실로 마실) */
     list.push({
       key:'ceo', kind:'ceo', room:'execroom',
-      x: 62, y0: EXY, minX: 34, maxX: 94, face: 1,
+      x: 76, y0: EXY, minX: 50, maxX: 102, face: 1,
       scale: 1.55, head: 34, speed: 15,
       idleMin: 2.0, idleMax: 4.8, bd: -0.5,
       tag: { text:'대표님', color:'var(--gold-d)' }, bubble: true,
