@@ -30,10 +30,12 @@
     ['cmdMeeting', 'cf_meeting_call', 'savedMeeting'],
     ['cmdStudio', 'cf_content_req', 'savedStudio']
   ];
+  /* 2026-12-16 확정 조직도 — 대표(한재권) → 부대표(치킹이) → 부장급 동급(치부장·치비서) → 실장(치실장) */
   var DEFAULT_STAFF = [
-    { id:'chiking', name:'치킹이', role:'대표 비서 · 실행', duty:'알아서 처리 · 보고 · 일정', engine:'Pickle', color:'#D8678C', icon:'🐣', url:'' },
-    { id:'chibiseo', name:'치비서', role:'기획 · 프롬프트', duty:'기획서 · 프롬프트 · 자료 조사', engine:'GPT', color:'#2E8B6F', icon:'🧠', url:'https://chatgpt.com/dots' },
-    { id:'chibujang', name:'치부장', role:'콘텐츠 · 영상', duty:'영상 편집 · 인스타 · 스레드', engine:'Muse', color:'#3F6FB5', icon:'🎬', url:'' }
+    { id:'chiking', name:'치킹이', role:'부대표', duty:'총괄 · 일정 · 예매 · 세무 · 메일 · 공고 감시 · 블로그 전담(매일 10:30) · 사옥 관리 · KLING 프롬프트', engine:'Pickle', color:'#D8678C', icon:'🐣', url:'' },
+    { id:'chibujang', name:'치부장', role:'부장급 · 동급', duty:'공식 인스타(@cheerking_korea)·스레드 전담(화·목·일 19:00) · 영상/이미지 제작 · 영업 관리', engine:'Muse', color:'#3F6FB5', icon:'🎬', url:'' },
+    { id:'chibiseo', name:'치비서', role:'부장급 · 동급', duty:'유튜브(치어킹코리아·치어킹받네) 전담(월·수·금 쇼츠 / 토 긴 영상 19:00) · SNS 카피 · BGM 기획', engine:'GPT', color:'#2E8B6F', icon:'🧠', url:'https://chatgpt.com/dots' },
+    { id:'chisiljang', name:'치실장', role:'실장', duty:'영상 콘티 · B2B 설계 · 기존 드라이브 자료 선별', engine:'Gemini', color:'#7C5CC4', icon:'🧩', url:'' }
   ];
   var COLORS = ['#D8678C','#2E8B6F','#3F6FB5','#7C5CC4','#D9A441','#C0763A','#3E8E9E','#5A5F6B'];
   var WHO = {
@@ -59,7 +61,7 @@
   var TASK_SEED = [
     { id:'chiking-1', ai:'chiking', status:'진행중', title:'매일 오전 10:00 아침 브리핑', memo:'자동 진행중 · 업무·일정·메일 요약 보고' },
     { id:'chiking-2', ai:'chiking', status:'진행중', title:'매일 10:30 블로그 포스팅 (화·금 치어킹 공식 블로그 링크 포함)', memo:'자동 진행중 · 구글 블로그 발행 + 네이버 초안·이미지 준비' },
-    { id:'chiking-3', ai:'chiking', status:'진행중', title:'월·수·금 19:00 유튜브 쇼츠 & @cheerking_korea 릴스 루틴', memo:'자동 진행중 · 치킹이 기획 → 치부장 릴스/쇼츠 → 치비서 업로드' },
+    { id:'chiking-3', ai:'chiking', status:'진행중', title:'유튜브(월·수·금 19:00 쇼츠) · 공식 인스타(화·목·일 19:00) 발행 감시', memo:'채널 전담 이관 · 유튜브=치비서, 공식 인스타·스레드=치부장 (치킹이는 확인·보고)' },
     { id:'chiking-4', ai:'chiking', status:'진행중', title:'평일 09:00 나라장터·지자체 행사 공고 감시', memo:'자동 진행중 · 새 공고가 뜨면 요약 + 제안 기획안 초안까지 보고' },
     { id:'chiking-5', ai:'chiking', status:'진행중', title:'1월 원정 이동 항공권 특가 감시', memo:'자동 진행중 · 매일 10:00·20:00 조회, 값이 내려가면 알림' },
     { id:'chiking-6', ai:'chiking', status:'대기', title:'센터 대관 공개 전환 확인', memo:'대기 이유 · 시설 사진과 저녁 시간표를 아직 못 받아 비공개 상태' },
@@ -67,7 +69,7 @@
     { id:'chibiseo-2', ai:'chibiseo', status:'완료', title:'회사소개서·아카데미소개서 문구 다듬기', memo:'완료됨 · 회사 자료실에 수정본 저장' },
     { id:'chibujang-1', ai:'chibujang', status:'완료', title:'결혼식 주니어 공연 릴스/쇼츠 완성본', memo:'완료됨 · 드라이브 폴더 업로드 끝' },
     { id:'chibujang-2', ai:'chibujang', status:'진행중', title:'공연 10초 클립 기반 60초 홍보 영상 제작', memo:'진행중 · 드라이브 원본 동기화 후 이어 붙이기' },
-    { id:'chisiljang-1', ai:'chisiljang', status:'진행중', title:'치어킹코리아 4대 업무 인수인계 세팅', memo:'진행중 · 단가·프로젝트·마스코트·업무스타일 기준 정리 (자문역)' }
+    { id:'chisiljang-1', ai:'chisiljang', status:'진행중', title:'영상 콘티 · B2B 설계 · 기존 드라이브 자료 선별', memo:'진행중 · 치실장(실장) 담당' }
   ];
   var PROPOSERS = [
     { id:'ceo', name:'대표님', color:'#8B5A33' },
@@ -215,6 +217,7 @@
     if ($('#panelEmpty')) $('#panelEmpty').style.display = 'none';
     if (id === 'hr') renderStaff();
     if (id === 'lounge') renderNotes();
+    if (id === 'studio') renderStudioPublish();
     buildPlan();
     updateLegend();
   }
@@ -1459,6 +1462,174 @@
     toast(name + ' 님이 사무실에 자리를 잡았어요');
   }
 
+  /* ───────────── ⑩ 콘텐츠 스튜디오 · 주간 발행 현황 (읽기 전용) ─────────────
+     칸 상태는 칸마다 localStorage 키 하나(ck_pub_<채널>_<YYYY-MM-DD>)에 담긴다.
+     치킹이가 정기 동기화(매일 04:30 · 12:10 · 22:10) 때 `mini-app state set` 으로
+     발행 여부를 적어 두면 이 화면은 그 값을 그대로 읽어 보여 주기만 한다.
+     대표님이 눌러서 바꾸는 칸은 없다(배지는 순수 표시). */
+  var PUB_BADGE = { todo:'⏳ 대기', done:'✅ 했다', miss:'❌ 못했다' };
+  var PUB_DOW = ['월', '화', '수', '목', '금', '토', '일'];
+
+  /* 이번 주 초기 상태 (2026-12-16 수요일 기준 실제 진행) */
+  var PUB_DEFAULT = {
+    'ck_pub_blog_2026-12-14': 'done',
+    'ck_pub_blog_2026-12-15': 'done',
+    'ck_pub_blog_2026-12-16': 'done'
+  };
+  var PUB_NOTE = {
+    'ck_pub_blog_2026-12-16': '구글 자동 발행 + 네이버 초안 전달 완료'
+  };
+
+  var PUB_CHANNELS = [
+    {
+      id:'blog', em:'📝', name:'블로그', who:'치킹이', color:'#F472B6',
+      meta:'매일 10:30 · 네이버+구글',
+      slots:[
+        { dow:0, lab:'네이버 + 구글 블로그 · 10:30' },
+        { dow:1, lab:'네이버 + 구글 + 치어킹 공식 블로그 · 10:30' },
+        { dow:2, lab:'네이버 + 구글 블로그 · 10:30' },
+        { dow:3, lab:'네이버 + 구글 블로그 · 10:30' },
+        { dow:4, lab:'네이버 + 구글 + 치어킹 공식 블로그 · 10:30' },
+        { dow:5, lab:'네이버 + 구글 블로그 · 10:30' },
+        { dow:6, lab:'네이버 + 구글 블로그 · 10:30' }
+      ]
+    },
+    {
+      id:'youtube', em:'▶️', name:'유튜브', who:'치비서', color:'#10B981',
+      meta:'월·수·금 쇼츠 · 토 긴영상 19:00',
+      slots:[
+        { dow:0, lab:'쇼츠 한 편 올리기 · 19:00' },
+        { dow:2, lab:'쇼츠 한 편 올리기 · 19:00' },
+        { dow:4, lab:'쇼츠 한 편 올리기 · 19:00' },
+        { dow:5, lab:'토요일 긴 영상 한 편 · 19:00' }
+      ]
+    },
+    {
+      id:'sns', em:'📸', name:'공식 인스타 · 스레드', who:'치부장', color:'#3B82F6',
+      meta:'화·목·일 19:00',
+      slots:[
+        { dow:1, lab:'인스타 릴스 + 스레드 · 19:00' },
+        { dow:3, lab:'인스타 릴스 + 스레드 · 19:00' },
+        { dow:6, lab:'인스타 릴스 + 스레드 · 19:00' }
+      ]
+    }
+  ];
+
+  function pubYmd(d){
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  /* 이번 주 월~일 (오늘이 속한 주) */
+  function pubWeek(){
+    var now = new Date();
+    var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    var todayKey = pubYmd(now), out = [], i;
+    for (i = 0; i < 7; i++){
+      var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      var key = pubYmd(d);
+      out.push({
+        dow:i, ymd:key,
+        mmdd:(d.getMonth() + 1) + '/' + d.getDate(),
+        today:key === todayKey,
+        past:key < todayKey
+      });
+    }
+    return out;
+  }
+  function pubKey(chId, ymd){ return 'ck_pub_' + chId + '_' + ymd; }
+  function pubState(key){
+    var v = lsGet(key, '');
+    if (v === 'todo' || v === 'done' || v === 'miss') return v;
+    return PUB_DEFAULT[key] || 'todo';
+  }
+
+  function renderStudioPublish(){
+    var chs = $('#pubChs');
+    if (!chs) return;
+    var week = pubWeek(), today = null, i;
+    for (i = 0; i < week.length; i++){ if (week[i].today) today = week[i]; }
+    if (!today) today = week[0];
+
+    var wk = $('#pubWeek');
+    if (wk) wk.textContent = week[0].mmdd + '(월) ~ ' + week[6].mmdd + '(일) · 오늘 ' + PUB_DOW[today.dow] + '요일';
+
+    var cnt = { done:0, todo:0, miss:0 };
+    var own = {};
+    var html = '';
+
+    PUB_CHANNELS.forEach(function(ch){
+      var oc = { done:0, total:0 };
+      var rows = ch.slots.map(function(sl){
+        var day = week[sl.dow];
+        var key = pubKey(ch.id, day.ymd);
+        var st = pubState(key);
+        cnt[st]++;
+        oc.total++;
+        if (st === 'done') oc.done++;
+        var tags = '';
+        if (day.today) tags += '<span class="pub-tag today">오늘</span>';
+        else if (day.past && st === 'todo') tags += '<span class="pub-tag past">지난 날</span>';
+        return '<div class="pub-slot ' + st + '">' +
+            '<span class="pub-when"><b class="pub-day">' + PUB_DOW[day.dow] + '</b>' +
+              '<span class="pub-date">' + esc(day.mmdd) + '</span>' + tags + '</span>' +
+            '<span class="pub-badge">' + PUB_BADGE[st] + '</span>' +
+            '<span class="pub-lab">' + esc(sl.lab) + '</span>' +
+            (PUB_NOTE[key] ? '<span class="pub-note">· ' + esc(PUB_NOTE[key]) + '</span>' : '') +
+          '</div>';
+      }).join('');
+      own[ch.id] = oc;
+      html += '<article class="pub-ch" style="--c:' + ch.color + '">' +
+          '<header class="pub-ch-h">' +
+            '<span class="pub-em" aria-hidden="true">' + ch.em + '</span>' +
+            '<div class="pub-ch-tx">' +
+              '<div class="pub-ch-row"><h3>' + esc(ch.name) + '</h3>' +
+                '<span class="pub-who">' + esc(ch.who) + '</span></div>' +
+              '<p class="pub-ch-meta">' + esc(ch.meta) + '</p>' +
+            '</div>' +
+            '<span class="pub-ch-cnt">' + oc.done + '/' + oc.total + '</span>' +
+          '</header>' +
+          '<div class="pub-slots">' + rows + '</div>' +
+        '</article>';
+    });
+
+    var total = cnt.done + cnt.todo + cnt.miss;
+    var rate = total ? Math.round(cnt.done * 100 / total) : 0;
+    var sum = $('#pubSum');
+    if (sum) sum.innerHTML =
+      '<div class="pub-k done"><b>' + cnt.done + '</b><span>✅ 했다</span></div>' +
+      '<div class="pub-k todo"><b>' + cnt.todo + '</b><span>⏳ 대기</span></div>' +
+      '<div class="pub-k miss"><b>' + cnt.miss + '</b><span>❌ 못했다</span></div>';
+
+    var line = $('#pubLine');
+    if (line) line.innerHTML = '<span>이번 주 달성률 <b>' + rate + '%</b></span>' +
+      '<span class="pub-counts">완료 ' + cnt.done + '건 / 예정 ' + cnt.todo + '건 / 미완 ' + cnt.miss + '건</span>';
+
+    var ow = $('#pubOwners');
+    if (ow) ow.innerHTML = PUB_CHANNELS.map(function(ch){
+      var c = own[ch.id];
+      return '<span class="pub-own" style="--c:' + ch.color + '"><span class="d"></span>' +
+        esc(ch.who) + ' <i>' + c.done + '/' + c.total + '</i></span>';
+    }).join('');
+
+    chs.innerHTML = html;
+  }
+
+  /* 스튜디오 안 탭 — 발행 현황(기본) / 제작 요청 */
+  function setStudioTab(name){
+    $$('.stu-tab').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-studio') === name);
+      b.setAttribute('aria-selected', b.getAttribute('data-studio') === name ? 'true' : 'false');
+    });
+    var pub = $('#studioPub'), req = $('#studioReq');
+    if (pub) pub.hidden = (name !== 'pub');
+    if (req) req.hidden = (name !== 'req');
+    if (name === 'pub') renderStudioPublish();
+  }
+  function bindStudioTabs(){
+    $$('.stu-tab').forEach(function(b){
+      b.addEventListener('click', function(){ setStudioTab(b.getAttribute('data-studio')); });
+    });
+  }
+
   /* ───────────── 휴게실 ───────────── */
   function loadNotes(){
     if (!S.notes){
@@ -1993,6 +2164,8 @@
     fillForm(null);
     renderStaff();
     renderNotes();
+    renderStudioPublish();
+    bindStudioTabs();
     renderOps();
     renderChartHeader();
     if (D && D.reports) setData(D); else fetchData('api/load');

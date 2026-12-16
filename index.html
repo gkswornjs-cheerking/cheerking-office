@@ -181,6 +181,34 @@
       <!-- ⑦ 인사관리실 -->
       <section class="sec" data-room="hr">
         <p class="sec-lead">AI 직원을 직접 뽑고 고칩니다. 여기서 추가한 직원은 오피스 평면도에도 자리를 잡습니다.</p>
+        <div class="org" aria-label="치어킹코리아 AI 조직도">
+          <div class="org-h"><span class="org-t">🏛 조직도</span><span class="org-asof">2026-12-16 확정</span></div>
+          <div class="org-row ceo">
+            <span class="org-rank">대표</span>
+            <div class="org-tx"><b>한재권</b><span>대표 · 최종 결정</span></div>
+          </div>
+          <div class="org-row">
+            <span class="org-rank">부대표</span>
+            <div class="org-tx"><b>치킹이</b><span>총괄 · 일정 · 예매 · 세무 · 메일 · 공고 감시 · 블로그 전담(매일 10:30) · 사옥 관리 · KLING 프롬프트</span></div>
+          </div>
+          <div class="org-row">
+            <span class="org-rank">부장급 <i>동급</i></span>
+            <div class="org-tx"><b>치부장</b><span>공식 인스타(@cheerking_korea)·스레드 전담(화·목·일 19:00) · 영상/이미지 제작 · 영업 관리</span></div>
+          </div>
+          <div class="org-row">
+            <span class="org-rank">부장급 <i>동급</i></span>
+            <div class="org-tx"><b>치비서</b><span>유튜브(치어킹코리아·치어킹받네) 전담(월·수·금 쇼츠 / 토 긴 영상 19:00) · SNS 카피 · BGM 기획</span></div>
+          </div>
+          <div class="org-row">
+            <span class="org-rank">실장</span>
+            <div class="org-tx"><b>치실장</b><span>영상 콘티 · B2B 설계 · 기존 드라이브 자료 선별</span></div>
+          </div>
+          <div class="org-row adv">
+            <span class="org-rank">전문 자문</span>
+            <div class="org-tx"><b>치프로</b><span>Claude · 대형 입찰·제안서·계약서 검토 · 웹페이지 시안 제작 — 필요 시 호출</span></div>
+          </div>
+          <p class="org-foot">치부장·치비서는 부장급 동급입니다. 치프로는 상시 대기가 아니라 필요할 때 부르는 전문 자문입니다. 직책이 바뀌면 말씀해 주세요.</p>
+        </div>
         <div class="staff" id="staffList"></div>
         <div class="box">
           <div class="box-h" id="formTitle">새 AI 직원 추가</div>
@@ -253,6 +281,25 @@
           <a class="chip" href="https://hanjaegom-life.blogspot.com" target="_blank" rel="noopener">G 개인 블로그</a>
           <a class="chip" href="https://cheerkingkorea.com" target="_blank" rel="noopener">⌂ 홈페이지</a>
         </div>
+        <div class="stu-tabs" role="tablist" aria-label="콘텐츠 스튜디오 화면">
+          <button class="stu-tab on" type="button" role="tab" data-studio="pub" aria-selected="true">📅 주간 발행 현황</button>
+          <button class="stu-tab" type="button" role="tab" data-studio="req" aria-selected="false">🎬 제작 요청</button>
+        </div>
+
+        <!-- 📅 주간 발행 현황 — 치킹이가 정기 동기화 때 자동 반영하는 읽기 전용 판 -->
+        <div class="stu-panel" id="studioPub" role="tabpanel" aria-label="주간 발행 현황">
+          <div class="pub-top">
+            <h2 class="pub-title">📅 이번 주 발행 현황</h2>
+            <span class="pub-week" id="pubWeek">–</span>
+          </div>
+          <div class="pub-sum" id="pubSum" aria-live="polite"></div>
+          <p class="pub-line" id="pubLine"></p>
+          <div class="pub-owners" id="pubOwners" aria-label="담당자별 완료 수"></div>
+          <div class="pub-chs" id="pubChs"></div>
+          <p class="pub-foot">치킹이가 매일 <b>04:30 · 12:10 · 22:10</b> 발행 여부를 확인해 자동 반영합니다. 이 판은 보기 전용이에요.</p>
+        </div>
+
+        <div class="stu-panel" id="studioReq" role="tabpanel" aria-label="제작 요청" hidden>
         <div class="box">
           <div class="box-h">제작 요청</div>
           <div class="links" style="margin:0 0 8px" id="studioKinds">
@@ -267,6 +314,7 @@
             <button class="btn ghost sm" data-copy="cmdStudio">복사</button>
             <a class="btn dark" href="prompt:CHEER FAMILY AI OFFICE 콘텐츠 스튜디오에 적어 둔 제작 요청을 확인해서 진행해 줘">제작 요청 보내기</a>
           </div>
+        </div>
         </div>
       </section>
 
@@ -679,7 +727,6 @@
     <button class="tab" role="tab" id="tab-report" data-tab="report" aria-selected="true">📋 업무보고</button>
     <button class="tab" role="tab" id="tab-board" data-tab="board" aria-selected="false">✅ 할 일</button>
     <button class="tab" role="tab" id="tab-idea" data-tab="idea" aria-selected="false">💡 아이디어</button>
-    <button class="tab" role="tab" id="tab-publish" data-tab="publish" aria-selected="false">📅 발행현황</button>
     <button class="tab" role="tab" id="tab-role" data-tab="role" aria-selected="false">👥 역할</button>
   </nav>
 
@@ -740,23 +787,18 @@
       <div class="idea-feed" id="ideaFeed" aria-live="polite"></div>
     </section>
 
-    <!-- ===== 📅 발행현황 ===== -->
-    <section class="panel" id="panel-publish" role="tabpanel" aria-labelledby="tab-publish" hidden>
-      <div class="pub-top">
-        <h2 class="pub-title">📅 이번 주 발행 현황</h2>
-        <span class="pub-week" id="pubWeek">–</span>
-      </div>
-      <div class="pub-sum" id="pubSum" aria-live="polite"></div>
-      <p class="pub-line" id="pubLine"></p>
-      <div class="pub-owners" id="pubOwners" aria-label="담당자별 완료 수"></div>
-      <div class="pub-chs" id="pubChs"></div>
-      <p class="pub-foot">칸을 한 번 누를 때마다 <b>⏳ 대기 → ✅ 했다 → ❌ 못했다</b> 순서로 바뀝니다. 바뀐 상태는 이 기기에 저장돼 새로고침해도 그대로 남아요.</p>
-    </section>
-
     <!-- ===== 👥 역할 ===== -->
     <section class="panel" id="panel-role" role="tabpanel" aria-labelledby="tab-role" hidden>
+      <div class="orgline" aria-label="조직도">
+        <span class="ol-row"><b>대표</b>한재권</span>
+        <span class="ol-row"><b>부대표</b>치킹이</span>
+        <span class="ol-row"><b>부장급·동급</b>치부장 · 치비서</span>
+        <span class="ol-row"><b>실장</b>치실장</span>
+        <span class="ol-row adv"><b>전문 자문</b>치프로 (Claude · 대형 입찰·제안서·계약서 검토·웹페이지 시안, 필요 시 호출)</span>
+      </div>
       <div id="roles"></div>
-      <p class="foot">포지션은 대표님이 정해 주신 대로예요 — 치부장·치실장은 남자, 치비서·치킹이는 여자. 바뀌면 말씀해 주세요.</p>
+      <p class="foot">조직도는 대표님 → 부대표(치킹이) → 부장급 동급(치부장·치비서) → 실장(치실장) 순서예요. 포지션은 치부장·치실장은 남자, 치비서·치킹이는 여자로 정해 주셨어요. 바뀌면 말씀해 주세요.</p>
+      <p class="foot">📅 주간 발행 현황은 <b>⑩ 콘텐츠 스튜디오</b>에서 확인하세요.</p>
     </section>
   </main>
 </div>
@@ -767,7 +809,7 @@
 
 <script src="scene.js"></script>
 <script src="ops.js"></script>
-<script src="data/load.js?v=20261216-1146"></script>
+<script src="data/load.js?v=20261216-1156"></script>
 <script src="pwa-static.js"></script>
 <script src="app.js"></script>
 </body>
