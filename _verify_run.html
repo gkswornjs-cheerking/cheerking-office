@@ -35,6 +35,18 @@
       localStorage.setItem('ck_idea_nverify001', JSON.stringify({ id:'nverify001', docKey:'hverify01', by:'chibiseo', cat:'', status:'아이디어', text:vText, made:'2026-12-16T06:00:00.000Z', hidden:true, hiddenByDetail:'dtverify01' }));
     }
   }catch(e){}
+  if (q.indexOf('demo=1') >= 0){
+    try{
+      var rr = JSON.parse(localStorage.getItem('ck_idea_runs') || '[]');
+      if (Array.isArray(rr)) {
+        rr.forEach(function(x){
+          if (x && x.text && x.text.indexOf('김포 센터') >= 0){ x.status='진행중'; x.note='치킹이가 확인 중이에요 — 아워플레이스 공개 전환(12/16 14:00) 확인하는 중입니다.'; }
+          if (x && x.text && x.text.indexOf('[검증용]') >= 0){ x.status='완료'; x.note='검증용 완료 메모: 첫 장면 PNG 옆에 공개 승인·현장 음원 표시를 모두 반영했어요.'; }
+        });
+        localStorage.setItem('ck_idea_runs', JSON.stringify(rr));
+      }
+    }catch(e){}
+  }
   var f=document.createElement('iframe');
   f.src='./index.html?verify=run1&t=' + Date.now();
   document.body.appendChild(f);
