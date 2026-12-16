@@ -497,7 +497,7 @@
       tag: { text:'부대표 치킹이', color:'var(--gold-d)' }, bubble: true,
       visit: { room:'meeting', minX: 285, maxX: 287, y0: 112,
                outAxis: 'h', backAxis: 'v',
-               lingerMin: 5.0, lingerMax: 8.0, due: 5, everyMin: 16, everyMax: 28 }
+               lingerMin: 5.0, lingerMax: 8.0, due: 8, everyMin: 20, everyMax: 32 }
     });
     /* 치비서 — 자기 방 산책 + 가끔 공동자료실에 자료 가지러 */
     list.push({
@@ -509,7 +509,7 @@
       visit: { room:'archive', minX: 262, maxX: 284, y0: 369,
                outVia: [{ x: 94, y: 241 }, { x: 94, y: 369 }],
                backVia: [{ x: 94, y: 369 }, { x: 94, y: 241 }],
-               lingerMin: 4.5, lingerMax: 7.5, due: 10, everyMin: 18, everyMax: 30 }
+               lingerMin: 4.5, lingerMax: 7.5, due: 20, everyMin: 26, everyMax: 38 }
     });
     /* 치부장 — 자기 방 산책 + 가끔 휴게실에 커피 마시러 */
     list.push({
@@ -521,7 +521,7 @@
       visit: { room:'lounge', minX: 264, maxX: 286, y0: 497,
                outVia: [{ x: 186, y: 241 }, { x: 186, y: 497 }],
                backVia: [{ x: 186, y: 497 }, { x: 186, y: 241 }],
-               lingerMin: 4.5, lingerMax: 7.5, due: 15, everyMin: 20, everyMax: 32 }
+               lingerMin: 4.5, lingerMax: 7.5, due: 32, everyMin: 30, everyMax: 44 }
     });
     /* 대표님 일정실 담당 */
     list.push({
@@ -547,7 +547,7 @@
           visit: { room:'terrace', minX: 205, maxX: 265, y0: 625,
                    outVia: [{ x: 196, y: 368 }, { x: 196, y: 625 }],
                    backVia: [{ x: 196, y: 625 }, { x: 196, y: 368 }],
-                   lingerMin: 5.5, lingerMax: 8.5, due: 20, everyMin: 22, everyMax: 34 }
+                   lingerMin: 5.5, lingerMax: 8.5, due: 44, everyMin: 34, everyMax: 48 }
         });
       } else {
         var pad = 14;
