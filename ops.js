@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261217-0444';
+  link.href = 'ops.css?v=20261217-0651';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1203,7 +1203,7 @@
       if(act === 'detail'){
         var dd = addDetailFromIdea(ri, 'detail', '');
         if(!dd){ toast('옮기지 못했어요'); return; }
-        toast('📌 관심 아이디어 탭으로 옮기고 치킹이한테 자세한 설명 요청했어요!');
+        toast('📌 관심 아이디어 탭으로 옮기고 ' + whoOf(ri).name + '한테 자세한 설명 요청했어요!');
         // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 빼고 관심 아이디어 배지만 올린다
         // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다)
         setTimeout(function(){ renderIdeas(); renderDetails(); }, 0);
@@ -1219,7 +1219,7 @@
       run.textContent = '✅ 실행 요청됨';
       run.classList.add('done');
       setTimeout(function(){ renderIdeas(); renderRuns(); }, 0);
-      toast('🚀 아이디어 실행요청 탭으로 옮기고 치킹이한테 실행 요청했어요!');
+      toast('🚀 아이디어 실행요청 탭으로 옮기고 ' + whoOf(ri).name + '한테 실행 요청했어요!');
       return;
     }
     var b = e.target.closest('[data-act="star"]');
@@ -1295,6 +1295,15 @@
     var p = ideaProposerOf({ by: d.by, name: d.byName });
     if(p) return { name: p.name, color: p.color };
     return { name: d.byName || d.by || '회의실', color: 'var(--ink3)' };
+  }
+
+  // "치비서가" / "치부장이" / "치프로가" — 이름 끝 글자의 받침에 맞춰 조사 '이/가'를 붙인다
+  function nameWithGa(name){
+    var n = String(name || '');
+    if(!n) return '';
+    var c = n.charCodeAt(n.length - 1);
+    var hasFinal = (c >= 0xAC00 && c <= 0xD7A3) && ((c - 0xAC00) % 28) !== 0;
+    return n + (hasFinal ? '이' : '가');
   }
 
   /* 아이디어를 📌 관심 아이디어로 옮기고 💡 아이디어 목록에서는 숨긴다.
@@ -1377,11 +1386,11 @@
       (d.question ? '<div class="dq"><span class="dq-k">💬 질문</span><p>' + esc(d.question) + '</p></div>' : '') +
       '<div class="dans">' +
         '<div class="dans-h">' + (done
-          ? '💡 치킹이의 상세 설명' + (d.answeredAt ? ' · ' + esc(fmtWhen(d.answeredAt)) : '')
-          : '⏳ 치킹이 답변 준비중') + '</div>' +
+          ? '✅ ' + esc(who.name) + ' 상세 답변' + (d.answeredAt ? ' · ' + esc(fmtWhen(d.answeredAt)) : '')
+          : '⏳ ' + esc(who.name) + ' 답변 준비중') + '</div>' +
         (d.answer
           ? '<div class="dans-body">' + esc(d.answer) + '</div>'
-          : '<p class="dans-wait">' + (done ? '답변 본문이 아직 비어 있어요.' : '치킹이가 상세 설명을 준비하고 있어요. 답변이 등록되면 여기에 바로 보여요.') + '</p>') +
+          : '<p class="dans-wait">' + (done ? '답변 본문이 아직 비어 있어요.' : esc(nameWithGa(who.name)) + ' 상세 설명을 준비하고 있어요. 답변이 등록되면 여기에 바로 보여요.') + '</p>') +
       '</div>' +
       '<div class="dcard-foot">' +
         (done ? '<a class="run-link' + (ran ? ' done' : '') + '" data-act="d-run" href="prompt:치어킹 AI팀 회의실에서 방금 고른 아이디어 바로 실행하자!">' + (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</a>' : '') +
@@ -1406,7 +1415,7 @@
     var host = $('#detailFeed');
     if(!host) return;
     if(!list.length){
-      host.innerHTML = '<div class="detail-empty">아이디어 탭에서 <b>🔍 더 자세히 설명</b>이나 <b>💬 질문하기</b>를 누르면 여기에 모여요.<br>치킹이가 상세 답변을 채워 두면 사옥 안에서 바로 읽을 수 있어요.</div>';
+      host.innerHTML = '<div class="detail-empty">아이디어 탭에서 <b>🔍 더 자세히 설명</b>이나 <b>💬 질문하기</b>를 누르면 여기에 모여요.<br>담당 비서가 상세 답변을 채워 두면 사옥 안에서 바로 읽을 수 있어요.</div>';
       return;
     }
     host.innerHTML = list.map(detailCard).join('') +
@@ -1530,7 +1539,7 @@
         run.classList.add('done');
         // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 뺀다
         setTimeout(function(){ renderDetails(); renderIdeas(); renderRuns(); }, 0);
-        toast('🚀 아이디어 실행요청 탭으로 옮기고 치킹이한테 실행 요청했어요!');
+        toast('🚀 아이디어 실행요청 탭으로 옮기고 ' + detailWho(hit).name + '한테 실행 요청했어요!');
         return;
       }
     });
@@ -1790,14 +1799,14 @@
         '<div class="rq-body">' +
           (r.question ? '<div class="dq"><span class="dq-k">💬 질문</span><p>' + esc(r.question) + '</p></div>' : '') +
           (r.answer
-            ? '<div class="dans"><div class="dans-h">💡 치킹이의 상세 설명</div><div class="dans-body">' + esc(r.answer) + '</div></div>'
-            : '<p class="dans-wait">치킹이가 준비한 상세 답변은 아직 없어요.</p>') +
+            ? '<div class="dans"><div class="dans-h">✅ ' + esc(who.name) + ' 상세 답변</div><div class="dans-body">' + esc(r.answer) + '</div></div>'
+            : '<p class="dans-wait">' + esc(nameWithGa(who.name)) + ' 준비한 상세 답변은 아직 없어요.</p>') +
         '</div>' +
       '</details>';
     }
     var noteBlock = r.note
-      ? '<div class="rnote ' + cls + '"><div class="rnote-h">📝 진행 메모</div><div class="rnote-body">' + esc(r.note) + '</div></div>'
-      : '<p class="rnote-empty">치킹이가 진행 상황이나 결과를 적어 두면 여기에 크게 보여요.</p>';
+      ? '<div class="rnote ' + cls + '"><div class="rnote-h">📝 ' + esc(who.name) + ' 실행 현황</div><div class="rnote-body">' + esc(r.note) + '</div></div>'
+      : '<p class="rnote-empty">' + esc(who.name) + '의 진행 상황이나 결과를 적어 두면 여기에 크게 보여요.</p>';
     return '<article class="dcard runcard ' + cls + '" data-rid="' + esc(r.id) + '" style="--c:' + who.color + '">' +
       '<div class="dcard-top">' +
         '<span class="iwho"><span class="d"></span>' + esc(who.name) + '</span>' +
