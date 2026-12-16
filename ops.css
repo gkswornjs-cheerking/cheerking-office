@@ -646,10 +646,12 @@
   .pub-k.miss b, .pub-k.miss span{ color:var(--miss); }
 
   .pub-line{
-    margin:13px 2px 0; font-size:17px; font-weight:800; line-height:1.5;
+    margin:13px 2px 0; font-size:17px; font-weight:800; line-height:1.55;
     color:var(--ink); word-break:keep-all;
   }
+  .pub-line span{ display:block; }
   .pub-line b{ font-size:19px; font-weight:900; color:var(--ink); }
+  .pub-line .pub-counts{ font-size:16px; font-weight:700; color:var(--ink2); margin-top:2px; }
 
   .pub-owners{ display:flex; flex-wrap:wrap; gap:8px; margin:11px 0 16px; }
   .pub-own{
@@ -670,6 +672,7 @@
   .pub-ch-h{ display:flex; align-items:center; gap:11px; padding:1px 2px 12px; min-width:0; }
   .pub-em{ font-size:27px; line-height:1; flex:0 0 auto; }
   .pub-ch-tx{ flex:1 1 auto; min-width:0; }
+  .pub-ch-row{ display:flex; align-items:center; gap:4px 9px; flex-wrap:wrap; min-width:0; }
   .pub-ch-tx h3{
     margin:0; font-family:var(--font-title); font-size:21px; line-height:1.3;
     color:var(--ink); letter-spacing:-.3px;
@@ -679,9 +682,10 @@
     color:var(--ink2); word-break:keep-all;
   }
   .pub-who{
-    display:inline-block; margin-right:3px; padding:3px 10px; border-radius:999px;
+    display:inline-block; padding:3px 10px; border-radius:999px;
     background:var(--c, var(--ink2)); color:#1A1108;
     font-size:15px; font-weight:900; letter-spacing:-.3px;
+    font-family:var(--font);
   }
   .pub-ch-cnt{
     flex:0 0 auto; margin-left:auto; font-size:17px; font-weight:900;

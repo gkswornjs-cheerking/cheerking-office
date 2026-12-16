@@ -563,8 +563,9 @@
           '<header class="pub-ch-h">' +
             '<span class="pub-em" aria-hidden="true">' + ch.em + '</span>' +
             '<div class="pub-ch-tx">' +
-              '<h3>' + esc(ch.name) + '</h3>' +
-              '<p class="pub-ch-meta"><span class="pub-who">' + esc(ch.who) + '</span>' + esc(ch.meta) + '</p>' +
+              '<div class="pub-ch-row"><h3>' + esc(ch.name) + '</h3>' +
+                '<span class="pub-who">' + esc(ch.who) + '</span></div>' +
+              '<p class="pub-ch-meta">' + esc(ch.meta) + '</p>' +
             '</div>' +
             '<span class="pub-ch-cnt">' + oc.done + '/' + oc.total + '</span>' +
           '</header>' +
@@ -581,8 +582,8 @@
       '<div class="pub-k miss"><b>' + cnt.miss + '</b><span>❌ 못했다</span></div>';
 
     var line = $('#pubLine');
-    if(line) line.innerHTML = '이번 주 달성률 <b>' + rate + '%</b> · 완료 ' + cnt.done +
-      '건 / 예정 ' + cnt.todo + '건 / 미완 ' + cnt.miss + '건';
+    if(line) line.innerHTML = '<span>이번 주 달성률 <b>' + rate + '%</b></span>' +
+      '<span class="pub-counts">완료 ' + cnt.done + '건 / 예정 ' + cnt.todo + '건 / 미완 ' + cnt.miss + '건</span>';
 
     var ow = $('#pubOwners');
     if(ow) ow.innerHTML = PUB_CHANNELS.map(function(ch){
