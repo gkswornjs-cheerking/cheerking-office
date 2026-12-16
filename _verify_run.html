@@ -7,7 +7,7 @@
   var q = location.search || '';
   if (q.indexOf('clean=1') >= 0){
     try{
-      localStorage.removeItem('ck_idea_details');
+      localStorage.setItem('ck_idea_details','[]');
       localStorage.removeItem('ck_idea_runs');
       localStorage.removeItem('ck_idea_run');
       localStorage.removeItem('ck_idea_nverify001');
