@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261216-1418';
+  link.href = 'ops.css?v=20261216-1420';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1217,10 +1217,10 @@
      - 서로 너무 가까우면 잠시 서 있다가(숨쉬기) 방향을 돌린다
      - 말풍선(.bub)은 캐릭터 머리 위를 따라다니고, 서로 겹치면 위로 비켜 준다 */
   var LIFE = (function(){
-    var VB_W = 440, VB_H = 330;
-    var X_L = 104, X_R = 336, Y_T = 224, Y_B = 314, RAD = 45, CY = (Y_T + Y_B) / 2;
+    var VB_W = 440, VB_H = 345;
+    var X_L = 104, X_R = 336, Y_T = 236, Y_B = 322, RAD = 43, CY = (Y_T + Y_B) / 2;
     var STRAIGHT = X_R - X_L, ARC = Math.PI * RAD, LOOP = 2 * STRAIGHT + 2 * ARC;
-    var GAP_LOOP = 112, GAP_PX = 92, FRONT_Y = 252, BUB_W = 24;
+    var GAP_LOOP = 112, GAP_PX = 92, FRONT_Y = 255, BUB_W = 24;
 
     var sceneEl = $('#scene'), backG = $('#avBack'), frontG = $('#avFront');
     if(!sceneEl || !backG || !frontG) return { start:function(){} };
@@ -1282,43 +1282,24 @@
         b = walkers[i].bub;
         if(b) walkers[i].bh = b.offsetHeight || walkers[i].bh || 40;
       }
-      /* 캐릭터가 차지하는 자리(머리 꼭대기~발끝) — 말풍선이 다른 캐릭터 얼굴을 가리지 않게 */
-      var boxes = [];
-      for(i = 0; i < walkers.length; i++){
-        var ww = walkers[i];
-        /* 걸을 때는 몸이 위로 5(그림 단위) 튀므로 그만큼 머리를 더 높게 본다 */
-        var top = ww.y - (ww.head + (ww.moving ? 5 : 0)) * ww.scale;
-        boxes.push({
-          cx:(ww.x / VB_W) * 100,
-          half:(38 * ww.scale / VB_W) * 100,
-          bottom:((VB_H - ww.y) / VB_H) * 100 - 1,
-          top:((VB_H - top) / VB_H) * 100
-        });
-      }
       var placed = [];
       for(i = 0; i < walkers.length; i++){
         var w = walkers[i];
         b = w.bub;
         if(!b) continue;
         var hpct = (w.bh / H) * 100;
+        /* 걸을 때는 몸이 위로 5(그림 단위) 튀므로 그만큼 머리를 더 높게 본다 */
         var headY = w.y - (w.head + (w.moving ? 5 : 0)) * w.scale;
         var bottom = ((VB_H - headY) / VB_H) * 100 + 1.4;
         var cx = (w.x / VB_W) * 100;
         cx = Math.max(0.6 + BUB_W / 2, Math.min(99.4 - BUB_W / 2, cx));
-        /* 말풍선끼리 겹치거나 다른 캐릭터 얼굴을 가리면 그 위로 올린다 */
-        for(var pass = 0; pass < 4; pass++){
+        /* 말풍선끼리 겹치면 앞에 놓은 말풍선 위로 올린다 */
+        for(var pass = 0; pass < 3; pass++){
           var moved = false;
           for(var k = 0; k < placed.length; k++){
             var p = placed[k];
             if(Math.abs(cx - p.cx) < BUB_W + 0.5 && bottom < p.top && bottom + hpct > p.bottom){
               bottom = p.top + 0.9; moved = true;
-            }
-          }
-          for(k = 0; k < boxes.length; k++){
-            if(k === i) continue;
-            var bx = boxes[k];
-            if(Math.abs(cx - bx.cx) < BUB_W / 2 + bx.half + 0.5 && bottom < bx.top + 0.8 && bottom + hpct > bx.bottom){
-              bottom = bx.top + 1.5; moved = true;
             }
           }
           if(!moved) break;
