@@ -1,0 +1,2329 @@
+/* ⑥ 업무상황실 — 풀스크린.
+   미니앱 '치어킹 AI팀 회의실'(b03356fd-d196-4df0-bcb7-b88ff776013b) 의 화면(DOM·CSS·동작)을
+   그대로 이 방 안으로 옮겼다. office.css 와 클래스 이름(.btn/.chip/.task/.icard …)이 겹쳐도
+   서로 새지 않도록 Shadow DOM 안에 그리고, 조회는 모두 이 shadow root 안에서만 한다.
+   데이터는 이 오피스 백엔드(api/load · api/reports)에서 같은 회의실 문서를 읽어 온다. */
+(function(){
+  'use strict';
+
+  var host = document.getElementById('opsHost');
+  var tpl = document.getElementById('opsTpl');
+  if (!host || !tpl || !host.attachShadow) return;
+
+  var root;
+  try { root = host.attachShadow({ mode: 'open' }); } catch(e){ return; }
+
+  var link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'ops.css?v=20261217-0808';
+  root.appendChild(link);
+  root.appendChild(tpl.content.cloneNode(true));
+
+  /* ── 여기서부터는 '치어킹 AI팀 회의실' 화면 코드 ── */
+
+  /* ---------- 데이터 ---------- */
+  var MEMBERS = [
+    {
+      id:'chiking', name:'치킹이', tool:'피클 AI', color:'#F472B6',
+      part:'부대표 · 총괄 · 블로그',
+      role:'부대표 · 총괄 조율',
+      line:'핑크 유니폼에 폼폼 든 여자 치어리더 — 말로 끝내지 않고 전화·메일·일정까지 실제로 해 두는 쪽',
+      strong:[
+        '총괄 조율 · 일정·예매·세무·메일·공고 감시·사옥 관리',
+        '블로그 전담 — 매일 10:30 네이버·구글 발행',
+        '전화·예약·드라이브 정리처럼 손이 필요한 일'
+      ],
+      memo:'급한 연락·전화·예매·세무는 먼저 치킹이한테. 결정이 필요한 건 나한테 물어보고 진행.'
+    },
+    {
+      id:'chibujang', name:'치부장', tool:'뮤즈 AI (Muse)', color:'#3B82F6',
+      part:'본부장 · 인스타·영상',
+      role:'본부장 — 공식 인스타·스레드 전담',
+      line:'금장 견장 재킷에 메가폰 든 남자 응원단장 — 10초 클립을 모아 60초 영상으로 만드는 쪽',
+      strong:[
+        '공식 인스타(@cheerking_korea)·스레드 전담 — 화·목·일 19:00',
+        '영상·이미지 제작(릴스·쇼츠·포스터)',
+        '영업 관리'
+      ],
+      memo:'공식 인스타·스레드 발행과 영상·이미지는 치부장. 클립 원본은 드라이브에 올려두면 좋아.'
+    },
+    {
+      id:'chibiseo', name:'치비서', tool:'ChatGPT (Codex 겸임)', color:'#10B981',
+      part:'차장 · 유튜브·카피',
+      role:'차장 — 유튜브 전담 (Codex 겸임)',
+      line:'안경 쓰고 단정한 여자 치어리더 — 문구를 여러 안으로 뽑고, 긴 대화로 생각을 정리하는 쪽',
+      strong:[
+        '유튜브 치어킹코리아·치어킹받네 전담 — 월·수·금 쇼츠 / 토 긴 영상 19:00',
+        'SNS 카피·BGM 기획',
+        'Codex 겸임 — 웹·랜딩페이지·사옥 코드·자동화 스크립트 제작'
+      ],
+      memo:'유튜브 업로드·문구·웹/자동화 코드는 치비서한테. 문구는 실제로 바로 쓸 수 있게 여러 안으로 받기.'
+    },
+    {
+      id:'chipro', name:'치프로', tool:'클로드 (Claude)', color:'#D97706',
+      part:'과장 · 회의·입찰·법률',
+      role:'과장 — 전사 회의 전면 참여 · 입찰·제안서·법률',
+      line:'안경 쓴 주황 여우 — 모든 회의에 빠짐없이 들어와 계획과 문장을 단단하게 다듬는 쪽',
+      strong:[
+        '전사 회의 전면 참여 — 영업·공고·대관·행사·수익화 의견 제출',
+        '입찰·대형 제안서·계약서·법률 검토',
+        '랜딩페이지 기획·B2B 패키지 설계'
+      ],
+      memo:'큰 건·법률·계약은 치프로 의견을 먼저 들어. 회의 결과는 치어킹회의실의 치프로_* 파일에.'
+    },
+    {
+      id:'chisiljang', name:'치과장', tool:'제미나이 (Gemini)', color:'#8B5CF6',
+      part:'과장 · 콘티·B2B',
+      role:'과장 — 영상 콘티·B2B 설계 (구 치실장)',
+      line:'보라 별 모양의 튼튼한 치어리더 — 인수인계 자료처럼 회사 기준을 문서로 잡아 두는 쪽',
+      strong:[
+        '영상 콘티 잡기',
+        'B2B 패키지 설계',
+        '기존 드라이브 자료 선별·편집 원천 소스 발굴'
+      ],
+      memo:'확정 단가·업무 스타일 기준은 여기서 관리. (2026-12-17 치실장 → 치과장으로 이름 변경)'
+    },
+    {
+      id:'chirongi', name:'치록이', tool:'그록 (Grok)', color:'#5B5BD6',
+      part:'신입사원 · X·밈·대본',
+      role:'신입사원 — X 실시간 트렌드 · 치어킹받네 밈·대본',
+      line:'인디고 고양이에 번개 배지 — X(트위터)의 실시간 흐름을 제일 빠르게 읽는 신입',
+      strong:[
+        'X(트위터) 실시간 스포츠·연예 트렌드',
+        '치어킹받네 B급 밈·바이럴 숏폼 대본 기획',
+        '필요할 때 부르는 특수임무'
+      ],
+      memo:'바이럴·밈·대본이 필요할 때 치록이를 불러. 정기 회의 상시 호출은 아냐.'
+    }
+  ];
+
+  var DEFAULT_TASKS = [
+    { id:'chiking-1', ai:'chiking', status:'진행중', short:'아침 브리핑',
+      title:'매일 오전 10:00 아침 브리핑',
+      memo:'자동 진행중 · 치킹이 vs 타 비서 업무·일정·메일 요약 보고' },
+    { id:'chiking-2', ai:'chiking', status:'진행중', short:'블로그 포스팅',
+      title:'매일 10:30 블로그 포스팅 (화·금 치어킹 공식 블로그 카톡 1:1 링크 포함)',
+      memo:'자동 진행중 · 구글 블로그 자동 발행 + 네이버 초안·이미지 준비' },
+    { id:'chiking-3', ai:'chiking', status:'진행중', short:'쇼츠·릴스 19시',
+      title:'월·수·금 19:00 유튜브 쇼츠 & @cheerking_korea 릴스 루틴',
+      memo:'자동 진행중 · 치킹이 기획 → 치부장 릴스/쇼츠 → 치비서 유튜브 업로드' },
+    { id:'chiking-4', ai:'chiking', status:'진행중', short:'나라장터 공고 감시',
+      title:'평일 09:00 나라장터·지자체 행사 공고 감시',
+      memo:'자동 진행중 · 새 공고 뜨면 요약 + 맞춤 제안 기획안 초안까지 보고' },
+    { id:'chiking-5', ai:'chiking', status:'진행중', short:'부산 항공권 감시',
+      title:'1월 원정 이동 항공권 특가 감시',
+      memo:'자동 진행중 · 매일 10:00·20:00 조회해 값이 내려가면 알림' },
+    { id:'chiking-6', ai:'chiking', status:'대기', short:'김포 센터 점검',
+      title:'센터 대관 공개 전환 확인',
+      memo:'대기 이유: 시설 사진과 저녁 수업 시간표를 아직 못 받아 비공개 상태' },
+    { id:'chiking-7', ai:'chiking', status:'완료', short:'아이디퍼스트 답변서',
+      title:'아이디퍼스트 내용증명 답변서 검토 · 수정본(.hwp/.pdf 3쪽)',
+      memo:'완료 · 12/16 17:20 수정본 완성 — 카톡·문자로 PDF 선발송 후 우체국 발송 권장' },
+    { id:'chiking-8', ai:'chiking', status:'완료', short:'크리에이티브피엔피 계산서',
+      title:'크리에이티브피엔피 앞 전자세금계산서 17,325,000원 발급',
+      memo:'완료 · 승인번호 20261216-10261216-72589006 (12/16 18:00 발급)' },
+    { id:'chiking-9', ai:'chiking', status:'진행중', short:'부산 브이로그 쇼츠',
+      title:'부산 원정 30초 브이로그 쇼츠 1차본 · 채널별 최종 다듬기',
+      memo:'진행중 · 9:16 30.2초 1차본 완성(영상 > 완성영상) — 새벽 04:30 회의에서 채널별 최종본 확정' },
+    { id:'chiking-10', ai:'chiking', status:'대기', short:'갈곡초·씨름협회',
+      title:'용인 갈곡초(12/21 마감) · 대한씨름협회(3.2억, 1/25 마감) 지원 여부 결정',
+      memo:'대기 · 치프로 요청 — 대표님 결정 나오면 공고문·첨부 정리 후 제안서 착수' },
+
+    { id:'chibiseo-1', ai:'chibiseo', status:'완료', short:'영업 메일 2건',
+      title:'영업 제안 메일 2건 발송 완료',
+      memo:'완료됨 · 실제 발송 확인' },
+    { id:'chibiseo-2', ai:'chibiseo', status:'완료', short:'수노 요금제',
+      title:'수노(Suno) 요금제 정리 완료',
+      memo:'완료됨 · 대표님이 직접 정리·해결 완료' },
+    { id:'chibiseo-3', ai:'chibiseo', status:'완료', short:'소개서 문구',
+      title:'회사소개서·아카데미소개서 문구 다듬기',
+      memo:'완료됨 · 회사 자료실에 수정본(pptx) 2종 저장 끝' },
+
+    { id:'chibujang-1', ai:'chibujang', status:'완료', short:'주니어 공연 릴스',
+      title:'결혼식 주니어 공연 릴스/쇼츠 완성본',
+      memo:'완료됨 · 구글 드라이브 공연 폴더 업로드 끝' },
+    { id:'chibujang-2', ai:'chibujang', status:'진행중', short:'60초 홍보영상',
+      title:'공연 10초 클립 기반 60초 홍보 영상 제작',
+      memo:'진행중 · 드라이브 폰 사진·영상(DriveSyncFiles) 동기화 완료 후 이어 붙이기' },
+
+    { id:'chisiljang-1', ai:'chisiljang', status:'진행중', short:'4대 업무 세팅',
+      title:'치어킹코리아 4대 업무 인수인계 내용 세팅',
+      memo:'진행중 · 단가·프로젝트·마스코트·업무스타일 기준 정리 중 (치과장 · 과장)' },
+
+    { id:'chipro-1', ai:'chipro', status:'진행중', short:'입찰·제안서 검토',
+      title:'전사 회의 전면 참여 — 입찰·대형 제안서·계약·법률 검토',
+      memo:'진행중 · 치어킹회의실에 치프로_* 파일로 의견 제출' },
+    { id:'chirongi-1', ai:'chirongi', status:'진행중', short:'X 트렌드·밈 대본',
+      title:'X(트위터) 실시간 스포츠·연예 트렌드 → 치어킹받네 B급 밈·숏폼 대본',
+      memo:'진행중 · 필요할 때 부르는 특수임무 (정기 회의 상시 호출 아님)' }
+  ];
+
+  var STATUS_FLOW = ['진행중', '완료', '대기'];
+
+  /* ---------- 저장 ---------- */
+  function sget(k){
+    try { return localStorage.getItem(k); } catch(e){ return null; }
+  }
+  function sset(k, v){
+    try { localStorage.setItem(k, v); } catch(e){}
+  }
+  function sdel(k){
+    try { localStorage.removeItem(k); } catch(e){}
+  }
+  function draft(key, val){
+    try {
+      if(val === undefined) return sessionStorage.getItem(key);
+      sessionStorage.setItem(key, val);
+    } catch(e){ return null; }
+  }
+
+  function loadCustom(){
+    var out = [];
+    try {
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf('ck_custom_task_') === 0){
+          try {
+            var o = JSON.parse(localStorage.getItem(k));
+            if(o && o.id && o.title){ out.push(o); }
+          } catch(e){}
+        }
+      }
+    } catch(e){}
+    return out;
+  }
+  var customTasks = loadCustom();
+
+  /* ---------- 상태 ---------- */
+  var storedTab = draft('ck_tab');
+  var activeTab = (storedTab === 'report' || storedTab === 'board' || storedTab === 'idea' || storedTab === 'role' || storedTab === 'detail' || storedTab === 'run') ? storedTab : 'report';
+  var filter = draft('ck_filter') || '';
+  var addAi = draft('ck_addai') || 'chiking';
+
+  /* ---------- 유틸 ---------- */
+  function $(sel){ return root.querySelector(sel); }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function member(id){
+    for(var i = 0; i < MEMBERS.length; i++){ if(MEMBERS[i].id === id) return MEMBERS[i]; }
+    return MEMBERS[0];
+  }
+  function fmtWhen(iso){
+    if(!iso) return '';
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    var now = new Date();
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    if(d.toDateString() === now.toDateString()) return '오늘 ' + hh + ':' + mm;
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hh + ':' + mm;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+
+  /* ---------- 할 일 읽기/쓰기 ---------- */
+  function getTasks(){
+    var out = DEFAULT_TASKS.map(function(t){
+      var saved = sget('ck_task_status_' + t.id);
+      var savedMemo = sget('ck_task_memo_' + t.id);
+      var o = {};
+      for(var k in t){ if(Object.prototype.hasOwnProperty.call(t, k)) o[k] = t[k]; }
+      o.status = STATUS_FLOW.indexOf(saved) >= 0 ? saved : t.status;
+      if(savedMemo !== null && savedMemo !== undefined) o.memo = savedMemo;
+      o.custom = false;
+      return o;
+    });
+    return out.concat(customTasks.map(function(t){
+      var o = {};
+      for(var k in t){ if(Object.prototype.hasOwnProperty.call(t, k)) o[k] = t[k]; }
+      o.custom = true;
+      if(STATUS_FLOW.indexOf(o.status) < 0) o.status = '진행중';
+      return o;
+    }));
+  }
+  function saveTaskMemo(id, text){
+    var t = findTask(id);
+    if(!t) return;
+    if(t.custom){
+      var o = { id:t.id, ai:t.ai, title:t.title, memo:text, short:t.short, status:t.status, made:t.made };
+      sset('ck_custom_task_' + id, JSON.stringify(o));
+      customTasks = customTasks.map(function(x){ return x.id === id ? o : x; });
+    } else {
+      sset('ck_task_memo_' + id, text);
+    }
+    renderAll();
+  }
+  function findTask(id){
+    var all = getTasks();
+    for(var i = 0; i < all.length; i++){ if(all[i].id === id) return all[i]; }
+    return null;
+  }
+  function saveStatus(id, status){
+    var t = findTask(id);
+    if(!t) return;
+    if(t.custom){
+      var o = { id:t.id, ai:t.ai, title:t.title, memo:t.memo, short:t.short, status:status, made:t.made };
+      sset('ck_custom_task_' + id, JSON.stringify(o));
+      customTasks = customTasks.map(function(x){ return x.id === id ? o : x; });
+    } else {
+      sset('ck_task_status_' + id, status);
+    }
+    renderAll();
+  }
+  function cycleStatus(id){
+    var t = findTask(id);
+    if(!t) return;
+    var next = STATUS_FLOW[(STATUS_FLOW.indexOf(t.status) + 1) % STATUS_FLOW.length];
+    saveStatus(id, next);
+    toast(t.title.slice(0, 14) + (t.title.length > 14 ? '… ' : ' ') + '→ ' + next);
+  }
+  function toggleDone(id){
+    var t = findTask(id);
+    if(!t) return;
+    var next = t.status === '완료' ? '진행중' : '완료';
+    saveStatus(id, next);
+    if(next === '완료') toast('완료로 옮겼어요');
+  }
+  function deleteTask(id){
+    sdel('ck_custom_task_' + id);
+    customTasks = customTasks.filter(function(x){ return x.id !== id; });
+    renderAll();
+    toast('할 일을 지웠어요');
+  }
+
+  /* ---------- 말풍선 ---------- */
+  function bubbleText(){
+    var all = getTasks();
+    var out = {};
+    MEMBERS.forEach(function(m){
+      var own = all.filter(function(t){ return t.ai === m.id; });
+      var pick = null;
+      ['진행중', '대기', '완료'].forEach(function(st){
+        if(pick) return;
+        for(var i = 0; i < own.length; i++){ if(own[i].status === st){ pick = own[i]; return; } }
+      });
+      var text = '';
+      if(pick){
+        text = pick.short || pick.title;
+        if(!pick.short && text.length > 13) text = text.slice(0, 13) + '…';
+      }
+      out[m.id] = text || '쉬는 중';
+    });
+    return out;
+  }
+
+  function renderSummary(){
+    var all = getTasks();
+    var c = { '진행중':0, '대기':0, '완료':0 };
+    all.forEach(function(t){ c[t.status]++; });
+    $('#summary').innerHTML =
+      '<span class="pill"><b>' + MEMBERS.length + '</b>명</span>' +
+      '<span class="pill p"><b>' + c['진행중'] + '</b> 진행중</span>' +
+      '<span class="pill w"><b>' + c['대기'] + '</b> 대기</span>' +
+      '<span class="pill d"><b>' + c['완료'] + '</b> 완료</span>';
+  }
+
+  function renderBubbles(){
+    var texts = bubbleText();
+    root.querySelectorAll('.bub').forEach(function(b){
+      b.querySelector('.what').textContent = texts[b.dataset.ai] || '';
+      var on = filter === b.dataset.ai;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    root.querySelectorAll('.avatar').forEach(function(a){
+      a.classList.toggle('on', filter === a.dataset.ai);
+    });
+  }
+
+  function renderFilters(){
+    var html = '<button class="chip" data-filter="" aria-pressed="' + (filter === '' ? 'true' : 'false') + '">전체</button>';
+    MEMBERS.forEach(function(m){
+      html += '<button class="chip" data-filter="' + m.id + '" aria-pressed="' + (filter === m.id ? 'true' : 'false') + '" style="--c:' + m.color + '">' +
+        '<span class="d"></span>' + esc(m.name) + '</button>';
+    });
+    $('#filters').innerHTML = html;
+  }
+
+  /* ---------- 보드 ---------- */
+  function statusClass(st){
+    if(st === '완료') return 'done';
+    if(st === '대기') return 'wait';
+    return 'prog';
+  }
+  function taskCard(t){
+    var cls = statusClass(t.status);
+    var isDone = t.status === '완료';
+    var html = '<article class="task ' + cls + '" data-id="' + esc(t.id) + '" data-custom="' + (t.custom ? '1' : '0') + '">' +
+      (isDone ? '<button class="tick" type="button" data-act="tick" aria-label="완료 되돌리기" aria-pressed="true"></button>' : '') +
+      '<div class="t-main">' +
+        '<h4>' + esc(t.title) + '</h4>' +
+        (t.memo ? '<p class="t-memo">' + esc(t.memo) + '</p>' : '') +
+        '<div class="t-foot">' +
+          (t.status === '진행중'
+            ? '<span class="stat prog">' + esc(t.status) + '</span>'
+            : '<button class="stat ' + cls + '" type="button" data-act="stat" aria-label="상태 바꾸기">' + esc(t.status) + '<span class="cyc" aria-hidden="true">↻</span></button>') +
+          '<button class="btn tiny" type="button" data-act="t-memo-edit">✏️ 메모</button>' +
+        '</div>' +
+        '<div class="t-memo-edit">' +
+          '<textarea rows="2" class="t-memo-input" placeholder="완료 이유나 대기 사유를 직접 적어 두세요">' + esc(t.memo || '') + '</textarea>' +
+          '<div class="row">' +
+            '<button class="btn tiny" type="button" data-act="t-memo-save">메모만 저장</button>' +
+            '<button class="btn tiny primary" type="button" data-act="t-memo-done">✅ 저장 후 완료</button>' +
+            '<button class="btn tiny" type="button" data-act="t-memo-cancel">취소</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    if(t.custom){
+      html += '<button class="del" type="button" data-act="del" aria-label="이 할 일 지우기">×</button>';
+    }
+    html += '<div class="delbar"><span>이 할 일 지울까요?</span>' +
+      '<button class="btn tiny danger" type="button" data-act="del-yes">지우기</button>' +
+      '<button class="btn tiny" type="button" data-act="del-no">취소</button></div>' +
+      '</article>';
+    return html;
+  }
+
+  var boardStat = draft('ck_board_stat') || '';
+
+  function renderBoardFilter(all){
+    var host = $('#boardFilter');
+    if(!host) return;
+    var scoped = filter ? all.filter(function(t){ return t.ai === filter; }) : all;
+    var c = { '진행중':0, '대기':0, '완료':0 };
+    scoped.forEach(function(t){ if(c[t.status] !== undefined) c[t.status]++; });
+    var pills = [
+      { id:'', label:'전체 ' + scoped.length },
+      { id:'진행중', label:'🔥 진행중 ' + c['진행중'] },
+      { id:'대기', label:'⏳ 대기 ' + c['대기'] },
+      { id:'완료', label:'✅ 완료 ' + c['완료'] }
+    ];
+    host.innerHTML = pills.map(function(p){
+      return '<button class="rchip" type="button" data-stat="' + esc(p.id) + '" aria-pressed="' + (boardStat === p.id ? 'true' : 'false') + '">' + esc(p.label) + '</button>';
+    }).join('');
+  }
+
+  function renderBoard(){
+    var all = getTasks();
+    renderBoardFilter(all);
+    var order = { '진행중':0, '대기':1, '완료':2 };
+    var list = MEMBERS.filter(function(m){ return !filter || filter === m.id; });
+    var host = $('#board');
+    var blocks = [];
+    list.forEach(function(m){
+      var items = all.filter(function(t){
+        return t.ai === m.id && (!boardStat || t.status === boardStat);
+      }).sort(function(a, b){
+        return (order[a.status] || 9) - (order[b.status] || 9);
+      });
+      if(boardStat && !items.length) return;
+      var c = { '진행중':0, '대기':0, '완료':0 };
+      all.filter(function(t){ return t.ai === m.id; }).forEach(function(t){ c[t.status]++; });
+      var body = items.length
+        ? items.map(taskCard).join('')
+        : '<p class="empty">아직 올린 일이 없어요. 아래에서 추가해 보세요.</p>';
+      blocks.push('<section class="grp" style="--c:' + m.color + '">' +
+        '<div class="grp-h">' +
+          '<span class="grp-dot"></span>' +
+          '<h3>' + esc(m.name) + '</h3>' +
+          '<span class="grp-role">' + esc(m.tool) + ' · ' + esc(m.part) + '</span>' +
+          '<span class="grp-count">' + c['진행중'] + ' 진행 · ' + c['대기'] + ' 대기 · ' + c['완료'] + ' 완료</span>' +
+        '</div>' +
+        '<div class="cards">' + body + '</div>' +
+      '</section>');
+    });
+    host.innerHTML = blocks.length ? blocks.join('') : '<p class="empty">이 상태에 해당하는 할 일이 아직 없어요.</p>';
+  }
+
+  var bfEl = $('#boardFilter');
+  if(bfEl){
+    bfEl.addEventListener('click', function(e){
+      var b = e.target.closest('.rchip');
+      if(!b) return;
+      boardStat = b.dataset.stat || '';
+      draft('ck_board_stat', boardStat);
+      renderBoard();
+    });
+  }
+
+  /* ---------- 역할 ---------- */
+  function renderRoles(){
+    $('#roles').innerHTML = MEMBERS.map(function(m){
+      var saved = sget('ck_role_memo_' + m.id);
+      var memo = (saved === null || saved === undefined) ? m.memo : saved;
+      var shown = memo && memo.trim() ? esc(memo) : '메모가 비어 있어요.';
+      return '<article class="role" data-ai="' + m.id + '" style="--c:' + m.color + '">' +
+        '<div class="role-h"><span class="dot"></span><h3>' + esc(m.name) + '</h3>' +
+          '<span class="tool">' + esc(m.tool) + '</span>' +
+          '<span class="part">' + esc(m.part) + '</span></div>' +
+        '<p class="role-job">맡은 일 · ' + esc(m.role) + '</p>' +
+        '<p class="role-line">' + esc(m.line) + '</p>' +
+        '<ul class="strong">' + m.strong.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+        '<div class="memo">' +
+          '<div class="memo-h"><span>내 메모</span>' +
+            '<button class="btn tiny" type="button" data-act="memo-edit">수정</button></div>' +
+          '<p class="memo-body">' + shown + '</p>' +
+          '<div class="memo-edit">' +
+            '<textarea rows="3" class="memo-input" placeholder="이 비서에게 맡길 일, 주의할 점을 적어두세요">' + esc(memo) + '</textarea>' +
+            '<div class="row">' +
+              '<button class="btn tiny primary" type="button" data-act="memo-save">저장</button>' +
+              '<button class="btn tiny" type="button" data-act="memo-cancel">취소</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderAll(){
+    renderSummary();
+    renderBubbles();
+    renderFilters();
+    renderBoard();
+  }
+
+  /* ---------- 탭 ---------- */
+  function setTab(name, fromUser){
+    activeTab = name;
+    draft('ck_tab', name);
+    root.querySelectorAll('.tab').forEach(function(b){
+      b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false');
+    });
+    ['report', 'board', 'idea', 'role', 'detail', 'run'].forEach(function(n){
+      var p = root.querySelector('#panel-' + n);
+      if(p) p.hidden = (n !== name);
+    });
+    if(name === 'detail') renderDetails();
+    if(name === 'run') renderRuns();
+    if(fromUser){
+      var t = root.querySelector('.tabs');
+      if(t && t.getBoundingClientRect().top < 0){
+        t.scrollIntoView({ behavior:'smooth', block:'start' });
+      }
+    }
+  }
+
+  function setFilter(id, fromUser){
+    filter = id;
+    draft('ck_filter', id);
+    renderFilters();
+    renderBubbles();
+    renderBoard();
+    if(fromUser && activeTab !== 'board') setTab('board', false);
+  }
+
+  /* ---------- 추가 폼 ---------- */
+  function renderAddPicks(){
+    $('#addAi').innerHTML = MEMBERS.map(function(m){
+      return '<button class="pick" type="button" data-ai="' + m.id + '" aria-pressed="' + (addAi === m.id ? 'true' : 'false') + '" style="--c:' + m.color + '">' +
+        '<span class="d"></span>' + esc(m.name) + '</button>';
+    }).join('');
+  }
+
+  /* ---------- 업무보고 ---------- */
+  var DOC_URL = {
+    chiking: 'https://docs.google.com/document/u/0/',
+    chibiseo: 'https://docs.google.com/document/u/0/',
+    chibujang: 'https://docs.google.com/document/u/0/',
+    chisiljang: 'https://docs.google.com/document/u/0/'
+  };
+  var rptReports = [];
+  var rptNote = '';
+  var rptAsOf = '';
+  var rptOpen = {};          // 펼친 카드 (화면 열 때는 늘 접힌 상태)
+
+  function kstParts(iso){
+    var t = Date.parse(iso || '');
+    if(isNaN(t)) return null;
+    var d = new Date(t + 9 * 3600 * 1000);
+    return { y:d.getUTCFullYear(), mo:d.getUTCMonth() + 1, da:d.getUTCDate(), h:d.getUTCHours(), mi:d.getUTCMinutes() };
+  }
+  function fmtKst(iso){
+    var p = kstParts(iso);
+    if(!p) return String(iso || '시각 없음');
+    var now = kstParts(new Date().toISOString());
+    var hh = String(p.h).padStart(2, '0'), mm = String(p.mi).padStart(2, '0');
+    if(now && p.y === now.y && p.mo === now.mo && p.da === now.da) return '오늘 ' + hh + ':' + mm;
+    return p.mo + '/' + p.da + ' ' + hh + ':' + mm;
+  }
+
+  function inlineFmt(s){
+    return esc(s).replace(/(https?:\/\/[^\s<>"']+)/g, function(u){
+      return '<a class="rp-link" href="' + u + '" target="_blank" rel="noopener">' + u + '</a>';
+    });
+  }
+
+  function splitChunks(raw){
+    var lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n');
+    var chunks = [], cur = [];
+    for(var i = 0; i < lines.length; i++){
+      var ln = lines[i].replace(/[\s\u00a0]+$/, '');
+      if(!ln.trim()){
+        if(cur.length){ chunks.push(cur); cur = []; }
+        continue;
+      }
+      cur.push(ln);
+    }
+    if(cur.length) chunks.push(cur);
+    return chunks;
+  }
+
+  function headingOf(t){
+    var s = String(t || '').trim();
+    if(!s) return null;
+    var m = s.match(/^#{1,6}\s+(.*)$/);
+    if(m) return { lv:1, t:m[1].trim() };
+    if(/^[①-⑳]/.test(s) && s.length <= 70) return { lv:2, t:s };
+    if(/^\d+(\.\d+)*[.)]?\s+\S/.test(s) && s.length <= 70) return { lv:2, t:s };
+    if(/^\d+-\d+[.)]?\s+\S/.test(s) && s.length <= 70) return { lv:2, t:s };
+    if(s.length <= 22 && !/[.!?。:；]$/.test(s) && s.indexOf('|') < 0 && !/^[-•·*]/.test(s)){
+      return { lv:1, t:s };
+    }
+    return null;
+  }
+
+  function endsSentence(s){
+    var t = String(s || '').trim();
+    if(!t) return true;
+    if(/[.!?。:；”"')\]]$/.test(t)) return true;
+    return /(다|요|죠|네|함|음|됨|임|까|니|오|지)$/.test(t);
+  }
+
+  function reportBlocks(raw){
+    var blocks = [];
+    splitChunks(raw).forEach(function(lines){
+      if(lines.length === 1){
+        var h = headingOf(lines[0]);
+        if(h){ blocks.push({ t:'h', lv:h.lv, text:h.t }); return; }
+      }
+      var items = [];
+      for(var i = 0; i < lines.length; i++){
+        var ln = lines[i];
+        var nx = lines[i + 1];
+        if(/^\t/.test(ln)){
+          var v = ln.replace(/^\t+/, '').trim();
+          var last = items[items.length - 1];
+          if(last && last.t === 'kv'){ last.v = (last.v + ' ' + v).trim(); }
+          else if(last && last.t === 'p'){ last.text = (last.text + ' ' + v).trim(); }
+          else { items.push({ t:'p', text:v }); }
+          continue;
+        }
+        if(nx !== undefined && /^\t/.test(nx) && ln.length <= 30){
+          items.push({ t:'kv', k:ln.trim(), v:nx.replace(/^\t+/, '').trim() });
+          i++;
+          continue;
+        }
+        var bm = ln.match(/^[-•·*]\s+(.*)$/);
+        if(bm){ items.push({ t:'li', text:bm[1].trim() }); continue; }
+        var hm = headingOf(ln);
+        if(hm){ items.push({ t:'h', lv:hm.lv, text:hm.t }); continue; }
+        var prev = items[items.length - 1];
+        if(prev && prev.t === 'p' && !endsSentence(prev.text)){ prev.text = (prev.text + ' ' + ln.trim()).trim(); }
+        else { items.push({ t:'p', text:ln.trim() }); }
+      }
+      items.forEach(function(it){ blocks.push(it); });
+    });
+    return blocks;
+  }
+
+  function rptWeight(b){
+    if(b.t === 'kv') return (b.k || '').length + (b.v || '').length;
+    return (b.text || '').length;
+  }
+
+  function rptBlockHtml(b, idx){
+    if(b.t === 'h'){
+      return '<p class="rp-h' + (b.lv === 1 ? ' lv1' : '') + (idx === 0 ? ' first' : '') + '">' + inlineFmt(b.text) + '</p>';
+    }
+    if(b.t === 'li'){
+      return '<p class="rp-li"><span class="b" aria-hidden="true">•</span><span>' + inlineFmt(b.text) + '</span></p>';
+    }
+    if(b.t === 'kv'){
+      return '<div class="rp-kv"><span class="k">' + inlineFmt(b.k) + '</span><span class="v">' + inlineFmt(b.v) + '</span></div>';
+    }
+    return '<p class="rp-p">' + inlineFmt(b.text) + '</p>';
+  }
+
+  function rptMemberOf(ai){
+    for(var i = 0; i < MEMBERS.length; i++){ if(MEMBERS[i].id === ai) return MEMBERS[i]; }
+    return null;
+  }
+
+  /* 비서 한 명 = 카드 한 장. 대표 문서(치어킹회의○○○)를 카드로 쓰고
+     같은 비서의 다른 문서는 펼쳤을 때 링크로 보여준다. */
+  function rptGroups(){
+    var order = MEMBERS.map(function(m){ return m.id; });
+    var by = {}, list = [];
+    rptReports.forEach(function(r){
+      var key = r.ai || r.name || '기타';
+      if(!by[key]){ by[key] = { ai:key, name:r.name || '보고서', items:[] }; list.push(by[key]); }
+      by[key].items.push(r);
+    });
+    list.forEach(function(g){
+      g.items.sort(function(a, b){
+        return String(b.modifiedTime || '').localeCompare(String(a.modifiedTime || ''));
+      });
+      var main = null;
+      for(var i = 0; i < g.items.length; i++){ if(g.items[i].is_main){ main = g.items[i]; break; } }
+      g.main = main || g.items[0];
+      g.extras = g.items.filter(function(x){ return x !== g.main; });
+    });
+    list.sort(function(a, b){
+      var ia = order.indexOf(a.ai), ib = order.indexOf(b.ai);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    return list;
+  }
+
+  function rptFull(rep){
+    var blocks = reportBlocks(rep.text || '');
+    var body = '', i;
+    if(!blocks.length){
+      body = '<p class="rp-p">' +
+        inlineFmt(rep.ok === false ? (rep.note || '본문을 읽지 못했어요') : '아직 적힌 내용이 없어요.') + '</p>';
+    } else {
+      for(i = 0; i < blocks.length; i++){ body += rptBlockHtml(blocks[i], i); }
+    }
+    var flag = [];
+    if(rep.truncated) flag.push('문서가 길어 앞부분만');
+    if(rep.ok === false && rep.note) flag.push(rep.note);
+    if(!flag.length && rep.chars) flag.push('전체 ' + Number(rep.chars).toLocaleString() + '자');
+    return body + (flag.length ? '<p class="rflag">' + esc(flag.join(' · ')) + '</p>' : '');
+  }
+
+  function rptCard(g, opened){
+    var rep = g.main;
+    var m = rptMemberOf(rep.ai);
+    var color = m ? m.color : '#C68A56';
+    var sm = rep.summary || {};
+    var done = (sm.done || []).filter(function(x){ return !!x; });
+    var doing = sm.doing || '';
+    var decide = sm.decide || '없음';
+    var noDecide = (!decide || decide === '없음');
+    var link = rep.webViewLink || DOC_URL[rep.ai] || '';
+
+    var html = '<article class="rcard" style="--c:' + color + '">' +
+      '<div class="rcard-h">' +
+        '<span class="dot" aria-hidden="true"></span>' +
+        '<h3>' + esc(m ? m.name : (rep.name || '보고서')) + '</h3>' +
+        (rep.ok === false ? '<span class="warn">최근 저장본</span>' : '') +
+        '<span class="when">' + esc(fmtKst(rep.modifiedTime || rep.modified || '')) + '</span>' +
+      '</div>' +
+      '<div class="rsum">' +
+        '<div class="rrow done"><span class="rk">✅ 한 일</span><div class="rv">' +
+          (done.length
+            ? done.map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('')
+            : '<span class="none">—</span>') +
+        '</div></div>' +
+        '<div class="rrow doing"><span class="rk">🔄 진행</span><div class="rv">' +
+          (doing ? '<span>' + esc(doing) + '</span>' : '<span class="none">—</span>') +
+        '</div></div>' +
+        '<div class="rrow decide' + (noDecide ? ' none' : '') + '"><span class="rk">👉 결정 필요</span><div class="rv">' +
+          '<span>' + esc(noDecide ? '없음' : decide) + '</span>' +
+        '</div></div>' +
+      '</div>' +
+      '<div class="rcard-f">' +
+        '<button class="rbtn" type="button" data-act="toggle" data-ai="' + esc(rep.ai) + '" aria-expanded="' + (opened ? 'true' : 'false') + '">' +
+          (opened ? '📄 원문 접기' : '📄 원문 전체 보기') + '</button>' +
+        (link ? '<a class="rbtn doclink" href="' + esc(link) + '" target="_blank" rel="noopener">문서 열기 ↗</a>' : '') +
+      '</div>';
+
+    if(opened){
+      html += '<div class="rfull">' + rptFull(rep);
+      if(g.extras.length){
+        html += '<p class="rflag">같은 비서의 다른 문서</p><div class="rxlist">' +
+          g.extras.map(function(x){
+            var href = x.webViewLink || DOC_URL[x.ai] || '';
+            return '<a class="rbtn" href="' + esc(href) + '" target="_blank" rel="noopener">' +
+              esc(x.title || x.name || '문서') + ' · ' + esc(fmtKst(x.modifiedTime)) + ' ↗</a>';
+          }).join('') + '</div>';
+      }
+      html += '</div>';
+    }
+    return html + '</article>';
+  }
+
+  function renderReport(){
+    var host = $('#rptList');
+    if(!host) return;
+    var groups = rptGroups();
+    if(!groups.length){
+      host.innerHTML = '<div class="rpt-empty">' +
+        esc(rptNote || '보고서 원문은 피클 앱 치어킹사옥의 업무상황실에서 열립니다.') +
+        '<br>🔄 새로고침을 누르면 드라이브에서 다시 읽어 와요.</div>';
+      $('#rptAsOf').textContent = '치어킹회의실 폴더 · 비서별 보고서';
+      return;
+    }
+    host.innerHTML = groups.map(function(g){ return rptCard(g, !!rptOpen[g.ai]); }).join('');
+    $('#rptAsOf').textContent = rptAsOf
+      ? ('치어킹회의실 · 마지막 수정 ' + fmtKst(rptAsOf))
+      : '치어킹회의실 폴더 · 비서별 보고서';
+  }
+
+  /* CHEER FAMILY AI OFFICE 의 api/load 는 summary 대신 done/doing/decide 를,
+     doc_ideas 대신 ideas 를 내려 준다 — 화면이 쓰는 모양으로 맞춰 준다. */
+  function normalize(d){
+    if(!d || !d.reports) return null;
+    var out = {
+      reports: [],
+      doc_ideas: d.doc_ideas || d.ideas || [],
+      as_of: d.as_of_iso || d.as_of || '',
+      note: d.note || ''
+    };
+    d.reports.forEach(function(r){
+      if(!r || typeof r !== 'object') return;
+      var o = {}, k;
+      for(k in r){ if(Object.prototype.hasOwnProperty.call(r, k)) o[k] = r[k]; }
+      if(!o.summary || typeof o.summary !== 'object'){
+        o.summary = {
+          done: (r.done || []).filter(function(x){ return !!x; }),
+          doing: r.doing || '',
+          decide: r.decide || '없음'
+        };
+      }
+      if(!o.modifiedTime) o.modifiedTime = '';
+      if(o.is_main === undefined || o.is_main === null) o.is_main = true;
+      out.reports.push(o);
+    });
+    return out;
+  }
+
+  function applyReport(raw){
+    var d = normalize(raw);
+    if(!d || !d.reports) return false;
+    rptReports = d.reports;
+    rptAsOf = d.as_of || '';
+    rptNote = d.note || '';
+    docIdeas = d.doc_ideas || [];
+    renderReport();
+    renderIdeas();
+    return true;
+  }
+
+  function bootReport(data){
+    var init = (data && typeof data === 'object') ? data : window.initialData;
+    if(init && typeof init === 'object' && init.reports){
+      applyReport(init);
+      return;
+    }
+    renderReport();
+    var fail = function(){
+      rptNote = '보고서를 불러오지 못했어요. 새로고침을 눌러 주세요.';
+      renderReport();
+    };
+    try {
+      fetch('api/load', { cache:'no-store' })
+        .then(function(r){ return r.json(); })
+        .then(function(d){ if(!applyReport(d)) fail(); }, fail);
+    } catch(e){ fail(); }
+  }
+
+  $('#rptList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act="toggle"]');
+    if(!b) return;
+    var ai = b.dataset.ai;
+    var card = b.closest('.rcard');
+    var groups = rptGroups(), g = null, i;
+    for(i = 0; i < groups.length; i++){ if(groups[i].ai === ai) g = groups[i]; }
+    if(!card || !g) return;
+    rptOpen[ai] = !rptOpen[ai];
+    card.outerHTML = rptCard(g, rptOpen[ai]);
+  });
+
+  $('#rptRefresh').addEventListener('click', function(){
+    if (window.cfoHardRefresh){ window.cfoHardRefresh(); return; }
+    var btn = this;
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '불러오는 중…';
+    var done = function(msg){
+      btn.disabled = false;
+      btn.textContent = label;
+      if(msg) toast(msg);
+    };
+    var fail = function(){ done('새로고침에 실패했어요 — 잠시 뒤 다시'); };
+    try {
+      fetch('api/reports?refresh=1', { cache:'no-store' })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if(d && d.reports){
+            applyReport(d);
+            done(d.reports.length ? '보고서를 새로 불러왔어요' : '폴더에 보고서가 아직 없어요');
+          } else { done('새로 읽지 못했어요 — 잠시 뒤 다시'); }
+        }, fail);
+    } catch(e){ fail(); }
+  });
+
+  /* ---------- 아이디어 (다섯 명 공유 보드) ---------- */
+  var PROPOSERS = [
+    { id:'ceo', name:'대표님', color:'#8B5A33' },
+    { id:'chiking', name:'치킹이', color:'#F472B6' },
+    { id:'chibujang', name:'치부장', color:'#3B82F6' },
+    { id:'chibiseo', name:'치비서', color:'#10B981' },
+    { id:'chipro', name:'치프로', color:'#D97706' },
+    { id:'chisiljang', name:'치과장', color:'#8B5CF6' },
+    { id:'chirongi', name:'치록이', color:'#5B5BD6' }
+  ];
+  /* 이름이 바뀐 옛 이름 — 저장된 문서·데이터의 '치실장' 은 치과장으로 보여준다 */
+  var PROPOSER_ALIAS = { chisiljang: '치실장' };
+  var IDEA_STATUS = ['아이디어', '검토중', '실행'];
+  var IDEA_SEED_KEY = 'ck_ideas_seed_v2';
+  var ideaCat = draft('ck_idea_cat') || 'mini';
+  var ideaBy = draft('ck_idea_by') || 'ceo';
+  var ideaFilter = draft('ck_idea_filter') || '';
+  var ideaCache = [];
+  var docIdeas = [];
+
+  var SEED_IDEAS = [
+    { id:'s1', by:'chiking', cat:'mini', status:'검토중', text:'원터치 공연 견적 계산기', made:'2026-12-15T01:20:00.000Z' },
+    { id:'s2', by:'chiking', cat:'gimpo', status:'아이디어', text:'김포 센터 대관·월세 회수 게이지', made:'2026-12-15T01:21:00.000Z' },
+    { id:'s3', by:'chiking', cat:'sales', status:'아이디어', text:'치어킹 경기·출장 보드', made:'2026-12-15T01:22:00.000Z' }
+  ];
+
+  function proposerOf(id){
+    for(var i = 0; i < PROPOSERS.length; i++){ if(PROPOSERS[i].id === id) return PROPOSERS[i]; }
+    return PROPOSERS[0];
+  }
+  function ideaItemOf(id){
+    var raw = sget('ck_idea_' + id);
+    if(!raw) return null;
+    try {
+      var o = JSON.parse(raw);
+      return (o && o.id && o.text) ? o : null;
+    } catch(e){ return null; }
+  }
+  function saveIdeaItem(o){ sset('ck_idea_' + o.id, JSON.stringify(o)); }
+
+  function seedIdeas(){
+    purgePlaceholders();
+    if(sget(IDEA_SEED_KEY) === '1') return;
+    SEED_IDEAS.forEach(function(it){
+      if(sget('ck_idea_' + it.id) === null) saveIdeaItem(it);
+    });
+    sset(IDEA_SEED_KEY, '1');
+  }
+
+  function loadIdeas(){
+    var out = [];
+    try {
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(!k || k.indexOf('ck_idea_') !== 0) continue;
+        var o = ideaItemOf(k.slice('ck_idea_'.length));
+        if(o) out.push(o);
+      }
+    } catch(e){}
+    out.sort(function(a, b){ return String(b.made || '').localeCompare(String(a.made || '')); });
+    return out;
+  }
+
+  function renderIdeaBy(){
+    $('#ideaBy').innerHTML = PROPOSERS.map(function(p){
+      return '<button class="idea-cat" type="button" data-by="' + p.id + '" aria-pressed="' + (ideaBy === p.id ? 'true' : 'false') + '" style="--c:' + p.color + '">' +
+        esc(p.name) + '</button>';
+    }).join('');
+  }
+  function renderIdeaFilter(){
+    var html = '<button class="chip" data-by="" aria-pressed="' + (ideaFilter === '' ? 'true' : 'false') + '">전체</button>';
+    PROPOSERS.forEach(function(p){
+      html += '<button class="chip" data-by="' + p.id + '" aria-pressed="' + (ideaFilter === p.id ? 'true' : 'false') + '" style="--c:' + p.color + '">' +
+        '<span class="d"></span>' + esc(p.name) + '</button>';
+    });
+    $('#ideaFilter').innerHTML = html;
+  }
+
+  /* 한 목록으로 합친 카드 — 문서에서 온 제안도 내가 적은 메모도 똑같이
+     제안자 배지 + 내용 + 별(찜) + 🚀 이거 실행만 보여준다. */
+  var PLACEHOLDER_RE = /^치(비서|부장|실장) 자리 — .*고쳐 쓰세요\)$/;
+  var ideaById = {};
+
+  function ideaKeyOf(text){
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    var h = 0;
+    for(var i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) | 0; }
+    return 'h' + (h >>> 0).toString(36);
+  }
+
+  // 제안자 찾기: 저장된 id/by, 문서의 ai/name 무엇이 와도 이름으로 맞춘다
+  function ideaProposerOf(obj){
+    if(!obj) return null;
+    var keys = [obj.by, obj.ai];
+    for(var i = 0; i < keys.length; i++){
+      var k = String(keys[i] || '').trim();
+      if(!k) continue;
+      for(var j = 0; j < PROPOSERS.length; j++){
+        if(PROPOSERS[j].id === k || PROPOSERS[j].name === k) return PROPOSERS[j];
+      }
+    }
+    var nm = String(obj.name || obj.title || '');
+    for(var m = 0; m < PROPOSERS.length; m++){
+      if(nm.indexOf(PROPOSERS[m].name) >= 0) return PROPOSERS[m];
+    }
+    for(var a = 0; a < PROPOSERS.length; a++){
+      var al = PROPOSER_ALIAS[PROPOSERS[a].id];
+      if(al && nm.indexOf(al) >= 0) return PROPOSERS[a];
+    }
+    return null;
+  }
+
+  function whoOf(it){
+    var p = ideaProposerOf(it);
+    return { name: p ? p.name : String(it.name || '회의실'), color: p ? p.color : 'var(--ink3)' };
+  }
+
+  // 구글 문서 '아이디어' 칸에서 온 제안 (저장 전 기본 모습)
+  function docItems(){
+    var out = [], seen = {};
+    (docIdeas || []).forEach(function(d){
+      var t = String((d && d.text) || '').replace(/\s+/g, ' ').trim();
+      if(!t) return;
+      var key = ideaKeyOf(t);
+      if(seen[key]) return;
+      seen[key] = 1;
+      var p = ideaProposerOf(d);
+      out.push({
+        id: 'd' + key, docKey: key, doc: true,
+        by: p ? p.id : '',
+        name: p ? p.name : String(d.name || d.title || '회의실'),
+        cat: '', status: IDEA_STATUS[0], text: t,
+        made: String(d.modifiedTime || '')
+      });
+    });
+    return out;
+  }
+
+  // 저장본 + 문서 제안을 하나로 합친 목록 (같은 글은 저장본 하나만)
+  function ideaAll(){
+    var stored = loadIdeas();
+    var hidden = {}, byKey = {};
+    stored.forEach(function(it){
+      var key = it.docKey || ideaKeyOf(it.text);
+      if(it.hidden) hidden[key] = 1;
+      if(it.docKey) byKey[it.docKey] = 1;
+    });
+    var out = stored.filter(function(it){ return !it.hidden; });
+    docItems().forEach(function(d){
+      if(hidden[d.docKey] || byKey[d.docKey]) return;
+      out.push(d);
+    });
+    out.sort(function(a, b){ return String(b.made || '').localeCompare(String(a.made || '')); });
+    return out;
+  }
+
+  function lastRunText(){
+    try {
+      var raw = sget('ck_idea_run');
+      if(!raw) return '';
+      var obj = JSON.parse(raw);
+      return (obj && obj.text) ? String(obj.text) : '';
+    } catch(e){ return ''; }
+  }
+
+  /* 이 아이디어가 🚀 아이디어 실행요청 목록(ck_idea_runs)에 있으면 실행 요청된 것으로 본다 */
+  function isRunText(text){
+    var key = ideaKeyOf(text);
+    var raw = rawRuns();
+    for(var i = 0; i < raw.length; i++){
+      var n = normalizeRun(raw[i], i);
+      if(n && n.ideaKey === key) return true;
+    }
+    return false;
+  }
+
+  function ideaCard(it){
+    var who = whoOf(it);
+    var on = it.status !== IDEA_STATUS[0];
+    var ran = isRunText(it.text);
+    return '<article class="icard" data-id="' + esc(it.id) + '" style="--c:' + who.color + '">' +
+      '<div class="icard-top">' +
+        '<span class="iwho"><span class="d"></span>' + esc(who.name) + '</span>' +
+        '<button class="istar' + (on ? ' on' : '') + '" type="button" data-act="star" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? '찜 풀기' : '찜하기') + '">' + (on ? '⭐' : '☆') + '</button>' +
+      '</div>' +
+      '<p class="itxt">' + esc(it.text) + '</p>' +
+      '<div class="icard-foot">' +
+        '<a class="run-link' + (ran ? ' done' : '') + '" data-act="run" href="prompt:치어킹 AI팀 회의실에서 방금 고른 아이디어 바로 실행하자!">' + (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</a>' +
+        '<a class="run-link" data-act="detail" href="prompt:치어킹 AI팀 회의실에서 방금 고른 아이디어 더 자세히 설명해 줘!">🔍 더 자세히 설명</a>' +
+        '<button class="run-link" type="button" data-act="ask-open">💬 질문하기</button>' +
+        '<button class="run-link" type="button" data-act="hide">🗑️ 빼기</button>' +
+      '</div>' +
+      '<div class="iask-edit">' +
+        '<textarea rows="2" class="iask-input" placeholder="이 아이디어에 대해 궁금한 점을 적어 주세요"></textarea>' +
+        '<div class="row">' +
+          '<a class="btn tiny primary run-link" data-act="ask-send" href="prompt:치어킹 AI팀 회의실 아이디어에 대해 방금 적은 질문 답해 줘!">📨 질문 보내기</a>' +
+          '<button class="btn tiny" type="button" data-act="ask-cancel">취소</button>' +
+        '</div>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function renderIdeas(){
+    var all = ideaAll();
+    ideaCache = all;
+    ideaById = {};
+    all.forEach(function(it){ ideaById[it.id] = it; });
+
+    var c = { '아이디어':0, '찜':0 };
+    all.forEach(function(it){ if(it.status !== IDEA_STATUS[0]) c['찜']++; else c['아이디어']++; });
+    $('#ideaSub').textContent = '아이디어 ' + c['아이디어'] + ' · ⭐ 찜 ' + c['찜'];
+
+    renderIdeaFilter();
+
+    var list = all.filter(function(it){ return !ideaFilter || it.by === ideaFilter; });
+    var host = $('#ideaFeed');
+    if(!host) return;
+    if(!list.length){
+      host.innerHTML = '<div class="rpt-empty">' +
+        (all.length ? (proposerOf(ideaFilter).name + '이 제안한 아이디어는 아직 없어요.')
+                    : '아직 모인 아이디어가 없어요.<br>회의실 문서에 아이디어를 적거나 ＋ 직접 메모로 붙여 보세요.') +
+        '</div>';
+      return;
+    }
+    host.innerHTML = list.map(ideaCard).join('') +
+      '<a class="idea-doclink" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">📁 치어킹회의실 문서에서 보기 ↗</a>';
+  }
+
+  // 별을 누르면 내 저장본이 된다 (문서 카드는 이때 처음 저장된다)
+  // 문서 원본은 건드리지 않고, 같은 글은 docKey 로 묶어 한 장만 보이게 한다.
+  function ideaTouch(it, over){
+    if(!it) return null;
+    var o = null;
+    if(it.doc){
+      o = {
+        id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+        docKey: it.docKey,
+        by: it.by || ideaBy,
+        cat: ideaCat,
+        status: it.status || IDEA_STATUS[0],
+        text: it.text,
+        made: it.made || new Date().toISOString()
+      };
+    } else {
+      o = ideaItemOf(it.id);
+      if(o && it.docKey && !o.docKey) o.docKey = it.docKey;
+    }
+    if(!o) return null;
+    if(over){ for(var k in over){ if(Object.prototype.hasOwnProperty.call(over, k)) o[k] = over[k]; } }
+    saveIdeaItem(o);
+    return o;
+  }
+
+  function purgePlaceholders(){
+    // 예전에 깔아 둔 '치비서 자리 — …' 빈 자리 카드를 저장본에서 지운다
+    var kill = [];
+    try {
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(!k || k.indexOf('ck_idea_') !== 0) continue;
+        var o = ideaItemOf(k.slice('ck_idea_'.length));
+        if(o && PLACEHOLDER_RE.test(String(o.text || '').trim())) kill.push(o.id);
+      }
+    } catch(e){}
+    kill.forEach(function(id){ sdel('ck_idea_' + id); });
+  }
+
+  function addIdea(text, by, cat, status){
+    var t = String(text || '').trim();
+    if(!t) return null;
+    var id = 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36);
+    var o = { id:id, by:by, cat:cat, status:status || IDEA_STATUS[0], text:t, made:new Date().toISOString() };
+    saveIdeaItem(o);
+    return o;
+  }
+
+  function setIdeaForm(open){
+    var f = $('#ideaAdd');
+    if(!f) return;
+    if(open){ f.removeAttribute('hidden'); } else { f.setAttribute('hidden', ''); }
+    var b = $('#ideaNewToggle');
+    if(b){
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.textContent = open ? '− 메모 접기' : '＋ 직접 메모';
+    }
+  }
+
+  function saveNewIdea(){
+    var el = $('#ideaText');
+    var v = (el.value || '').trim();
+    if(!v){
+      toast('아이디어를 한 줄 적어 주세요');
+      el.focus();
+      return;
+    }
+    addIdea(v, ideaBy, ideaCat, IDEA_STATUS[0]);
+    el.value = '';
+    if(ideaFilter){ ideaFilter = ''; draft('ck_idea_filter', ''); }
+    setIdeaForm(false);
+    renderIdeas();
+    toast(proposerOf(ideaBy).name + ' 제안으로 붙였어요');
+  }
+
+  $('#ideaBy').addEventListener('click', function(e){
+    var b = e.target.closest('.idea-cat');
+    if(!b) return;
+    ideaBy = b.dataset.by;
+    draft('ck_idea_by', ideaBy);
+    renderIdeaBy();
+  });
+
+  $('#ideaFilter').addEventListener('click', function(e){
+    var b = e.target.closest('.chip');
+    if(!b) return;
+    ideaFilter = b.dataset.by || '';
+    draft('ck_idea_filter', ideaFilter);
+    renderIdeas();
+  });
+
+  $('#ideaNewToggle').addEventListener('click', function(){
+    var f = $('#ideaAdd');
+    var open = f && f.hasAttribute('hidden');
+    setIdeaForm(!!open);
+    if(open && $('#ideaText')) $('#ideaText').focus();
+  });
+
+  $('#ideaClose').addEventListener('click', function(){ setIdeaForm(false); });
+
+  $('#ideaAdd').addEventListener('submit', function(e){ e.preventDefault(); saveNewIdea(); });
+
+  $('#ideaSave').addEventListener('click', saveNewIdea);
+
+  // 카드는 어느 출처든 똑같이 동작한다: 별 하나로 찜하기/풀기, 🚀 이거 실행으로 바로 실행
+  $('#ideaFeed').addEventListener('click', function(e){
+    var cancelBtn = e.target.closest('[data-act="ask-cancel"]');
+    if(cancelBtn){
+      var ac = cancelBtn.closest('.icard');
+      if(ac) ac.classList.remove('asking');
+      return;
+    }
+    var run = e.target.closest('.run-link');
+    if(run){
+      var act = run.dataset.act || 'run';
+      var rc = run.closest('.icard');
+      var ri = rc ? ideaById[rc.dataset.id] : null;
+      if(act === 'ask-open'){
+        if(!rc) return;
+        rc.classList.add('asking');
+        var qi = rc.querySelector('.iask-input');
+        if(qi) qi.focus();
+        return;
+      }
+      if(act === 'ask-send'){
+        var qval = rc ? ((rc.querySelector('.iask-input') || {}).value || '').trim() : '';
+        if(!qval){
+          e.preventDefault();
+          toast('질문을 먼저 적어 주세요');
+          var qi2 = rc ? rc.querySelector('.iask-input') : null;
+          if(qi2) qi2.focus();
+          return;
+        }
+        var ad = addDetailFromIdea(ri, 'ask', qval);
+        if(!ad){ toast('옮기지 못했어요'); return; }
+        toast('📌 관심 아이디어 탭으로 옮기고 질문을 보냈어요!');
+        // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 빼고 관심 아이디어 배지만 올린다
+        // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다)
+        setTimeout(function(){ renderIdeas(); renderDetails(); }, 0);
+        return;
+      }
+      if(act === 'hide'){
+        if(!ri) return;
+        if(!ideaTouch(ri, { hidden: true })){ toast('빼지 못했어요'); return; }
+        renderIdeas();
+        toast('🗑️ 목록에서 뺐어요');
+        return;
+      }
+      if(act === 'detail'){
+        var dd = addDetailFromIdea(ri, 'detail', '');
+        if(!dd){ toast('옮기지 못했어요'); return; }
+        toast('📌 관심 아이디어 탭으로 옮기고 ' + whoOf(ri).name + '한테 자세한 설명 요청했어요!');
+        // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 빼고 관심 아이디어 배지만 올린다
+        // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다)
+        setTimeout(function(){ renderIdeas(); renderDetails(); }, 0);
+        return;
+      }
+      // prompt: 시트는 그대로 뜨고, 이 아이디어는 🚀 아이디어 실행요청으로 옮긴다
+      // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않고 실행요청 배지만 올린다)
+      var runItem = addRunFromIdea(ri);
+      if(!runItem){
+        toast('옮기지 못했어요');
+        return;
+      }
+      run.textContent = '✅ 실행 요청됨';
+      run.classList.add('done');
+      setTimeout(function(){ renderIdeas(); renderRuns(); }, 0);
+      toast('🚀 아이디어 실행요청 탭으로 옮기고 ' + whoOf(ri).name + '한테 실행 요청했어요!');
+      return;
+    }
+    var b = e.target.closest('[data-act="star"]');
+    if(!b) return;
+    var card = e.target.closest('.icard');
+    if(!card) return;
+    var it = ideaById[card.dataset.id];
+    if(!it) return;
+    var on = it.status !== IDEA_STATUS[0];
+    var next = on ? IDEA_STATUS[0] : IDEA_STATUS[1];
+    if(!ideaTouch(it, { status: next })){ toast('저장하지 못했어요'); return; }
+    renderIdeas();
+    toast(on ? '찜을 풀었어요' : '⭐ 찜했어요');
+  });
+
+  /* ---------- 📌 관심 아이디어 (상세설명·질문 답변) ----------
+     💡 아이디어에서 '🔍 더 자세히 설명'이나 '💬 질문하기 → 📨 질문 보내기'를 누르면
+     그 아이디어는 이 탭으로 옮겨 온다(아이디어 목록에서는 hidden 처리해 중복으로 남지 않는다).
+     저장은 ck_idea_details 하나의 키에 JSON 배열로 한다.
+     항목 모양: { id, by, byName, text, kind:'detail'|'ask', question,
+                 status:'답변 대기'|'답변 완료', answer, requestedAt, answeredAt,
+                 ideaId, docKey, ideaKey }
+     치킹이가 ck_idea_details 의 answer(와 status:'답변 완료', answeredAt)를 채워 넣으면
+     이 화면에 그대로 읽힌다. */
+  var DETAIL_KEY = 'ck_idea_details';
+
+  function rawDetails(){
+    var raw = sget(DETAIL_KEY);
+    if(!raw) return [];
+    try {
+      var a = JSON.parse(raw);
+      return Array.isArray(a) ? a.filter(function(x){ return x && typeof x === 'object'; }) : [];
+    } catch(e){ return []; }
+  }
+  function saveRawDetails(arr){ sset(DETAIL_KEY, JSON.stringify(arr || [])); }
+
+  function normalizeDetail(o, i){
+    if(!o || typeof o !== 'object') return null;
+    var text = String(o.text || o.idea || o.title || '').trim();
+    if(!text) return null;
+    var answer = String(o.answer || o.detail || o.explanation || '').trim();
+    var st = String(o.status || '').trim();
+    var done = (st === '답변 완료' || st === '완료' || st === 'answered' || !!answer);
+    var id = String(o.id || ('dt' + i));
+    return {
+      id: id,
+      by: String(o.by || ''),
+      byName: String(o.byName || ''),
+      text: text,
+      kind: o.kind === 'ask' ? 'ask' : 'detail',
+      question: String(o.question || '').trim(),
+      answer: answer,
+      status: done ? '답변 완료' : '답변 대기',
+      requestedAt: String(o.requestedAt || o.ts || o.made || ''),
+      answeredAt: String(o.answeredAt || ''),
+      ideaId: String(o.ideaId || ''),
+      docKey: String(o.docKey || ''),
+      ideaKey: String(o.ideaKey || ideaKeyOf(text))
+    };
+  }
+
+  function loadDetails(){
+    var out = [];
+    rawDetails().forEach(function(o, i){
+      var d = normalizeDetail(o, i);
+      if(d) out.push(d);
+    });
+    out.sort(function(a, b){ return String(b.requestedAt || '').localeCompare(String(a.requestedAt || '')); });
+    return out;
+  }
+
+  function detailWho(d){
+    var p = ideaProposerOf({ by: d.by, name: d.byName });
+    if(p) return { name: p.name, color: p.color };
+    return { name: d.byName || d.by || '회의실', color: 'var(--ink3)' };
+  }
+
+  // "치비서가" / "치부장이" / "치프로가" — 이름 끝 글자의 받침에 맞춰 조사 '이/가'를 붙인다
+  function nameWithGa(name){
+    var n = String(name || '');
+    if(!n) return '';
+    var c = n.charCodeAt(n.length - 1);
+    var hasFinal = (c >= 0xAC00 && c <= 0xD7A3) && ((c - 0xAC00) % 28) !== 0;
+    return n + (hasFinal ? '이' : '가');
+  }
+
+  /* 아이디어를 📌 관심 아이디어로 옮기고 💡 아이디어 목록에서는 숨긴다.
+     같은 아이디어로 같은 종류의 요청이 아직 답변 대기 중이면 그 항목을 갱신한다. */
+  function addDetailFromIdea(ri, kind, question){
+    if(!ri) return null;
+    var now = new Date().toISOString();
+    var who = whoOf(ri);
+    var text = String(ri.text || '').trim();
+    if(!text) return null;
+    var key = ideaKeyOf(text);
+    var p = ideaProposerOf(ri);
+    var raw = rawDetails();
+    var foundIdx = -1, i, n;
+    for(i = 0; i < raw.length; i++){
+      n = normalizeDetail(raw[i], i);
+      if(!n) continue;
+      if(n.ideaKey === key && n.kind === kind && n.status !== '답변 완료'){ foundIdx = i; break; }
+    }
+    var item;
+    if(foundIdx >= 0){
+      item = raw[foundIdx];
+      if(!item.id) item.id = 'dt' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36);
+      item.by = p ? p.id : (ri.by || item.by || '');
+      item.byName = who.name;
+      item.text = text;
+      item.kind = kind;
+      if(question !== undefined && question !== null && question !== '') item.question = question;
+      item.status = '답변 대기';
+      item.requestedAt = now;
+      item.answeredAt = '';
+      item.ideaKey = key;
+    } else {
+      item = {
+        id: 'dt' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+        by: p ? p.id : (ri.by || ''),
+        byName: who.name,
+        text: text,
+        kind: kind,
+        question: question || '',
+        status: '답변 대기',
+        answer: '',
+        requestedAt: now,
+        answeredAt: '',
+        ideaKey: key
+      };
+      raw.push(item);
+    }
+    var touched = ideaTouch(ri, { hidden: true, hiddenByDetail: item.id });
+    if(touched){
+      item.ideaId = touched.id;
+      item.docKey = touched.docKey || (ri.docKey || key);
+    }
+    saveRawDetails(raw);
+    // 기존 단건 키도 계속 갱신한다 — 치킹이가 마지막 요청을 바로 찾을 수 있게
+    try {
+      if(kind === 'ask'){
+        sset('ck_idea_ask', JSON.stringify({ by: who.name, text: text, question: question || '', ts: now }));
+      } else {
+        sset('ck_idea_detail', JSON.stringify({ by: who.name, text: text, ts: now }));
+      }
+    } catch(e){}
+    return item;
+  }
+
+  function detailCard(d){
+    var who = detailWho(d);
+    var done = d.status === '답변 완료';
+    var ran = isRunText(d.text);
+    var when = fmtWhen(d.requestedAt);
+    return '<article class="dcard ' + (done ? 'done' : 'pending') + '" data-did="' + esc(d.id) + '" style="--c:' + who.color + '">' +
+      '<div class="dcard-top">' +
+        '<span class="iwho"><span class="d"></span>' + esc(who.name) + '</span>' +
+        '<span class="dkind">' + (d.kind === 'ask' ? '💬 질문' : '🔍 자세히 설명') + '</span>' +
+        '<span class="dstat ' + (done ? 'done' : 'wait') + '">' + (done ? '✅ 답변 완료' : '⏳ 답변 준비중') + '</span>' +
+        (when ? '<span class="dwhen">' + esc(when) + ' 요청</span>' : '') +
+      '</div>' +
+      '<div class="didea-lab">아이디어 원문</div>' +
+      '<p class="didea">' + esc(d.text) + '</p>' +
+      (d.question ? '<div class="dq"><span class="dq-k">💬 질문</span><p>' + esc(d.question) + '</p></div>' : '') +
+      '<div class="dans">' +
+        '<div class="dans-h">' + (done
+          ? '✅ ' + esc(who.name) + ' 상세 답변' + (d.answeredAt ? ' · ' + esc(fmtWhen(d.answeredAt)) : '')
+          : '⏳ ' + esc(who.name) + ' 답변 준비중') + '</div>' +
+        (d.answer
+          ? '<div class="dans-body">' + esc(d.answer) + '</div>'
+          : '<p class="dans-wait">' + (done ? '답변 본문이 아직 비어 있어요.' : esc(nameWithGa(who.name)) + ' 상세 설명을 준비하고 있어요. 답변이 등록되면 여기에 바로 보여요.') + '</p>') +
+      '</div>' +
+      '<div class="dcard-foot">' +
+        (done ? '<a class="run-link' + (ran ? ' done' : '') + '" data-act="d-run" href="prompt:치어킹 AI팀 회의실에서 방금 고른 아이디어 바로 실행하자!">' + (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</a>' : '') +
+        '<button class="run-link del" type="button" data-act="d-del">🗑️ 빼기</button>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function renderDetails(){
+    var list = loadDetails();
+    var pending = 0, answered = 0;
+    list.forEach(function(d){ if(d.status === '답변 완료') answered++; else pending++; });
+    var nEl = $('#tabDetailN');
+    if(nEl){
+      nEl.textContent = String(list.length);
+      if(list.length) nEl.removeAttribute('hidden'); else nEl.setAttribute('hidden', '');
+    }
+    var subEl = $('#detailSub');
+    if(subEl) subEl.textContent = list.length
+      ? ('⏳ 답변 준비중 ' + pending + ' · ✅ 답변 완료 ' + answered)
+      : '자세히 설명·질문 답변';
+    var host = $('#detailFeed');
+    if(!host) return;
+    if(!list.length){
+      host.innerHTML = '<div class="detail-empty">아이디어 탭에서 <b>🔍 더 자세히 설명</b>이나 <b>💬 질문하기</b>를 누르면 여기에 모여요.<br>담당 비서가 상세 답변을 채워 두면 사옥 안에서 바로 읽을 수 있어요.</div>';
+      return;
+    }
+    host.innerHTML = list.map(detailCard).join('') +
+      '<p class="dfoot">🗑️ 빼기를 누르면 그 아이디어는 💡 아이디어 탭으로 돌아가요.</p>';
+  }
+
+  /* 빼기를 누르면 그 아이디어를 💡 아이디어 목록에 다시 보이게 되돌린다 */
+  function restoreIdeaOfDetail(d){
+    if(!d) return false;
+    var restored = false;
+    var stored = loadIdeas();
+    stored.forEach(function(it){
+      if(it.hidden && (it.hiddenByDetail === d.id || (d.ideaId && it.id === d.ideaId))){
+        delete it.hidden;
+        delete it.hiddenByDetail;
+        saveIdeaItem(it);
+        restored = true;
+      }
+    });
+    return restored;
+  }
+
+  /* 예전 코드가 ck_idea_detail / ck_idea_ask 단건 키에 남긴 요청을 처음 한 번
+     ck_idea_details 배열로 옮기고, 그 아이디어도 💡 아이디어 목록에서 숨긴다. */
+  function migrateLegacyDetails(){
+    if(sget(DETAIL_KEY) !== null) return;
+    var list = [];
+    function add(rawKey, kind){
+      var raw = sget(rawKey);
+      if(!raw) return;
+      var o;
+      try { o = JSON.parse(raw); } catch(e){ return; }
+      if(!o || !o.text) return;
+      var text = String(o.text).trim();
+      var key = ideaKeyOf(text);
+      var p = ideaProposerOf({ by: o.by, name: o.by });
+      list.push({
+        id: 'dt' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+        by: p ? p.id : String(o.by || ''),
+        byName: p ? p.name : String(o.by || ''),
+        text: text,
+        kind: kind,
+        question: kind === 'ask' ? String(o.question || '').trim() : '',
+        status: '답변 대기',
+        answer: '',
+        requestedAt: String(o.ts || ''),
+        answeredAt: '',
+        ideaKey: key
+      });
+    }
+    add('ck_idea_ask', 'ask');
+    add('ck_idea_detail', 'detail');
+    if(list.length){
+      var stored = loadIdeas();
+      list.forEach(function(d){
+        var hit = null, i;
+        for(i = 0; i < stored.length; i++){
+          if(ideaKeyOf(stored[i].text) === d.ideaKey){ hit = stored[i]; break; }
+        }
+        if(hit){
+          var touched = ideaTouch(hit, { hidden: true, hiddenByDetail: d.id });
+          if(touched){ d.ideaId = touched.id; d.docKey = touched.docKey || d.ideaKey; }
+        } else {
+          // 회의실 문서에서 온 제안은 아직 문서를 못 읽었을 수 있어 docKey 로 숨김 표시를 남긴다
+          var hid = {
+            id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+            docKey: d.ideaKey,
+            by: d.by,
+            cat: '',
+            status: IDEA_STATUS[0],
+            text: d.text,
+            made: d.requestedAt || new Date().toISOString(),
+            hidden: true,
+            hiddenByDetail: d.id
+          };
+          saveIdeaItem(hid);
+          d.ideaId = hid.id;
+          d.docKey = d.ideaKey;
+        }
+      });
+    }
+    saveRawDetails(list);
+  }
+
+  (function(){
+    var df = $('#detailFeed');
+    if(!df) return;
+    df.addEventListener('click', function(e){
+      var del = e.target.closest('[data-act="d-del"]');
+      if(del){
+        var card = del.closest('.dcard');
+        var did = card ? card.dataset.did : '';
+        var list = loadDetails();
+        var found = null, i;
+        for(i = 0; i < list.length; i++){ if(list[i].id === did) found = list[i]; }
+        var raw = rawDetails(), out = [];
+        raw.forEach(function(o, idx){
+          var n = normalizeDetail(o, idx);
+          if(!n || n.id !== did) out.push(o);
+        });
+        saveRawDetails(out);
+        var back = restoreIdeaOfDetail(found);
+        renderDetails();
+        renderIdeas();
+        toast(back ? '🗑️ 뺐어요 — 💡 아이디어 탭으로 되돌렸어요' : '🗑️ 관심 아이디어에서 뺐어요');
+        return;
+      }
+      var run = e.target.closest('[data-act="d-run"]');
+      if(run){
+        // prompt: 링크 기본 동작은 그대로 두고, 이 아이디어를 🚀 아이디어 실행요청으로 옮긴다
+        // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않고 실행요청 배지만 올린다)
+        var rc = run.closest('.dcard');
+        var dl = loadDetails();
+        var hit = null;
+        for(var j = 0; j < dl.length; j++){
+          if(dl[j].id === (rc && rc.dataset.did)){ hit = dl[j]; break; }
+        }
+        var runItem = addRunFromDetail(hit);
+        if(!runItem){ toast('옮기지 못했어요'); return; }
+        run.textContent = '✅ 실행 요청됨';
+        run.classList.add('done');
+        // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 뺀다
+        setTimeout(function(){ renderDetails(); renderIdeas(); renderRuns(); }, 0);
+        toast('🚀 아이디어 실행요청 탭으로 옮기고 ' + detailWho(hit).name + '한테 실행 요청했어요!');
+        return;
+      }
+    });
+  })();
+
+  /* ---------- 🚀 아이디어 실행요청 ----------
+     💡 아이디어나 📌 관심 아이디어에서 '🚀 이거 실행'을 누르면 그 아이디어는 이 탭으로 옮겨 온다.
+     (원래 목록에서는 hidden 처리해 사라지고, 보던 탭은 그대로 두고 배지만 올라간다)
+     저장은 ck_idea_runs 하나의 키에 JSON 배열로 한다.
+     항목 모양: { id, by, byName, text, status:'실행 요청됨'|'진행중'|'완료', note,
+                 requestedAt, updatedAt, fromKind:'idea'|'detail'|'ask',
+                 question, answer, ideaId, docKey, ideaKey }
+     치킹이가 ck_idea_runs 의 status·note(·updatedAt)를 채워 넣으면 이 화면에 바로 읽힌다. */
+  var RUN_KEY = 'ck_idea_runs';
+  var RUN_LABEL = { '실행 요청됨':'🚀 실행 요청됨', '진행중':'⚙️ 진행중', '완료':'✅ 실행 완료' };
+
+  function rawRuns(){
+    var raw = sget(RUN_KEY);
+    if(!raw) return [];
+    try {
+      var a = JSON.parse(raw);
+      return Array.isArray(a) ? a.filter(function(x){ return x && typeof x === 'object'; }) : [];
+    } catch(e){ return []; }
+  }
+  function saveRawRuns(arr){ sset(RUN_KEY, JSON.stringify(arr || [])); }
+
+  function normalizeRun(o, i){
+    if(!o || typeof o !== 'object') return null;
+    var text = String(o.text || o.idea || o.title || '').trim();
+    if(!text) return null;
+    var st = String(o.status || '').trim();
+    var status = '실행 요청됨';
+    if(st === '완료' || st === '✅ 실행 완료' || /완료|done/i.test(st)) status = '완료';
+    else if(st === '진행중' || /진행|progress/i.test(st)) status = '진행중';
+    var fk = String(o.fromKind || 'idea').trim();
+    return {
+      id: String(o.id || ('rn' + i)),
+      by: String(o.by || ''),
+      byName: String(o.byName || ''),
+      text: text,
+      status: status,
+      note: String(o.note || '').trim(),
+      requestedAt: String(o.requestedAt || o.ts || o.made || ''),
+      updatedAt: String(o.updatedAt || o.requestedAt || o.ts || ''),
+      fromKind: (fk === 'detail' || fk === 'ask') ? fk : 'idea',
+      question: String(o.question || '').trim(),
+      answer: String(o.answer || o.detail || o.explanation || '').trim(),
+      ideaId: String(o.ideaId || ''),
+      docKey: String(o.docKey || ''),
+      ideaKey: String(o.ideaKey || ideaKeyOf(text))
+    };
+  }
+
+  function loadRuns(){
+    var out = [];
+    rawRuns().forEach(function(o, i){
+      var r = normalizeRun(o, i);
+      if(r) out.push(r);
+    });
+    out.sort(function(a, b){ return String(b.requestedAt || '').localeCompare(String(a.requestedAt || '')); });
+    return out;
+  }
+
+  function runWho(r){
+    var p = ideaProposerOf({ by: r.by, name: r.byName });
+    if(p) return { name: p.name, color: p.color };
+    return { name: r.byName || r.by || '회의실', color: 'var(--ink3)' };
+  }
+
+  function newRunId(){
+    return 'rn' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36);
+  }
+
+  /* 💡 아이디어 → 🚀 아이디어 실행요청으로 옮긴다 */
+  function addRunFromIdea(ri){
+    if(!ri) return null;
+    var now = new Date().toISOString();
+    var who = whoOf(ri);
+    var text = String(ri.text || '').trim();
+    if(!text) return null;
+    var key = ideaKeyOf(text);
+    var p = ideaProposerOf(ri);
+    var raw = rawRuns();
+    var foundIdx = -1, i, n;
+    for(i = 0; i < raw.length; i++){
+      n = normalizeRun(raw[i], i);
+      if(n && n.ideaKey === key){ foundIdx = i; break; }
+    }
+    var item;
+    if(foundIdx >= 0){
+      item = raw[foundIdx];
+      if(!item.id) item.id = newRunId();
+      item.by = p ? p.id : (ri.by || item.by || '');
+      item.byName = who.name;
+      item.text = text;
+      item.status = '실행 요청됨';
+      item.requestedAt = now;
+      item.updatedAt = now;
+      item.ideaKey = key;
+    } else {
+      item = {
+        id: newRunId(),
+        by: p ? p.id : (ri.by || ''),
+        byName: who.name,
+        text: text,
+        status: '실행 요청됨',
+        note: '',
+        requestedAt: now,
+        updatedAt: now,
+        fromKind: 'idea',
+        question: '',
+        answer: '',
+        ideaId: '',
+        docKey: '',
+        ideaKey: key
+      };
+      raw.push(item);
+    }
+    // 원래 있던 💡 아이디어 목록에서는 숨긴다 (문서에서 온 제안이면 이때 처음 저장된다)
+    var touched = ideaTouch(ri, { hidden: true, hiddenByRun: item.id });
+    if(touched){
+      item.ideaId = touched.id;
+      item.docKey = touched.docKey || (ri.docKey || key);
+    }
+    saveRawRuns(raw);
+    // 기존 단건 키도 계속 갱신한다 — 치킹이가 마지막 실행 요청을 바로 찾을 수 있게
+    try {
+      sset('ck_idea_run', JSON.stringify({ by: who.name, text: text, ts: now }));
+    } catch(e){}
+    return item;
+  }
+
+  /* 📌 관심 아이디어 → 🚀 아이디어 실행요청으로 옮긴다 (관심 아이디어 목록에서는 빠진다) */
+  function addRunFromDetail(d){
+    if(!d) return null;
+    var now = new Date().toISOString();
+    var who = detailWho(d);
+    var text = String(d.text || '').trim();
+    if(!text) return null;
+    var key = d.ideaKey || ideaKeyOf(text);
+    var fromKind = d.kind === 'ask' ? 'ask' : 'detail';
+    var raw = rawRuns();
+    var foundIdx = -1, i, n;
+    for(i = 0; i < raw.length; i++){
+      n = normalizeRun(raw[i], i);
+      if(n && n.ideaKey === key){ foundIdx = i; break; }
+    }
+    var item;
+    if(foundIdx >= 0){
+      item = raw[foundIdx];
+      if(!item.id) item.id = newRunId();
+      item.by = d.by || item.by || '';
+      item.byName = who.name;
+      item.text = text;
+      item.status = '실행 요청됨';
+      item.requestedAt = now;
+      item.updatedAt = now;
+      item.fromKind = fromKind;
+      item.question = d.question || '';
+      item.answer = d.answer || '';
+      item.ideaId = d.ideaId || item.ideaId || '';
+      item.docKey = d.docKey || item.docKey || key;
+      item.ideaKey = key;
+    } else {
+      item = {
+        id: newRunId(),
+        by: d.by || '',
+        byName: who.name,
+        text: text,
+        status: '실행 요청됨',
+        note: '',
+        requestedAt: now,
+        updatedAt: now,
+        fromKind: fromKind,
+        question: d.question || '',
+        answer: d.answer || '',
+        ideaId: d.ideaId || '',
+        docKey: d.docKey || key,
+        ideaKey: key
+      };
+      raw.push(item);
+    }
+    // 원래 아이디어는 💡 아이디어 목록에 계속 숨겨 둔다 — 이제 이 카드에서 관리한다
+    var stored = loadIdeas();
+    var hit = null;
+    for(i = 0; i < stored.length; i++){
+      if((d.ideaId && stored[i].id === d.ideaId) || ideaKeyOf(stored[i].text) === key || (d.docKey && stored[i].docKey === d.docKey)){ hit = stored[i]; break; }
+    }
+    if(hit){
+      var touched = ideaTouch(hit, { hidden: true, hiddenByRun: item.id });
+      if(touched){
+        if(touched.hiddenByDetail){ delete touched.hiddenByDetail; saveIdeaItem(touched); }
+        item.ideaId = item.ideaId || touched.id;
+        item.docKey = item.docKey || touched.docKey || key;
+      }
+    } else if(!item.ideaId){
+      var hid = {
+        id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+        docKey: d.ideaKey || key,
+        by: d.by || '',
+        cat: '',
+        status: IDEA_STATUS[0],
+        text: text,
+        made: d.requestedAt || now,
+        hidden: true,
+        hiddenByRun: item.id
+      };
+      saveIdeaItem(hid);
+      item.ideaId = hid.id;
+      item.docKey = item.docKey || d.ideaKey || key;
+    }
+    saveRawRuns(raw);
+    // 기존 단건 키도 계속 갱신한다
+    try {
+      sset('ck_idea_run', JSON.stringify({ by: who.name, text: text, ts: now }));
+    } catch(e){}
+    // 📌 관심 아이디어 목록에서는 뺀다 (이동)
+    var dRaw = rawDetails(), out = [];
+    for(i = 0; i < dRaw.length; i++){
+      var dn = normalizeDetail(dRaw[i], i);
+      if(!dn || dn.id !== d.id) out.push(dRaw[i]);
+    }
+    saveRawDetails(out);
+    return item;
+  }
+
+  /* 🗑️ 빼기를 누르면 그 아이디어를 💡 아이디어 목록에 다시 보이게 되돌린다 */
+  function restoreIdeaOfRun(r){
+    if(!r) return false;
+    var key = r.ideaKey || ideaKeyOf(r.text);
+    var restored = false;
+    var stored = loadIdeas();
+    stored.forEach(function(it){
+      var hit = (r.ideaId && it.id === r.ideaId) || ideaKeyOf(it.text) === key || (r.docKey && it.docKey === r.docKey);
+      if(hit && (it.hidden || it.hiddenByRun || it.hiddenByDetail)){
+        delete it.hidden;
+        delete it.hiddenByRun;
+        delete it.hiddenByDetail;
+        saveIdeaItem(it);
+        restored = true;
+      }
+    });
+    return restored;
+  }
+
+  function runCard(r){
+    var who = runWho(r);
+    var status = r.status || '실행 요청됨';
+    var cls = status === '완료' ? 'done' : (status === '진행중' ? 'prog' : 'req');
+    var when = fmtWhen(r.requestedAt);
+    var fromDetail = (r.fromKind === 'detail' || r.fromKind === 'ask');
+    var kindLabel = r.fromKind === 'ask' ? '💬 질문' : '🔍 자세히 설명';
+    var detailBlock = '';
+    if(fromDetail && (r.question || r.answer)){
+      detailBlock = '<details class="rq">' +
+        '<summary>📌 관심 아이디어에서 보던 내용' + (r.question ? ' · 💬 질문' : ' · 🔍 상세 답변') + '</summary>' +
+        '<div class="rq-body">' +
+          (r.question ? '<div class="dq"><span class="dq-k">💬 질문</span><p>' + esc(r.question) + '</p></div>' : '') +
+          (r.answer
+            ? '<div class="dans"><div class="dans-h">✅ ' + esc(who.name) + ' 상세 답변</div><div class="dans-body">' + esc(r.answer) + '</div></div>'
+            : '<p class="dans-wait">' + esc(nameWithGa(who.name)) + ' 준비한 상세 답변은 아직 없어요.</p>') +
+        '</div>' +
+      '</details>';
+    }
+    var noteBlock = r.note
+      ? '<div class="rnote ' + cls + '"><div class="rnote-h">📝 ' + esc(who.name) + ' 실행 현황</div><div class="rnote-body">' + esc(r.note) + '</div></div>'
+      : '<p class="rnote-empty">' + esc(who.name) + '의 진행 상황이나 결과를 적어 두면 여기에 크게 보여요.</p>';
+    return '<article class="dcard runcard ' + cls + '" data-rid="' + esc(r.id) + '" style="--c:' + who.color + '">' +
+      '<div class="dcard-top">' +
+        '<span class="iwho"><span class="d"></span>' + esc(who.name) + '</span>' +
+        '<span class="dstat ' + cls + '">' + esc(RUN_LABEL[status] || RUN_LABEL['실행 요청됨']) + '</span>' +
+        (fromDetail ? '<span class="dkind">' + kindLabel + '</span>' : '') +
+        (when ? '<span class="dwhen">' + esc(when) + ' 요청</span>' : '') +
+      '</div>' +
+      '<div class="didea-lab">아이디어 원문</div>' +
+      '<p class="didea">' + esc(r.text) + '</p>' +
+      detailBlock +
+      noteBlock +
+      '<div class="dcard-foot">' +
+        '<button class="run-link del" type="button" data-act="r-del">🗑️ 빼기</button>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function renderRuns(){
+    var list = loadRuns();
+    var c = { '실행 요청됨':0, '진행중':0, '완료':0 };
+    list.forEach(function(r){ c[r.status] = (c[r.status] || 0) + 1; });
+    var nEl = $('#tabRunN');
+    if(nEl){
+      nEl.textContent = String(list.length);
+      if(list.length) nEl.removeAttribute('hidden'); else nEl.setAttribute('hidden', '');
+    }
+    var subEl = $('#runSub');
+    if(subEl) subEl.textContent = list.length
+      ? ('🚀 실행 요청됨 ' + c['실행 요청됨'] + ' · ⚙️ 진행중 ' + c['진행중'] + ' · ✅ 실행 완료 ' + c['완료'])
+      : '아이디어 실행요청';
+    var host = $('#runFeed');
+    if(!host) return;
+    if(!list.length){
+      host.innerHTML = '<div class="detail-empty">아이디어 탭이나 관심 아이디어 탭에서 🚀 이거 실행을 누르면 여기에 모여요.<br>지금 바로 실행 중인 아이디어들을 한눈에 볼 수 있어요.</div>';
+      return;
+    }
+    host.innerHTML = list.map(runCard).join('') +
+      '<p class="dfoot">🗑️ 빼기를 누르면 그 아이디어는 💡 아이디어 탭으로 돌아가요.</p>';
+  }
+
+  /* 예전 코드가 ck_idea_run 단건 키에 남긴 마지막 실행 요청을 처음 한 번
+     ck_idea_runs 배열로 옮기고, 그 아이디어도 💡 아이디어 목록에서 숨긴다. */
+  function migrateLegacyRun(){
+    if(sget(RUN_KEY) !== null) return;
+    var list = [];
+    var raw = sget('ck_idea_run');
+    if(raw){
+      var o = null;
+      try { o = JSON.parse(raw); } catch(e){}
+      if(o && o.text){
+        var text = String(o.text).trim();
+        var key = ideaKeyOf(text);
+        var p = ideaProposerOf({ by: o.by, name: o.by });
+        var when = String(o.ts || new Date().toISOString());
+        var id = newRunId();
+        var item = {
+          id: id,
+          by: p ? p.id : String(o.by || ''),
+          byName: p ? p.name : String(o.by || ''),
+          text: text,
+          status: '실행 요청됨',
+          note: '',
+          requestedAt: when,
+          updatedAt: when,
+          fromKind: 'idea',
+          question: '',
+          answer: '',
+          ideaId: '',
+          docKey: key,
+          ideaKey: key
+        };
+        var stored = loadIdeas();
+        var hit = null, i;
+        for(i = 0; i < stored.length; i++){
+          if(ideaKeyOf(stored[i].text) === key){ hit = stored[i]; break; }
+        }
+        if(hit){
+          var touched = ideaTouch(hit, { hidden: true, hiddenByRun: id });
+          if(touched){ item.ideaId = touched.id; item.docKey = touched.docKey || key; }
+        } else {
+          // 회의실 문서에서 온 제안은 아직 저장본이 없을 수 있어 docKey 로 숨김 표시를 남긴다
+          var hid = {
+            id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+            docKey: key,
+            by: p ? p.id : String(o.by || ''),
+            cat: '',
+            status: IDEA_STATUS[0],
+            text: text,
+            made: when,
+            hidden: true,
+            hiddenByRun: id
+          };
+          saveIdeaItem(hid);
+          item.ideaId = hid.id;
+        }
+        list.push(item);
+      }
+    }
+    saveRawRuns(list);
+  }
+
+  (function(){
+    var rf = $('#runFeed');
+    if(!rf) return;
+    rf.addEventListener('click', function(e){
+      var del = e.target.closest('[data-act="r-del"]');
+      if(!del) return;
+      var card = del.closest('.runcard');
+      var rid = card ? card.dataset.rid : '';
+      var list = loadRuns();
+      var found = null, i;
+      for(i = 0; i < list.length; i++){ if(list[i].id === rid) found = list[i]; }
+      var raw = rawRuns(), out = [];
+      raw.forEach(function(o, idx){
+        var n = normalizeRun(o, idx);
+        if(!n || n.id !== rid) out.push(o);
+      });
+      saveRawRuns(out);
+      var back = restoreIdeaOfRun(found);
+      // 단건 키도 정리한다 — 마지막 실행 요청이 이 항목이었으면 남은 실행 요청으로 바꾼다
+      if(found && lastRunText() === String(found.text || '')){
+        var rest = loadRuns();
+        try {
+          if(rest.length) sset('ck_idea_run', JSON.stringify({ by: rest[0].byName || rest[0].by, text: rest[0].text, ts: rest[0].requestedAt || new Date().toISOString() }));
+          else sdel('ck_idea_run');
+        } catch(err){}
+      }
+      renderRuns();
+      renderIdeas();
+      toast(back ? '🗑️ 뺐어요 — 💡 아이디어 탭으로 되돌렸어요' : '🗑️ 아이디어 실행요청에서 뺐어요');
+    });
+  })();
+
+  /* 다른 창·기기에서 ck_idea_details · ck_idea_runs 가 바뀌면 바로 다시 그린다 */
+  window.addEventListener('storage', function(e){
+    if(e && e.key === DETAIL_KEY) renderDetails();
+    if(e && e.key === RUN_KEY) renderRuns();
+  });
+
+  /* ---------- 회의실 캐릭터 산책 (치킹이·치부장·치비서·치프로·치과장·치록이 6명) ----------
+     회의실 전경(440x330)의 오크 테이블 둘레를 도는 한 붉은 트랙을 따라
+     네 캐릭터가 각자 방향·속도를 가지고 아장아장 걷는다.
+     - 트랙: 뒤쪽 직선 -> 오른쪽 반원 -> 앞쪽 직선 -> 왼쪽 반원 (시계 방향)
+     - 뒤/앞 레이어(#avBack·#avFront)를 y 위치에 따라 오가며 테이블에 가려지거나 앞을 막는다
+     - 서로 너무 가까우면 잠시 서 있다가(숨쉬기) 방향을 돌린다
+     - 말풍선(.bub)은 캐릭터 머리 위를 따라다니고, 서로 겹치면 위로 비켜 준다 */
+  var LIFE = (function(){
+    var VB_W = 440, VB_H = 345;
+    var X_L = 104, X_R = 336, Y_T = 236, Y_B = 322, RAD = 43, CY = (Y_T + Y_B) / 2;
+    var STRAIGHT = X_R - X_L, ARC = Math.PI * RAD, LOOP = 2 * STRAIGHT + 2 * ARC;
+    var GAP_LOOP = 72, GAP_PX = 56, FRONT_Y = 255, BUB_W = 24;
+
+    var sceneEl = $('#scene'), backG = $('#avBack'), frontG = $('#avFront');
+    if(!sceneEl || !backG || !frontG) return { start:function(){} };
+
+    function r2(v){ return Math.round(v * 100) / 100; }
+    function wrap(s){ s = s % LOOP; return s < 0 ? s + LOOP : s; }
+    function point(s){
+      s = wrap(s);
+      if(s < STRAIGHT) return { x: X_L + s, y: Y_T };
+      s -= STRAIGHT;
+      if(s < ARC){
+        var a = -Math.PI / 2 + (s / ARC) * Math.PI;
+        return { x: X_R + RAD * Math.cos(a), y: CY + RAD * Math.sin(a) };
+      }
+      s -= ARC;
+      if(s < STRAIGHT) return { x: X_R - s, y: Y_B };
+      s -= STRAIGHT;
+      var b = Math.PI / 2 + (s / ARC) * Math.PI;
+      return { x: X_L + RAD * Math.cos(b), y: CY + RAD * Math.sin(b) };
+    }
+
+    /* head = 발끝(0,0)에서 머리 꼭대기까지의 세로 길이(그림 좌표) */
+    var SPEC = [
+      { id:'chiking',    scale:1.22, head:77, speed:30, s:520, wait:0.6 },
+      { id:'chibiseo',   scale:1.14, head:85, speed:26, s:60,  wait:2.2 },
+      { id:'chisiljang', scale:1.12, head:80, speed:27, s:210, wait:1.4 },
+      { id:'chibujang',  scale:1.20, head:78, speed:31, s:330, wait:3.0 },
+      { id:'chipro',     scale:1.14, head:76, speed:28, s:440, wait:1.8 },
+      { id:'chirongi',   scale:1.10, head:76, speed:30, s:650, wait:2.6 }
+    ];
+    var walkers = [];
+    SPEC.forEach(function(sp){
+      var el = sceneEl.querySelector('.avatar[data-ai="' + sp.id + '"]');
+      if(!el) return;
+      var bub = sceneEl.querySelector('.bub[data-ai="' + sp.id + '"]');
+      walkers.push({ id:sp.id, el:el, bub:bub, scale:sp.scale, head:sp.head, speed:sp.speed,
+        s:sp.s, dir:1, face:1, state:'wait', wait:sp.wait, blocked:0, walked:0,
+        trip:180, x:0, y:0, layer:'', bh:40, moving:false, walking:false });
+    });
+    if(!walkers.length) return { start:function(){} };
+
+    function blocked(w, ns){
+      var p = point(ns), cur = point(w.s);
+      for(var j = 0; j < walkers.length; j++){
+        var o = walkers[j];
+        if(o === w) continue;
+        var d = wrap(o.s - ns);
+        var ahead = w.dir > 0 ? d : (d === 0 ? 0 : LOOP - d);
+        if(ahead > 0 && ahead < GAP_LOOP) return true;
+        var dx = o.x - p.x, dy = o.y - p.y;
+        if(dx * dx + dy * dy < GAP_PX * GAP_PX){
+          /* 지금보다 더 가까워질 때만 막는다 — 서로 마주 보고 교착으로 멈춰 있는 걸 녹인다 */
+          var cx = o.x - cur.x, cy = o.y - cur.y;
+          if(dx * dx + dy * dy <= cx * cx + cy * cy) return true;
+        }
+      }
+      return false;
+    }
+
+    function placeBubbles(){
+      var W = sceneEl.clientWidth, H = sceneEl.clientHeight;
+      if(!W || !H) return;
+      var i, b;
+      for(i = 0; i < walkers.length; i++){
+        b = walkers[i].bub;
+        if(b) walkers[i].bh = b.offsetHeight || walkers[i].bh || 40;
+      }
+      var placed = [];
+      for(i = 0; i < walkers.length; i++){
+        var w = walkers[i];
+        b = w.bub;
+        if(!b) continue;
+        var hpct = (w.bh / H) * 100;
+        /* 걸을 때는 몸이 위로 5(그림 단위) 튀므로 그만큼 머리를 더 높게 본다 */
+        var headY = w.y - (w.head + (w.moving ? 5 : 0)) * w.scale;
+        var bottom = ((VB_H - headY) / VB_H) * 100 + 1.4;
+        var cx = (w.x / VB_W) * 100;
+        cx = Math.max(0.6 + BUB_W / 2, Math.min(99.4 - BUB_W / 2, cx));
+        /* 말풍선끼리 겹치면: 조금 겹칠 땐 좌우로 살짝 비키고, 많이 겹칠 땐 위로 올린다 */
+        for(var pass = 0; pass < 3; pass++){
+          var moved = false;
+          for(var k = 0; k < placed.length; k++){
+            var p = placed[k];
+            if(Math.abs(cx - p.cx) < BUB_W + 0.5 && bottom < p.top && bottom + hpct > p.bottom){
+              var need = (BUB_W + 0.6) - Math.abs(cx - p.cx);
+              if(need <= 9){
+                var nx = p.cx + (cx >= p.cx ? 1 : -1) * (BUB_W + 0.6);
+                if(nx >= 0.6 + BUB_W / 2 && nx <= 99.4 - BUB_W / 2){ cx = nx; moved = true; continue; }
+              }
+              bottom = p.top + 0.9; moved = true;
+            }
+          }
+          if(!moved) break;
+        }
+        if(bottom + hpct > 99.2) bottom = Math.max(0.5, 99.2 - hpct);
+        placed.push({ cx:cx, bottom:bottom, top:bottom + hpct });
+        b.style.left = cx.toFixed(2) + '%';
+        b.style.bottom = bottom.toFixed(2) + '%';
+        /* 말풍선 꼬리가 캐릭터를 가리키도록 좌우로 옮긴다 */
+        var tail = (w.x / VB_W) * W - (cx / 100) * W;
+        var lim = (BUB_W / 100) * W / 2 - 8;
+        tail = Math.max(-lim, Math.min(lim, tail));
+        b.style.setProperty('--tail', tail.toFixed(1) + 'px');
+      }
+    }
+
+    function render(){
+      for(var i = 0; i < walkers.length; i++){
+        var w = walkers[i];
+        var p = point(w.s);
+        if(p.x > w.x + 0.0001) w.face = 1;
+        else if(p.x < w.x - 0.0001) w.face = -1;
+        w.x = p.x; w.y = p.y;
+        var layer = p.y < FRONT_Y ? 'back' : 'front';
+        if(layer !== w.layer){
+          (layer === 'back' ? backG : frontG).appendChild(w.el);
+          w.layer = layer;
+        }
+        w.el.setAttribute('transform', 'translate(' + r2(p.x) + ',' + r2(p.y) + ') scale(' + r2(w.scale * w.face) + ',' + r2(w.scale) + ')');
+        var isWalking = w.state === 'walk' && w.moving;
+        if(isWalking !== w.walking){
+          w.walking = isWalking;
+          w.el.classList.toggle('walking', isWalking);
+        }
+      }
+      placeBubbles();
+    }
+
+    var last = 0, started = false;
+    function tick(now){
+      if(!started) return;
+      var dt = last ? Math.min(0.06, (now - last) / 1000) : 0;
+      last = now;
+      if(sceneEl.clientWidth > 0 && sceneEl.clientHeight > 0){
+        for(var i = 0; i < walkers.length; i++){
+          var w = walkers[i];
+          w.moving = false;
+          if(w.state === 'wait'){
+            w.wait -= dt;
+            if(w.wait <= 0){
+              w.state = 'walk'; w.blocked = 0; w.walked = 0;
+              w.trip = 110 + Math.random() * 280;
+              if(Math.random() < 0.35) w.dir = -w.dir;
+            }
+            continue;
+          }
+          var stepLen = w.speed * dt;
+          var ns = wrap(w.s + w.dir * stepLen);
+          if(blocked(w, ns)){
+            w.blocked += dt;
+            if(w.blocked > 1.6){ w.dir = -w.dir; w.blocked = 0; }
+            continue;
+          }
+          w.blocked = 0;
+          w.s = ns; w.moving = true;
+          w.walked += stepLen;
+          if(w.walked >= w.trip){ w.state = 'wait'; w.wait = 1.0 + Math.random() * 3.2; }
+        }
+        render();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function start(){
+      if(started) return;
+      started = true; last = 0;
+      render();
+      requestAnimationFrame(tick);
+    }
+    return { start: start };
+  })();
+
+  /* 톡 누르면 폴짝 뛰는 반응 */
+  var hopTimers = {};
+  function hop(ai){
+    if(!ai) return;
+    var el = $('#scene .avatar[data-ai="' + ai + '"]');
+    if(!el) return;
+    el.classList.remove('hop');
+    try { el.getBoundingClientRect(); } catch(err){}
+    el.classList.add('hop');
+    if(hopTimers[ai]) clearTimeout(hopTimers[ai]);
+    hopTimers[ai] = setTimeout(function(){ el.classList.remove('hop'); }, 700);
+  }
+
+  /* ---------- 이벤트 ---------- */
+  $('#filters').addEventListener('click', function(e){
+    var b = e.target.closest('.chip');
+    if(!b) return;
+    setFilter(b.dataset.filter, true);
+    hop(b.dataset.filter);
+  });
+
+  $('#scene').addEventListener('click', function(e){
+    var el = e.target.closest('.bub, .avatar');
+    if(!el) return;
+    var ai = el.dataset.ai;
+    setFilter(filter === ai ? '' : ai, true);
+    hop(ai);
+  });
+  $('#scene').addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target.closest('.avatar');
+    if(!el) return;
+    e.preventDefault();
+    var ai = el.dataset.ai;
+    setFilter(filter === ai ? '' : ai, true);
+    hop(ai);
+  });
+
+  root.querySelectorAll('.tab').forEach(function(b){
+    b.addEventListener('click', function(){ setTab(b.dataset.tab, true); });
+  });
+
+  $('#board').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    var card = btn.closest('.task');
+    if(!card) return;
+    var act = btn.dataset.act;
+    var id = card.dataset.id;
+    if(act === 'stat') cycleStatus(id);
+    else if(act === 'tick') toggleDone(id);
+    else if(act === 't-memo-edit'){
+      card.classList.add('editing');
+      var inp = card.querySelector('.t-memo-input');
+      if(inp) inp.focus();
+    }
+    else if(act === 't-memo-cancel') card.classList.remove('editing');
+    else if(act === 't-memo-save'){
+      var val = (card.querySelector('.t-memo-input') || {}).value || '';
+      saveTaskMemo(id, val.trim());
+      toast('메모를 저장했어요');
+    }
+    else if(act === 't-memo-done'){
+      var valDone = (card.querySelector('.t-memo-input') || {}).value || '';
+      if(valDone.trim()) saveTaskMemo(id, valDone.trim());
+      saveStatus(id, '완료');
+      toast('✅ 메모 저장하고 완료 처리했어요');
+    }
+    else if(act === 'del') card.classList.add('confirming');
+    else if(act === 'del-no') card.classList.remove('confirming');
+    else if(act === 'del-yes') deleteTask(id);
+  });
+
+  $('#addToggle').addEventListener('click', function(){
+    var f = $('#addForm');
+    var open = f.classList.toggle('open');
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    this.textContent = open ? '− 새 할 일 접기' : '＋ 새 할 일 추가';
+    if(open) $('#addTitle').focus();
+  });
+  $('#addCancel').addEventListener('click', function(){
+    $('#addForm').classList.remove('open');
+    $('#addToggle').setAttribute('aria-expanded', 'false');
+    $('#addToggle').textContent = '＋ 새 할 일 추가';
+  });
+  $('#addAi').addEventListener('click', function(e){
+    var b = e.target.closest('.pick');
+    if(!b) return;
+    addAi = b.dataset.ai;
+    draft('ck_addai', addAi);
+    renderAddPicks();
+  });
+  $('#addForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var title = $('#addTitle').value.trim();
+    var memo = $('#addMemo').value.trim();
+    if(!title){
+      toast('할 일 제목을 적어주세요');
+      $('#addTitle').focus();
+      return;
+    }
+    var id = 'c' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36);
+    var o = {
+      id: id, ai: addAi, title: title, memo: memo,
+      short: title.length > 13 ? title.slice(0, 13) + '…' : title,
+      status: '진행중', made: new Date().toISOString()
+    };
+    sset('ck_custom_task_' + id, JSON.stringify(o));
+    customTasks.push(o);
+    $('#addTitle').value = '';
+    $('#addMemo').value = '';
+    renderAll();
+    toast(member(addAi).name + ' 보드에 올렸어요');
+  });
+
+  $('#roles').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    var card = btn.closest('.role');
+    if(!card) return;
+    var memo = card.querySelector('.memo');
+    var ai = card.dataset.ai;
+    var act = btn.dataset.act;
+    if(act === 'memo-edit'){
+      memo.classList.add('editing');
+      var ta = memo.querySelector('.memo-input');
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    } else if(act === 'memo-cancel'){
+      memo.classList.remove('editing');
+    } else if(act === 'memo-save'){
+      var val = memo.querySelector('.memo-input').value;
+      sset('ck_role_memo_' + ai, val);
+      memo.classList.remove('editing');
+      memo.querySelector('.memo-body').textContent = val.trim() ? val : '메모가 비어 있어요.';
+      toast(member(ai).name + ' 메모를 저장했어요');
+    }
+  });
+
+  /* ---------- 시작 ---------- */
+  renderAll();
+  renderRoles();
+  renderAddPicks();
+  seedIdeas();
+  migrateLegacyDetails();
+  renderIdeaBy();
+  renderIdeas();
+  renderDetails();
+  migrateLegacyRun();
+  renderRuns();
+  bootReport();
+  setTab(activeTab, false);
+  LIFE.start();
+
+  /* 바깥(사무실)에서 방을 열 때 다시 그릴 수 있게 */
+  window.__opsBoot = function(data){ bootReport(data); renderAll(); renderRoles(); renderIdeas(); renderDetails(); renderRuns(); };
+})();

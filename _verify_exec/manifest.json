@@ -1,0 +1,27 @@
+{
+  "name": "CHEER FAMILY AI OFFICE (치어킹 사무실)",
+  "short_name": "치어킹 사무실",
+  "description": "치어킹코리아 AI 통합 사무실 — 대표이사실·중앙회의실·업무상황실·자료실·일정·콘텐츠 스튜디오",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "theme_color": "#FFF7EA",
+  "background_color": "#FFF7EA",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "대표이사실", "short_name": "대표실", "url": "./?room=ceo" },
+    { "name": "중앙회의실", "short_name": "회의실", "url": "./?room=meeting" },
+    { "name": "업무상황실", "short_name": "상황실", "url": "./?room=ops" },
+    { "name": "대표님 일정실", "short_name": "일정", "url": "./?room=schedule" }
+  ]
+}

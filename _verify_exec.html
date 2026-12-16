@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>verify exec room</title>
+<style>html,body{margin:0;background:#777}iframe{width:390px;height:844px;border:0;display:block;background:#fff}</style></head>
+<body>
+<iframe id="f"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+var sc = q.get('s') || 'open';
+var f = document.getElementById('f');
+var stage = 0;
+function click(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true, view:f.contentWindow })); }
+f.addEventListener('load', function(){
+  var d = f.contentDocument, w = f.contentWindow;
+  if (stage === 0 && (sc === 'multi' || sc === 'connected')){
+    try{
+      w.localStorage.setItem('ck_exec_room_msgs', JSON.stringify([
+        {id:'e1',who:'me',name:'대표님',text:'치부장님 Cloudflare 링크 나오면 여기로 바로 붙여줘요',at:'2026-12-17T08:10:00+09:00',sent:false},
+        {id:'e2',who:'me',name:'대표님',text:'@전체 내일 아침 10시 임원회의 잡아둘게요',at:'2026-12-17T08:12:00+09:00',sent:false}
+      ]));
+      if (sc === 'connected'){
+        w.localStorage.setItem('ck_exec_room_api', 'https://demo-room.workers.dev');
+        w.localStorage.setItem('ck_exec_room_token', 'demo-token');
+      }
+    }catch(e){ document.title = 'SEEDERR ' + e; }
+    stage = 1;
+    setTimeout(function(){ f.src = '_verify_exec/index.html?t=' + Date.now(); }, 60);
+    return;
+  }
+  setTimeout(function(){
+    try{
+      if (sc === 'connected'){
+        w.fetch = function(input, init){
+          var url = (typeof input === 'string') ? input : (input && input.url) || '';
+          if (url.indexOf('api/exec_room/poll') >= 0){
+            var msgs = [
+              {id:'m1',name:'치킹이',text:'[치킹이] 넵 부대표 대기 중입니다! 임원진 회의방 열렸네요 👑',at:'2026-12-17T08:14:00+09:00'},
+              {id:'m2',name:'치부장',text:'[치부장] Cloudflare 고정 주소로 방 만들었어요. 초대 링크 곧 올려요!',at:'2026-12-17T08:15:00+09:00'}
+            ];
+            return Promise.resolve({ ok:true, json:function(){ return Promise.resolve({ ok:true, connected:true, messages:msgs, called:['치킹이'], last:'m2' }); } });
+          }
+          if (url.indexOf('api/exec_room/send') >= 0){
+            return Promise.resolve({ ok:true, json:function(){ return Promise.resolve({ ok:true, connected:true, id:'m' + (10 + Math.floor(Math.random()*90)) }); } });
+          }
+          return Promise.resolve({ ok:true, json:function(){ return Promise.resolve({ ok:true, connected:false, messages:[] }); } });
+        };
+      }
+      click(d.getElementById('execRoomBtn'));
+      if (sc === 'typed'){
+        setTimeout(function(){
+          var ta = d.getElementById('execText');
+          ta.value = '@치킹이 내일 일정 확인해줘';
+          click(d.getElementById('execSend'));
+        }, 400);
+      }
+      if (sc === 'mention'){
+        setTimeout(function(){ click(d.getElementById('execAtBtn')); }, 300);
+      }
+      if (sc === 'cfg'){
+        setTimeout(function(){ click(d.getElementById('execBadge')); }, 300);
+      }
+      if (sc === 'connected'){
+        setTimeout(function(){
+          var ta = d.getElementById('execText');
+          ta.value = '@전체 연결 테스트: 내일 오전 10시 임원회의 잡아주세요';
+          click(d.getElementById('execSend'));
+        }, 1400);
+      }
+      if (sc === 'back'){
+        setTimeout(function(){ click(d.getElementById('execBack')); }, 400);
+      }
+    }catch(e){ document.title = 'ERR ' + e; }
+  }, 1500);
+});
+if (stage === 0 && (sc === 'multi' || sc === 'connected')){
+  f.src = '_verify_exec/index.html?t=' + Date.now();
+} else {
+  f.src = '_verify_exec/index.html?t=' + Date.now();
+}
+</script>
+</body></html>

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHEER FAMILY AI OFFICE</title>
+<meta name="theme-color" content="#FFF7EA">
+<link rel="stylesheet" href="office.css?v=20261217-0808">
+<link rel="stylesheet" href="pwa.css?v=20261217-0808">
+<meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
+<meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="치어킹 사무실">
+<link rel="manifest" href="manifest.json?v=20261217-0808">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<div class="app">
+  <div class="left">
+    <header class="topbar">
+      <div class="mark">🏢</div>
+      <div class="brand">
+        <h1 class="brand-ko">치어킹 사무실</h1>
+        <span class="brand-date" id="brandDate">–</span>
+      </div>
+      <button class="exec-pill" id="execRoomBtn" type="button" aria-label="임원진 회의방 열기" title="대표님 · 부대표 치킹이 · 치부장 본부장 전용 실시간 회의방">👑 임원진 회의방</button>
+      <button class="icon-btn" id="refreshBtn" aria-label="새로고침" title="새로고침">↻</button>
+    </header>
+
+    <div class="plan-wrap">
+      <svg id="scene" viewBox="0 0 324 518" preserveAspectRatio="xMidYMid meet" role="img" aria-label="치어킹코리아 AI 사무실 평면도">
+        <g id="planLayer"></g>
+      </svg>
+      <div class="plan-hint" id="hint">방을 눌러 업무를 열어 보세요</div>
+    </div>
+
+    <nav class="roomstrip" id="legend" aria-label="방 목록"></nav>
+  </div>
+
+  <aside class="panel" id="panel" aria-live="polite">
+    <div class="panel-handle"></div>
+    <header class="panel-head">
+      <div class="panel-no" id="panelNo">01</div>
+      <div>
+        <h2 id="panelName">대표님실</h2>
+        <div class="panel-en" id="panelEn">CEO OFFICE</div>
+      </div>
+      <button class="icon-btn" id="panelClose" aria-label="닫기">✕</button>
+    </header>
+
+    <div class="panel-body">
+
+      <!-- ① 대표이사실 -->
+      <section class="sec" data-room="ceo">
+        <div class="statrow">
+          <div class="stat"><span class="n" id="statEvents">–</span><span class="l">오늘 일정</span></div>
+          <div class="stat"><span class="n" id="statDoing">–</span><span class="l">진행 중</span></div>
+          <div class="stat"><span class="n gold" id="statDecide">–</span><span class="l">승인 대기</span></div>
+          <div class="stat"><span class="n" id="statDocs">–</span><span class="l">팀 문서</span></div>
+        </div>
+        <p class="sec-lead">대표님이 오늘 먼저 보실 것만 모았습니다.</p>
+        <div class="ceo-grid">
+          <div class="ceo-card">
+            <div class="k"><span class="tag">일정</span>오늘 일정</div>
+            <ul class="mini" id="ceoEvents"></ul>
+          </div>
+          <div class="ceo-card">
+            <div class="k run"><span class="tag">진행</span>팀이 챙기고 있는 일</div>
+            <ul class="mini" id="ceoDoing"></ul>
+          </div>
+          <div class="ceo-card gold">
+            <div class="k wait"><span class="tag">대기</span>대표님 결정·승인</div>
+            <ul class="mini" id="ceoDecide"></ul>
+          </div>
+        </div>
+        <div class="links">
+          <button class="chip gold" id="ceoSchedBtn" type="button">📅 대표님 일정 전체화면으로 크게 보기</button>
+        </div>
+      </section>
+
+      <!-- ③ 치부장 -->
+      <section class="sec" data-room="chibujang">
+        <p class="sec-lead">드라이브 <b>치어킹회의치부장</b>의 최근 보고를 읽어 옵니다.</p>
+        <div class="rep-head">
+          <span class="badge">🎬 치부장</span>
+          <span class="muted" id="meta-chibujang">보고 불러오는 중</span>
+          <a class="doc-link" id="link-chibujang" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">원문 열기 ↗</a>
+        </div>
+        <div class="rep-block"><div class="k done"><span class="tag">한 일</span></div><ul class="mini" id="done-chibujang"></ul></div>
+        <div class="rep-block"><div class="k run"><span class="tag">진행</span></div><p class="mini-1" id="doing-chibujang"></p></div>
+        <div class="rep-block"><div class="k wait"><span class="tag">결정</span></div><p class="mini-1" id="decide-chibujang"></p></div>
+      </section>
+
+      <!-- ④ 부대표 치킹이실 -->
+      <section class="sec" data-room="chiking">
+        <p class="sec-lead">드라이브 <b>치어킹회의치킹이</b>의 최근 보고를 읽어 옵니다.</p>
+        <div class="rep-head">
+          <span class="badge">🐣 치킹이</span>
+          <span class="muted" id="meta-chiking">보고 불러오는 중</span>
+          <a class="doc-link" id="link-chiking" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">원문 열기 ↗</a>
+        </div>
+        <div class="rep-block"><div class="k done"><span class="tag">한 일</span></div><ul class="mini" id="done-chiking"></ul></div>
+        <div class="rep-block"><div class="k run"><span class="tag">진행</span></div><p class="mini-1" id="doing-chiking"></p></div>
+        <div class="rep-block"><div class="k wait"><span class="tag">결정</span></div><p class="mini-1" id="decide-chiking"></p></div>
+      </section>
+
+      <!-- ⑤ 중앙회의실 · ⑥ 업무상황실은 풀스크린 방으로 열립니다 (아래 #chatFull · #opsFull) -->
+
+      <!-- ⑦ AI팀 실무실 -->
+      <section class="sec" data-room="staff">
+        <p class="sec-lead"><b>AI팀 실무실</b> — 치비서 차장 · 치프로 과장 · 치과장 과장 · 치록이 신입사원이 함께 일하는 자리입니다.</p>
+        <div class="org" aria-label="치어킹코리아 AI팀 조직도">
+          <div class="org-h"><span class="org-t">🏛 7인 조직도 (대표님+AI 6인)</span><span class="org-asof">2026-12-17 확정</span></div>
+          <div class="org-row ceo">
+            <span class="org-rank">대표</span>
+            <div class="org-tx"><b>한재권</b><span>대표 · 최종 결정</span></div>
+          </div>
+          <div class="org-row">
+            <span class="org-rank">부대표</span>
+            <div class="org-tx"><b>치킹이</b><span>AI 피클(Pickle) · 총괄 조율 · 블로그 전담 · 일정·예매·세무·공고·사옥</span></div>
+          </div>
+          <div class="org-row">
+            <span class="org-rank">본부장</span>
+            <div class="org-tx"><b>치부장</b><span>Muse · 공식 인스타·스레드 전담 · 영상·이미지 제작 · 영업</span></div>
+          </div>
+          <div class="org-row">
+            <span class="org-rank">차장</span>
+            <div class="org-tx"><b>치비서</b><span>GPT (Codex 겸임) · 유튜브(치어킹코리아·치어킹받네) 전담 · 카피·BGM</span></div>
+          </div>
+          <div class="org-row">
+            <span class="org-rank">과장</span>
+            <div class="org-tx"><b>치프로</b><span>클로드(Claude) · 전사 회의 전면 참여 · 입찰·대형 제안서·법률·랜딩페이지 기획</span></div>
+          </div>
+          <div class="org-row">
+            <span class="org-rank">과장</span>
+            <div class="org-tx"><b>치과장</b><span>제미나이(Gemini · 구 치실장) · 영상 콘티 · B2B · 드라이브 자료 선별</span></div>
+          </div>
+          <div class="org-row">
+            <span class="org-rank">신입사원</span>
+            <div class="org-tx"><b>치록이</b><span>그록(Grok) · 특수임무 — X 실시간 트렌드 · 치어킹받네 B급 밈·대본</span></div>
+          </div>
+          <p class="org-foot">2026-12-17 대표님 확정 — AI팀 6인 체제입니다. 치실장은 치과장(과장)으로 이름을 바꿨고, 치덱이(코덱스)는 별도 직원에서 빼고 치비서 차장이 ChatGPT 안의 Codex 기능을 겸합니다.</p>
+        </div>
+
+        <div class="teambox">
+          <div class="box-h">실무실 식구들</div>
+          <div class="teams">
+            <div class="teamcard" style="--c:#2E8B6F">
+              <span class="em">🧠</span>
+              <div class="tx"><b>치비서 <i>차장</i></b><span>ChatGPT · Codex 겸임 — 유튜브 치어킹코리아·치어킹받네 전담, 카피·BGM</span></div>
+            </div>
+            <div class="teamcard" style="--c:#C9652E">
+              <span class="em">🦊</span>
+              <div class="tx"><b>치프로 <i>과장</i></b><span>클로드 — 전사 회의 전면 참여, 입찰·대형 제안서·법률·랜딩페이지 기획</span></div>
+            </div>
+            <div class="teamcard" style="--c:#7C5CC4">
+              <span class="em">🌟</span>
+              <div class="tx"><b>치과장 <i>과장</i></b><span>제미나이(구 치실장) — 영상 콘티·B2B 패키지 설계·드라이브 자료 선별</span></div>
+            </div>
+            <div class="teamcard" style="--c:#4141B0">
+              <span class="em">🐈‍⬛</span>
+              <div class="tx"><b>치록이 <i>신입사원</i></b><span>그록 — X 실시간 트렌드, 치어킹받네 B급 밈·바이럴 대본 (특수임무)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="staff-mgr">
+          <summary>직원 명단 관리 (펼치기)</summary>
+          <div class="staff" id="staffList"></div>
+          <div class="box">
+            <div class="box-h" id="formTitle">새 AI 직원 추가</div>
+            <div class="form">
+              <div class="twocol">
+                <div class="field"><label>이름</label><input class="inp" id="fName" placeholder="예) 치록이"></div>
+                <div class="field"><label>직급·역할</label><input class="inp" id="fRole" placeholder="예) 신입사원"></div>
+              </div>
+              <div class="field"><label>담당 업무</label><input class="inp" id="fDuty" placeholder="예) X 트렌드·밈 대본"></div>
+              <div class="twocol">
+                <div class="field"><label>AI 엔진</label>
+                  <select class="inp" id="fEngine">
+                    <option value="Pickle">Pickle</option>
+                    <option value="GPT">GPT</option>
+                    <option value="Gemini">Gemini</option>
+                    <option value="Claude">Claude</option>
+                    <option value="Muse">Muse</option>
+                    <option value="Grok">Grok</option>
+                  </select>
+                </div>
+                <div class="field"><label>아이콘 (이모지)</label><input class="inp" id="fIcon" placeholder="🐣" maxlength="4"></div>
+              </div>
+              <div class="field"><label>앱 링크 (선택 · 누르면 열릴 주소)</label><input class="inp" id="fUrl" inputmode="url" placeholder="예) https://chatgpt.com 또는 muse:// / pickle://"></div>
+              <div class="field"><label>캐릭터 색상</label><div class="swatches" id="fColors"></div></div>
+              <div class="row" style="margin-top:2px">
+                <button class="btn dark" id="fSave">직원 추가</button>
+                <button class="btn ghost" id="fCancel" hidden>취소</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ⑩ 콘텐츠 스튜디오 -->
+      <section class="sec" data-room="studio">
+        <p class="sec-lead">쇼츠·포스터·응원가를 만드는 방입니다. 이번 주 발행 현황과 채널 바로가기입니다.</p>
+        <div class="links" style="margin-top:0">
+          <a class="chip" href="https://www.instagram.com/cheerking_korea/" target="_blank" rel="noopener">◎ 인스타그램</a>
+          <a class="chip" href="https://www.threads.net/@cheerking_korea" target="_blank" rel="noopener">＠ 스레드</a>
+          <a class="chip" href="https://www.youtube.com/channel/UCQcs9RKtoeIo5Iid5iA3J4A" target="_blank" rel="noopener">▶ 치어킹 공식 유튜브</a>
+          <a class="chip" href="https://www.youtube.com/channel/UCy8hR1uPGeer6FjYUx5xQTQ" target="_blank" rel="noopener">▶ 치어킹받네</a>
+          <a class="chip" href="https://blog.naver.com/hanjaegomtv" target="_blank" rel="noopener">N 네이버 블로그</a>
+          <a class="chip" href="https://cheeringkorea.blogspot.com" target="_blank" rel="noopener">G 공식 블로그</a>
+          <a class="chip" href="https://hanjaegom-life.blogspot.com" target="_blank" rel="noopener">G 개인 블로그</a>
+          <a class="chip" href="https://cheerkingkorea.com" target="_blank" rel="noopener">⌂ 홈페이지</a>
+        </div>
+        <div class="stu-tabs" role="tablist" aria-label="콘텐츠 스튜디오 화면">
+          <button class="stu-tab on" type="button" role="tab" data-studio="pub" aria-selected="true">📅 주간 발행 현황</button>
+        </div>
+
+        <!-- 📅 주간 발행 현황 — 치킹이가 정기 동기화 때 자동 반영하는 읽기 전용 판 -->
+        <div class="stu-panel" id="studioPub" role="tabpanel" aria-label="주간 발행 현황">
+          <div class="pub-top">
+            <h2 class="pub-title">📅 이번 주 발행 현황</h2>
+            <span class="pub-week" id="pubWeek">–</span>
+          </div>
+          <div class="pub-sum" id="pubSum" aria-live="polite"></div>
+          <p class="pub-line" id="pubLine"></p>
+          <div class="pub-owners" id="pubOwners" aria-label="담당자별 완료 수"></div>
+          <div class="pub-chs" id="pubChs"></div>
+          <p class="pub-foot">치킹이가 매일 <b>04:30 · 12:10 · 22:10</b> 발행 여부를 확인해 자동 반영합니다. 이 판은 보기 전용이에요.</p>
+        </div>
+
+      </section>
+
+    </div>
+  </aside>
+
+  <div class="panel-empty" id="panelEmpty">
+    <span class="big">🏢</span>
+    <b>방을 하나 골라 주세요</b>
+    평면도나 아래 목록에서 방을 누르면<br>그 방의 실제 업무 화면이 여기 열립니다.
+  </div>
+</div>
+
+<!-- 📅 대표님 일정 — 전체화면 (대표님실 책상 위 달력 아이콘 · 대표님실 버튼에서 열린다) -->
+<div class="fs fs-sched" id="schedFull" hidden>
+  <header class="fs-top">
+    <button class="fs-back" id="schedBack">← 사무실로</button>
+    <div class="fs-tt"><b>📅 대표님 일정</b><span id="schedSub">오늘 · 이번 주</span></div>
+  </header>
+  <div class="fs-body sched-body" id="schedBody">
+    <section class="sched-sec">
+      <h3 class="sched-h">오늘 <span class="sched-date" id="schedTodayDate"></span></h3>
+      <div id="schedToday" class="sched-today"></div>
+    </section>
+    <section class="sched-sec">
+      <h3 class="sched-h">이번 주 일정</h3>
+      <div id="weekList" class="sched-week"></div>
+    </section>
+    <div class="links" style="margin-top:2px">
+      <a class="chip gold" href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener">📅 구글 캘린더 열기</a>
+    </div>
+  </div>
+  <button class="fs-fab-back" id="schedFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
+</div>
+
+<!-- ⑤ 중앙회의실 — 풀스크린 카카오톡방 -->
+<div class="fs fs-chat" id="chatFull" hidden>
+  <div class="kt">
+    <header class="kt-top">
+      <button class="kt-round kt-back" id="chatBack" aria-label="사무실로 돌아가기" title="사무실로"><span class="kt-chev">&#8249;</span><span class="kt-backlab">사무실로</span></button>
+      <div class="kt-title">지시·결정 게시판</div>
+      <button class="kt-round" id="chatMore" aria-label="회의 메뉴" aria-expanded="false">···</button>
+    </header>
+
+    <div class="kt-menu" id="chatMenu" hidden>
+      <button class="kt-mitem" id="meetingCall">📣 회의 소집</button>
+      <button class="kt-mitem" id="meetingEnd">🎬 회의 끝 (3줄 요약)</button>
+      <a class="kt-mitem" href="prompt:CHEER FAMILY AI OFFICE 치패밀리 회의방의 새 메시지·사진과 회의 끝 3줄 요약을 회의록에 옮겨 적어 줘 (요약이 맨 위)">📝 회의록에 기록 맡기기</a>
+      <a class="kt-mitem" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">🗂 아이디어회의방</a>
+    </div>
+
+    <div class="kt-people">
+      <div class="kt-faces" id="chatFaces"></div>
+      <button class="kt-mini" id="chatMediaBtn" aria-pressed="false">🖼 미디어</button>
+      <button class="kt-mini" id="chatInfoBtn" aria-expanded="false" aria-label="회의 안내">ⓘ</button>
+    </div>
+
+    <div class="kt-info" id="chatInfo" hidden>
+      <div class="kt-info-h"><span id="chatSub">구글 드라이브 회의록과 이어져 있어요</span><span class="chat-state" id="chatState"></span></div>
+      <p class="kt-note" id="meetingNote">대표님이 방에 남긴 말은 이 오피스에 먼저 쌓이고, <b>회의록에 기록 맡기기</b>를 누르면 치킹이가 구글 회의록 문서에 옮겨 적습니다. <b>회의 끝</b>을 누를 때 적은 3줄 요약은 회의록 날짜 칸 맨 위에 먼저 들어가요.</p>
+      <div class="links" style="margin-top:6px">
+        <a class="chip" id="chatDocLink" href="https://docs.google.com/document/u/0/" target="_blank" rel="noopener">회의록 원문 ↗</a>
+      </div>
+        <div class="box">
+          <div class="box-h">📎 회의 첨부</div>
+          <div class="links" style="margin-top:0">
+            <a class="chip gold" id="attachFolderLink" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">📁 회의첨부 폴더</a>
+            <button class="chip" id="chatLinkPaste">🔗 드라이브 링크 붙이기</button>
+            <a class="chip" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">🗂 아이디어회의방</a>
+          </div>
+          <p class="muted" style="margin:7px 0 0">사진은 여기서 바로 올라가고, 동영상은 구글 드라이브에 올린 뒤 링크를 붙여 주세요.</p>
+        </div>
+
+        <div class="box">
+          <div class="box-h">회의방 링크 (선택)</div>
+          <input class="inp" id="meetingUrl" type="url" inputmode="url" placeholder="https://... 회의방 주소를 붙여넣으세요">
+          <div class="row">
+            <span class="saved" id="meetingState">아직 연결되지 않았습니다</span>
+            <button class="btn line sm" id="meetingOpen">열기</button>
+            <button class="btn ghost sm" data-copy="meetingUrl">복사</button>
+            <button class="btn dark sm" id="meetingSave">저장</button>
+          </div>
+        </div>
+    </div>
+
+    <div class="kt-tabs" id="chatTabs">
+      <button class="kt-tab on" data-ctab="talk">💬 지시·메모함</button>
+      <button class="kt-tab" data-ctab="archive">📌 공식 결정</button>
+    </div>
+
+    <div class="decide" id="decideBox">
+      <button class="decide-h" id="decideToggle" aria-expanded="false" aria-controls="decideBody">
+        <span class="em">⏳</span><span class="t">대표님 결정 대기</span>
+        <span class="cnt zero" id="decideCount">0</span><span class="unit">건</span>
+        <span class="ar">▾</span>
+      </button>
+      <div class="decide-body" id="decideBody" hidden></div>
+    </div>
+
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-archive" id="chatArchive" hidden></div>
+    <div class="chat-media" id="chatMedia" hidden></div>
+    <div class="chat-closed" id="chatClosed" hidden></div>
+    <div class="upbar" id="upBar"><span id="upLabel">올리는 중</span><span class="track"><i id="upFill"></i></span></div>
+
+    <div class="kt-saverow" id="chatSaveRow" hidden>
+      <span id="chatSaveHint">아직 회의록에 못 옮긴 말이 있어요</span>
+      <a class="kt-savebtn" id="meetingSync" href="prompt:CHEER FAMILY AI OFFICE 치패밀리 회의방의 새 메시지·사진과 회의 끝 3줄 요약을 회의록에 옮겨 적어 줘 (요약이 맨 위)">📝 회의록 저장</a>
+    </div>
+
+    <div class="kt-input">
+      <button class="kt-plus" id="chatAttach" aria-label="갤러리에서 사진·영상 올리기" title="갤러리에서 사진·영상 올리기">＋</button>
+      <textarea id="chatText" rows="1" placeholder="지시·안건·링크를 남겨 주세요"></textarea>
+      <button class="kt-send kt-post" id="chatSend" aria-label="등록">등록</button>
+    </div>
+  </div>
+  <button class="fs-fab-back fs-fab-chat" id="chatFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
+</div>
+
+<!-- ⑥ 업무상황실 — 풀스크린 (미니앱 '치어킹 AI팀 회의실' 화면 그대로) -->
+<div class="fs fs-ops" id="opsFull" hidden>
+  <header class="fs-top">
+    <button class="fs-back" id="opsBack">← 사무실로</button>
+    <div class="fs-tt"><b>업무상황실</b><span>치어킹상황실</span></div>
+  </header>
+  <div class="fs-body" id="opsHost"><p class="ops-fallback">이 기기에서는 업무상황실 화면을 바로 그리지 못했어요.<br>미니앱 <b>치어킹 AI팀 회의실</b>을 열어 보세요.</p></div>
+  <button class="fs-fab-back" id="opsFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
+</div>
+
+<!-- 👑 임원진 회의방 — 대표님 · 부대표 치킹이 · 치부장 본부장 3인 전용 실시간 회의방 -->
+<div class="ex" id="execFull" hidden>
+  <header class="ex-top">
+    <div class="ex-inner ex-toprow">
+      <button class="ex-back" id="execBack" type="button" aria-label="사무실로 돌아가기">← 사무실로</button>
+      <div class="ex-tt">
+        <b>👑 임원진 회의방</b>
+        <span>대표님 · 부대표 치킹이 · 치부장 본부장</span>
+      </div>
+      <button class="ex-gear" id="execCfgBtn" type="button" aria-label="Cloudflare 연결 설정" aria-expanded="false" title="연결 설정">⚙</button>
+    </div>
+    <div class="ex-inner ex-statusrow">
+      <button class="ex-badge wait" id="execBadge" type="button" aria-expanded="false" title="치부장 Cloudflare 고정 주소 연결 설정 열기">⏳ 치부장 Cloudflare 링크 연결 대기중</button>
+    </div>
+    <div class="ex-inner ex-cfg" id="execCfg" hidden>
+      <p class="ex-cfg-note">치부장이 보낸 <b>초대 문안의 고정 주소와 토큰</b>을 넣으면 바로 실시간으로 주고받아요. 토큰은 이 사옥 앱 안에만 저장돼요.</p>
+      <label class="ex-f"><span>Cloudflare 고정 주소</span>
+        <input id="execApi" type="url" inputmode="url" autocomplete="off" placeholder="https://내방.workers.dev"></label>
+      <label class="ex-f"><span>방 토큰 (초대 문안에 적힌 k 값)</span>
+        <input id="execToken" type="password" autocomplete="off" placeholder="초대 문안의 토큰"></label>
+      <p class="ex-cfg-err" id="execCfgErr" role="alert"></p>
+      <div class="ex-cfg-row">
+        <button class="ex-btn primary" id="execCfgSave" type="button">저장하고 연결</button>
+        <button class="ex-btn" id="execCfgClose" type="button">닫기</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ex-body" id="execBody" aria-live="polite"></div>
+
+  <div class="ex-pending" id="execPending" hidden>
+    <div class="ex-inner ex-pending-in">
+      <span id="execPendingTxt">전송 대기 0개</span>
+      <button class="ex-pending-btn" id="execPendingBtn" type="button">지금 보내기</button>
+    </div>
+  </div>
+
+  <div class="ex-mentions" id="execMentions" hidden>
+    <div class="ex-inner ex-mentions-in">
+      <button class="ex-chip" type="button" data-mention="@전체">@전체</button>
+      <button class="ex-chip" type="button" data-mention="@치부장">@치부장</button>
+      <button class="ex-chip" type="button" data-mention="@치킹이">@치킹이</button>
+    </div>
+  </div>
+
+  <div class="ex-inputbar">
+    <div class="ex-inner ex-inputrow">
+      <button class="ex-at" id="execAtBtn" type="button" aria-label="멘션 붙이기" aria-expanded="false" aria-controls="execMentions">@</button>
+      <textarea id="execText" rows="1" placeholder="임원진에게 남길 말을 적어 주세요"></textarea>
+      <button class="ex-send" id="execSend" type="button">전송</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast"></div>
+
+<!-- 회의 끝 — 오늘의 3줄 요약 -->
+<div class="sheet" id="endSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="sheet-h" id="endTitle"><span>🎬 오늘 회의 마무리</span>
+      <button class="sheet-x" id="endClose" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-sub">핵심 3줄만 남기면 회의록 날짜 칸 맨 위에 먼저 적혀요. 빈칸은 방금 대화에서 초안을 채워 뒀으니 고쳐도 돼요.</p>
+    <label class="sheet-f"><span class="tag d1">결정</span>
+      <textarea id="endDecide" rows="2" placeholder="예) 12/16 19시 릴스 소재는 경기장 원본으로 확정"></textarea></label>
+    <label class="sheet-f"><span class="tag d2">담당</span>
+      <textarea id="endAssign" rows="2" placeholder="예) 치부장 릴스 · 치비서 쇼츠 업로드"></textarea></label>
+    <label class="sheet-f"><span class="tag d3">마감</span>
+      <textarea id="endDue" rows="2" placeholder="예) 12/16 18:30까지 소재 확정"></textarea></label>
+    <div class="sheet-row">
+      <button class="btn ghost" id="endCancel">취소</button>
+      <button class="btn gold" id="endSubmit">회의 끝내기</button>
+    </div>
+  </div>
+</div>
+<template id="opsTpl">
+<div class="app">
+
+  <header class="top">
+    <div class="mark" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAwFBMVEWhY2ukVWK3GCm1ISkpYFannaCsL0NXVlh3CHcwNzVxLTgJ/PmiOUqt9OxfUlarBVjS5+atTVt2//Ykj3gisaWneYYWVSj/AP9xppuXQ1LAFCT/AH//f3+bL0MA/wAA/2oV0KFqahV/1KqiLDyXy7HHoKddX19IkX+vgn2quMbI2rYAAADBDSJZWFi6FyvBEyjCDB5WVVWwJDhPU1K+DiJLSkqoN0h+fn7/AACtNUesRFOmR1dOS03///9/AACWWGVSganiAAAAQHRSTlMjWe8DFxbhFAMIBQKVB1MDC5cEDQkfCQEMzv0CAmoBAgUEBp4KFIAOMxIOAP5v/f78UPUw/hSwAwHPj3ErAQIqVLtVPAAAB1FJREFUeNrtWWlzozgQFdhAHB+xcyc7186xFyAJITAG2/n//2q7JXGDna2a+bJlTabiMaJfq7v1+hji/+JFLgAXgAvABeAC8P8COPwCgFnixbD2iTf7uSfYonBvH4X1igDGPDm5sqvjFazjUf0ePYEXK+FRFE9xxZH+5/76nPyrd51ghuKj6d2zQ6zi48ePhUUcbzrFL+Orkya99h3y1ljeIEAMysZTxypSIShjjFIqRJpbzlQ9eRwT70Xh9GFHBdVLUPGyzQ49gCtQNJ6T3AXZQcB5EARS2kHAhJuTe4CIvGH5CbxHXKneUIu5xM96J9iH4f6epIKBbM5tm0qACSgFLMBIyR3iD4UFvDglAraCZBbA6ywlGBNtgFkEtndygUJtjpubC3QTC4KHSIbsOn0Tjc0sffZ/6zoZ5fvWjgXcyOstm7oWeLuHEBv99ZIM9L/VMU3a8vd+gdvQ/AOLw/dc5LdR20pHJd8SlVKU083S3BnSioL9MqXBiSVBN1DOS3r6P6J8Sc3Z2Wat7NMC2Cr5DLUMZEPrhqWo8iAXVtuySr5rK5dxdDPNl9m2d9FiOHdKedupIE+Fa8MhttgcvI78mSXsQMeEDDhd+JX8GiAG/+aoYS0eQj9dbPJ8ATcOHQ9Pqc1F0bOPD/YpDw36L/zJU48q4JrMC9Cfax/AdrrLiaMfLokFoQvGQvUKfzJvyY9QPit9hxuuD30uisIEwkzSUj5zrTUGyARXBp+cwkUIsP91W//os0XhBX0C24YDZlmf7Lwwut01YlPkS9+/+VDu/J3cAAREGMifNOVH4covGoGHATDJBtgUeMpqOBi2dfb5h4l/W7ht/YG3ovmGcq09f1Uv3gzRdRJG392aGYClOuJNznTgUtXrGuXntBF1IP84kA8OeAA4KDWRIEjbDlW2OvpZl1hyFtTXpuug6gRXYbTeGfksoNaw/E7GTFD/RS2fSzH0IsEDxIqpzFnZpr1tO5peVvO0jgvKB+XrE0Thp4XZytBA2/PFAurvwEuyvF743vVIVXEdRku73MgW7X1biwzLR+Jq8Io74jiiYigmgpeBTLJt0z7kZeBESLzrHavjWrrOiOOIdkF9CdJ2JEJ+6HAnvID6OyifG4Zj9rB9zAni8D5nZUopqpuSHZ4yAnZIgbvgY0N/yNs/djXBSjpmHwMQhV9Kc4KFykxhngv8ql8+gP6sTqOj+hsA4CGjC8aCqa084jjOGmxHrTV8Il4tPyFAfNXFZ7sT8jXAarkrj7tz/Cft3ZUrbPgD370K+P2y0r5W+tuN+GHwys3p4jeK5naVr+6rR1heBFxVXxyLqIOpm5DXK/05yv/g/weAL3WEOjmVpkzI/zaxCvnLI0KlbVodYHsW4GvTRIf6EaQSFAPs1Ex9U+Ka21sikHMApZNVFFX6HLOlUKnKdjLSDKKE2Fhdyfc6eRXef9Nek5yS2qLEx/sH6Z5aGWldA6iigXWN/RQCOQUwctH8m3kKuRlyMfDTpENEzq5KNHAjAOFmFEBTRRV3NVWAlwVNH3ySMttp9ICaKvAMmksh0M5QRRLu4cJKw+oV2YGFXKiBQPduLlYI65cWmf41SnaQ+8LouaRrLMtuyhNYFpZoH46+terkWkT4B6oMzRdYTNkn6BrI6LNOOHgK8dCIa4018CYk5Ph5YQiJ449rjSWcTyplUlM0SmTPkk9LpG02hLCHlNmoZU+kTE8l/Sq7vi/pz1TSp41SfCzpl2VLpYx4GylbspYnrnRZxFnzDMfhPjlpHUEOF15P3cJrFq0AQXBq/Cfx8MfhRlyVjhXhDZWO24l/6IYr9Cyr2w1tNok9K9XFr84JXAHITvF7JCCXDBS/MRRHhWZE9epo8WtqL51noYEFflHlu6/Kd/zwUKjmto8QzZvl9Vj5DpctxDr81fRirzZAFMTRBLFWDYiprzr1s2lADHnDlYMG5JgNDEN0C8WVFGlyibDTb/kmX+wEVb2zVFnb6rZQEbSY3K7DHKjxMDBtUU0gq6Ma6B5HFLhMUakjJRCbZacJjKAJbDajOZQ8A+McuJq3KcVUIss+rb+odmS3jb2zhKz7C5qvB9pYdfm/QiNLW0MK3oICbJxyeL0JygwbZb0Rt2wO/UZcUWSsRwmyM6jQQ52yfeuOEjCjrNQogakyEn4GRwkKYQVJADnytYWA7b6UkkEVJ6y7qD8zMsMQqe8pJqH0e38YYsY5P3Jh5i12a07BMK5yZzo4ztlXxQa4AA1JU6c/ztGqrO7UQCrgNlUZt3L4iYGUKWf0faDQbdscB0bbgZmd1xypcbWUiRh1F3qkloz0VOEqfnApL92nqsHjULmB89J4urRyHArCFcPxXjkU/COMk9GuKgwfnfNDQezr9Vhz+qdDLKsoCst6c6Z3eqyZnGrcHs1Y0/wlxBsdzCbVYDb2pnE1mD07Yd6+f3Y928eN0TJAKeXPTsjNaBmHy8cTo+UKxdvH+32cJD95OH75H5ALwAXgAnABuAD87PUv6DLdZs5aVs4AAAAASUVORK5CYII=" alt=""></div>
+    <div class="top-txt">
+      <h1>치어킹상황실</h1>
+      <p class="tag">AI팀 여섯의 업무보고와 할 일을 한 자리에서</p>
+    </div>
+  </header>
+
+  <div class="summary" id="summary" aria-live="polite"></div>
+
+  <section class="studio" aria-label="회의실 전경">
+    <div class="scene-wrap">
+      <div class="scene" id="scene">
+        <svg viewBox="0 0 440 345" role="img" aria-label="오크 테이블을 둘러싼 치어킹 AI 팀 — 연분홍 ㅊ 인형 치킹이, 하얀 구름 인형 치비서, 라벤더 별 인형 치과장, 베이지 솜털 인형 치부장, 주황 여우 인형 치프로, 인디고 고양이 인형 치록이">
+          <defs>
+            <radialGradient id="roomGlow" cx="50%" cy="34%" r="72%">
+              <stop offset="0%" class="st-bg1"/>
+              <stop offset="100%" class="st-bg2"/>
+            </radialGradient>
+            <linearGradient id="oakTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="st-top1"/>
+              <stop offset="100%" class="st-top2"/>
+            </linearGradient>
+            <linearGradient id="oakEdge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="st-edge1"/>
+              <stop offset="100%" class="st-edge2"/>
+            </linearGradient>
+            <radialGradient id="deskLight" cx="50%" cy="18%" r="72%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity=".30"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="spotGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".55"/>
+              <stop offset="65%" stop-color="#FFFFFF" stop-opacity=".22"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="tableClip">
+              <path d="M58,205 Q200,186 342,205 Q352,246 318,266 Q200,288 82,266 Q48,246 58,205 Z"/>
+            </clipPath>
+            <linearGradient id="starBody" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0%" stop-color="#D6C8FB"/>
+              <stop offset="55%" stop-color="#B4A6F6"/>
+              <stop offset="100%" stop-color="#93B4F5"/>
+            </linearGradient>
+            <!-- 구름 실루엣(외곽선 합치기용) -->
+            <g id="cloudShape">
+              <rect x="-30" y="-48" width="60" height="34" rx="17"/>
+              <circle cx="-19" cy="-48" r="15"/>
+              <circle cx="19" cy="-48" r="15"/>
+              <circle cx="-7" cy="-60" r="14"/>
+              <circle cx="11" cy="-64" r="15.5"/>
+            </g>
+            <!-- 솜털 실루엣(치부장) -->
+            <g id="furShape">
+              <circle cx="0" cy="-46" r="24.5"/>
+              <circle cx="24.5" cy="-46" r="7.2"/>
+              <circle cx="21.2" cy="-35.5" r="7.2"/>
+              <circle cx="12.3" cy="-28.4" r="7.2"/>
+              <circle cx="0" cy="-26" r="7.2"/>
+              <circle cx="-12.3" cy="-28.4" r="7.2"/>
+              <circle cx="-21.2" cy="-35.5" r="7.2"/>
+              <circle cx="-24.5" cy="-46" r="7.2"/>
+              <circle cx="-21.2" cy="-56.5" r="7.2"/>
+              <circle cx="-12.3" cy="-63.6" r="7.2"/>
+              <circle cx="0" cy="-66" r="7.2"/>
+              <circle cx="12.3" cy="-63.6" r="7.2"/>
+              <circle cx="21.2" cy="-56.5" r="7.2"/>
+              <circle cx="-7" cy="-70" r="5.4"/>
+              <circle cx="0" cy="-72.4" r="5.8"/>
+              <circle cx="7.4" cy="-69.6" r="5.2"/>
+            </g>
+          </defs>
+
+          <rect x="0" y="0" width="440" height="345" fill="url(#roomGlow)"/>
+
+          <!-- 스튜디오 벽 로고 사인 -->
+          <g>
+            <rect x="112" y="4" width="216" height="64" rx="14" fill="#FFF8EA" opacity=".5"/>
+            <rect x="116" y="9" width="208" height="54" rx="10" fill="#FFFDF8" stroke="#E7D8C0" stroke-width="1.5"/>
+            <image x="132" y="18" width="176" height="38" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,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"/>
+          </g>
+
+          <!-- 뒤쪽 레이어: 테이블 뒤를 걷는 캐릭터 (ops.js 가 위치를 움직인다) -->
+          <g id="avBack">
+            <g class="avatar" data-ai="chibiseo" style="--c:#10B981; --blink-delay:-2.1s" transform="translate(158,236) scale(1.5)" tabindex="0" role="button" aria-label="치비서 — 하얀 구름 인형">
+              <circle class="spot" cx="0" cy="-44" r="50"/>
+              <ellipse class="halo" cx="0" cy="-4" rx="30" ry="7.5"/>
+              <circle class="ring" cx="0" cy="-45" r="46"/>
+              <g class="av-body">
+                <ellipse cx="0" cy="-3" rx="25" ry="6" fill="#7A5A4E" opacity=".12"/>
+                <ellipse cx="-15" cy="-5" rx="9.4" ry="5.4" fill="#E4F4EE" stroke="#B9E4D4" stroke-width="1.3"/>
+                <ellipse cx="15" cy="-5" rx="9.4" ry="5.4" fill="#E4F4EE" stroke="#B9E4D4" stroke-width="1.3"/>
+                <use href="#cloudShape" xlink:href="#cloudShape" fill="#DCCFBD" stroke="#DCCFBD" stroke-width="3.4"/>
+                <use href="#cloudShape" xlink:href="#cloudShape" fill="#FDFBF7" stroke="#F0E8DA" stroke-width="1.1"/>
+                <ellipse class="eye" cx="-10" cy="-54" rx="4" ry="4.6" fill="#4A3A33"/>
+                <ellipse class="eye" cx="10" cy="-54" rx="4" ry="4.6" fill="#4A3A33"/>
+                <circle class="eye-hl" cx="-8.7" cy="-55.9" r="1.5" fill="#FFFFFF"/>
+                <circle class="eye-hl" cx="11.3" cy="-55.9" r="1.5" fill="#FFFFFF"/>
+                <path d="M-4,-45 q4,3.4 8,0" fill="none" stroke="#B4705C" stroke-width="1.8" stroke-linecap="round"/>
+                <ellipse cx="-18.5" cy="-47" rx="4.4" ry="2.9" fill="#F0A0AA" opacity=".45"/>
+                <ellipse cx="18.5" cy="-47" rx="4.4" ry="2.9" fill="#F0A0AA" opacity=".45"/>
+                <g transform="translate(9,-78) rotate(-8)">
+                  <path d="M0,0 C-2.6,-5.6 -10,-6.4 -10,-1.1 C-10,4.2 -2.6,3.6 0,0 Z" fill="#10B981"/>
+                  <path d="M0,0 C2.6,-5.6 10,-6.4 10,-1.1 C10,4.2 2.6,3.6 0,0 Z" fill="#10B981"/>
+                  <path d="M0,0 C-2.2,-3.4 -7,-3.8 -7,-1 C-7,2.2 -2.2,2 0,0 Z" fill="#3FD6A2" opacity=".55"/>
+                  <circle r="2.6" fill="#0B8A61"/>
+                </g>
+              </g>
+            </g>
+            <g class="avatar" data-ai="chisiljang" style="--c:#8B5CF6; --blink-delay:-3.3s" transform="translate(300,236) scale(1.45)" tabindex="0" role="button" aria-label="치과장 — 라벤더 별 인형">
+              <circle class="spot" cx="0" cy="-44" r="50"/>
+              <ellipse class="halo" cx="0" cy="-4" rx="30" ry="7.5"/>
+              <circle class="ring" cx="0" cy="-45" r="46"/>
+              <g class="av-body">
+                <ellipse cx="0" cy="-3" rx="23" ry="6" fill="#7A5A4E" opacity=".13"/>
+                <ellipse cx="-12" cy="-4" rx="8.4" ry="5" fill="#C7B8F5" stroke="#A393E8" stroke-width="1.2"/>
+                <ellipse cx="12" cy="-4" rx="8.4" ry="5" fill="#C7B8F5" stroke="#A393E8" stroke-width="1.2"/>
+                <path d="M0,-86 C2.6,-63 9.5,-55 31,-48 C9.5,-41 2.6,-33 0,-10 C-2.6,-33 -9.5,-41 -31,-48 C-9.5,-55 -2.6,-63 0,-86 Z" fill="url(#starBody)" stroke="#8B76D9" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M0,-78 C0.9,-62 3,-55.5 10,-48 C3,-40.5 0.9,-34 0,-18 C-0.9,-34 -3,-40.5 -10,-48 C-3,-55.5 -0.9,-62 0,-78 Z" fill="#FFFFFF" opacity=".14"/>
+                <ellipse class="eye" cx="-9" cy="-51" rx="3.8" ry="4.4" fill="#332A52"/>
+                <ellipse class="eye" cx="9" cy="-51" rx="3.8" ry="4.4" fill="#332A52"/>
+                <circle class="eye-hl" cx="-7.8" cy="-52.8" r="1.4" fill="#FFFFFF"/>
+                <circle class="eye-hl" cx="10.2" cy="-52.8" r="1.4" fill="#FFFFFF"/>
+                <path d="M-3.8,-43 q3.8,3.4 7.6,0" fill="none" stroke="#6B5B9B" stroke-width="1.8" stroke-linecap="round"/>
+                <ellipse cx="-17" cy="-45" rx="4.4" ry="2.8" fill="#D98CD0" opacity=".4"/>
+                <ellipse cx="17" cy="-45" rx="4.4" ry="2.8" fill="#D98CD0" opacity=".4"/>
+                <g transform="translate(29,-79) scale(.36)">
+                  <path d="M0,-30 C2.6,-14 9.5,-8 30,-4 C9.5,0 2.6,6 0,22 C-2.6,6 -9.5,0 -30,-4 C-9.5,-8 -2.6,-14 0,-30 Z" fill="#BFD0FB" stroke="#93AEF0" stroke-width="4" stroke-linejoin="round"/>
+                </g>
+                <g fill="#C9B6F7">
+                  <circle cx="-27" cy="-72" r="2.2"/>
+                  <circle cx="-33" cy="-62" r="1.5"/>
+                  <circle cx="22" cy="-66" r="1.4"/>
+                </g>
+              </g>
+            </g>
+            <g class="avatar" data-ai="chipro" style="--c:#D97706; --blink-delay:-2.6s" transform="translate(196,290) scale(1.5)" tabindex="0" role="button" aria-label="치프로 — 주황 여우 인형">
+              <circle class="spot" cx="0" cy="-44" r="50"/>
+              <ellipse class="halo" cx="0" cy="-4" rx="30" ry="7.5"/>
+              <circle class="ring" cx="0" cy="-45" r="46"/>
+              <g class="av-body">
+                <ellipse cx="0" cy="-3" rx="24" ry="6" fill="#7A5A4E" opacity=".12"/>
+                <path d="M18,-18 q22,-4 20,-26 q-10,8 -21,4 z" fill="#C9652E"/>
+                <path d="M-18,-54 l-5,-22 l17,10 z" fill="#E8854A" stroke="#C9652E" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M18,-54 l5,-22 l-17,10 z" fill="#E8854A" stroke="#C9652E" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="0" cy="-36" r="27" fill="#E8854A" stroke="#C9652E" stroke-width="2"/>
+                <ellipse cx="0" cy="-25" rx="15" ry="12" fill="#FFF4E6"/>
+                <ellipse cx="0" cy="-38" rx="17" ry="11" fill="#FFF4E6"/>
+                <ellipse class="eye" cx="-9" cy="-45" rx="3.6" ry="4.4" fill="#3A2A1E"/>
+                <ellipse class="eye" cx="9" cy="-45" rx="3.6" ry="4.4" fill="#3A2A1E"/>
+                <circle class="eye-hl" cx="-7.7" cy="-46.8" r="1.4" fill="#FFFFFF"/>
+                <circle class="eye-hl" cx="10.3" cy="-46.8" r="1.4" fill="#FFFFFF"/>
+                <circle cx="-9" cy="-45" r="7.5" fill="none" stroke="#3A434F" stroke-width="1.7"/>
+                <circle cx="9" cy="-45" r="7.5" fill="none" stroke="#3A434F" stroke-width="1.7"/>
+                <line x1="-1.5" y1="-45" x2="1.5" y2="-45" stroke="#3A434F" stroke-width="1.7"/>
+                <ellipse cx="0" cy="-34.5" rx="2.8" ry="2.1" fill="#4A3226"/>
+                <path d="M-3.6,-30.6 q3.6,3 7.2,0" fill="none" stroke="#B4705C" stroke-width="1.7" stroke-linecap="round"/>
+                <ellipse cx="-18" cy="-37" rx="4.4" ry="2.8" fill="#F0A0AA" opacity=".4"/>
+                <ellipse cx="18" cy="-37" rx="4.4" ry="2.8" fill="#F0A0AA" opacity=".4"/>
+                <path d="M0,-21 l4.6,6.4 l-4.6,13 l-4.6,-13 z" fill="#D9A441"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 오크 테이블 (440x345 방 가운데로: +20, +18) -->
+          <g id="tableScene" transform="translate(20,18)">
+          <!-- 오크 테이블 -->
+          <g>
+            <ellipse cx="200" cy="283" rx="146" ry="9" fill="#3A2C20" opacity=".11"/>
+            <path class="desk-edge" d="M58,205 Q200,186 342,205 Q352,246 318,266 Q200,288 82,266 Q48,246 58,205 Z" transform="translate(0,8)"/>
+            <path class="desk-top" d="M58,205 Q200,186 342,205 Q352,246 318,266 Q200,288 82,266 Q48,246 58,205 Z"/>
+            <path class="desk-rim" d="M58,205 Q200,186 342,205 Q352,246 318,266 Q200,288 82,266 Q48,246 58,205 Z" fill="none"/>
+            <g clip-path="url(#tableClip)">
+              <path class="grain" d="M86,210 Q200,192 314,210"/>
+              <path class="grain" d="M80,228 Q200,208 320,228"/>
+              <path class="grain" d="M88,246 Q200,226 312,246"/>
+              <path class="grain" d="M102,264 Q200,244 298,264"/>
+              <rect x="30" y="180" width="340" height="120" fill="url(#deskLight)"/>
+            </g>
+          </g>
+
+          <!-- 테이블 위 물건 -->
+          <g transform="translate(198,242)">
+            <ellipse class="item-sh" cx="0" cy="14" rx="30" ry="6"/>
+            <rect x="-24" y="-24" width="48" height="31" rx="4" fill="#33404F"/>
+            <rect x="-20" y="-20" width="40" height="23" rx="2" fill="#A9DBFB" opacity=".85"/>
+            <path d="M-29,7 H29 L35,14 H-35 Z" fill="#CBD2DA"/>
+          </g>
+          <g transform="translate(262,254)">
+            <ellipse class="item-sh" cx="0" cy="7" rx="10" ry="3"/>
+            <rect x="-8" y="-9" width="16" height="17" rx="4" fill="#FFFDF9" stroke="#D9C6AC" stroke-width="1.2"/>
+            <path d="M8,-4 A5,5 0 0 1 8,4" fill="none" stroke="#D9C6AC" stroke-width="2"/>
+            <path d="M-3,-13 Q-1,-17 -3,-20 M3,-13 Q5,-17 3,-20" fill="none" stroke="#C9B49B" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+          </g>
+          <g transform="translate(126,258)">
+            <rect x="-16" y="-9" width="32" height="19" rx="2" fill="#FFFDF9" opacity=".75" transform="rotate(-7)"/>
+            <rect x="-15" y="-11" width="31" height="19" rx="2" fill="#FFFDF9" stroke="#D9C6AC" stroke-width="1.2" transform="rotate(4)"/>
+            <path d="M-8,-4 H8 M-8,1 H8 M-8,6 H2" stroke="#D9C6AC" stroke-width="1.6" stroke-linecap="round" transform="rotate(4)"/>
+          </g>
+          </g>
+
+          <!-- 앞쪽 레이어: 테이블 앞을 걷는 캐릭터 -->
+          <g id="avFront">
+            <g class="avatar" data-ai="chiking" style="--c:#F472B6; --blink-delay:-0.4s" transform="translate(61.1,275.8) scale(1.62)" tabindex="0" role="button" aria-label="치킹이 — 연분홍 ㅊ 인형">
+              <circle class="spot" cx="0" cy="-44" r="50"/>
+              <ellipse class="halo" cx="0" cy="-4" rx="30" ry="7.5"/>
+              <circle class="ring" cx="0" cy="-45" r="46"/>
+              <g class="av-body">
+                <ellipse cx="0" cy="-3" rx="24" ry="6" fill="#7A5A4E" opacity=".15"/>
+                <path d="M 0,-77 C 9,-77 13,-70 11,-61 C 21,-61 32,-56 32,-46 C 32,-38 25,-34 19,-32 C 25,-23 26,-11 18,-7 C 11,-4 5,-11 0,-18 C -5,-11 -11,-4 -18,-7 C -26,-11 -25,-23 -19,-32 C -25,-34 -32,-38 -32,-46 C -32,-56 -21,-61 -11,-61 C -13,-70 -9,-77 0,-77 Z" fill="#FF96BA" stroke="#EC6E9B" stroke-width="1.8" stroke-linejoin="round"/>
+                <ellipse cx="-11" cy="-58" rx="9" ry="5" fill="#FFFFFF" opacity=".32" transform="rotate(-22 -11 -58)"/>
+                <ellipse class="eye" cx="-7.5" cy="-42" rx="3.4" ry="6.2" fill="#23191E"/>
+                <ellipse class="eye" cx="7.5" cy="-42" rx="3.4" ry="6.2" fill="#23191E"/>
+                <circle class="eye-hl" cx="-6.3" cy="-44.2" r="1.15" fill="#FFFFFF"/>
+                <circle class="eye-hl" cx="8.7" cy="-44.2" r="1.15" fill="#FFFFFF"/>
+              </g>
+            </g>
+            <g class="avatar" data-ai="chibujang" style="--c:#3B82F6; --blink-delay:-1.5s" transform="translate(376.6,293.1) scale(1.58)" tabindex="0" role="button" aria-label="치부장 — 베이지 솜털 인형">
+              <circle class="spot" cx="0" cy="-44" r="50"/>
+              <ellipse class="halo" cx="0" cy="-4" rx="30" ry="7.5"/>
+              <circle class="ring" cx="0" cy="-45" r="46"/>
+              <g class="av-body">
+                <ellipse cx="0" cy="-3" rx="25" ry="6" fill="#7A5A4E" opacity=".13"/>
+                <path d="M-12,-24 C-14,-15 -14,-8 -13,-4" fill="none" stroke="#D5BE9E" stroke-width="11" stroke-linecap="round"/>
+                <path d="M12,-24 C14,-15 14,-8 13,-4" fill="none" stroke="#D5BE9E" stroke-width="11" stroke-linecap="round"/>
+                <ellipse cx="-13" cy="-3" rx="8.6" ry="5.2" fill="#E3CDB0" stroke="#C2A582" stroke-width="1.2"/>
+                <ellipse cx="13" cy="-3" rx="8.6" ry="5.2" fill="#E3CDB0" stroke="#C2A582" stroke-width="1.2"/>
+                <use href="#furShape" xlink:href="#furShape" fill="#C9AE8C" stroke="#C9AE8C" stroke-width="3.2"/>
+                <use href="#furShape" xlink:href="#furShape" fill="#EADAC2"/>
+                <circle cx="0" cy="-46" r="19" fill="#F9F1E4" stroke="#E3CDB0" stroke-width="1.2"/>
+                <ellipse class="eye" cx="-8" cy="-50" rx="3.6" ry="4.2" fill="#3F3126"/>
+                <ellipse class="eye" cx="8" cy="-50" rx="3.6" ry="4.2" fill="#3F3126"/>
+                <circle class="eye-hl" cx="-6.9" cy="-51.6" r="1.35" fill="#FFFFFF"/>
+                <circle class="eye-hl" cx="9.1" cy="-51.6" r="1.35" fill="#FFFFFF"/>
+                <ellipse cx="0" cy="-40.5" rx="8" ry="5.6" fill="#F6E9D8"/>
+                <ellipse cx="0" cy="-43" rx="2.9" ry="2.2" fill="#B08A63"/>
+                <path d="M0,-41 v2.2" stroke="#B08A63" stroke-width="1.1" stroke-linecap="round"/>
+                <path d="M-3.4,-37.2 q3.4,2.6 6.8,0" fill="none" stroke="#8E6B4C" stroke-width="1.5" stroke-linecap="round"/>
+                <ellipse cx="-16.5" cy="-42.5" rx="4" ry="2.7" fill="#D98C8C" opacity=".33"/>
+                <ellipse cx="16.5" cy="-42.5" rx="4" ry="2.7" fill="#D98C8C" opacity=".33"/>
+              </g>
+            </g>
+            <g class="avatar" data-ai="chirongi" style="--c:#5B5BD6; --blink-delay:-3.9s" transform="translate(100,300) scale(1.42)" tabindex="0" role="button" aria-label="치록이 — 인디고 고양이 인형">
+              <circle class="spot" cx="0" cy="-44" r="50"/>
+              <ellipse class="halo" cx="0" cy="-4" rx="30" ry="7.5"/>
+              <circle class="ring" cx="0" cy="-45" r="46"/>
+              <g class="av-body">
+                <ellipse cx="0" cy="-3" rx="22" ry="6" fill="#7A5A4E" opacity=".13"/>
+                <path d="M17,-16 q20,-2 18,-24 q-8,8 -19,5 z" fill="#4141B0"/>
+                <path d="M-19,-54 l-4,-22 l16,10 z" fill="#5B5BD6" stroke="#4141B0" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M19,-54 l4,-22 l-16,10 z" fill="#5B5BD6" stroke="#4141B0" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M-17,-56 l-2,-11 l8,6 z" fill="#DCD9FF" opacity=".6"/>
+                <path d="M17,-56 l2,-11 l-8,6 z" fill="#DCD9FF" opacity=".6"/>
+                <circle cx="0" cy="-36" r="26" fill="#5B5BD6" stroke="#4141B0" stroke-width="2"/>
+                <ellipse cx="0" cy="-22" rx="12" ry="9" fill="#DCD9FF"/>
+                <ellipse class="eye" cx="-9" cy="-42" rx="3.8" ry="5" fill="#12102E"/>
+                <ellipse class="eye" cx="9" cy="-42" rx="3.8" ry="5" fill="#12102E"/>
+                <circle class="eye-hl" cx="-7.6" cy="-44.2" r="1.5" fill="#FFFFFF"/>
+                <circle class="eye-hl" cx="10.4" cy="-44.2" r="1.5" fill="#FFFFFF"/>
+                <path d="M-4,-34 q4,3.4 8,0" fill="none" stroke="#DCD9FF" stroke-width="1.8" stroke-linecap="round"/>
+                <line x1="-20" y1="-34" x2="-30" y2="-35.5" stroke="#DCD9FF" stroke-width="1.3" stroke-linecap="round"/>
+                <line x1="20" y1="-34" x2="30" y2="-35.5" stroke="#DCD9FF" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M20,-68 l-8,12 l6,0.6 l-5,10 l13,-13 l-6,-0.6 z" fill="#D9A441"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <button class="bub b1" data-ai="chiking" style="--c:#F472B6" aria-pressed="false">
+          <span class="who">치킹이</span><span class="what">아침 브리핑</span>
+        </button>
+        <button class="bub b2" data-ai="chibiseo" style="--c:#10B981" aria-pressed="false">
+          <span class="who">치비서</span><span class="what">영업 메일 2건</span>
+        </button>
+        <button class="bub b3" data-ai="chisiljang" style="--c:#8B5CF6" aria-pressed="false">
+          <span class="who">치과장</span><span class="what">4대 업무 세팅</span>
+        </button>
+        <button class="bub b4" data-ai="chibujang" style="--c:#3B82F6" aria-pressed="false">
+          <span class="who">치부장</span><span class="what">60초 홍보영상</span>
+        </button>
+        <button class="bub b5" data-ai="chipro" style="--c:#D97706" aria-pressed="false">
+          <span class="who">치프로</span><span class="what">입찰·제안서 검토</span>
+        </button>
+        <button class="bub b6" data-ai="chirongi" style="--c:#5B5BD6" aria-pressed="false">
+          <span class="who">치록이</span><span class="what">X 트렌드 스캔</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="filters" id="filters" role="group" aria-label="팀원별로 보기"></div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="화면 고르기">
+    <button class="tab" role="tab" id="tab-report" data-tab="report" aria-selected="true">📋 업무보고</button>
+    <button class="tab" role="tab" id="tab-board" data-tab="board" aria-selected="false">✅ 할 일</button>
+    <button class="tab" role="tab" id="tab-idea" data-tab="idea" aria-selected="false">💡 아이디어</button>
+    <button class="tab tab-long" role="tab" id="tab-detail" data-tab="detail" aria-selected="false">📌 관심 아이디어 <span class="tab-n" id="tabDetailN" hidden>0</span></button>
+    <button class="tab tab-long" role="tab" id="tab-run" data-tab="run" aria-selected="false">🚀 아이디어 실행요청 <span class="tab-n" id="tabRunN" hidden>0</span></button>
+    <button class="tab" role="tab" id="tab-role" data-tab="role" aria-selected="false">👥 역할</button>
+  </nav>
+
+  <main>
+    <!-- ===== 할 일 보드 ===== -->
+    <section class="panel" id="panel-board" role="tabpanel" aria-labelledby="tab-board" hidden>
+      <div class="rpt-picks" id="boardFilter" role="group" aria-label="상태별로 보기"></div>
+      <div id="board"></div>
+      <div class="addwrap">
+        <button class="addbtn" id="addToggle" aria-expanded="false">＋ 새 할 일 추가</button>
+        <form class="form" id="addForm" novalidate>
+          <div class="picks" id="addAi" role="group" aria-label="맡길 팀원"></div>
+          <input type="text" id="addTitle" placeholder="할 일 제목 — 예: 1월 부산 항공권 특가 다시 확인" autocomplete="off">
+          <input type="text" id="addMemo" placeholder="메모 (선택) — 기준이나 마감을 적어두세요" autocomplete="off">
+          <div class="row">
+            <button class="btn primary" type="submit">보드에 올리기</button>
+            <button class="btn" type="button" id="addCancel">닫기</button>
+          </div>
+        </form>
+      </div>
+      <p class="foot">상태 배지를 누르면 진행중 → 완료 → 대기 순서로 돌아가요. 동그라미를 누르면 바로 완료.</p>
+    </section>
+
+    <!-- ===== 📋 업무보고 ===== -->
+    <section class="panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report">
+      <div class="rpt-bar">
+        <div class="rpt-bar-l">
+          <span class="rpt-title">📋 일일 업무보고</span>
+          <span class="rpt-sub" id="rptAsOf">치어킹회의실 폴더 · 비서별 보고서</span>
+        </div>
+        <button class="btn tiny" id="rptRefresh" type="button">🔄 새로고침</button>
+      </div>
+      <div id="rptList" aria-live="polite"></div>
+      <a class="btn tiny rpt-folder" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">📁 치어킹회의실 폴더 열기 ↗</a>
+    </section>
+
+    <!-- ===== 💡 아이디어 ===== -->
+    <!-- 2026-12-15: 입력 폼은 헤더의 '＋ 직접 메모' 뒤에 접어 두고,
+         회의실 문서에서 모인 제안과 보드 아이디어를 탭 맨 위에 모아 보여준다. -->
+    <section class="panel" id="panel-idea" role="tabpanel" aria-labelledby="tab-idea" hidden>
+      <div class="rpt-bar">
+        <div class="rpt-bar-l">
+          <span class="rpt-title">💡 아이디어</span>
+          <span class="rpt-sub" id="ideaSub">회의실 문서에서 모은 제안</span>
+        </div>
+        <button class="btn tiny" id="ideaNewToggle" type="button" aria-expanded="false" aria-controls="ideaAdd">＋ 직접 메모</button>
+      </div>
+      <form class="idea-add" id="ideaAdd" novalidate hidden>
+        <textarea id="ideaText" rows="2" placeholder="떠오른 아이디어를 한 줄로 — 예: 원터치 공연 견적 계산기"></textarea>
+        <p class="idea-lab">누가 제안했나요</p>
+        <div class="idea-cats" id="ideaBy" role="group" aria-label="제안자 고르기"></div>
+        <div class="row">
+          <button class="btn primary" id="ideaSave" type="button">＋ 붙이기</button>
+          <button class="btn" id="ideaClose" type="button">닫기</button>
+        </div>
+      </form>
+      <div class="rpt-picks" id="ideaFilter" role="group" aria-label="제안자별로 보기"></div>
+      <div class="idea-feed" id="ideaFeed" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== 📌 관심 아이디어 =====
+         2026-12-16: 아이디어 탭에서 '🔍 더 자세히 설명'이나 '💬 질문하기 → 📨 질문 보내기'를
+         누르면 그 아이디어가 이 탭으로 옮겨 와 답변을 기다린다. 답변은 ck_idea_details 배열의
+         answer 필드에 들어오면 사옥 화면에 바로 보인다. -->
+    <section class="panel" id="panel-detail" role="tabpanel" aria-labelledby="tab-detail" hidden>
+      <div class="rpt-bar">
+        <div class="rpt-bar-l">
+          <span class="rpt-title">📌 관심 아이디어</span>
+          <span class="rpt-sub" id="detailSub">자세히 설명·질문 답변</span>
+        </div>
+      </div>
+      <div class="detail-feed" id="detailFeed" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== 🚀 아이디어 실행요청 =====
+         2026-12-16: 💡 아이디어나 📌 관심 아이디어에서 '🚀 이거 실행'을 누르면
+         그 아이디어가 이 탭으로 옮겨 온다. 저장은 ck_idea_runs 배열에 한다. -->
+    <section class="panel" id="panel-run" role="tabpanel" aria-labelledby="tab-run" hidden>
+      <div class="rpt-bar">
+        <div class="rpt-bar-l">
+          <span class="rpt-title">🚀 아이디어 실행요청</span>
+          <span class="rpt-sub" id="runSub">아이디어 실행요청</span>
+        </div>
+      </div>
+      <div class="detail-feed" id="runFeed" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== 👥 역할 ===== -->
+    <section class="panel" id="panel-role" role="tabpanel" aria-labelledby="tab-role" hidden>
+      <div class="orgline" aria-label="조직도">
+        <span class="ol-row"><b>대표</b>한재권</span>
+        <span class="ol-row"><b>부대표</b>치킹이 · AI 피클</span>
+        <span class="ol-row"><b>본부장</b>치부장 · Muse</span>
+        <span class="ol-row"><b>차장</b>치비서 · GPT (Codex 겸임)</span>
+        <span class="ol-row"><b>과장</b>치프로 · 클로드</span>
+        <span class="ol-row"><b>과장</b>치과장 · 제미나이 (구 치실장)</span>
+        <span class="ol-row"><b>신입사원</b>치록이 · 그록 (특수임무)</span>
+      </div>
+      <div id="roles"></div>
+      <p class="foot">2026-12-17 대표님 확정 7인 조직도 — 대표님 → 부대표(치킹이) → 본부장(치부장) → 차장(치비서) → 과장(치프로·치과장) → 신입사원(치록이) 순서예요. 바뀌면 말씀해 주세요.</p>
+      <p class="foot">📅 주간 발행 현황은 <b>⑥ 콘텐츠 스튜디오</b>에서 확인하세요.</p>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</template>
+<input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
+
+<script src="data/state.js?v=20261217-0808"></script>
+<script src="scene.js?v=20261217-0808"></script>
+<script src="ops.js?v=20261217-0808"></script>
+<script src="data/load.js?v=20261217-0808"></script>
+<script src="pwa-static.js?v=20261217-0808"></script>
+<script src="app.js?v=20261217-0808"></script>
+</body>
+</html>
