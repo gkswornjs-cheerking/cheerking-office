@@ -1,18 +1,18 @@
 /* CHEER FAMILY AI OFFICE — GitHub Pages 설치형(PWA) 서비스워커
    앱 껍데기(HTML·CSS·JS·아이콘·화면용 스냅샷)만 이 기기에 담아 두고,
    구글 드라이브·캘린더처럼 바깥으로 나가는 요청은 손대지 않는다. */
-var CACHE = 'cheerking-office-20261216-1427';
+var CACHE = 'cheerking-office-20261216-1449';
 var ASSETS = [
   './',
   './index.html',
-  './office.css?v=20261216-1427',
-  './ops.css?v=20261216-1427',
-  './pwa.css?v=20261216-1427',
-  './scene.js?v=20261216-1427',
-  './ops.js?v=20261216-1427',
-  './pwa-static.js?v=20261216-1427',
-  './app.js?v=20261216-1427',
-  './manifest.json?v=20261216-1427',
+  './office.css?v=20261216-1449',
+  './ops.css?v=20261216-1449',
+  './pwa.css?v=20261216-1449',
+  './scene.js?v=20261216-1449',
+  './ops.js?v=20261216-1449',
+  './pwa-static.js?v=20261216-1449',
+  './app.js?v=20261216-1449',
+  './manifest.json?v=20261216-1449',
   './data/load.json',
   './data/load.js',
   './data/meeting.json',

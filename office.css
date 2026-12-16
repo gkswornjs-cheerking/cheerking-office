@@ -141,12 +141,23 @@ a{ color:inherit; }
 .rm-en{ font-size:4.4px; fill:var(--ink3); text-anchor:middle; letter-spacing:.12em; }
 .ch-name{ font-size:6.6px; fill:var(--ink); text-anchor:middle; font-weight:700; }
 .ch-name.lg{ font-size:8.25px; }
-.ch{ transform-box:fill-box; transform-origin:50% 100%; animation:breathe 4.2s ease-in-out infinite; }
-@keyframes breathe{ 0%,100%{ transform:scale(1,1) } 50%{ transform:scale(1.015,1.045) } }
+/* 로비 도면 캐릭터 — 걷기(통통 튀는 걸음 + 좌우 흔들림) / 멈춰서 숨쉬기 */
+#chLayer, #chLayer *{ pointer-events:none; }
+.ch-bob, .ch-sway{ transform-box:fill-box; transform-origin:50% 100%; }
+.ch.idle .ch-bob{ animation:chBreathe 3.2s ease-in-out infinite; animation-delay:var(--ch-bd, 0s); }
+.ch.walking .ch-bob{ animation:chHop .36s ease-in-out infinite; }
+.ch.walking .ch-sway{ animation:chSway .36s ease-in-out infinite; }
+@keyframes chBreathe{ 0%,100%{ transform:scale(1,1) } 50%{ transform:scale(1.018,1.05) } }
+@keyframes chHop{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-2.8px) } }
+@keyframes chSway{ 0%,100%{ transform:rotate(-3.4deg) } 50%{ transform:rotate(3.4deg) } }
+.ch-tag-t{ font-family:var(--font); font-weight:700; text-anchor:middle; }
+.ch-bub{ animation:bubfade 5s ease-in-out infinite; }
+/* 중앙회의실 테이블에 둘러앉은 4인 — 앉은 채 살랑살랑 */
+.m-ch{ transform-box:fill-box; transform-origin:50% 100%; animation:mSeat 2.9s ease-in-out infinite; animation-delay:var(--m-bd, 0s); }
+@keyframes mSeat{ 0%,100%{ transform:rotate(-1.6deg) translateY(0) } 50%{ transform:rotate(1.6deg) translateY(-1.6px) } }
 .ch-dot{ animation:blink 3.4s ease-in-out infinite; }
 @keyframes blink{ 0%,86%,100%{ opacity:1 } 90%,96%{ opacity:.15 } }
-.bub{ animation:bubfade 5s ease-in-out infinite; }
-@keyframes bubfade{ 0%,72%,100%{ opacity:.85 } 84%{ opacity:.25 } }
+@keyframes bubfade{ 0%,72%,100%{ opacity:.9 } 84%{ opacity:.3 } }
 .badge-c{ fill:var(--gold); }
 .badge-t{ font-size:4.6px; fill:#fff; text-anchor:middle; font-weight:700; }
 .badge-b{ fill:var(--card); stroke:var(--gold); stroke-width:.7; }

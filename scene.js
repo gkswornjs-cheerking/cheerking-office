@@ -400,17 +400,410 @@
       T(x, y + h * 0.72, size, color || 'var(--ink)', text, k > 1 ? 'ch-name lg' : 'ch-name');
   }
   function chatbub(x, y){
-    return '<g class="bub"><g transform="translate(' + n(x) + ',' + n(y) + ')">' +
+    return '<g class="ch-bub" transform="translate(' + n(x) + ',' + n(y) + ')">' +
       RS(-7, -6, 14, 8, 'var(--card)', 'rgba(190,160,110,.5)', 0.5, 4) +
       '<path d="M-2 2 L0 5 L2 2 Z" fill="var(--card)"/>' +
       C(-3.2, -2, 0.8, 'var(--gold)') + C(0, -2, 0.8, 'var(--gold)') + C(3.2, -2, 0.8, 'var(--gold)') +
+      '</g>';
+  }
+
+  /* 캐릭터 이름표 — 캐릭터와 함께 움직이도록 몸통 그룹 안에 붙여 그린다 */
+  function chTagMetrics(text){
+    var len = String(text || '').length;
+    var fs = len <= 4 ? 7.6 : (len <= 6 ? 6.9 : 6.3);
+    var h = fs + 3.4;
+    var w = Math.max(19, len * fs * 1.04 + 10);
+    return { fs: fs, h: h, w: w };
+  }
+  function chTagSvg(text, color, bottomY){
+    var m = chTagMetrics(text);
+    return '<g class="ch-tag" transform="translate(0,' + n(bottomY) + ')">' +
+      RS(-m.w / 2, -m.h, m.w, m.h, 'var(--card)', 'rgba(185,150,95,.8)', 0.7, m.h / 2) +
+      T(0, -m.h + m.h * 0.74, m.fs, color || 'var(--ink)', text, 'ch-tag-t') + '</g>';
+  }
+
+  /* 도면 캐릭터 한 명 그리기 — 바깥 <g class="ch"> 위치는 LIFE(아래)가 옮긴다 */
+  function chArtSvg(sp){
+    switch (sp.kind){
+      case 'ceo': return charCeo(0, 0);
+      case 'chiking': return charChiking(0, 0);
+      case 'chibiseo': return charChibiseo(0, 0);
+      case 'chibujang': return charChibujang(0, 0);
+      default: return person(0, 0, sp.opts || {});
+    }
+  }
+  function chGroupSvg(sp){
+    var s = sp.scale || 1, face = sp.face || 1;
+    var art = '<g class="ch-art" transform="scale(' + n(s * face) + ',' + n(s) + ')">' + chArtSvg(sp) + '</g>';
+    var headTop = (sp.head || 26) * s;
+    var tag = '', tagH = 0;
+    if (sp.tag){
+      var tm = chTagMetrics(sp.tag.text);
+      tagH = tm.h;
+      tag = chTagSvg(sp.tag.text, sp.tag.color, -(headTop + 4));
+    }
+    var bub = '';
+    if (sp.bubble){
+      var by = sp.tag ? -(headTop + 4 + tagH + 8) : -(headTop + 8);
+      bub = chatbub(sp.bubX || 0, by);
+    }
+    return '<g class="ch idle" data-ch="' + esc(sp.key) + '" data-room="' + esc(sp.room) + '"' +
+      (sp.visit ? ' data-visit="' + esc(sp.visit.room) + '"' : '') +
+      ' style="--ch-bd:' + (sp.bd || 0) + 's" transform="translate(' + n(sp.x) + ',' + n(sp.y0) + ')">' +
+      '<g class="ch-bob">' +
+        '<g class="ch-sway">' + art + '</g>' +
+        tag + bub +
       '</g></g>';
   }
 
-  /* 도면 속 캐릭터에 살짝 숨쉬는 모션 (office.css 의 .ch · breathe) */
-  function chWrap(inner, delay){
-    return '<g class="ch" style="animation-delay:-' + (delay || 0) + 's">' + inner + '</g>';
+  /* 중앙회의실 테이블에 앉은 캐릭터 — 앉은 채 살랑살랑 */
+  function seatSvg(x, y, s, drawFn, bd, dur, withBub){
+    return '<g transform="translate(' + n(x) + ',' + n(y) + ')">' +
+      '<g class="m-ch" style="--m-bd:' + (bd || 0) + 's; animation-duration:' + (dur || 2.9) + 's">' +
+        '<g transform="scale(' + n(s) + ')">' + drawFn(0, 0) + '</g>' +
+        (withBub ? chatbub(22, -50) : '') +
+      '</g></g>';
   }
+
+  /* ── 방 좌표계 도우미 ── */
+  function roomGeom(id){
+    for (var i = 0; i < ROOMS.length; i++){
+      var r = ROOMS[i];
+      if (r.id === id){
+        return { x: r.col * (CELL + GAP), y: r.row * (ROWH + GAP),
+                 w: r.wu * CELL + (r.wu - 1) * GAP, h: ROWH };
+      }
+    }
+    return null;
+  }
+
+  /* 도면에서 움직일 캐릭터들의 사양 (전역 좌표) */
+  function buildCharSpecs(staffList, extras){
+    var list = [];
+    /* 대표님 인형 — 대표이사실 안을 천천히 아장아장 */
+    list.push({
+      key:'ceo', kind:'ceo', room:'ceo',
+      x: 38, y0: 112, minX: 24, maxX: 74, face: 1,
+      scale: 1.55, head: 34, speed: 15,
+      idleMin: 2.0, idleMax: 4.8, bd: -0.5,
+      tag: { text:'대표님', color:'var(--gold-d)' }, bubble: true
+    });
+    /* 부대표 치킹이 — 자기 방 산책 + 가끔 중앙회의실 회의 참석 */
+    list.push({
+      key:'chiking', kind:'chiking', room:'chiking',
+      x: 262, y0: 241, minX: 242, maxX: 278, face: -1,
+      scale: 1.80, head: 25.5, speed: 29,
+      idleMin: 1.1, idleMax: 3.2, bd: -1.1,
+      tag: { text:'부대표 치킹이', color:'var(--gold-d)' }, bubble: true,
+      visit: { room:'meeting', minX: 266, maxX: 282, y0: 112,
+               lingerMin: 5.0, lingerMax: 8.0, due: 5, everyMin: 16, everyMax: 28 }
+    });
+    /* 치비서 — 자기 방 산책 + 가끔 공동자료실에 자료 가지러 */
+    list.push({
+      key:'chibiseo', kind:'chibiseo', room:'chibiseo',
+      x: 56, y0: 241, minX: 24, maxX: 76, face: 1,
+      scale: 1.85, head: 22.5, speed: 27,
+      idleMin: 1.3, idleMax: 3.6, bd: -2.0,
+      tag: { text:'치비서', color:'var(--ok)' }, bubble: true,
+      visit: { room:'archive', minX: 262, maxX: 284, y0: 369,
+               lingerMin: 4.5, lingerMax: 7.5, due: 10, everyMin: 18, everyMax: 30 }
+    });
+    /* 치부장 — 자기 방 산책 + 가끔 휴게실에 커피 마시러 */
+    list.push({
+      key:'chibujang', kind:'chibujang', room:'chibujang',
+      x: 158, y0: 241, minX: 128, maxX: 182, face: -1,
+      scale: 1.75, head: 24.2, speed: 28,
+      idleMin: 1.2, idleMax: 3.4, bd: -2.8,
+      tag: { text:'치부장', color:'var(--run)' }, bubble: true,
+      visit: { room:'lounge', minX: 264, maxX: 286, y0: 497,
+               lingerMin: 4.5, lingerMax: 7.5, due: 15, everyMin: 20, everyMax: 32 }
+    });
+    /* 대표님 일정실 담당 */
+    list.push({
+      key:'schedule', kind:'person', opts: { color:'var(--run)', hair:'#4A3A2E' }, room:'schedule',
+      x: 44, y0: 496, minX: 32, maxX: 68, face: 1,
+      scale: 1.5, head: 28.9, speed: 18,
+      idleMin: 1.6, idleMax: 4.2, bd: -0.9,
+      tag: { text:'대표님 일정실', color:'var(--run)' }, bubble: false
+    });
+    /* 추가 AI 직원 (기본: 치실장 — 업무상황실 산책 + 가끔 옥상 정원 바람쐬기) */
+    for (var i = 0; i < extras.length; i++){
+      var ex = extras[i];
+      var g = roomGeom(ex.room);
+      if (!g) continue;
+      var gx = g.x + ex.x, gy = g.y + ex.y;
+      if (ex.id === 'chisiljang'){
+        list.push({
+          key:'chisiljang', kind:'person', opts: { color: ex.color || '#7C5CC4', hair: '#4A3A2E' }, room:'ops',
+          x: 44, y0: 368, minX: 24, maxX: 76, face: 1,
+          scale: 1.55, head: 28.9, speed: 23,
+          idleMin: 1.3, idleMax: 3.6, bd: -1.6,
+          tag: { text: ex.name || '치실장', color: ex.color || '#7C5CC4' }, bubble: false,
+          visit: { room:'terrace', minX: 205, maxX: 265, y0: 625,
+                   lingerMin: 5.5, lingerMax: 8.5, due: 20, everyMin: 22, everyMax: 34 }
+        });
+      } else {
+        var pad = 14;
+        list.push({
+          key: 'staff_' + (ex.id || i), kind:'person', opts: { color: ex.color || 'var(--slate)', hair: '#4A3A2E' },
+          room: ex.room,
+          x: gx, y0: gy,
+          minX: Math.max(g.x + pad, gx - 16), maxX: Math.min(g.x + g.w - pad, gx + 16),
+          face: 1, scale: 1.4, head: 28.9, speed: 17,
+          idleMin: 1.8, idleMax: 4.5, bd: -(i * 0.7),
+          tag: { text: ex.name || '직원', color: ex.color || 'var(--ink3)' }, bubble: false
+        });
+      }
+    }
+    return list;
+  }
+
+  /* ── 도면 캐릭터 생활 (걷기 · 마실 다녀오기) ──────────────
+     build() 가 그린 #chLayer 안의 .ch 들을 rAF 로 움직인다.
+     - 자기 방(zone) 안에서 좌우로 아장아장 걷고, 멈추면 숨쉬기(.idle)
+     - visit 이 있는 캐릭터는 때가 되면 회의실·자료실·휴게실·옥상 정원으로
+       L자 경로를 따라 마실 갔다가 돌아온다
+     - build() 로 도면이 다시 그려져도 states 가 위치를 기억한다 */
+  var LIFE = (function(){
+    var specs = [], byKey = {}, states = {}, dom = {};
+    var boundLayer = null, raf = null, lastT = 0;
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e){}
+
+    function r2(v){ return Math.round(v * 100) / 100; }
+    function rand(a, b){ return a + Math.random() * (b - a); }
+    function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+    function homeZone(sp){ return { minX: sp.minX, maxX: sp.maxX, y: sp.y0 }; }
+    function visitZone(sp){ return { minX: sp.visit.minX, maxX: sp.visit.maxX, y: sp.visit.y0 }; }
+
+    function pickTarget(zone, curX){
+      var span = zone.maxX - zone.minX;
+      if (span <= 0.5) return zone.minX;
+      var t = curX;
+      for (var i = 0; i < 6; i++){
+        t = zone.minX + Math.random() * span;
+        if (Math.abs(t - curX) > Math.min(12, span * 0.36)) break;
+      }
+      if (Math.abs(t - curX) < 4){
+        t = curX > (zone.minX + zone.maxX) / 2 ? zone.minX + span * 0.2 : zone.maxX - span * 0.2;
+      }
+      return clamp(t, zone.minX, zone.maxX);
+    }
+
+    function initState(sp){
+      var z = homeZone(sp);
+      return {
+        x: sp.x, y: sp.y0, face: sp.face || 1,
+        state: reduce ? 'idle' : 'walk', mode: 'home', zone: z,
+        tx: reduce ? sp.x : pickTarget(z, sp.x),
+        timer: reduce ? 99999 : 0, moving: !reduce,
+        tripIn: sp.visit ? (sp.visit.due || 8) : 0,
+        visitLeft: 0, path: null, pathI: 0,
+        lastMoving: null, lastFace: null, lastBound: null,
+        lastX: null, lastY: null
+      };
+    }
+
+    function setSpecs(list){
+      specs = list || [];
+      byKey = {};
+      for (var i = 0; i < specs.length; i++){
+        var sp = specs[i];
+        byKey[sp.key] = sp;
+        if (!states[sp.key]) states[sp.key] = initState(sp);
+      }
+    }
+
+    function bind(layer){
+      dom = {};
+      for (var i = 0; i < specs.length; i++){
+        var sp = specs[i];
+        var el = layer.querySelector('[data-ch="' + sp.key + '"]');
+        if (!el) continue;
+        dom[sp.key] = { el: el, art: el.querySelector('.ch-art') };
+      }
+      for (var k in states){
+        if (!Object.prototype.hasOwnProperty.call(states, k)) continue;
+        states[k].lastBound = null;
+        states[k].lastMoving = null;
+        states[k].lastFace = null;
+      }
+    }
+
+    function mkPath(from, to){
+      /* 가로 먼저 → 세로 (L자 길) */
+      var p = [];
+      if (Math.abs(from.x - to.x) > 0.4) p.push({ x: to.x, y: from.y });
+      p.push({ x: to.x, y: to.y });
+      return p;
+    }
+
+    function startTrip(w, sp){
+      var vz = visitZone(sp);
+      var tx = rand(vz.minX, vz.maxX);
+      w.mode = 'out';
+      w.state = 'travel';
+      w.path = mkPath({ x: w.x, y: w.y }, { x: tx, y: vz.y });
+      w.pathI = 0;
+      w.moving = true;
+    }
+
+    function startReturn(w, sp){
+      var hz = homeZone(sp);
+      var tx = rand(hz.minX, hz.maxX);
+      w.mode = 'back';
+      w.state = 'travel';
+      w.path = mkPath({ x: w.x, y: w.y }, { x: tx, y: hz.y });
+      w.pathI = 0;
+      w.moving = true;
+    }
+
+    function startZoneWalk(w, sp){
+      w.zone = (w.mode === 'visit') ? visitZone(sp) : homeZone(sp);
+      w.tx = pickTarget(w.zone, w.x);
+      w.state = 'walk';
+    }
+
+    function stepChar(w, sp, dt){
+      w.moving = false;
+      if (w.mode === 'home' && sp.visit && w.state !== 'travel') w.tripIn -= dt;
+      if (w.mode === 'visit' && w.state !== 'travel') w.visitLeft -= dt;
+
+      if (w.state === 'travel'){
+        var p = w.path && w.path[w.pathI];
+        if (!p){ w.state = 'idle'; w.timer = rand(0.5, 1.2); return; }
+        var dx = p.x - w.x, dy = p.y - w.y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        var step = sp.speed * dt;
+        if (d <= step || d < 0.001){
+          w.x = p.x; w.y = p.y;
+          w.pathI++;
+          if (w.pathI >= w.path.length){
+            if (w.mode === 'out'){
+              w.mode = 'visit';
+              w.zone = visitZone(sp);
+              w.visitLeft = rand(sp.visit.lingerMin, sp.visit.lingerMax);
+              w.state = 'idle';
+              w.timer = rand(0.4, 1.2);
+            } else {
+              w.mode = 'home';
+              w.zone = homeZone(sp);
+              w.y = w.zone.y;
+              w.tripIn = rand(sp.visit.everyMin, sp.visit.everyMax);
+              w.state = 'idle';
+              w.timer = rand(sp.idleMin, sp.idleMax);
+            }
+          } else {
+            w.moving = true;
+            var np = w.path[w.pathI];
+            if (Math.abs(np.x - w.x) > 0.6) w.face = np.x > w.x ? 1 : -1;
+          }
+        } else {
+          w.x += (dx / d) * step;
+          w.y += (dy / d) * step;
+          w.moving = true;
+          if (Math.abs(dx) > 0.8) w.face = dx > 0 ? 1 : -1;
+        }
+        return;
+      }
+
+      if (w.y !== w.zone.y) w.y = w.zone.y;
+
+      if (w.state === 'walk'){
+        var ddx = w.tx - w.x;
+        var st = sp.speed * dt;
+        if (Math.abs(ddx) <= st || Math.abs(ddx) < 0.01){
+          w.x = w.tx;
+          w.state = 'idle';
+          w.timer = rand(sp.idleMin, sp.idleMax);
+          w.moving = false;
+        } else {
+          w.x += (ddx > 0 ? 1 : -1) * st;
+          w.face = ddx > 0 ? 1 : -1;
+          w.moving = true;
+        }
+        return;
+      }
+
+      /* idle — 숨쉬다가 다음 행동 */
+      w.timer -= dt;
+      if (w.timer <= 0){
+        if (w.mode === 'visit' && w.visitLeft <= 0){
+          startReturn(w, sp);
+        } else if (w.mode === 'home' && sp.visit && w.tripIn <= 0){
+          startTrip(w, sp);
+        } else {
+          startZoneWalk(w, sp);
+        }
+      }
+    }
+
+    function paint(w, sp){
+      var d = dom[sp.key];
+      if (!d) return;
+      var mv = w.moving ? 'walking' : 'idle';
+      if (mv !== w.lastMoving){
+        w.lastMoving = mv;
+        d.el.classList.toggle('walking', mv === 'walking');
+        d.el.classList.toggle('idle', mv === 'idle');
+      }
+      if (w.lastBound !== boundLayer || w.lastX !== w.x || w.lastY !== w.y){
+        w.lastBound = boundLayer; w.lastX = w.x; w.lastY = w.y;
+        d.el.setAttribute('transform', 'translate(' + r2(w.x) + ',' + r2(w.y) + ')');
+      }
+      var f = w.face || 1;
+      if (d.art && w.lastFace !== f){
+        w.lastFace = f;
+        d.art.setAttribute('transform', 'scale(' + r2((sp.scale || 1) * f) + ',' + r2(sp.scale || 1) + ')');
+      }
+    }
+
+    function tick(now){
+      raf = null;
+      var dt = lastT ? Math.min(0.06, (now - lastT) / 1000) : 0;
+      lastT = now;
+      var layer = document.getElementById('chLayer');
+      if (layer){
+        if (layer !== boundLayer){
+          boundLayer = layer;
+          bind(layer);
+        }
+        if (!reduce){
+          for (var i = 0; i < specs.length; i++){
+            var sp = specs[i], w = states[sp.key];
+            if (w) stepChar(w, sp, dt);
+          }
+        }
+        for (var j = 0; j < specs.length; j++){
+          var sp2 = specs[j], w2 = states[sp2.key];
+          if (w2) paint(w2, sp2);
+        }
+      }
+      ensure();
+    }
+
+    function ensure(){
+      if (raf != null) return;
+      if (typeof requestAnimationFrame !== 'function') return;
+      raf = requestAnimationFrame(tick);
+    }
+
+    function info(){
+      var out = [];
+      for (var i = 0; i < specs.length; i++){
+        var sp = specs[i], w = states[sp.key];
+        if (!w) continue;
+        out.push({ key: sp.key, state: w.state, mode: w.mode,
+          room: (w.mode === 'visit' ? sp.visit.room : (w.mode === 'out' ? sp.visit.room : sp.room)),
+          home: sp.room, visit: sp.visit ? sp.visit.room : '',
+          x: r2(w.x), y: r2(w.y), face: w.face, moving: !!w.moving });
+      }
+      return out;
+    }
+
+    return { setSpecs: setSpecs, ensure: ensure, info: info };
+  })();
 
   /* ── 방 내용 ─────────────────────────────────────────── */
   function roomContent(r, staff, extras){
@@ -443,9 +836,7 @@
       s += P.desk(22, 106, 56, 19);
       s += P.monitor(58, 87, 15);
       s += P.cup(22, 87) + P.books(26, 89);
-      s += chWrap(charCeo(38, 110), 0.6);
-      s += nameplate(38, 70, '대표님', 'var(--gold-d)');
-      s += chatbub(68, 76);
+      /* 대표님 인형은 #chLayer 에서 움직인다 */
     } else if (r.id === 'meeting'){
       s += P.window(56, 10, 56, 30);
       s += P.board(118, 9, 32, 22, 'var(--cream)');
@@ -456,16 +847,18 @@
       s += P.lamp(84, 116);
       s += P.rug(103, 100, 150, 30, 'rgba(247,198,165,.4)');
       /* 회의 테이블 */
-      s += P.chair(56, 108) + P.chair(84, 108) + P.chair(112, 108) + P.chair(140, 108);
-      /* 앉은 사람들 (테이블 뒤) */
-      s += chWrap(charChiking(56, 106), 0.2) + chWrap(charChibiseo(84, 106), 1.4) + chWrap(charChibujang(112, 106), 2.3) + chWrap(charCeo(140, 106), 0.9);
+      s += P.chair(54, 108) + P.chair(86, 108) + P.chair(118, 108) + P.chair(150, 108);
+      /* 앉은 사람들 (테이블 뒤) — 전보다 큼직하게, 앉은 채 살랑살랑 */
+      s += seatSvg(54, 106, 1.72, charChiking, -0.2, 2.7, false);
+      s += seatSvg(86, 106, 1.78, charChibiseo, -1.4, 3.2, false);
+      s += seatSvg(118, 106, 1.72, charChibujang, -2.3, 2.9, false);
+      s += seatSvg(150, 106, 1.45, charCeo, -0.8, 3.5, true);
       s += '<ellipse cx="' + n(103) + '" cy="' + n(104) + '" rx="62" ry="7" fill="var(--wood-a)"/>';
       s += '<ellipse cx="' + n(103) + '" cy="' + n(102) + '" rx="62" ry="6.2" fill="var(--wood)"/>';
       s += P.cup(72, 100) + P.cup(104, 100) + P.cup(136, 100);
       s += R(88, 96, 30, 6, 'var(--cream)', 0.8);
       s += P.chair(168, 116) + P.chair(196, 116);
-      s += nameplate(103, 66, '치패밀리 회의방', 'var(--gold-d)');
-      s += chatbub(160, 80);
+      s += nameplate(103, 42, '치패밀리 회의방', 'var(--gold-d)');
     } else if (r.id === 'chibiseo'){
       s += P.window(9, 26, 30, 24);
       s += P.sticky(58, 14, 'var(--butter)') + P.sticky(66, 18, 'var(--mint)') + P.sticky(52, 22, 'var(--rose)');
@@ -475,10 +868,7 @@
       s += P.desk(18, 106, 56, 19);
       s += P.laptop(28, 87, 17);
       s += P.cup(69, 87);
-      s += chWrap(charChibiseo(56, 110), 1.4);
-      s += nameplate(56, 70, '치비서', 'var(--ok)');
       s += P.cabinet(w - 20, 62, 12, 14);
-      s += chatbub(80, 78);
     } else if (r.id === 'chibujang'){
       s += P.frame(8, 40, 18, 14, 'var(--sky)');
       s += P.wallshelf(32, 26, 22);
@@ -488,11 +878,8 @@
       s += P.desk(16, 106, 56, 19);
       s += P.monitor(26, 87, 17);
       s += P.cup(70, 87);
-      s += chWrap(charChibujang(58, 110), 2.3);
-      s += nameplate(58, 70, '치부장', 'var(--run)');
       s += P.camera(78, 112);
       s += P.ringlight(8, 114);
-      s += chatbub(24, 74);
     } else if (r.id === 'chiking'){
       s += P.window(58, 8, 32, 24);
       s += P.sticky(12, 26, 'var(--rose)') + P.sticky(20, 30, 'var(--butter)') + P.sticky(28, 25, 'var(--mint)');
@@ -502,9 +889,6 @@
       s += P.desk(20, 106, 56, 19);
       s += P.laptop(30, 87, 16);
       s += P.cup(24, 87);
-      s += chWrap(charChiking(62, 110), 0.2);
-      s += nameplate(62, 70, '부대표 치킹이', 'var(--gold-d)');
-      s += chatbub(22, 78);
     } else if (r.id === 'ops'){
       s += P.screenwall(10, 42, 74);
       s += P.clock(88, 15);
@@ -515,7 +899,6 @@
       s += P.rug(50, 102, 76, 24, 'rgba(174,214,188,.5)');
       s += P.cabinet(84, 64, 12, 15);
       s += P.boxes(76, 114);
-      s += nameplate(50, 62, '업무상황실', 'var(--ok)');
     } else if (r.id === 'hr'){
       s += P.board(10, 22, 34, 22, 'var(--cream)');
       s += P.frame(52, 12, 14, 11, 'var(--butter)');
@@ -527,7 +910,6 @@
       s += P.chair(28, 114) + P.chair(52, 114);
       s += P.books(18, 88) + P.cup(30, 88) + P.plant(62, 116, 0.7);
       s += P.sticky(64, 20, 'var(--butter)') + P.sticky(72, 24, 'var(--mint)');
-      s += nameplate(50, 62, '인사관리실', 'var(--gold-d)');
     } else if (r.id === 'archive'){
       s += P.shelfTall(6, 60, 18, 46);
       s += P.shelfTall(w - 24, 60, 18, 46);
@@ -536,19 +918,16 @@
       s += P.plant(50, 112, 0.85);
       s += P.rug(50, 98, 72, 26, 'rgba(247,198,165,.45)');
       s += P.table(50, 112, 8) + P.books(50, 103);
-      s += nameplate(50, 38, '공동자료실', 'var(--gold-d)');
     } else if (r.id === 'schedule'){
       s += P.board(8, 22, 40, 26, 'var(--cream)');
       s += P.clock(90, 30);
       s += P.frame(78, 46, 14, 11, 'var(--sky)');
       s += P.plant(w - 11, 114, 0.9);
       s += P.rug(48, 100, 66, 24, 'rgba(190,217,238,.36)');
-      s += chWrap(person(44, 102, { color: 'var(--run)', hair: '#4A3A2E' }), 0.8);
       s += P.desk(16, 106, 54, 19);
       s += P.monitor(28, 87, 16);
       s += P.cup(52, 87);
       s += P.cabinet(80, 66, 12, 15);
-      s += nameplate(50, 62, '대표님 일정실', 'var(--run)');
     } else if (r.id === 'studio'){
       s += P.frame(8, 24, 16, 12, 'var(--rose)');
       s += P.wallshelf(28, 44, 20);
@@ -559,7 +938,6 @@
       s += P.rug(58, 100, 60, 22, 'rgba(245,195,203,.35)');
       s += P.desk(56, 106, 34, 17);
       s += P.monitor(64, 88, 14);
-      s += nameplate(50, 62, '스튜디오', 'var(--rose)');
     } else if (r.id === 'lounge'){
       s += P.window(56, 8, 34, 26);
       s += P.frame(10, 24, 16, 13, 'var(--butter)');
@@ -571,7 +949,6 @@
       s += P.table(46, 116, 9);
       s += P.cup(43, 108) + P.cup(50, 108);
       s += P.plant(78, 114, 0.9);
-      s += nameplate(50, 62, '휴게실', 'var(--gold-d)');
     } else if (r.id === 'terrace'){
       s += R(0, 0, w, ROWH, r.floor, 9);
       s += R(0, 0, w, 46, 'var(--wall-sky)', 8);
@@ -586,13 +963,7 @@
       s += nameplate(120, 38, '옥상 정원 · 쉬어 가는 자리', 'var(--ok)', 1.25);
     }
 
-    /* 추가 직원 */
-    for (var k = 0; k < extras.length; k++){
-      var ex = extras[k];
-      if (ex.room !== r.id) continue;
-      s += chWrap(person(ex.x, ex.y, { color: ex.color || 'var(--slate)', hair: ex.hair || '#4A3A2E' }), (k * 0.9) % 4);
-      s += nameplate(ex.x, ex.y - 34, ex.name || '직원', 'var(--ink3)');
-    }
+    /* 추가 직원은 #chLayer 에서 움직인다 */
 
     /* 이름표 (벽면 사인) — 노안 배려로 크게: 캡슐 높이 16.4, 글씨 10.4 */
     if (r.id !== 'terrace'){
@@ -634,9 +1005,12 @@
       if (known.indexOf(st.id) >= 0) continue;
       if (idx >= EXTRA_SEATS.length) break;
       var seat = EXTRA_SEATS[idx++];
-      extras.push({ room: seat.room, x: seat.x, y: seat.y, name: st.name,
+      extras.push({ id: st.id, room: seat.room, x: seat.x, y: seat.y, name: st.name,
                     color: st.color || 'var(--slate)' });
     }
+    var chars = buildCharSpecs(staffList, extras);
+    var chHtml = '';
+    for (var ci = 0; ci < chars.length; ci++) chHtml += chGroupSvg(chars[ci]);
 
     var s = '';
     /* 건물 바탕 */
@@ -661,6 +1035,11 @@
       }
       s += '</g>';
     }
+    /* 캐릭터 레이어 — 방들 위에 그려서 방 사이를 마실 다닐 수 있게.
+       pointer-events:none 이라 방 탭(.rm-hit)은 그대로 통한다 */
+    s += '<g id="chLayer" pointer-events="none">' + chHtml + '</g>';
+    LIFE.setSpecs(chars);
+    LIFE.ensure();
     return s;
   }
 
@@ -695,6 +1074,7 @@
 
   window.OFFICE_SCENE = {
     ROOMS: ROOMS, build: build, layout: layout, face: faceSvg,
-    PLAN_W: PLAN_W, PLAN_H: PLAN_H
+    PLAN_W: PLAN_W, PLAN_H: PLAN_H,
+    lifeInfo: function(){ return LIFE.info(); }
   };
 })();
