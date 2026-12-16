@@ -495,7 +495,8 @@
       scale: 1.80, head: 25.5, speed: 29,
       idleMin: 1.1, idleMax: 3.2, bd: -1.1,
       tag: { text:'부대표 치킹이', color:'var(--gold-d)' }, bubble: true,
-      visit: { room:'meeting', minX: 266, maxX: 282, y0: 112,
+      visit: { room:'meeting', minX: 278, maxX: 284, y0: 112,
+               outAxis: 'h', backAxis: 'v',
                lingerMin: 5.0, lingerMax: 8.0, due: 5, everyMin: 16, everyMax: 28 }
     });
     /* 치비서 — 자기 방 산책 + 가끔 공동자료실에 자료 가지러 */
@@ -506,6 +507,8 @@
       idleMin: 1.3, idleMax: 3.6, bd: -2.0,
       tag: { text:'치비서', color:'var(--ok)' }, bubble: true,
       visit: { room:'archive', minX: 262, maxX: 284, y0: 369,
+               outVia: [{ x: 94, y: 241 }, { x: 94, y: 369 }],
+               backVia: [{ x: 94, y: 369 }, { x: 94, y: 241 }],
                lingerMin: 4.5, lingerMax: 7.5, due: 10, everyMin: 18, everyMax: 30 }
     });
     /* 치부장 — 자기 방 산책 + 가끔 휴게실에 커피 마시러 */
@@ -516,6 +519,7 @@
       idleMin: 1.2, idleMax: 3.4, bd: -2.8,
       tag: { text:'치부장', color:'var(--run)' }, bubble: true,
       visit: { room:'lounge', minX: 264, maxX: 286, y0: 497,
+               outAxis: 'v', backAxis: 'h',
                lingerMin: 4.5, lingerMax: 7.5, due: 15, everyMin: 20, everyMax: 32 }
     });
     /* 대표님 일정실 담당 */
@@ -540,6 +544,8 @@
           idleMin: 1.3, idleMax: 3.6, bd: -1.6,
           tag: { text: ex.name || '치실장', color: ex.color || '#7C5CC4' }, bubble: false,
           visit: { room:'terrace', minX: 205, maxX: 265, y0: 625,
+                   outVia: [{ x: 15, y: 368 }, { x: 15, y: 625 }],
+                   backVia: [{ x: 15, y: 625 }, { x: 15, y: 368 }],
                    lingerMin: 5.5, lingerMax: 8.5, due: 20, everyMin: 22, everyMax: 34 }
         });
       } else {
@@ -631,11 +637,30 @@
       }
     }
 
-    function mkPath(from, to){
-      /* 가로 먼저 → 세로 (L자 길) */
-      var p = [];
-      if (Math.abs(from.x - to.x) > 0.4) p.push({ x: to.x, y: from.y });
-      p.push({ x: to.x, y: to.y });
+    function mkPath(from, to, axis, vias){
+      /* vias 가 있으면 그 지점들을 차례로, 없으면 L자 길 (axis 'v': 세로 먼저 / 'h': 가로 먼저) */
+      var p = [], i;
+      if (vias && vias.length){
+        for (i = 0; i < vias.length; i++){
+          var v = vias[i];
+          if (Math.abs(v.x - (p.length ? p[p.length - 1].x : from.x)) > 0.4 ||
+              Math.abs(v.y - (p.length ? p[p.length - 1].y : from.y)) > 0.4){
+            p.push({ x: v.x, y: v.y });
+          }
+        }
+        if (!p.length || Math.abs(to.x - p[p.length - 1].x) > 0.4 || Math.abs(to.y - p[p.length - 1].y) > 0.4){
+          p.push({ x: to.x, y: to.y });
+        }
+        return p;
+      }
+      if (axis === 'v'){
+        if (Math.abs(from.y - to.y) > 0.4) p.push({ x: from.x, y: to.y });
+        if (Math.abs(from.x - to.x) > 0.4) p.push({ x: to.x, y: to.y });
+      } else {
+        if (Math.abs(from.x - to.x) > 0.4) p.push({ x: to.x, y: from.y });
+        if (Math.abs(from.y - to.y) > 0.4) p.push({ x: to.x, y: to.y });
+      }
+      if (!p.length) p.push({ x: to.x, y: to.y });
       return p;
     }
 
@@ -644,7 +669,7 @@
       var tx = rand(vz.minX, vz.maxX);
       w.mode = 'out';
       w.state = 'travel';
-      w.path = mkPath({ x: w.x, y: w.y }, { x: tx, y: vz.y });
+      w.path = mkPath({ x: w.x, y: w.y }, { x: tx, y: vz.y }, sp.visit.outAxis || 'h', sp.visit.outVia);
       w.pathI = 0;
       w.moving = true;
     }
@@ -654,7 +679,7 @@
       var tx = rand(hz.minX, hz.maxX);
       w.mode = 'back';
       w.state = 'travel';
-      w.path = mkPath({ x: w.x, y: w.y }, { x: tx, y: hz.y });
+      w.path = mkPath({ x: w.x, y: w.y }, { x: tx, y: hz.y }, sp.visit.backAxis || 'h', sp.visit.backVia);
       w.pathI = 0;
       w.moving = true;
     }
