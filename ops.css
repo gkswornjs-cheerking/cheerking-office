@@ -714,7 +714,13 @@
   .dans-wait{ margin:0; font-size:14px; line-height:1.6; color:var(--prog); font-weight:700; word-break:keep-all; }
   .dcard-foot{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:10px; }
   .dcard-foot .run-link{ font-size:12px; padding:6px 11px; }
-  .run-link.del{ color:var(--miss); background:var(--miss-bg); border-color:transparent; cursor:pointer; }
+  /* .del 은 할 일 카드의 모서리 × 버튼 규칙(position:absolute·22px)이라,
+     카드 하단의 '🗑️ 빼기' 버튼에서는 그 규칙을 덮어쓴다 */
+  .run-link.del{
+    position:static; width:auto; height:auto;
+    font-size:12px; padding:6px 11px; border-radius:8px;
+    color:var(--miss); background:var(--miss-bg); border:1px solid transparent; cursor:pointer;
+  }
   .dfoot{ margin:4px 2px 0; font-size:11.5px; color:var(--ink3); text-align:center; line-height:1.5; }
 
   /* ---------- 🚀 아이디어 실행요청 ---------- */
