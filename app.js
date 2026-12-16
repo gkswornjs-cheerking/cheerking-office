@@ -191,6 +191,8 @@
   }
   window.addEventListener('popstate', function(){
     if (skipNextPop){ skipNextPop = false; return; }
+    var exf = document.getElementById('execFull');
+    if (exf && !exf.hidden){ closeExec(true); return; }
     var sf = document.getElementById('schedFull');
     if (sf && !sf.hidden){ closeSchedule(true); return; }
     if (S.room){
@@ -200,6 +202,7 @@
   });
 
   function openRoom(id){
+    if (id === 'execroom'){ openExecRoom(); return; }
     var r = roomOf(id);
     if (!r) return;
     pushRoomHistory(id);
@@ -1993,6 +1996,7 @@
     });
     bindDecide();
     bindOps();
+    bindExec();
     var paste = $('#chatLinkPaste');
     if (paste) paste.addEventListener('click', function(){
       var ta = $('#chatText');
@@ -2005,6 +2009,7 @@
       if (document.visibilityState === 'visible'){
         if (Date.now() - S.lastFetch > 5 * 60 * 1000) fetchData('api/load');
         if (S.room === 'meeting') fetchMeeting(false);
+        if (exIsOpen() && exCfgOk() && !EX.busy && !EX.sending) exPoll();
       }
     });
   }
@@ -2208,10 +2213,422 @@
     }, 20000);
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     👑 임원진 회의방 — 대표님 · 부대표 치킹이 · 치부장 본부장 3인 전용
+     · 저장: 미니앱 state(localStorage)
+         ck_exec_room_msgs   대화(메모·답글)
+         ck_exec_room_api    치부장 Cloudflare 고정 주소 (예: https://xxx.workers.dev)
+         ck_exec_room_token  방 토큰(초대 문안의 k)
+         ck_exec_room_since  마지막으로 받은 서버 글 id
+     · 연결 전: 대표님 메모는 ck_exec_room_msgs 에 '전송 대기'로 쌓인다
+     · 연결 후: 백엔드 api/exec_room/send · api/exec_room/poll 이
+                치부장 Cloudflare 방 API(GET /api/msgs · POST /api/send)로 중계
+     ══════════════════════════════════════════════════════════════ */
+  var EXK = {
+    msgs: 'ck_exec_room_msgs',
+    api: 'ck_exec_room_api',
+    token: 'ck_exec_room_token',
+    since: 'ck_exec_room_since'
+  };
+  var EX_GUIDE = '이 방은 대표님 · 부대표 치킹이 · 치부장 본부장 전용 실시간 회의방입니다. 치부장의 Cloudflare 고정 주소 초대 링크가 도착하면 바로 실시간 연동됩니다.';
+  var EX_WHO = {
+    me: { tag: '대표님', icon: '👤' },
+    chiking: { tag: '치킹이', icon: '🐣' },
+    chibujang: { tag: '치부장', icon: '🎬' }
+  };
+  var EX = {
+    msgs: [], api: '', token: '', since: '', status: 'wait',
+    timer: null, busy: false, sending: false, cfgOpen: false, max: 200
+  };
+
+  function exReEsc(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function exLoad(){
+    var v = lsJson(EXK.msgs, []);
+    EX.msgs = Array.isArray(v) ? v.filter(function(m){ return m && typeof m === 'object' && (m.who || m.text != null); }) : [];
+    EX.api = String(lsGet(EXK.api, '') || '');
+    EX.token = String(lsGet(EXK.token, '') || '');
+    EX.since = String(lsGet(EXK.since, '') || '');
+    EX.status = (EX.api && EX.token) ? 'linking' : 'wait';
+  }
+  function exCfgOk(){ return !!(EX.api && EX.token); }
+  function exSaveMsgs(){
+    try{
+      if (EX.msgs.length > EX.max) EX.msgs = EX.msgs.slice(-EX.max);
+      lsSet(EXK.msgs, JSON.stringify(EX.msgs));
+    }catch(e){}
+  }
+  function exPad2(n){ return (n < 10 ? '0' : '') + n; }
+  function exDateOf(v){
+    if (v == null || v === '') return null;
+    var d = (typeof v === 'number') ? new Date(v) : new Date(String(v));
+    if (isNaN(d.getTime()) && /^\d{10,}$/.test(String(v))) d = new Date(Number(v));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function exIso(v){
+    var d = exDateOf(v);
+    return (d || new Date()).toISOString();
+  }
+  function exTime(v){
+    var d = exDateOf(v); if (!d) return '';
+    return exPad2(d.getHours()) + ':' + exPad2(d.getMinutes());
+  }
+  function exDayKey(v){
+    var d = exDateOf(v); if (!d) return '';
+    return d.getFullYear() + '-' + exPad2(d.getMonth() + 1) + '-' + exPad2(d.getDate());
+  }
+  function exDayLabel(v){
+    var d = exDateOf(v); if (!d) return '';
+    var wd = ['일','월','화','수','목','금','토'][d.getDay()];
+    return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '. (' + wd + ')';
+  }
+  function exWhoOf(name, text){
+    var n = String(name || '');
+    var t = String(text || '').slice(0, 40);
+    if (/치킹이|chiking/i.test(n) || /^\s*\[치킹이\]/.test(t)) return 'chiking';
+    if (/치부장|뮤즈|muse|chibujang/i.test(n) || /^\s*\[치부장\]/.test(t)) return 'chibujang';
+    if (/대표|한재권|ceo/i.test(n) || /^\s*\[(대표님?|한재권[^\]]*)\]/.test(t)) return 'me';
+    return '';
+  }
+  function exStripTag(who, text){
+    var s = String(text == null ? '' : text);
+    var tags = [];
+    if (who === 'me') tags = ['대표님', '한재권 대표님', '한재권 대표', '한재권', '대표'];
+    else if (who === 'chiking') tags = ['치킹이', '부대표 치킹이', '부대표'];
+    else if (who === 'chibujang') tags = ['치부장', '치부장 본부장', '본부장 치부장', '본부장'];
+    for (var i = 0; i < tags.length; i++){
+      var re = new RegExp('^\\s*\\[' + exReEsc(tags[i]) + '\\]\\s*:?\\s*');
+      if (re.test(s)){ s = s.replace(re, ''); break; }
+    }
+    return s;
+  }
+  function exPlain(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function exFaceHTML(who){
+    if (who === 'other') return '<span class="ex-emo">💬</span>';
+    var f = faceOf(who);
+    if (f) return f;
+    return '<span class="ex-emo">' + esc((EX_WHO[who] && EX_WHO[who].icon) || '💬') + '</span>';
+  }
+  function exMsgHTML(m){
+    var who = m.who;
+    if (who !== 'me' && who !== 'chiking' && who !== 'chibujang') who = 'other';
+    var isMe = (who === 'me');
+    var raw = String(m.text == null ? '' : m.text);
+    var txt = (who === 'other') ? raw : exStripTag(who, raw);
+    var w = EX_WHO[who] || {};
+    var nm = isMe ? '' : (who === 'other' ? String(m.name || '메시지') : ('[' + w.tag + ']'));
+    var av = isMe ? '' : '<span class="ex-av">' + exFaceHTML(who) + '</span>';
+    var tags = '';
+    if (isMe && m.sent === false) tags += '<span class="ex-pend-tag">⏳ 전송 대기</span>';
+    if (isMe && m.err) tags += '<span class="ex-err-tag">⚠ ' + esc(m.err) + '</span>';
+    return '<div class="ex-msg' + (isMe ? ' me' : (who === 'other' ? ' other' : '')) + '" data-mid="' + esc(m.id || '') + '">' +
+      av +
+      '<div class="ex-col">' + (nm ? '<span class="ex-nm">' + esc(nm) + '</span>' : '') +
+        '<div class="ex-bubble">' + linkify(txt) + '</div>' +
+      '</div>' +
+      '<span class="ex-tm">' + esc(exTime(m.at)) + tags + '</span>' +
+    '</div>';
+  }
+  function exUpdateBadge(){
+    var b = $('#execBadge');
+    if (!b) return;
+    var st = EX.status || 'wait';
+    var txt = '⏳ 치부장 Cloudflare 링크 연결 대기중';
+    if (st === 'connected') txt = '🟢 실시간 연결됨';
+    else if (st === 'linking') txt = '⏳ 연결 확인 중…';
+    else if (st === 'error') txt = '🟠 실시간 연결 끊김 · 다시 확인 중';
+    else if (exCfgOk()) txt = '⏳ 연결 확인 중…';
+    b.textContent = txt;
+    b.className = 'ex-badge ' + (exCfgOk() ? st : 'wait');
+    b.setAttribute('aria-expanded', EX.cfgOpen ? 'true' : 'false');
+  }
+  function exUpdatePending(){
+    var bar = $('#execPending');
+    if (!bar) return;
+    var pend = (EX.msgs || []).filter(function(m){ return m.who === 'me' && m.sent === false; });
+    var show = exCfgOk() && pend.length > 0;
+    bar.hidden = !show;
+    if (!show) return;
+    var t = $('#execPendingTxt');
+    if (t) t.textContent = '전송 대기 ' + pend.length + '개 — 아직 Cloudflare 방으로 못 보낸 메모가 있어요';
+    var b = $('#execPendingBtn'); if (b) b.hidden = false;
+  }
+  function exRender(forceBottom){
+    var body = $('#execBody');
+    if (!body) return;
+    var near = (body.scrollHeight - body.scrollTop - body.clientHeight) < 140;
+    var html = '<div class="ex-guide"><span class="ex-guide-b">📌 안내</span>' + esc(EX_GUIDE) + '</div>';
+    var list = EX.msgs || [], lastDay = '';
+    for (var i = 0; i < list.length; i++){
+      var m = list[i];
+      var dk = exDayKey(m.at);
+      if (dk && dk !== lastDay){ lastDay = dk; html += '<div class="ex-day">' + esc(exDayLabel(m.at)) + '</div>'; }
+      html += exMsgHTML(m);
+    }
+    if (!list.length){
+      html += '<div class="ex-empty">아직 이 방에 남긴 말이 없어요.<br>아래에 첫 메모를 남겨 보세요 — 연결 전에는 이 사옥에 저장되고, 연결되면 실시간으로 오가요.</div>';
+    }
+    body.innerHTML = html;
+    if (forceBottom || near) body.scrollTop = body.scrollHeight;
+    exUpdateBadge();
+    exUpdatePending();
+  }
+  function exOpenCfg(force){
+    var p = $('#execCfg');
+    if (!p) return;
+    EX.cfgOpen = (force == null) ? !EX.cfgOpen : !!force;
+    p.hidden = !EX.cfgOpen;
+    if (EX.cfgOpen){
+      var a = $('#execApi'), t = $('#execToken'), err = $('#execCfgErr');
+      if (a) a.value = EX.api || '';
+      if (t) t.value = EX.token || '';
+      if (err) err.textContent = '';
+    }
+    var g = $('#execCfgBtn');
+    if (g) g.setAttribute('aria-expanded', EX.cfgOpen ? 'true' : 'false');
+    exUpdateBadge();
+  }
+  function exSaveCfg(){
+    var a = $('#execApi'), t = $('#execToken'), err = $('#execCfgErr');
+    var api = String(a ? a.value : '').trim().replace(/\/+$/, '');
+    var token = String(t ? t.value : '').trim();
+    if (!/^https:\/\/[^\s/]+/i.test(api)){
+      if (err) err.textContent = 'https:// 로 시작하는 Cloudflare 고정 주소를 넣어 주세요.';
+      return;
+    }
+    if (!token){
+      if (err) err.textContent = '초대 문안에 적힌 방 토큰(k 값)을 넣어 주세요.';
+      return;
+    }
+    EX.api = api; EX.token = token;
+    lsSet(EXK.api, api); lsSet(EXK.token, token);
+    EX.status = 'linking';
+    exOpenCfg(false);
+    exUpdateBadge();
+    toast('연결 설정을 저장했어요 — 실시간 연결을 확인합니다');
+    exStartPoll();
+    exPoll();
+  }
+  function exHideMentions(){
+    var m = $('#execMentions'), b = $('#execAtBtn');
+    if (m) m.hidden = true;
+    if (b){ b.setAttribute('aria-expanded', 'false'); b.classList.remove('on'); }
+  }
+  function exToggleMentions(){
+    var m = $('#execMentions'), b = $('#execAtBtn');
+    if (!m) return;
+    var open = m.hidden;
+    m.hidden = !open;
+    if (b){ b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.classList.toggle('on', open); }
+  }
+  function exAddMention(tag){
+    var ta = $('#execText');
+    if (!ta || !tag) return;
+    var v = ta.value || '';
+    ta.value = (v && !/\s$/.test(v)) ? (v + ' ' + tag + ' ') : (v + tag + ' ');
+    exHideMentions();
+    ta.focus();
+    try { ta.dispatchEvent(new Event('input')); } catch (e) {}
+    try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+  }
+  function exMerge(list){
+    var changed = false, i, k;
+    for (i = 0; i < list.length; i++){
+      var s = list[i]; if (!s) continue;
+      var sid = String(s.id == null ? '' : s.id).trim();
+      var text = String(s.text == null ? '' : s.text);
+      if (!sid && !text) continue;
+      var dup = false;
+      for (k = 0; k < EX.msgs.length; k++){ if (sid && EX.msgs[k].sid === sid){ dup = true; break; } }
+      if (dup) continue;
+      var name = String(s.name || '');
+      var who = exWhoOf(name, text) || 'other';
+      if (who === 'me'){
+        var plain = exPlain(exStripTag('me', text));
+        var linked = false;
+        for (k = EX.msgs.length - 1; k >= 0; k--){
+          var lm = EX.msgs[k];
+          if (lm.who === 'me' && !lm.sid && exPlain(lm.text) === plain){
+            lm.sid = sid; lm.sent = true; lm.err = ''; linked = true; changed = true; break;
+          }
+        }
+        if (linked) continue;
+      }
+      EX.msgs.push({
+        id: 'srv-' + (sid || (Date.now().toString(36) + '-' + i)),
+        who: who, name: name, text: text, at: exIso(s.at), sid: sid, sent: true, src: 'cloudflare'
+      });
+      changed = true;
+    }
+    return changed;
+  }
+  function exPoll(){
+    if (!exCfgOk() || EX.busy) return;
+    if (document.visibilityState === 'hidden') return;
+    EX.busy = true;
+    fetch('api/exec_room/poll', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api: EX.api, token: EX.token, since: EX.since, name: '대표님' })
+    }).then(function(r){ return r.json(); }).then(function(j){
+      EX.busy = false;
+      if (j && j.ok && j.connected === false){ EX.status = 'linking'; exUpdateBadge(); return; }
+      if (j && j.ok){
+        if (EX.status !== 'connected'){ EX.status = 'connected'; exUpdateBadge(); }
+        var changed = exMerge(j.messages || []);
+        if (j.last && String(j.last) !== EX.since){
+          EX.since = String(j.last);
+          lsSet(EXK.since, EX.since);
+        }
+        if (changed){ exSaveMsgs(); exRender(); }
+      } else {
+        if (EX.status !== 'error'){ EX.status = 'error'; exUpdateBadge(); }
+      }
+    }).catch(function(){
+      EX.busy = false;
+      if (EX.status !== 'error'){ EX.status = 'error'; exUpdateBadge(); }
+    });
+  }
+  function exSend(){
+    var ta = $('#execText');
+    if (!ta) return;
+    var text = String(ta.value || '').trim();
+    if (!text){ ta.focus(); return; }
+    EX.msgs.push({
+      id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      who: 'me', name: '대표님', text: text, at: new Date().toISOString(),
+      sent: false, sid: '', err: ''
+    });
+    exSaveMsgs();
+    ta.value = '';
+    ta.style.height = 'auto';
+    exHideMentions();
+    exRender(true);
+    if (exCfgOk()) exFlush();
+    else toast('메모를 저장했어요 · Cloudflare 링크가 연결되면 바로 보낼 수 있어요');
+  }
+  function exSendNext(q, i){
+    if (i >= q.length){
+      EX.sending = false;
+      exSaveMsgs(); exRender();
+      exPoll();
+      return;
+    }
+    var m = q[i];
+    fetch('api/exec_room/send', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api: EX.api, token: EX.token, name: '대표님', text: m.text })
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if (j && j.ok && j.connected !== false){
+        m.sent = true; m.err = '';
+        if (j.id) m.sid = String(j.id);
+        exSaveMsgs();
+        exSendNext(q, i + 1);
+      } else if (j && j.ok && j.connected === false){
+        EX.sending = false; exSaveMsgs(); exRender();
+      } else {
+        m.err = (j && j.error) || '전송 실패';
+        EX.sending = false; exSaveMsgs(); exRender();
+        toast('전송하지 못했어요 — ' + m.err, true);
+      }
+    }).catch(function(){
+      EX.sending = false; exSaveMsgs(); exRender();
+      toast('연결이 잠깐 끊겼어요 — 잠시 뒤 다시 보내 주세요', true);
+    });
+  }
+  function exFlush(){
+    if (EX.sending || !exCfgOk()) return;
+    var q = EX.msgs.filter(function(m){ return m.who === 'me' && m.sent === false; });
+    if (!q.length) return;
+    EX.sending = true;
+    exSendNext(q, 0);
+  }
+  function exIsOpen(){
+    var el = document.getElementById('execFull');
+    return !!(el && !el.hidden);
+  }
+  function exStartPoll(){
+    if (EX.timer) clearInterval(EX.timer);
+    EX.timer = setInterval(function(){
+      if (document.visibilityState === 'hidden') return;
+      if (!exIsOpen() || !exCfgOk()) return;
+      if (EX.busy || EX.sending) return;
+      exPoll();
+    }, 5000);
+  }
+  function exStopPoll(){
+    if (EX.timer){ clearInterval(EX.timer); EX.timer = null; }
+  }
+  function openExec(){
+    var el = document.getElementById('execFull');
+    if (!el) return;
+    if (S.room){
+      if (S.room === 'meeting' || S.room === 'ops') closeFull(true);
+      else closePanel(true);
+    }
+    el.hidden = false;
+    try {
+      if (!(window.history.state && window.history.state.cfoExec)) window.history.pushState({ cfoExec: 1 }, '');
+    } catch (e) {}
+    exRender(true);
+    if (exCfgOk()){
+      if (EX.status === 'error') EX.status = 'linking';
+      exUpdateBadge();
+      exPoll();
+    }
+    exStartPoll();
+  }
+  function closeExec(fromPop){
+    var el = document.getElementById('execFull');
+    if (!el || el.hidden) return;
+    el.hidden = true;
+    exStopPoll();
+    if (S.room === 'execroom'){
+      S.room = null;
+      buildPlan();
+      updateLegend();
+    }
+    if (!fromPop){
+      try { if (window.history.state && window.history.state.cfoExec) window.history.back(); } catch (e) {}
+    }
+  }
+  /* 도면 ⑧ 임원진 회의방(또는 하단 칩) → 기존 #execFull 풀스크린을 연다 */
+  function openExecRoom(){
+    openExec();
+    S.room = 'execroom';
+    buildPlan();
+    updateLegend();
+  }
+  function bindExec(){
+    var btn = $('#execRoomBtn'); if (btn) btn.addEventListener('click', openExec);
+    var back = $('#execBack'); if (back) back.addEventListener('click', function(){ closeExec(); });
+    var badge = $('#execBadge'); if (badge) badge.addEventListener('click', function(){ exOpenCfg(); });
+    var gear = $('#execCfgBtn'); if (gear) gear.addEventListener('click', function(){ exOpenCfg(); });
+    var cfgClose = $('#execCfgClose'); if (cfgClose) cfgClose.addEventListener('click', function(){ exOpenCfg(false); });
+    var cfgSave = $('#execCfgSave'); if (cfgSave) cfgSave.addEventListener('click', exSaveCfg);
+    var send = $('#execSend'); if (send) send.addEventListener('click', exSend);
+    var ta = $('#execText');
+    if (ta){
+      ta.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); exSend(); }
+      });
+      ta.addEventListener('input', function(){
+        this.style.height = 'auto';
+        this.style.height = Math.min(110, this.scrollHeight) + 'px';
+      });
+    }
+    var at = $('#execAtBtn'); if (at) at.addEventListener('click', exToggleMentions);
+    var men = $('#execMentions');
+    if (men) men.addEventListener('click', function(e){
+      var c = e.target.closest('.ex-chip');
+      if (c) exAddMention(c.getAttribute('data-mention'));
+    });
+    var pendBtn = $('#execPendingBtn'); if (pendBtn) pendBtn.addEventListener('click', exFlush);
+  }
+
   /* ───────────── 시작 ───────────── */
   function init(){
     staffList();
     loadNotes();
+    exLoad();
     M.open = meetingIsOpen();
     M.decideOpen = lsGet(K.decideOpen, '0') === '1';
     var mirror = loadMeetingMirror();

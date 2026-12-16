@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261217-0749">
-<link rel="stylesheet" href="pwa.css?v=20261217-0749">
+<link rel="stylesheet" href="office.css?v=20261217-0827">
+<link rel="stylesheet" href="pwa.css?v=20261217-0827">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261217-0749">
+<link rel="manifest" href="manifest.json?v=20261217-0827">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -359,6 +359,60 @@
   </header>
   <div class="fs-body" id="opsHost"><p class="ops-fallback">이 기기에서는 업무상황실 화면을 바로 그리지 못했어요.<br>미니앱 <b>치어킹 AI팀 회의실</b>을 열어 보세요.</p></div>
   <button class="fs-fab-back" id="opsFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
+</div>
+
+<!-- 👑 임원진 회의방 — 대표님 · 부대표 치킹이 · 치부장 본부장 3인 전용 실시간 회의방 -->
+<div class="ex" id="execFull" hidden>
+  <header class="ex-top">
+    <div class="ex-inner ex-toprow">
+      <button class="ex-back" id="execBack" type="button" aria-label="사무실로 돌아가기">← 사무실로</button>
+      <div class="ex-tt">
+        <b>👑 임원진 회의방</b>
+        <span>대표님 · 부대표 치킹이 · 치부장 본부장</span>
+      </div>
+      <button class="ex-gear" id="execCfgBtn" type="button" aria-label="Cloudflare 연결 설정" aria-expanded="false" title="연결 설정">⚙</button>
+    </div>
+    <div class="ex-inner ex-statusrow">
+      <button class="ex-badge wait" id="execBadge" type="button" aria-expanded="false" title="치부장 Cloudflare 고정 주소 연결 설정 열기">⏳ 치부장 Cloudflare 링크 연결 대기중</button>
+    </div>
+    <div class="ex-inner ex-cfg" id="execCfg" hidden>
+      <p class="ex-cfg-note">치부장이 보낸 <b>초대 문안의 고정 주소와 토큰</b>을 넣으면 바로 실시간으로 주고받아요. 토큰은 이 사옥 앱 안에만 저장돼요.</p>
+      <label class="ex-f"><span>Cloudflare 고정 주소</span>
+        <input id="execApi" type="url" inputmode="url" autocomplete="off" placeholder="https://내방.workers.dev"></label>
+      <label class="ex-f"><span>방 토큰 (초대 문안에 적힌 k 값)</span>
+        <input id="execToken" type="password" autocomplete="off" placeholder="초대 문안의 토큰"></label>
+      <p class="ex-cfg-err" id="execCfgErr" role="alert"></p>
+      <div class="ex-cfg-row">
+        <button class="ex-btn primary" id="execCfgSave" type="button">저장하고 연결</button>
+        <button class="ex-btn" id="execCfgClose" type="button">닫기</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ex-body" id="execBody" aria-live="polite"></div>
+
+  <div class="ex-pending" id="execPending" hidden>
+    <div class="ex-inner ex-pending-in">
+      <span id="execPendingTxt">전송 대기 0개</span>
+      <button class="ex-pending-btn" id="execPendingBtn" type="button">지금 보내기</button>
+    </div>
+  </div>
+
+  <div class="ex-mentions" id="execMentions" hidden>
+    <div class="ex-inner ex-mentions-in">
+      <button class="ex-chip" type="button" data-mention="@전체">@전체</button>
+      <button class="ex-chip" type="button" data-mention="@치부장">@치부장</button>
+      <button class="ex-chip" type="button" data-mention="@치킹이">@치킹이</button>
+    </div>
+  </div>
+
+  <div class="ex-inputbar">
+    <div class="ex-inner ex-inputrow">
+      <button class="ex-at" id="execAtBtn" type="button" aria-label="멘션 붙이기" aria-expanded="false" aria-controls="execMentions">@</button>
+      <textarea id="execText" rows="1" placeholder="임원진에게 남길 말을 적어 주세요"></textarea>
+      <button class="ex-send" id="execSend" type="button">전송</button>
+    </div>
+  </div>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -793,11 +847,11 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261217-0749"></script>
-<script src="scene.js?v=20261217-0749"></script>
-<script src="ops.js?v=20261217-0749"></script>
-<script src="data/load.js?v=20261217-0749"></script>
-<script src="pwa-static.js?v=20261217-0749"></script>
-<script src="app.js?v=20261217-0749"></script>
+<script src="data/state.js?v=20261217-0827"></script>
+<script src="scene.js?v=20261217-0827"></script>
+<script src="ops.js?v=20261217-0827"></script>
+<script src="data/load.js?v=20261217-0827"></script>
+<script src="pwa-static.js?v=20261217-0827"></script>
+<script src="app.js?v=20261217-0827"></script>
 </body>
 </html>
