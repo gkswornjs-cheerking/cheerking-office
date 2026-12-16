@@ -16,11 +16,11 @@
 
   /* ── 1. api/... → data/*.json ───────────────────────────── */
   var SNAPSHOT = {
-    'api/load': 'data/load.json?v=20261217-0651',
-    'api/refresh': 'data/load.json?v=20261217-0651',
-    'api/reports': 'data/load.json?v=20261217-0651',
-    'api/meeting': 'data/meeting.json?v=20261217-0651',
-    'api/meeting/pending': 'data/meeting.json?v=20261217-0651'
+    'api/load': 'data/load.json?v=20261217-0738',
+    'api/refresh': 'data/load.json?v=20261217-0738',
+    'api/reports': 'data/load.json?v=20261217-0738',
+    'api/meeting': 'data/meeting.json?v=20261217-0738',
+    'api/meeting/pending': 'data/meeting.json?v=20261217-0738'
   };
   var nativeFetch = (typeof window.fetch === 'function') ? window.fetch.bind(window) : null;
 
@@ -244,10 +244,58 @@
 
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw.js').catch(function(){});
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){
+          if (reg && reg.update) reg.update();
+        }).catch(function(){});
       });
     }
   }
+
+  /* ── 4. 강제 새로고침 — 정적 PWA 의 ↻ 버튼 ─────────────────
+     서비스워커 캐시를 비우고, data/load.json?t=... · data/state.json?t=... 를 새로 받아 둔 뒤
+     새 주소(?t=)로 페이지를 다시 연다. 새 배포의 HTML·JS·CSS 가 standalone 앱에서도 바로 뜬다. */
+  window.cfoHardRefresh = function(){
+    var bust = String(Date.now());
+    try {
+      var btn = document.getElementById('refreshBtn');
+      if (btn) btn.classList.add('spin');
+      pwaToast('최신 버전을 새로 불러오는 중…');
+    } catch (e) {}
+
+    var clear = (window.caches && caches.keys)
+      ? caches.keys().then(function(keys){
+          return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+        }).catch(function(){})
+      : Promise.resolve();
+
+    var upd = (navigator.serviceWorker && navigator.serviceWorker.getRegistration)
+      ? navigator.serviceWorker.getRegistration().then(function(reg){
+          if (reg && reg.update) return reg.update();
+        }).catch(function(){})
+      : Promise.resolve();
+
+    var state = nativeFetch
+      ? nativeFetch('data/state.json?t=' + bust, { cache: 'no-store' })
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(s){
+            if (!s || !s.values) return;
+            for (var k in s.values){ if (Object.prototype.hasOwnProperty.call(s.values, k)) localStorage.setItem(k, s.values[k]); }
+            localStorage.setItem('ck_state_stamp', s.stamp || bust);
+          }).catch(function(){})
+      : Promise.resolve();
+
+    var load = nativeFetch
+      ? nativeFetch('data/load.json?t=' + bust, { cache: 'no-store' })
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(j){ if (j) window.initialData = j; })
+          .catch(function(){})
+      : Promise.resolve();
+
+    return Promise.all([clear, upd, state, load]).then(function(){
+      var u = location.pathname + '?t=' + bust;
+      try { location.replace(u); } catch (e) { try { location.reload(); } catch (e2) {} }
+    });
+  };
 
   function boot(){
     noteBar();

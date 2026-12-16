@@ -30,12 +30,14 @@
     ['cmdMeeting', 'cf_meeting_call', 'savedMeeting'],
     ['cmdStudio', 'cf_content_req', 'savedStudio']
   ];
-  /* 2026-12-16 확정 조직도 — 대표(한재권) → 부대표(치킹이) → 부장급 동급(치부장·치비서) → 실장(치실장) */
+  /* 2026-12-17 확정 7인 조직도 — 대표(한재권) → 부대표(치킹이) → 본부장(치부장) → 차장(치비서) → 과장(치프로·치과장) → 신입사원(치록이) */
   var DEFAULT_STAFF = [
-    { id:'chiking', name:'치킹이', role:'부대표', duty:'총괄 · 일정 · 예매 · 세무 · 메일 · 공고 감시 · 블로그 전담(매일 10:30) · 사옥 관리 · KLING 프롬프트', engine:'Pickle', color:'#D8678C', icon:'🐣', url:'' },
-    { id:'chibujang', name:'치부장', role:'부장급 · 동급', duty:'공식 인스타(@cheerking_korea)·스레드 전담(화·목·일 19:00) · 영상/이미지 제작 · 영업 관리', engine:'Muse', color:'#3F6FB5', icon:'🎬', url:'' },
-    { id:'chibiseo', name:'치비서', role:'부장급 · 동급', duty:'유튜브(치어킹코리아·치어킹받네) 전담(월·수·금 쇼츠 / 토 긴 영상 19:00) · SNS 카피 · BGM 기획', engine:'GPT', color:'#2E8B6F', icon:'🧠', url:'https://chatgpt.com/dots' },
-    { id:'chisiljang', name:'치실장', role:'실장', duty:'영상 콘티 · B2B 설계 · 기존 드라이브 자료 선별', engine:'Gemini', color:'#7C5CC4', icon:'🧩', url:'' }
+    { id:'chiking', name:'치킹이', role:'부대표', duty:'AI 피클 · 총괄 조율 · 블로그 전담 · 일정·예매·세무·공고·사옥', engine:'Pickle', color:'#D8678C', icon:'🐣', url:'' },
+    { id:'chibujang', name:'치부장', role:'본부장', duty:'Muse · 공식 인스타·스레드 전담 · 영상·이미지 제작 · 영업', engine:'Muse', color:'#3F6FB5', icon:'🎬', url:'' },
+    { id:'chibiseo', name:'치비서', role:'차장', duty:'GPT(Codex 겸임) · 유튜브(치어킹코리아·치어킹받네) 전담 · 카피·BGM', engine:'GPT', color:'#2E8B6F', icon:'🧠', url:'https://chatgpt.com/dots' },
+    { id:'chipro', name:'치프로', role:'과장', duty:'클로드 · 전사 회의 전면 참여 · 입찰·대형 제안서·법률·랜딩페이지 기획', engine:'Claude', color:'#C9652E', icon:'🦊', url:'' },
+    { id:'chisiljang', name:'치과장', role:'과장', duty:'제미나이(구 치실장) · 영상 콘티 · B2B · 드라이브 자료 선별', engine:'Gemini', color:'#7C5CC4', icon:'🌟', url:'' },
+    { id:'chirongi', name:'치록이', role:'신입사원', duty:'그록 · X 실시간 트렌드 · 치어킹받네 B급 밈·대본 (특수임무)', engine:'Grok', color:'#4141B0', icon:'🐈‍⬛', url:'' }
   ];
   var COLORS = ['#D8678C','#2E8B6F','#3F6FB5','#7C5CC4','#D9A441','#C0763A','#3E8E9E','#5A5F6B'];
   var WHO = {
@@ -43,7 +45,9 @@
     chiking:{ name:'치킹이', color:'#D8678C', icon:'🐣' },
     chibiseo:{ name:'치비서', color:'#2E8B6F', icon:'🧠' },
     chibujang:{ name:'치부장', color:'#3F6FB5', icon:'🎬' },
-    chisiljang:{ name:'치실장', color:'#7C5CC4', icon:'🧩' },
+    chipro:{ name:'치프로', color:'#C9652E', icon:'🦊' },
+    chisiljang:{ name:'치과장', color:'#7C5CC4', icon:'🌟' },
+    chirongi:{ name:'치록이', color:'#4141B0', icon:'🐈‍⬛' },
     doc:{ name:'회의록', color:'#A8977F', icon:'📄' }
   };
 
@@ -69,14 +73,16 @@
     { id:'chibiseo-2', ai:'chibiseo', status:'완료', title:'회사소개서·아카데미소개서 문구 다듬기', memo:'완료됨 · 회사 자료실에 수정본 저장' },
     { id:'chibujang-1', ai:'chibujang', status:'완료', title:'결혼식 주니어 공연 릴스/쇼츠 완성본', memo:'완료됨 · 드라이브 폴더 업로드 끝' },
     { id:'chibujang-2', ai:'chibujang', status:'진행중', title:'공연 10초 클립 기반 60초 홍보 영상 제작', memo:'진행중 · 드라이브 원본 동기화 후 이어 붙이기' },
-    { id:'chisiljang-1', ai:'chisiljang', status:'진행중', title:'영상 콘티 · B2B 설계 · 기존 드라이브 자료 선별', memo:'진행중 · 치실장(실장) 담당' }
+    { id:'chisiljang-1', ai:'chisiljang', status:'진행중', title:'영상 콘티 · B2B 설계 · 기존 드라이브 자료 선별', memo:'진행중 · 치과장(과장) 담당' }
   ];
   var PROPOSERS = [
     { id:'ceo', name:'대표님', color:'#8B5A33' },
     { id:'chiking', name:'치킹이', color:'#D8678C' },
     { id:'chibiseo', name:'치비서', color:'#2E8B6F' },
     { id:'chibujang', name:'치부장', color:'#3F6FB5' },
-    { id:'chisiljang', name:'치실장', color:'#7C5CC4' }
+    { id:'chipro', name:'치프로', color:'#C9652E' },
+    { id:'chisiljang', name:'치과장', color:'#7C5CC4' },
+    { id:'chirongi', name:'치록이', color:'#4141B0' }
   ];
 
   function todayISO(){
@@ -124,9 +130,7 @@
   function badges(){
     var b = {};
     if (decideItems().length) b.ceo = decideItems().length;
-    if (state_docsCount()) b.archive = state_docsCount();
-    if (todayEvents().length) b.schedule = todayEvents().length;
-    if (loadNotes().length) b.lounge = loadNotes().length;
+    if (todayEvents().length) b.ceo = (b.ceo || 0) + todayEvents().length;
     if (meetingPending()) b.meeting = meetingPending();
     return b;
   }
@@ -187,6 +191,8 @@
   }
   window.addEventListener('popstate', function(){
     if (skipNextPop){ skipNextPop = false; return; }
+    var sf = document.getElementById('schedFull');
+    if (sf && !sf.hidden){ closeSchedule(true); return; }
     if (S.room){
       closeFull(true);
       closePanel(true);
@@ -215,8 +221,7 @@
     $('#panel').scrollTop = 0;
     $('#scrim').classList.add('on');
     if ($('#panelEmpty')) $('#panelEmpty').style.display = 'none';
-    if (id === 'hr') renderStaff();
-    if (id === 'lounge') renderNotes();
+    if (id === 'staff') renderStaff();
     if (id === 'studio') renderStudioPublish();
     buildPlan();
     updateLegend();
@@ -274,7 +279,7 @@
     return out;
   }
   function reportList(){
-    var order = ['chiking', 'chibiseo', 'chibujang', 'chisiljang'], out = [], i, r;
+    var order = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'], out = [], i, r;
     for (i = 0; i < order.length; i++){ r = S.reports[order[i]]; if (r) out.push(r); }
     return out;
   }
@@ -355,7 +360,7 @@
   }
 
   /* ───────────── ⑥ 업무상황실 (치어킹 AI팀 회의실 통합) ───────────── */
-  var RPT_ORDER = ['chiking', 'chibiseo', 'chibujang', 'chisiljang'];
+  var RPT_ORDER = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
 
   function rptFullHTML(t){
     var lines = String(t || '').split('\n');
@@ -642,14 +647,29 @@
       byDate[k].push(e);
     }
     order.sort();
+    var t = D.today || todayISO();
+    var dT = new Date(t + 'T00:00:00');
+    var td = $('#schedTodayDate');
+    if (td) td.textContent = t.slice(5).replace('-', '.') + ' (' + WD[dT.getDay()] + ')';
+    var today = $('#schedToday');
+    if (today){
+      var evs = todayEvents();
+      today.innerHTML = evs.length ? evs.map(function(ev){
+        return '<div class="sched-ev"><span class="tm">' + esc(ev.allDay ? '종일' : (ev.time || '–')) + '</span>' +
+          '<span class="tx">' + esc(ev.summary || '') +
+          (ev.location ? '<span class="lc">📍 ' + esc(ev.location) + '</span>' : '') + '</span></div>';
+      }).join('') : '<p class="sched-empty">오늘 등록된 일정이 없어요.</p>';
+    }
+    var wl = $('#weekList');
+    if (!wl) return;
     if (!order.length){
-      $('#weekList').innerHTML = '<p class="mini-1 empty">이번 주 일정 원문은 구글 캘린더에 있어요 — 이 앱은 일정을 담아 두지 않습니다</p>';
+      wl.innerHTML = '<p class="mini-1 empty">이번 주 일정 원문은 구글 캘린더에 있어요 — 이 앱은 일정을 담아 두지 않습니다</p>';
       return;
     }
     var html = '';
     order.forEach(function(dt){
       var d = new Date(dt + 'T00:00:00');
-      var isToday = dt === (D.today || todayISO());
+      var isToday = dt === t;
       html += '<div class="day"><div class="day-h"><span class="d">' + esc(dt.slice(5).replace('-', '.')) +
         '</span><span class="w">' + WD[d.getDay()] + '</span>' + (isToday ? '<span class="t">오늘</span>' : '') + '</div>';
       byDate[dt].forEach(function(ev){
@@ -659,7 +679,26 @@
       });
       html += '</div>';
     });
-    $('#weekList').innerHTML = html;
+    wl.innerHTML = html;
+  }
+
+  /* 📅 대표님 일정 — 전체화면 (대표님실 책상 위 달력 아이콘 · 대표님실 버튼) */
+  function openSchedule(){
+    var el = $('#schedFull');
+    if (!el) return;
+    el.hidden = false;
+    renderSchedule();
+    var body = $('#schedBody');
+    if (body) body.scrollTop = 0;
+    try { window.history.pushState({ cfoSched: 1 }, ''); } catch (e) {}
+  }
+  function closeSchedule(fromPop){
+    var el = $('#schedFull');
+    if (!el || el.hidden) return;
+    el.hidden = true;
+    if (!fromPop){
+      try { if (window.history.state && window.history.state.cfoSched) window.history.back(); } catch (e) {}
+    }
   }
 
   /* ───────────── 중앙회의실 채팅방 ───────────── */
@@ -693,7 +732,7 @@
     return '<span class="av2-emo">' + esc((w && w.icon) || '') + '</span>';
   }
   function facesHTML(){
-    var ids = ['me', 'chiking', 'chibiseo', 'chibujang'];
+    var ids = ['me', 'chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
     return ids.map(function(id){
       var w = WHO[id];
       return '<span class="kf" title="' + esc(w.name) + '">' +
@@ -1652,6 +1691,7 @@
   }
   function saveNotes(){ lsSet(K.notes, JSON.stringify(S.notes)); renderNotes(); buildPlan(); updateLegend(); }
   function renderNotes(){
+    if (!$('#noteList')) return;
     var list = loadNotes();
     if (!list.length){
       $('#noteList').innerHTML = '<p class="mini-1 empty">아직 남긴 메모가 없어요. 생각나면 한 줄 적어 두세요.</p>';
@@ -1664,6 +1704,7 @@
     }).join('');
   }
   function addNote(){
+    if (!$('#noteInput')) return;
     var t = ($('#noteInput').value || '').trim();
     if (!t){ toast('메모를 적어 주세요'); return; }
     var d = new Date();
@@ -1780,8 +1821,14 @@
       if (b) openRoom(b.getAttribute('data-room'));
     });
     $('#planLayer').addEventListener('click', function(e){
+      var cal = e.target.closest('.cal-hit');
+      if (cal){ openSchedule(); return; }
       var t = e.target.closest('.rm-hit');
       if (t) openRoom(t.getAttribute('data-room'));
+    });
+    $('#planLayer').addEventListener('keydown', function(e){
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target && e.target.closest && e.target.closest('.cal-hit')){ e.preventDefault(); openSchedule(); }
     });
     $('#panelClose').addEventListener('click', closePanel);
     $('#scrim').addEventListener('click', closePanel);
@@ -1825,9 +1872,13 @@
       cInfo.setAttribute('aria-expanded', pane.hidden ? 'false' : 'true');
     });
     $('#refreshBtn').addEventListener('click', function(){
+      if (window.cfoHardRefresh){ window.cfoHardRefresh(); return; }
       fetchData('api/refresh');
       fetchMeeting(true);
     });
+    var ceoSchedBtn = $('#ceoSchedBtn'); if (ceoSchedBtn) ceoSchedBtn.addEventListener('click', openSchedule);
+    var schedBack = $('#schedBack'); if (schedBack) schedBack.addEventListener('click', function(){ closeSchedule(); });
+    var schedFab = $('#schedFabBack'); if (schedFab) schedFab.addEventListener('click', function(){ closeSchedule(); });
 
     document.addEventListener('click', function(e){
       var menuEl = $('#chatMenu');
@@ -1893,8 +1944,8 @@
 
     $('#fSave').addEventListener('click', submitStaff);
     $('#fCancel').addEventListener('click', function(){ fillForm(null); });
-    $('#noteAdd').addEventListener('click', addNote);
-    $('#noteInput').addEventListener('keydown', function(e){
+    if ($('#noteAdd')) $('#noteAdd').addEventListener('click', addNote);
+    if ($('#noteInput')) $('#noteInput').addEventListener('keydown', function(e){
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) addNote();
     });
 
@@ -2031,6 +2082,7 @@
     });
     var rf = $('#opsRefresh');
     if (rf) rf.addEventListener('click', function(){
+      if (window.cfoHardRefresh){ window.cfoHardRefresh(); return; }
       rf.textContent = '…';
       fetchData('api/refresh');
       fetchMeeting(true);

@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261217-0651';
+  link.href = 'ops.css?v=20261217-0738';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -25,32 +25,20 @@
   var MEMBERS = [
     {
       id:'chiking', name:'치킹이', tool:'피클 AI', color:'#F472B6',
-      part:'여자 치어리더',
-      role:'부대표 · 총괄',
+      part:'부대표 · 총괄 · 블로그',
+      role:'부대표 · 총괄 조율',
       line:'핑크 유니폼에 폼폼 든 여자 치어리더 — 말로 끝내지 않고 전화·메일·일정까지 실제로 해 두는 쪽',
       strong:[
-        '총괄·일정·예매·세무·메일·공고 감시·사옥 관리·KLING 프롬프트',
+        '총괄 조율 · 일정·예매·세무·메일·공고 감시·사옥 관리',
         '블로그 전담 — 매일 10:30 네이버·구글 발행',
         '전화·예약·드라이브 정리처럼 손이 필요한 일'
       ],
       memo:'급한 연락·전화·예매·세무는 먼저 치킹이한테. 결정이 필요한 건 나한테 물어보고 진행.'
     },
     {
-      id:'chibiseo', name:'치비서', tool:'ChatGPT', color:'#10B981',
-      part:'여자 치어리더',
-      role:'부장급 · 동급 — 유튜브 전담',
-      line:'안경 쓰고 단정한 여자 치어리더 — 문구를 여러 안으로 뽑고, 긴 대화로 생각을 정리하는 쪽',
-      strong:[
-        '유튜브 치어킹코리아·치어킹받네 전담 — 월·수·금 쇼츠 / 토 긴 영상 19:00',
-        'SNS 카피·BGM 기획',
-        '회사소개서·제안서 문구 다듬기'
-      ],
-      memo:'유튜브 업로드와 문구는 치비서한테. 문구는 실제로 바로 쓸 수 있게 여러 안으로 받기.'
-    },
-    {
-      id:'chibujang', name:'치부장', tool:'뮤즈 AI', color:'#3B82F6',
-      part:'남자 응원단장',
-      role:'부장급 · 동급 — 공식 인스타·스레드 전담',
+      id:'chibujang', name:'치부장', tool:'뮤즈 AI (Muse)', color:'#3B82F6',
+      part:'본부장 · 인스타·영상',
+      role:'본부장 — 공식 인스타·스레드 전담',
       line:'금장 견장 재킷에 메가폰 든 남자 응원단장 — 10초 클립을 모아 60초 영상으로 만드는 쪽',
       strong:[
         '공식 인스타(@cheerking_korea)·스레드 전담 — 화·목·일 19:00',
@@ -60,16 +48,52 @@
       memo:'공식 인스타·스레드 발행과 영상·이미지는 치부장. 클립 원본은 드라이브에 올려두면 좋아.'
     },
     {
-      id:'chisiljang', name:'치실장', tool:'제미나이', color:'#8B5CF6',
-      part:'남자 치어리더',
-      role:'실장 — 영상 콘티·B2B 설계',
-      line:'보라 저지 입은 튼튼한 남자 치어리더 — 인수인계 자료처럼 회사 기준을 문서로 잡아 두는 쪽',
+      id:'chibiseo', name:'치비서', tool:'ChatGPT (Codex 겸임)', color:'#10B981',
+      part:'차장 · 유튜브·카피',
+      role:'차장 — 유튜브 전담 (Codex 겸임)',
+      line:'안경 쓰고 단정한 여자 치어리더 — 문구를 여러 안으로 뽑고, 긴 대화로 생각을 정리하는 쪽',
+      strong:[
+        '유튜브 치어킹코리아·치어킹받네 전담 — 월·수·금 쇼츠 / 토 긴 영상 19:00',
+        'SNS 카피·BGM 기획',
+        'Codex 겸임 — 웹·랜딩페이지·사옥 코드·자동화 스크립트 제작'
+      ],
+      memo:'유튜브 업로드·문구·웹/자동화 코드는 치비서한테. 문구는 실제로 바로 쓸 수 있게 여러 안으로 받기.'
+    },
+    {
+      id:'chipro', name:'치프로', tool:'클로드 (Claude)', color:'#D97706',
+      part:'과장 · 회의·입찰·법률',
+      role:'과장 — 전사 회의 전면 참여 · 입찰·제안서·법률',
+      line:'안경 쓴 주황 여우 — 모든 회의에 빠짐없이 들어와 계획과 문장을 단단하게 다듬는 쪽',
+      strong:[
+        '전사 회의 전면 참여 — 영업·공고·대관·행사·수익화 의견 제출',
+        '입찰·대형 제안서·계약서·법률 검토',
+        '랜딩페이지 기획·B2B 패키지 설계'
+      ],
+      memo:'큰 건·법률·계약은 치프로 의견을 먼저 들어. 회의 결과는 치어킹회의실의 치프로_* 파일에.'
+    },
+    {
+      id:'chisiljang', name:'치과장', tool:'제미나이 (Gemini)', color:'#8B5CF6',
+      part:'과장 · 콘티·B2B',
+      role:'과장 — 영상 콘티·B2B 설계 (구 치실장)',
+      line:'보라 별 모양의 튼튼한 치어리더 — 인수인계 자료처럼 회사 기준을 문서로 잡아 두는 쪽',
       strong:[
         '영상 콘티 잡기',
-        'B2B 설계',
-        '기존 드라이브 자료 선별'
+        'B2B 패키지 설계',
+        '기존 드라이브 자료 선별·편집 원천 소스 발굴'
       ],
-      memo:'확정 단가·업무 스타일 기준은 여기서 관리.'
+      memo:'확정 단가·업무 스타일 기준은 여기서 관리. (2026-12-17 치실장 → 치과장으로 이름 변경)'
+    },
+    {
+      id:'chirongi', name:'치록이', tool:'그록 (Grok)', color:'#5B5BD6',
+      part:'신입사원 · X·밈·대본',
+      role:'신입사원 — X 실시간 트렌드 · 치어킹받네 밈·대본',
+      line:'인디고 고양이에 번개 배지 — X(트위터)의 실시간 흐름을 제일 빠르게 읽는 신입',
+      strong:[
+        'X(트위터) 실시간 스포츠·연예 트렌드',
+        '치어킹받네 B급 밈·바이럴 숏폼 대본 기획',
+        '필요할 때 부르는 특수임무'
+      ],
+      memo:'바이럴·밈·대본이 필요할 때 치록이를 불러. 정기 회의 상시 호출은 아냐.'
     }
   ];
 
@@ -124,7 +148,14 @@
 
     { id:'chisiljang-1', ai:'chisiljang', status:'진행중', short:'4대 업무 세팅',
       title:'치어킹코리아 4대 업무 인수인계 내용 세팅',
-      memo:'진행중 · 단가·프로젝트·마스코트·업무스타일 기준 정리 중 (자문역)' }
+      memo:'진행중 · 단가·프로젝트·마스코트·업무스타일 기준 정리 중 (치과장 · 과장)' },
+
+    { id:'chipro-1', ai:'chipro', status:'진행중', short:'입찰·제안서 검토',
+      title:'전사 회의 전면 참여 — 입찰·대형 제안서·계약·법률 검토',
+      memo:'진행중 · 치어킹회의실에 치프로_* 파일로 의견 제출' },
+    { id:'chirongi-1', ai:'chirongi', status:'진행중', short:'X 트렌드·밈 대본',
+      title:'X(트위터) 실시간 스포츠·연예 트렌드 → 치어킹받네 B급 밈·숏폼 대본',
+      memo:'진행중 · 필요할 때 부르는 특수임무 (정기 회의 상시 호출 아님)' }
   ];
 
   var STATUS_FLOW = ['진행중', '완료', '대기'];
@@ -810,6 +841,7 @@
   });
 
   $('#rptRefresh').addEventListener('click', function(){
+    if (window.cfoHardRefresh){ window.cfoHardRefresh(); return; }
     var btn = this;
     var label = btn.textContent;
     btn.disabled = true;
@@ -836,10 +868,14 @@
   var PROPOSERS = [
     { id:'ceo', name:'대표님', color:'#8B5A33' },
     { id:'chiking', name:'치킹이', color:'#F472B6' },
-    { id:'chibiseo', name:'치비서', color:'#10B981' },
     { id:'chibujang', name:'치부장', color:'#3B82F6' },
-    { id:'chisiljang', name:'치실장', color:'#8B5CF6' }
+    { id:'chibiseo', name:'치비서', color:'#10B981' },
+    { id:'chipro', name:'치프로', color:'#D97706' },
+    { id:'chisiljang', name:'치과장', color:'#8B5CF6' },
+    { id:'chirongi', name:'치록이', color:'#5B5BD6' }
   ];
+  /* 이름이 바뀐 옛 이름 — 저장된 문서·데이터의 '치실장' 은 치과장으로 보여준다 */
+  var PROPOSER_ALIAS = { chisiljang: '치실장' };
   var IDEA_STATUS = ['아이디어', '검토중', '실행'];
   var IDEA_SEED_KEY = 'ck_ideas_seed_v2';
   var ideaCat = draft('ck_idea_cat') || 'mini';
@@ -932,6 +968,10 @@
     var nm = String(obj.name || obj.title || '');
     for(var m = 0; m < PROPOSERS.length; m++){
       if(nm.indexOf(PROPOSERS[m].name) >= 0) return PROPOSERS[m];
+    }
+    for(var a = 0; a < PROPOSERS.length; a++){
+      var al = PROPOSER_ALIAS[PROPOSERS[a].id];
+      if(al && nm.indexOf(al) >= 0) return PROPOSERS[a];
     }
     return null;
   }
@@ -1946,7 +1986,7 @@
     if(e && e.key === RUN_KEY) renderRuns();
   });
 
-  /* ---------- 회의실 캐릭터 산책 (치킹이·치비서·치실장·치부장) ----------
+  /* ---------- 회의실 캐릭터 산책 (치킹이·치부장·치비서·치프로·치과장·치록이 6명) ----------
      회의실 전경(440x330)의 오크 테이블 둘레를 도는 한 붉은 트랙을 따라
      네 캐릭터가 각자 방향·속도를 가지고 아장아장 걷는다.
      - 트랙: 뒤쪽 직선 -> 오른쪽 반원 -> 앞쪽 직선 -> 왼쪽 반원 (시계 방향)
@@ -1957,7 +1997,7 @@
     var VB_W = 440, VB_H = 345;
     var X_L = 104, X_R = 336, Y_T = 236, Y_B = 322, RAD = 43, CY = (Y_T + Y_B) / 2;
     var STRAIGHT = X_R - X_L, ARC = Math.PI * RAD, LOOP = 2 * STRAIGHT + 2 * ARC;
-    var GAP_LOOP = 112, GAP_PX = 92, FRONT_Y = 255, BUB_W = 24;
+    var GAP_LOOP = 72, GAP_PX = 56, FRONT_Y = 255, BUB_W = 24;
 
     var sceneEl = $('#scene'), backG = $('#avBack'), frontG = $('#avFront');
     if(!sceneEl || !backG || !frontG) return { start:function(){} };
@@ -1981,10 +2021,12 @@
 
     /* head = 발끝(0,0)에서 머리 꼭대기까지의 세로 길이(그림 좌표) */
     var SPEC = [
-      { id:'chiking',    scale:1.62, head:77, speed:31, s:534.7, wait:0.6 },
-      { id:'chibiseo',   scale:1.50, head:85, speed:26, s:54,    wait:2.2 },
-      { id:'chisiljang', scale:1.45, head:90, speed:28, s:196,   wait:1.4 },
-      { id:'chibujang',  scale:1.58, head:78, speed:33, s:314,   wait:3.0 }
+      { id:'chiking',    scale:1.22, head:77, speed:30, s:520, wait:0.6 },
+      { id:'chibiseo',   scale:1.14, head:85, speed:26, s:60,  wait:2.2 },
+      { id:'chisiljang', scale:1.12, head:80, speed:27, s:210, wait:1.4 },
+      { id:'chibujang',  scale:1.20, head:78, speed:31, s:330, wait:3.0 },
+      { id:'chipro',     scale:1.14, head:76, speed:28, s:440, wait:1.8 },
+      { id:'chirongi',   scale:1.10, head:76, speed:30, s:650, wait:2.6 }
     ];
     var walkers = [];
     SPEC.forEach(function(sp){

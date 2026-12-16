@@ -9,39 +9,28 @@
 
   /* ── 방 정의 ─────────────────────────────────────────── */
   var ROOMS = [
-    { id:'ceo', no:'01', name:'대표이사실', short:'대표실', en:'CEO OFFICE',
+    /* 1층 — 임원실 */
+    { id:'ceo', no:'01', name:'대표님실', short:'대표님실', en:'CEO OFFICE',
       col:0, row:0, wu:1, wall:'var(--wall-butter)', floor:'var(--fl-ceo)' },
-    { id:'meeting', no:'05', name:'중앙회의실', short:'회의실', en:'MEETING ROOM',
-      col:1, row:0, wu:2, wall:'var(--wall-peach)', floor:'var(--fl-meeting)' },
-    { id:'chibiseo', no:'02', name:'치비서실', short:'치비서', en:'CHIBISEO',
-      col:0, row:1, wu:1, wall:'var(--wall-mint)', floor:'var(--fl-chibiseo)' },
-    { id:'chibujang', no:'03', name:'치부장실', short:'치부장', en:'CHIBUJANG',
-      col:1, row:1, wu:1, wall:'var(--wall-sky)', floor:'var(--fl-chibujang)' },
-    { id:'chiking', no:'04', name:'부대표 치킹이실', short:'부대표 치킹이', en:'DEPUTY CHIKING',
-      col:2, row:1, wu:1, wall:'var(--wall-rose)', floor:'var(--fl-chiking)' },
-    { id:'ops', no:'06', name:'업무상황실', short:'상황실', en:'OPERATIONS',
-      col:0, row:2, wu:1, wall:'var(--wall-mint)', floor:'var(--fl-ops)' },
-    { id:'hr', no:'07', name:'인사관리실', short:'인사실', en:'PEOPLE',
-      col:1, row:2, wu:1, wall:'var(--wall-cream)', floor:'var(--fl-hr)' },
-    { id:'archive', no:'08', name:'공동자료실', short:'자료실', en:'ARCHIVE',
-      col:2, row:2, wu:1, wall:'var(--wall-cream)', floor:'var(--fl-archive)' },
-    { id:'schedule', no:'09', name:'대표님 일정실', short:'대표님 일정실', en:'SCHEDULE',
-      col:0, row:3, wu:1, wall:'var(--wall-sky)', floor:'var(--fl-schedule)' },
-    { id:'studio', no:'10', name:'콘텐츠 스튜디오', short:'스튜디오', en:'STUDIO',
-      col:1, row:3, wu:1, wall:'var(--wall-rose)', floor:'var(--fl-studio)' },
-    { id:'lounge', no:'11', name:'휴게실', short:'휴게실', en:'LOUNGE',
-      col:2, row:3, wu:1, wall:'var(--wall-butter)', floor:'var(--fl-lounge)' },
-    { id:'terrace', no:'', name:'옥상 정원', short:'정원', en:'ROOF GARDEN',
-      col:0, row:4, wu:3, wall:'var(--wall-mint)', floor:'var(--fl-terrace)', deco:true }
+    { id:'chiking', no:'02', name:'부대표 치킹이실', short:'부대표 치킹이', en:'DEPUTY CHIKING',
+      col:1, row:0, wu:1, wall:'var(--wall-rose)', floor:'var(--fl-chiking)' },
+    { id:'chibujang', no:'03', name:'치부장 본부장실', short:'치부장 본부장', en:'HQ DIRECTOR CHIBUJANG',
+      col:2, row:0, wu:1, wall:'var(--wall-sky)', floor:'var(--fl-chibujang)' },
+    /* 2층 — 핵심 공용공간 */
+    { id:'meeting', no:'04', name:'중앙회의실', short:'중앙회의실', en:'MEETING ROOM',
+      col:0, row:1, wu:1, wall:'var(--wall-peach)', floor:'var(--fl-meeting)' },
+    { id:'ops', no:'05', name:'업무상황실', short:'업무상황실', en:'OPERATIONS',
+      col:1, row:1, wu:1, wall:'var(--wall-mint)', floor:'var(--fl-ops)' },
+    { id:'studio', no:'06', name:'콘텐츠 스튜디오', short:'콘텐츠 스튜디오', en:'CONTENT STUDIO',
+      col:2, row:1, wu:1, wall:'var(--wall-lilac)', floor:'var(--fl-studio)' },
+    /* 3층 — 실무팀 통합 사무실 */
+    { id:'staff', no:'07', name:'AI팀 실무실', short:'AI팀 실무실', en:'AI TEAM OFFICE',
+      col:0, row:2, wu:3, wall:'var(--wall-cream)', floor:'var(--fl-staff)' }
   ];
 
   /* 추가 직원이 앉을 자리 (방 안 좌표) */
   var EXTRA_SEATS = [
-    { room:'ops', x:44, y:112 }, { room:'ops', x:62, y:112 },
-    { room:'lounge', x:34, y:110 }, { room:'lounge', x:64, y:110 },
-    { room:'meeting', x:186, y:116 }, { room:'meeting', x:34, y:116 },
-    { room:'hr', x:76, y:112 }, { room:'archive', x:56, y:112 },
-    { room:'terrace', x:250, y:112 }, { room:'terrace', x:280, y:112 }
+    { room:'staff', x:30, y:114 }, { room:'staff', x:86, y:114 }
   ];
 
   /* ── 작은 도구 ───────────────────────────────────────── */
@@ -314,7 +303,7 @@
       ' C' + n(x - 4.5) + ' ' + n(y - 23.0) + ' ' + n(x - 3.2) + ' ' + n(y - 25.5) + ' ' + n(x) + ' ' + n(y - 25.5) +
       ' Z" fill="' + body + '" stroke="' + dark + '" stroke-width="0.95" stroke-linejoin="round"/>';
     s += E(x - 3.6, y - 18.6, 2.8, 1.4, 'rgba(255,255,255,.32)');
-    s += E(x - 2.6, y - 13.6, 1.15, 2.15, '#23191E') + E(x + 2.6, y - 13.6, 1.15, 2.15, '#23191E');
+    s += eyeE(x - 2.6, y - 13.6, 1.15, 2.15, '#23191E') + eyeE(x + 2.6, y - 13.6, 1.15, 2.15, '#23191E');
     return s;
   }
 
@@ -331,7 +320,7 @@
     s += C(x - 5.8, by - 8.6, 4.7, W) + C(x + 5.8, by - 8.6, 4.7, W) +
       C(x - 2, by - 13, 4.7, W) + C(x + 2.5, by - 14, 5.1, W);
     /* 눈·입 (회의 테이블 위로 보이도록 위쪽에) */
-    s += C(x - 2.7, by - 13.2, 1.05, '#4A3A33') + C(x + 2.7, by - 13.2, 1.05, '#4A3A33');
+    s += eyeE(x - 2.7, by - 13.2, 1.05, 1.05, '#4A3A33') + eyeE(x + 2.7, by - 13.2, 1.05, 1.05, '#4A3A33');
     s += C(x - 2.35, by - 13.55, 0.36, '#fff') + C(x + 3.05, by - 13.55, 0.36, '#fff');
     s += '<path d="M' + n(x - 1.4) + ' ' + n(by - 11) + ' q1.4 1.3 2.8 0" fill="none" stroke="#B4705C" stroke-width="0.65" stroke-linecap="round"/>';
     s += E(x - 4.9, by - 11.4, 1.2, 0.8, 'rgba(240,160,170,.42)') + E(x + 4.9, by - 11.4, 1.2, 0.8, 'rgba(240,160,170,.42)');
@@ -352,11 +341,68 @@
       s += C(x + Math.cos(rad) * 8.6, y - 13 + Math.sin(rad) * 8.6, 2.5, fur);
     }
     s += C(x, y - 14, 6.1, face);
-    s += C(x - 2.6, y - 14.6, 1, '#3F3126') + C(x + 2.6, y - 14.6, 1, '#3F3126');
+    s += eyeE(x - 2.6, y - 14.6, 1, 1, '#3F3126') + eyeE(x + 2.6, y - 14.6, 1, 1, '#3F3126');
     s += C(x - 2.3, y - 14.9, 0.34, '#fff') + C(x + 2.9, y - 14.9, 0.34, '#fff');
     s += E(x, y - 12.3, 2.4, 1.5, 'rgba(180,140,100,.28)');
     s += '<path d="M' + n(x - 0.9) + ' ' + n(y - 11.5) + ' q0.9 0.9 1.8 0" fill="none" stroke="#8E6B4C" stroke-width="0.6" stroke-linecap="round"/>';
     s += E(x - 4.7, y - 13, 1.3, 0.8, 'rgba(220,150,150,.3)') + E(x + 4.7, y - 13, 1.3, 0.8, 'rgba(220,150,150,.3)');
+    return s;
+  }
+
+  function eyeE(cx, cy, rx, ry, fill){
+    return '<ellipse class="eye" cx="' + n(cx) + '" cy="' + n(cy) + '" rx="' + n(rx) + '" ry="' + n(ry) + '" fill="' + fill + '"/>';
+  }
+
+  /* 치프로 — 주황 여우(안경 + 넥타이) · 과장 */
+  function charChipro(x, y){
+    var or = '#E8854A', orD = '#C9652E', cream = '#FFF4E6';
+    var s = shadow(x, y, 6.4, 1.8);
+    s += '<path d="M' + n(x + 5.5) + ' ' + n(y - 4) + ' q8,-1.6 7.4,-8.6 q-3.6,2.6 -7.4,1.4 z" fill="' + orD + '"/>';
+    s += '<path d="M' + n(x - 6.4) + ' ' + n(y - 17.4) + ' l-1.6,-7.2 l6,3.4 z" fill="' + or + '" stroke="' + orD + '" stroke-width="0.8" stroke-linejoin="round"/>' +
+      '<path d="M' + n(x + 6.4) + ' ' + n(y - 17.4) + ' l1.6,-7.2 l-6,3.4 z" fill="' + or + '" stroke="' + orD + '" stroke-width="0.8" stroke-linejoin="round"/>';
+    s += C(x, y - 11.5, 8.8, or) + '<circle cx="' + n(x) + '" cy="' + n(y - 11.5) + '" r="8.8" fill="none" stroke="' + orD + '" stroke-width="0.8"/>';
+    s += E(x, y - 8.4, 4.8, 4.2, cream) + E(x, y - 11.6, 5.4, 3.8, cream);
+    s += eyeE(x - 2.9, y - 13.6, 1.05, 1.5, '#3A2A1E') + eyeE(x + 2.9, y - 13.6, 1.05, 1.5, '#3A2A1E');
+    s += '<circle cx="' + n(x - 2.9) + '" cy="' + n(y - 13.6) + '" r="2.4" fill="none" stroke="#3A434F" stroke-width="0.55"/>' +
+      '<circle cx="' + n(x + 2.9) + '" cy="' + n(y - 13.6) + '" r="2.4" fill="none" stroke="#3A434F" stroke-width="0.55"/>' +
+      '<line x1="' + n(x - 0.5) + '" y1="' + n(y - 13.6) + '" x2="' + n(x + 0.5) + '" y2="' + n(y - 13.6) + '" stroke="#3A434F" stroke-width="0.55"/>';
+    s += C(x, y - 10.4, 0.9, '#4A3226') + '<path d="M' + n(x - 1.2) + ' ' + n(y - 9.2) + ' q1.2,1 2.4,0" fill="none" stroke="#B4705C" stroke-width="0.55" stroke-linecap="round"/>';
+    s += '<path d="M' + n(x) + ' ' + n(y - 5.4) + ' l1.5,2.2 l-1.5,4.2 l-1.5,-4.2 z" fill="var(--gold)"/>';
+    return s;
+  }
+
+  /* 치과장 — 라벤더 별 (구 치실장) */
+  function charChigwajang(x, y){
+    var s = shadow(x, y, 6.4, 1.8);
+    var k = 0.3, ty = y + 3.1;
+    s += '<g transform="translate(' + n(x) + ',' + n(ty) + ') scale(' + k + ')">' +
+      '<path d="M0,-86 C2.6,-63 9.5,-55 31,-48 C9.5,-41 2.6,-33 0,-10 C-2.6,-33 -9.5,-41 -31,-48 C-9.5,-55 -2.6,-63 0,-86 Z" fill="#B4A6F6" stroke="#8B76D9" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M0,-78 C0.9,-62 3,-55.5 10,-48 C3,-40.5 0.9,-34 0,-18 C-0.9,-34 -3,-40.5 -10,-48 C-3,-55.5 -0.9,-62 0,-78 Z" fill="#FFFFFF" opacity=".16"/>' +
+      '<ellipse class="eye" cx="-9" cy="-51" rx="3.8" ry="4.4" fill="#332A52"/>' +
+      '<ellipse class="eye" cx="9" cy="-51" rx="3.8" ry="4.4" fill="#332A52"/>' +
+      '<circle cx="-7.8" cy="-52.8" r="1.4" fill="#FFFFFF"/><circle cx="10.2" cy="-52.8" r="1.4" fill="#FFFFFF"/>' +
+      '<path d="M-3.8,-43 q3.8,3.4 7.6,0" fill="none" stroke="#6B5B9B" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<ellipse cx="-17" cy="-45" rx="4.4" ry="2.8" fill="#D98CD0" opacity=".4"/>' +
+      '<ellipse cx="17" cy="-45" rx="4.4" ry="2.8" fill="#D98CD0" opacity=".4"/>' +
+      '</g>';
+    return s;
+  }
+
+  /* 치록이 — 인디고 고양이 + 번개 배지 · 신입 */
+  function charChirongi(x, y){
+    var ind = '#5B5BD6', dk = '#4141B0', lt = '#DCD9FF';
+    var s = shadow(x, y, 6.4, 1.8);
+    s += '<path d="M' + n(x + 6) + ' ' + n(y - 3) + ' q7,-1 6.4,-8 q-3,2.6 -6.4,1.4 z" fill="' + dk + '"/>';
+    s += '<path d="M' + n(x - 6.8) + ' ' + n(y - 17.6) + ' l-1.2,-7 l5.8,3.6 z" fill="' + ind + '" stroke="' + dk + '" stroke-width="0.8" stroke-linejoin="round"/>' +
+      '<path d="M' + n(x + 6.8) + ' ' + n(y - 17.6) + ' l1.2,-7 l-5.8,3.6 z" fill="' + ind + '" stroke="' + dk + '" stroke-width="0.8" stroke-linejoin="round"/>';
+    s += C(x, y - 11.6, 8.8, ind) + '<circle cx="' + n(x) + '" cy="' + n(y - 11.6) + '" r="8.8" fill="none" stroke="' + dk + '" stroke-width="0.8"/>';
+    s += E(x, y - 8.2, 4.2, 3.4, lt);
+    s += eyeE(x - 3, y - 13.4, 1.15, 1.7, '#12102E') + eyeE(x + 3, y - 13.4, 1.15, 1.7, '#12102E');
+    s += C(x - 2.6, y - 14.1, 0.45, '#FFFFFF') + C(x + 3.4, y - 14.1, 0.45, '#FFFFFF');
+    s += '<path d="M' + n(x - 1.5) + ' ' + n(y - 10.9) + ' q1.5,1.3 3,0" fill="none" stroke="' + lt + '" stroke-width="0.7" stroke-linecap="round"/>';
+    s += '<line x1="' + n(x - 6.4) + '" y1="' + n(y - 10.4) + '" x2="' + n(x - 9) + '" y2="' + n(y - 10.8) + '" stroke="' + lt + '" stroke-width="0.5" stroke-linecap="round"/>' +
+      '<line x1="' + n(x + 6.4) + '" y1="' + n(y - 10.4) + '" x2="' + n(x + 9) + '" y2="' + n(y - 10.8) + '" stroke="' + lt + '" stroke-width="0.5" stroke-linecap="round"/>';
+    s += '<path d="M' + n(x + 4.6) + ' ' + n(y - 22.4) + ' l-2.6,3.6 l2,0.2 l-1.6,3.2 l4.2,-4 l-2,-0.2 z" fill="var(--gold)"/>';
     return s;
   }
 
@@ -381,8 +427,7 @@
       s += '<path d="M' + n(x + 6.1) + ' ' + n(y - 23.4) + ' q1.8 6.6 -0.4 7.7 l-2.2 -0.7 q1.5 -2.8 0.7 -7 z" fill="' + hair + '"/>';
     }
     /* 얼굴 */
-    s += '<circle cx="' + n(x - 2.1) + '" cy="' + n(y - 23) + '" r="0.68" fill="#4A3A2E"/>';
-    s += '<circle cx="' + n(x + 2.1) + '" cy="' + n(y - 23) + '" r="0.68" fill="#4A3A2E"/>';
+    s += eyeE(x - 2.1, y - 23, 0.8, 0.9, '#4A3A2E') + eyeE(x + 2.1, y - 23, 0.8, 0.9, '#4A3A2E');
     s += '<path d="M' + n(x - 1.6) + ' ' + n(y - 20.6) + ' q1.6 1.7 3.2 0" fill="none" stroke="#B4705C" stroke-width="0.75" stroke-linecap="round"/>';
     s += E(x - 3.9, y - 21.5, 1.2, 0.75, 'rgba(240,150,150,.42)') + E(x + 3.9, y - 21.5, 1.2, 0.75, 'rgba(240,150,150,.42)');
     if (o.glasses){
@@ -429,6 +474,9 @@
       case 'chiking': return charChiking(0, 0);
       case 'chibiseo': return charChibiseo(0, 0);
       case 'chibujang': return charChibujang(0, 0);
+      case 'chipro': return charChipro(0, 0);
+      case 'chigwajang': return charChigwajang(0, 0);
+      case 'chirongi': return charChirongi(0, 0);
       default: return person(0, 0, sp.opts || {});
     }
   }
@@ -448,7 +496,7 @@
       bub = chatbub(sp.bubX || 0, by);
     }
     return '<g class="ch idle" data-ch="' + esc(sp.key) + '" data-room="' + esc(sp.room) + '"' +
-      (sp.visit ? ' data-visit="' + esc(sp.visit.room) + '"' : '') +
+      (sp.visits && sp.visits.length ? ' data-visit="' + esc(sp.visits[0].room) + '"' : '') +
       ' style="--ch-bd:' + (sp.bd || 0) + 's" transform="translate(' + n(sp.x) + ',' + n(sp.y0) + ')">' +
       '<g class="ch-bob">' +
         '<g class="ch-sway">' + art + '</g>' +
@@ -477,90 +525,126 @@
     return null;
   }
 
-  /* 도면에서 움직일 캐릭터들의 사양 (전역 좌표) */
+  /* 도면에서 움직일 캐릭터들의 사양 (전역 좌표)
+     방 좌표: 1층 y 0~122 · 2층 y 128~250 · 3층 y 256~378
+     열 좌표: col0 x 0~100 · col1 x 106~206 · col2 x 212~312 */
   function buildCharSpecs(staffList, extras){
     var list = [];
-    /* 대표님 인형 — 대표이사실 안을 천천히 아장아장 */
+    /* 대표님 인형 — 대표님실 안을 천천히 아장아장 */
     list.push({
       key:'ceo', kind:'ceo', room:'ceo',
-      x: 38, y0: 112, minX: 24, maxX: 74, face: 1,
+      x: 42, y0: 112, minX: 26, maxX: 78, face: 1,
       scale: 1.55, head: 34, speed: 15,
       idleMin: 2.0, idleMax: 4.8, bd: -0.5,
       tag: { text:'대표님', color:'var(--gold-d)' }, bubble: true
     });
-    /* 부대표 치킹이 — 자기 방 산책 + 가끔 중앙회의실 회의 참석 */
+    /* ② 부대표 치킹이 — 자기 방 산책 + 중앙회의실 · 대표님실 마실 */
     list.push({
       key:'chiking', kind:'chiking', room:'chiking',
-      x: 262, y0: 241, minX: 242, maxX: 278, face: -1,
-      scale: 1.80, head: 25.5, speed: 29,
+      x: 156, y0: 112, minX: 122, maxX: 190, face: -1,
+      scale: 1.62, head: 25.5, speed: 29,
       idleMin: 1.1, idleMax: 3.2, bd: -1.1,
       tag: { text:'부대표 치킹이', color:'var(--gold-d)' }, bubble: true,
-      visit: { room:'meeting', minX: 285, maxX: 287, y0: 112,
-               outAxis: 'h', backAxis: 'v',
-               lingerMin: 5.0, lingerMax: 8.0, due: 8, everyMin: 20, everyMax: 32 }
+      visits: [
+        { room:'meeting', minX: 22, maxX: 78, y0: 240, outAxis:'h', backAxis:'h',
+          outVia: [{ x: 106, y: 112 }, { x: 106, y: 240 }],
+          backVia: [{ x: 106, y: 240 }, { x: 106, y: 112 }],
+          lingerMin: 5.0, lingerMax: 8.0, everyMin: 16, everyMax: 28 },
+        { room:'ceo', minX: 26, maxX: 76, y0: 112, outAxis:'h', backAxis:'h',
+          outVia: [{ x: 106, y: 112 }],
+          backVia: [{ x: 106, y: 112 }],
+          lingerMin: 4.0, lingerMax: 6.5, everyMin: 26, everyMax: 42 }
+      ]
     });
-    /* 치비서 — 자기 방 산책 + 가끔 공동자료실에 자료 가지러 */
-    list.push({
-      key:'chibiseo', kind:'chibiseo', room:'chibiseo',
-      x: 56, y0: 241, minX: 24, maxX: 76, face: 1,
-      scale: 1.85, head: 22.5, speed: 27,
-      idleMin: 1.3, idleMax: 3.6, bd: -2.0,
-      tag: { text:'치비서', color:'var(--ok)' }, bubble: true,
-      visit: { room:'archive', minX: 262, maxX: 284, y0: 369,
-               outVia: [{ x: 94, y: 241 }, { x: 94, y: 369 }],
-               backVia: [{ x: 94, y: 369 }, { x: 94, y: 241 }],
-               lingerMin: 4.5, lingerMax: 7.5, due: 20, everyMin: 26, everyMax: 38 }
-    });
-    /* 치부장 — 자기 방 산책 + 가끔 휴게실에 커피 마시러 */
+    /* ③ 치부장 본부장 — 자기 방 산책 + 콘텐츠 스튜디오 · 업무상황실 마실 */
     list.push({
       key:'chibujang', kind:'chibujang', room:'chibujang',
-      x: 158, y0: 241, minX: 128, maxX: 182, face: -1,
+      x: 262, y0: 112, minX: 226, maxX: 294, face: -1,
       scale: 1.75, head: 24.2, speed: 28,
       idleMin: 1.2, idleMax: 3.4, bd: -2.8,
-      tag: { text:'치부장', color:'var(--run)' }, bubble: true,
-      visit: { room:'lounge', minX: 264, maxX: 286, y0: 497,
-               outVia: [{ x: 186, y: 241 }, { x: 186, y: 497 }],
-               backVia: [{ x: 186, y: 497 }, { x: 186, y: 241 }],
-               lingerMin: 4.5, lingerMax: 7.5, due: 32, everyMin: 30, everyMax: 44 }
+      tag: { text:'치부장 본부장', color:'var(--run)' }, bubble: true,
+      visits: [
+        { room:'studio', minX: 228, maxX: 296, y0: 240, outAxis:'v', backAxis:'v',
+          lingerMin: 4.5, lingerMax: 7.5, everyMin: 18, everyMax: 30 },
+        { room:'ops', minX: 122, maxX: 190, y0: 240, outAxis:'h', backAxis:'h',
+          outVia: [{ x: 206, y: 112 }, { x: 206, y: 240 }],
+          backVia: [{ x: 206, y: 240 }, { x: 206, y: 112 }],
+          lingerMin: 4.0, lingerMax: 6.5, everyMin: 30, everyMax: 46 }
+      ]
     });
-    /* 대표님 일정실 담당 */
+    /* ⑦ AI팀 실무실 — 치비서 차장 · 치프로 과장 · 치과장 과장 · 치록이 신입 (4명) */
     list.push({
-      key:'schedule', kind:'person', opts: { color:'var(--run)', hair:'#4A3A2E' }, room:'schedule',
-      x: 44, y0: 496, minX: 32, maxX: 68, face: 1,
-      scale: 1.5, head: 28.9, speed: 18,
-      idleMin: 1.6, idleMax: 4.2, bd: -0.9,
-      tag: { text:'대표님 일정실', color:'var(--run)' }, bubble: false
+      key:'chibiseo', kind:'chibiseo', room:'staff',
+      x: 43, y0: 368, minX: 12, maxX: 74, face: 1,
+      scale: 1.85, head: 22.5, speed: 24,
+      idleMin: 1.3, idleMax: 3.6, bd: -2.0,
+      tag: { text:'치비서 차장', color:'var(--ok)' }, bubble: true,
+      visits: [
+        { room:'meeting', minX: 22, maxX: 78, y0: 240, outAxis:'v', backAxis:'v',
+          lingerMin: 4.5, lingerMax: 7.5, everyMin: 16, everyMax: 28 },
+        { room:'ceo', minX: 26, maxX: 76, y0: 112, outAxis:'h', backAxis:'h',
+          outVia: [{ x: 40, y: 368 }, { x: 40, y: 240 }, { x: 40, y: 112 }],
+          backVia: [{ x: 40, y: 112 }, { x: 40, y: 240 }, { x: 40, y: 368 }],
+          lingerMin: 4.0, lingerMax: 6.5, everyMin: 30, everyMax: 48 }
+      ]
     });
-    /* 추가 AI 직원 (기본: 치실장 — 업무상황실 산책 + 가끔 옥상 정원 바람쐬기) */
+    list.push({
+      key:'chipro', kind:'chipro', room:'staff',
+      x: 117, y0: 368, minX: 88, maxX: 148, face: 1,
+      scale: 1.7, head: 24.6, speed: 25,
+      idleMin: 1.4, idleMax: 3.8, bd: -3.1,
+      tag: { text:'치프로 과장', color:'#C9652E' }, bubble: true,
+      visits: [
+        { room:'ops', minX: 122, maxX: 190, y0: 240, outAxis:'h', backAxis:'h',
+          outVia: [{ x: 150, y: 368 }, { x: 150, y: 240 }],
+          backVia: [{ x: 150, y: 240 }, { x: 150, y: 368 }],
+          lingerMin: 4.5, lingerMax: 7.5, everyMin: 18, everyMax: 32 }
+      ]
+    });
+    list.push({
+      key:'chisiljang', kind:'chigwajang', room:'staff',
+      x: 191, y0: 368, minX: 162, maxX: 222, face: -1,
+      scale: 1.75, head: 22.8, speed: 24,
+      idleMin: 1.2, idleMax: 3.4, bd: -0.9,
+      tag: { text:'치과장 과장', color:'#7C5CC4' }, bubble: true,
+      visits: [
+        { room:'studio', minX: 228, maxX: 296, y0: 240, outAxis:'h', backAxis:'h',
+          outVia: [{ x: 262, y: 368 }, { x: 262, y: 240 }],
+          backVia: [{ x: 262, y: 240 }, { x: 262, y: 368 }],
+          lingerMin: 4.5, lingerMax: 7.5, everyMin: 20, everyMax: 34 }
+      ]
+    });
+    list.push({
+      key:'chirongi', kind:'chirongi', room:'staff',
+      x: 265, y0: 368, minX: 236, maxX: 298, face: 1,
+      scale: 1.7, head: 24.6, speed: 27,
+      idleMin: 1.1, idleMax: 3.0, bd: -2.4,
+      tag: { text:'치록이 신입', color:'#4141B0' }, bubble: true,
+      visits: [
+        { room:'studio', minX: 228, maxX: 296, y0: 240, outAxis:'v', backAxis:'v',
+          lingerMin: 4.0, lingerMax: 7.0, everyMin: 16, everyMax: 30 },
+        { room:'chiking', minX: 122, maxX: 190, y0: 112, outAxis:'h', backAxis:'h',
+          outVia: [{ x: 156, y: 368 }, { x: 156, y: 240 }, { x: 156, y: 112 }],
+          backVia: [{ x: 156, y: 112 }, { x: 156, y: 240 }, { x: 156, y: 368 }],
+          lingerMin: 3.5, lingerMax: 6.0, everyMin: 32, everyMax: 50 }
+      ]
+    });
+    /* 사용자가 새로 추가한 직원 */
     for (var i = 0; i < extras.length; i++){
       var ex = extras[i];
       var g = roomGeom(ex.room);
       if (!g) continue;
       var gx = g.x + ex.x, gy = g.y + ex.y;
-      if (ex.id === 'chisiljang'){
-        list.push({
-          key:'chisiljang', kind:'person', opts: { color: ex.color || '#7C5CC4', hair: '#4A3A2E' }, room:'ops',
-          x: 44, y0: 368, minX: 24, maxX: 76, face: 1,
-          scale: 1.55, head: 28.9, speed: 23,
-          idleMin: 1.3, idleMax: 3.6, bd: -1.6,
-          tag: { text: ex.name || '치실장', color: ex.color || '#7C5CC4' }, bubble: false,
-          visit: { room:'terrace', minX: 205, maxX: 265, y0: 625,
-                   outVia: [{ x: 196, y: 368 }, { x: 196, y: 625 }],
-                   backVia: [{ x: 196, y: 625 }, { x: 196, y: 368 }],
-                   lingerMin: 5.5, lingerMax: 8.5, due: 44, everyMin: 34, everyMax: 48 }
-        });
-      } else {
-        var pad = 14;
-        list.push({
-          key: 'staff_' + (ex.id || i), kind:'person', opts: { color: ex.color || 'var(--slate)', hair: '#4A3A2E' },
-          room: ex.room,
-          x: gx, y0: gy,
-          minX: Math.max(g.x + pad, gx - 16), maxX: Math.min(g.x + g.w - pad, gx + 16),
-          face: 1, scale: 1.4, head: 28.9, speed: 17,
-          idleMin: 1.8, idleMax: 4.5, bd: -(i * 0.7),
-          tag: { text: ex.name || '직원', color: ex.color || 'var(--ink3)' }, bubble: false
-        });
-      }
+      var pad = 14;
+      list.push({
+        key: 'staff_' + (ex.id || i), kind:'person', opts: { color: ex.color || 'var(--slate)', hair: '#4A3A2E' },
+        room: ex.room,
+        x: gx, y0: gy,
+        minX: Math.max(g.x + pad, gx - 16), maxX: Math.min(g.x + g.w - pad, gx + 16),
+        face: 1, scale: 1.4, head: 28.9, speed: 17,
+        idleMin: 1.8, idleMax: 4.5, bd: -(i * 0.7),
+        tag: { text: ex.name || '직원', color: ex.color || 'var(--ink3)' }, bubble: false
+      });
     }
     return list;
   }
@@ -581,8 +665,9 @@
     function rand(a, b){ return a + Math.random() * (b - a); }
     function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 
+    function hasVisits(sp){ return !!(sp.visits && sp.visits.length); }
     function homeZone(sp){ return { minX: sp.minX, maxX: sp.maxX, y: sp.y0 }; }
-    function visitZone(sp){ return { minX: sp.visit.minX, maxX: sp.visit.maxX, y: sp.visit.y0 }; }
+    function visitZone(v){ return { minX: v.minX, maxX: v.maxX, y: v.y0 }; }
 
     function pickTarget(zone, curX){
       var span = zone.maxX - zone.minX;
@@ -605,8 +690,8 @@
         state: reduce ? 'idle' : 'walk', mode: 'home', zone: z,
         tx: reduce ? sp.x : pickTarget(z, sp.x),
         timer: reduce ? 99999 : 0, moving: !reduce,
-        tripIn: sp.visit ? (sp.visit.due || 8) : 0,
-        visitLeft: 0, path: null, pathI: 0,
+        tripIn: hasVisits(sp) ? rand(6, 12) : 0,
+        visitLeft: 0, visit: null, path: null, pathI: 0,
         lastMoving: null, lastFace: null, lastBound: null,
         lastX: null, lastY: null
       };
@@ -619,6 +704,7 @@
         var sp = specs[i];
         byKey[sp.key] = sp;
         if (!states[sp.key]) states[sp.key] = initState(sp);
+        else if (states[sp.key].mode !== 'home' && !states[sp.key].visit) states[sp.key] = initState(sp);
       }
     }
 
@@ -666,34 +752,38 @@
     }
 
     function startTrip(w, sp){
-      var vz = visitZone(sp);
+      var list = sp.visits || [];
+      if (!list.length) return;
+      w.visit = list[Math.floor(Math.random() * list.length)];
+      var vz = visitZone(w.visit);
       var tx = rand(vz.minX, vz.maxX);
       w.mode = 'out';
       w.state = 'travel';
-      w.path = mkPath({ x: w.x, y: w.y }, { x: tx, y: vz.y }, sp.visit.outAxis || 'h', sp.visit.outVia);
+      w.path = mkPath({ x: w.x, y: w.y }, { x: tx, y: vz.y }, w.visit.outAxis || 'h', w.visit.outVia);
       w.pathI = 0;
       w.moving = true;
     }
 
     function startReturn(w, sp){
       var hz = homeZone(sp);
+      var v = w.visit || (sp.visits && sp.visits[0]);
       var tx = rand(hz.minX, hz.maxX);
       w.mode = 'back';
       w.state = 'travel';
-      w.path = mkPath({ x: w.x, y: w.y }, { x: tx, y: hz.y }, sp.visit.backAxis || 'h', sp.visit.backVia);
+      w.path = mkPath({ x: w.x, y: w.y }, { x: tx, y: hz.y }, v ? (v.backAxis || 'h') : 'h', v ? v.backVia : null);
       w.pathI = 0;
       w.moving = true;
     }
 
     function startZoneWalk(w, sp){
-      w.zone = (w.mode === 'visit') ? visitZone(sp) : homeZone(sp);
+      w.zone = (w.mode === 'visit' && w.visit) ? visitZone(w.visit) : homeZone(sp);
       w.tx = pickTarget(w.zone, w.x);
       w.state = 'walk';
     }
 
     function stepChar(w, sp, dt){
       w.moving = false;
-      if (w.mode === 'home' && sp.visit && w.state !== 'travel') w.tripIn -= dt;
+      if (w.mode === 'home' && hasVisits(sp) && w.state !== 'travel') w.tripIn -= dt;
       if (w.mode === 'visit' && w.state !== 'travel') w.visitLeft -= dt;
 
       if (w.state === 'travel'){
@@ -708,15 +798,15 @@
           if (w.pathI >= w.path.length){
             if (w.mode === 'out'){
               w.mode = 'visit';
-              w.zone = visitZone(sp);
-              w.visitLeft = rand(sp.visit.lingerMin, sp.visit.lingerMax);
+              w.zone = visitZone(w.visit);
+              w.visitLeft = rand(w.visit.lingerMin, w.visit.lingerMax);
               w.state = 'idle';
               w.timer = rand(0.4, 1.2);
             } else {
               w.mode = 'home';
               w.zone = homeZone(sp);
               w.y = w.zone.y;
-              w.tripIn = rand(sp.visit.everyMin, sp.visit.everyMax);
+              w.tripIn = rand(w.visit ? w.visit.everyMin : 20, w.visit ? w.visit.everyMax : 36);
               w.state = 'idle';
               w.timer = rand(sp.idleMin, sp.idleMax);
             }
@@ -757,7 +847,7 @@
       if (w.timer <= 0){
         if (w.mode === 'visit' && w.visitLeft <= 0){
           startReturn(w, sp);
-        } else if (w.mode === 'home' && sp.visit && w.tripIn <= 0){
+        } else if (w.mode === 'home' && hasVisits(sp) && w.tripIn <= 0){
           startTrip(w, sp);
         } else {
           startZoneWalk(w, sp);
@@ -821,8 +911,8 @@
         var sp = specs[i], w = states[sp.key];
         if (!w) continue;
         out.push({ key: sp.key, state: w.state, mode: w.mode,
-          room: (w.mode === 'visit' ? sp.visit.room : (w.mode === 'out' ? sp.visit.room : sp.room)),
-          home: sp.room, visit: sp.visit ? sp.visit.room : '',
+          room: ((w.mode === 'visit' || w.mode === 'out') && w.visit ? w.visit.room : sp.room),
+          home: sp.room, visit: w.visit ? w.visit.room : (sp.visits ? sp.visits.map(function(v){ return v.room; }).join(',') : ''),
           x: r2(w.x), y: r2(w.y), face: w.face, moving: !!w.moving });
       }
       return out;
@@ -836,7 +926,6 @@
     var w = r.wu * CELL + (r.wu - 1) * GAP;
     var wallH = 60;
     var s = '';
-    var person_for = {};
 
     /* 벽지 + 바닥 */
     s += R(0, 0, w, ROWH, r.floor, 9);
@@ -860,41 +949,30 @@
       s += P.rug(50, 96, 78, 30, 'rgba(247,198,165,.62)');
       s += P.cabinet(w - 22, 63, 14, 16);
       s += P.desk(22, 106, 56, 19);
-      s += P.monitor(58, 87, 15);
-      s += P.cup(22, 87) + P.books(26, 89);
-      /* 대표님 인형은 #chLayer 에서 움직인다 */
+      s += P.monitor(60, 87, 15);
+      s += P.cup(24, 87) + P.books(24, 91);
+      /* 책상 위 달력 아이콘(.cal-hit)은 build() 가 방 위에 따로 그린다 */
     } else if (r.id === 'meeting'){
-      s += P.window(56, 10, 56, 30);
-      s += P.board(118, 9, 32, 22, 'var(--cream)');
-      s += P.clock(158, 20);
-      s += P.wallshelf(168, 30, 26);
-      s += P.plant(w - 13, 116, 1.1);
-      s += P.plant(16, 116, 0.9);
-      s += P.lamp(84, 116);
-      s += P.rug(103, 100, 150, 30, 'rgba(247,198,165,.4)');
-      /* 회의 테이블 */
-      s += P.chair(54, 108) + P.chair(86, 108) + P.chair(118, 108) + P.chair(150, 108);
-      /* 앉은 사람들 (테이블 뒤) — 전보다 큼직하게, 앉은 채 살랑살랑 */
-      s += seatSvg(54, 106, 1.72, charChiking, -0.2, 2.7, false);
-      s += seatSvg(86, 106, 1.78, charChibiseo, -1.4, 3.2, false);
-      s += seatSvg(118, 106, 1.72, charChibujang, -2.3, 2.9, false);
-      s += seatSvg(150, 106, 1.45, charCeo, -0.8, 3.5, true);
-      s += '<ellipse cx="' + n(103) + '" cy="' + n(104) + '" rx="62" ry="7" fill="var(--wood-a)"/>';
-      s += '<ellipse cx="' + n(103) + '" cy="' + n(102) + '" rx="62" ry="6.2" fill="var(--wood)"/>';
-      s += P.cup(72, 100) + P.cup(104, 100) + P.cup(136, 100);
-      s += R(88, 96, 30, 6, 'var(--cream)', 0.8);
-      s += P.chair(168, 116) + P.chair(196, 116);
-      s += nameplate(103, 42, '치패밀리 회의방', 'var(--gold-d)');
-    } else if (r.id === 'chibiseo'){
-      s += P.window(9, 26, 30, 24);
-      s += P.sticky(58, 14, 'var(--butter)') + P.sticky(66, 18, 'var(--mint)') + P.sticky(52, 22, 'var(--rose)');
-      s += P.frame(74, 10, 16, 13, 'var(--mint)');
+      s += P.window(34, 8, 34, 22);
+      s += P.board(74, 9, 20, 14, 'var(--cream)');
+      s += P.clock(16, 20);
+      s += P.plant(w - 10, 114, 0.85);
+      s += P.plant(9, 116, 0.7);
+      s += P.rug(50, 100, 74, 26, 'rgba(247,198,165,.4)');
+      s += P.chair(24, 112) + P.chair(50, 114) + P.chair(76, 112);
+      s += P.table(50, 104, 19);
+      s += P.cup(40, 98) + P.cup(50, 97) + P.cup(60, 98);
+      s += R(42, 99, 16, 5, 'var(--cream)', 0.8);
+      s += nameplate(50, 44, '치패밀리 회의방', 'var(--gold-d)', 0.82);
+    } else if (r.id === 'chiking'){
+      s += P.window(58, 8, 32, 24);
+      s += P.sticky(12, 26, 'var(--rose)') + P.sticky(20, 30, 'var(--butter)') + P.sticky(28, 25, 'var(--mint)');
+      s += P.board(10, 38, 24, 15, 'var(--cream)');
       s += P.plant(w - 11, 114, 0.9);
-      s += P.rug(50, 99, 66, 24, 'rgba(174,214,188,.4)');
-      s += P.desk(18, 106, 56, 19);
-      s += P.laptop(28, 87, 17);
-      s += P.cup(69, 87);
-      s += P.cabinet(w - 20, 62, 12, 14);
+      s += P.rug(50, 99, 66, 24, 'rgba(245,195,203,.42)');
+      s += P.desk(20, 106, 56, 19);
+      s += P.laptop(30, 87, 16);
+      s += P.cup(24, 87);
     } else if (r.id === 'chibujang'){
       s += P.frame(8, 40, 18, 14, 'var(--sky)');
       s += P.wallshelf(32, 26, 22);
@@ -906,15 +984,6 @@
       s += P.cup(70, 87);
       s += P.camera(78, 112);
       s += P.ringlight(8, 114);
-    } else if (r.id === 'chiking'){
-      s += P.window(58, 8, 32, 24);
-      s += P.sticky(12, 26, 'var(--rose)') + P.sticky(20, 30, 'var(--butter)') + P.sticky(28, 25, 'var(--mint)');
-      s += P.board(10, 38, 24, 15, 'var(--cream)');
-      s += P.plant(w - 11, 114, 0.9);
-      s += P.rug(50, 99, 66, 24, 'rgba(245,195,203,.42)');
-      s += P.desk(20, 106, 56, 19);
-      s += P.laptop(30, 87, 16);
-      s += P.cup(24, 87);
     } else if (r.id === 'ops'){
       s += P.screenwall(10, 42, 74);
       s += P.clock(88, 15);
@@ -925,35 +994,6 @@
       s += P.rug(50, 102, 76, 24, 'rgba(174,214,188,.5)');
       s += P.cabinet(84, 64, 12, 15);
       s += P.boxes(76, 114);
-    } else if (r.id === 'hr'){
-      s += P.board(10, 22, 34, 22, 'var(--cream)');
-      s += P.frame(52, 12, 14, 11, 'var(--butter)');
-      s += P.wallshelf(72, 30, 20);
-      s += P.plant(w - 11, 114, 0.9);
-      s += P.rug(50, 100, 68, 24, 'rgba(247,198,165,.34)');
-      s += P.desk(14, 106, 48, 17);
-      s += P.cabinet(72, 65, 14, 16);
-      s += P.chair(28, 114) + P.chair(52, 114);
-      s += P.books(18, 88) + P.cup(30, 88) + P.plant(62, 116, 0.7);
-      s += P.sticky(64, 20, 'var(--butter)') + P.sticky(72, 24, 'var(--mint)');
-    } else if (r.id === 'archive'){
-      s += P.shelfTall(6, 60, 18, 46);
-      s += P.shelfTall(w - 24, 60, 18, 46);
-      s += P.boxes(28, 114) + P.boxes(74, 114);
-      s += P.window(46, 10, 24, 22);
-      s += P.plant(50, 112, 0.85);
-      s += P.rug(50, 98, 72, 26, 'rgba(247,198,165,.45)');
-      s += P.table(50, 112, 8) + P.books(50, 103);
-    } else if (r.id === 'schedule'){
-      s += P.board(8, 22, 40, 26, 'var(--cream)');
-      s += P.clock(90, 30);
-      s += P.frame(78, 46, 14, 11, 'var(--sky)');
-      s += P.plant(w - 11, 114, 0.9);
-      s += P.rug(48, 100, 66, 24, 'rgba(190,217,238,.36)');
-      s += P.desk(16, 106, 54, 19);
-      s += P.monitor(28, 87, 16);
-      s += P.cup(52, 87);
-      s += P.cabinet(80, 66, 12, 15);
     } else if (r.id === 'studio'){
       s += P.frame(8, 24, 16, 12, 'var(--rose)');
       s += P.wallshelf(28, 44, 20);
@@ -964,40 +1004,57 @@
       s += P.rug(58, 100, 60, 22, 'rgba(245,195,203,.35)');
       s += P.desk(56, 106, 34, 17);
       s += P.monitor(64, 88, 14);
-    } else if (r.id === 'lounge'){
-      s += P.window(56, 8, 34, 26);
-      s += P.frame(10, 24, 16, 13, 'var(--butter)');
-      s += P.clock(38, 20);
-      s += P.lights(8, 44, 40);
-      s += P.lamp(w - 8, 112);
-      s += P.rug(46, 98, 70, 30, 'rgba(247,198,165,.44)');
-      s += P.sofa(20, 108, 40);
-      s += P.table(46, 116, 9);
-      s += P.cup(43, 108) + P.cup(50, 108);
-      s += P.plant(78, 114, 0.9);
-    } else if (r.id === 'terrace'){
-      s += R(0, 0, w, ROWH, r.floor, 9);
-      s += R(0, 0, w, 46, 'var(--wall-sky)', 8);
-      s += C(30, 22, 7, 'rgba(255,240,190,.9)');
-      s += E(120, 18, 16, 6, 'rgba(255,255,255,.55)') + E(160, 26, 12, 5, 'rgba(255,255,255,.45)');
-      s += P.fence(6, 60, w - 12);
-      s += P.tree(26, 116, 1.15) + P.tree(60, 112, 0.85) + P.tree(w - 30, 116, 1.05);
-      s += P.bench(120, 108, 46);
-      s += P.plant(96, 116, 0.9) + P.plant(186, 116, 0.9) + P.plant(208, 112, 0.7);
-      s += P.lights(60, 66, 84);
-      s += P.rug(132, 96, 70, 26, 'rgba(174,214,188,.4)');
-      s += nameplate(120, 38, '옥상 정원 · 쉬어 가는 자리', 'var(--ok)', 1.25);
+    } else if (r.id === 'staff'){
+      /* ⑦ AI팀 실무실 — 4명의 책상 (치비서 차장 · 치프로 과장 · 치과장 과장 · 치록이 신입) */
+      s += P.window(140, 8, 44, 24);
+      s += P.board(196, 11, 24, 16, 'var(--cream)');
+      s += P.clock(292, 18);
+      s += P.plant(8, 116, 0.95);
+      s += P.plant(w - 6, 116, 0.85);
+      s += P.cabinet(300, 70, 10, 14);
+      var team = [
+        { cx: 43, name: '치비서 차장', c: 'var(--ok)' },
+        { cx: 117, name: '치프로 과장', c: '#C9652E' },
+        { cx: 191, name: '치과장 과장', c: '#7C5CC4' },
+        { cx: 265, name: '치록이 신입', c: '#4141B0' }
+      ];
+      for (var ti = 0; ti < team.length; ti++){
+        var tm = team[ti];
+        s += P.rug(tm.cx, 100, 64, 24, 'rgba(217,164,65,.13)');
+        s += P.desk(tm.cx - 30, 106, 60, 18);
+        s += P.monitor(tm.cx - 9, 88, 18);
+        s += P.cup(tm.cx + 20, 88);
+        s += P.chair(tm.cx, 116, 'var(--slate)');
+        s += nameplate(tm.cx, 63, tm.name, tm.c, 1.0);
+      }
     }
 
-    /* 추가 직원은 #chLayer 에서 움직인다 */
+    /* 이름표 (벽면 사인) — 방 폭에 맞춰 글자 크기를 줄인다 */
+    var fs = 10.4;
+    var need = r.short.length * fs + 15;
+    if (need > w - 8) fs = Math.max(6.6, (w - 8 - 15) / r.short.length);
+    var lw = Math.max(r.short.length * fs + 15, 40);
+    s += RS(5, 3, lw, 16.4, 'var(--card)', 'rgba(178,124,34,.8)', 1, 8.4);
+    s += RS(5.8, 3.8, lw - 1.6, 14.8, 'none', 'rgba(255,255,255,.55)', 0.5, 7.6);
+    s += T(5 + lw / 2, 3 + 16.4 * 0.72, fs, 'var(--ink)', r.short, 'rm-name');
+    return s;
+  }
 
-    /* 이름표 (벽면 사인) — 노안 배려로 크게: 캡슐 높이 16.4, 글씨 10.4 */
-    if (r.id !== 'terrace'){
-      var lw = Math.max(r.short.length * 10.4 + 15, 40);
-      s += RS(5, 3, lw, 16.4, 'var(--card)', 'rgba(178,124,34,.8)', 1, 8.4);
-      s += RS(5.8, 3.8, lw - 1.6, 14.8, 'none', 'rgba(255,255,255,.55)', 0.5, 7.6);
-      s += T(5 + lw / 2, 3 + 16.4 * 0.72, 10.4, 'var(--ink)', r.short, 'rm-name');
-    }
+  /* 대표님실 책상 위 달력 아이콘 — 누르면 대표님 일정 전체화면 */
+  function scheduleCalSvg(){
+    var s = '<g class="cal-hit" data-schedule-hit="1" role="button" tabindex="0" aria-label="대표님 일정 전체화면으로 크게 보기">';
+    s += '<rect x="30" y="76" width="30" height="32" rx="6" fill="rgba(255,255,255,.01)"/>';
+    s += '<g class="cal-body">';
+    s += '<rect x="34.5" y="81" width="21" height="18.5" rx="2.6" fill="var(--card)" stroke="var(--gold-d)" stroke-width="0.9"/>';
+    s += '<path d="M34.5 84.6 v-0.8 a2.6 2.6 0 0 1 2.6 -2.6 h15.8 a2.6 2.6 0 0 1 2.6 2.6 v0.8 z" fill="var(--rose)"/>';
+    s += '<line x1="39.5" y1="79.4" x2="39.5" y2="83" stroke="var(--wood-b)" stroke-width="1.4" stroke-linecap="round"/>';
+    s += '<line x1="50.5" y1="79.4" x2="50.5" y2="83" stroke="var(--wood-b)" stroke-width="1.4" stroke-linecap="round"/>';
+    s += T(45, 94.6, 8.2, 'var(--ink)', '17', 'cal-num');
+    s += C(39.6, 88.4, 0.7, 'var(--ink3)') + C(45, 88.4, 0.7, 'var(--ink3)') + C(50.4, 88.4, 0.7, 'var(--ink3)');
+    s += '</g>';
+    s += '<rect x="36" y="100.2" width="18" height="6.2" rx="3.1" fill="var(--gold)"/>';
+    s += '<text x="45" y="104.7" font-size="4.6" fill="#fff" text-anchor="middle" font-weight="700" class="cal-lab">일정</text>';
+    s += '</g>';
     return s;
   }
 
@@ -1023,7 +1080,7 @@
   function build(staffList, badges, selectedId){
     var placed = layout();
     var extras = [];
-    var known = ['chiking', 'chibiseo', 'chibujang'];
+    var known = ['chiking', 'chibiseo', 'chibujang', 'chipro', 'chisiljang', 'chirongi'];
     var list = staffList || [];
     var idx = 0;
     for (var i = 0; i < list.length; i++){
@@ -1058,6 +1115,7 @@
         if (selectedId === rm.id){
           s += '<rect class="rm-sel on" x="0.5" y="0.5" width="' + n(rm.w - 1) + '" height="' + (ROWH - 1) + '" rx="9"/>';
         }
+        if (rm.id === 'ceo') s += scheduleCalSvg();
       }
       s += '</g>';
     }
@@ -1077,14 +1135,20 @@
     ceo:      { draw: charCeo,       box: 20 },
     chiking:  { draw: charChiking,   box: 22 },
     chibiseo: { draw: charChibiseo,  box: 22 },
-    chibujang:{ draw: charChibujang, box: 24 }
+    chibujang:{ draw: charChibujang, box: 24 },
+    chipro:   { draw: charChipro,    box: 24 },
+    chisiljang:{ draw: charChigwajang, box: 22 },
+    chirongi: { draw: charChirongi,  box: 24 }
   };
   /* 얼굴이 화면 가운데 오도록 자르는 정사각 창 (x, y, 크기) */
   var FACE_VIEW = {
     ceo:      [-10, -33, 20],
     chiking:  [-13, -27, 26],
     chibiseo: [-11, -28, 22],
-    chibujang:[-12, -26, 24]
+    chibujang:[-12, -26, 24],
+    chipro:   [-12, -25, 22],
+    chisiljang:[-11, -23, 22],
+    chirongi: [-13, -25, 24]
   };
   function faceSvg(id, cls){
     var key = (id === 'me' || id === 'ceo') ? 'ceo' : id;

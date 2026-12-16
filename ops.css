@@ -188,6 +188,8 @@
   .b2{ left:35.9%; bottom:68.6%; }
   .b3{ left:68.2%; bottom:69.4%; }
   .b4{ left:85.6%; bottom:50.8%; }
+  .b5{ left:50%; bottom:60%; }
+  .b6{ left:78%; bottom:60%; }
 
   @media (min-width:700px){
     .bub .who{ font-size:10px; }
