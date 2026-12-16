@@ -16,11 +16,11 @@
 
   /* ── 1. api/... → data/*.json ───────────────────────────── */
   var SNAPSHOT = {
-    'api/load': 'data/load.json?v=20261217-0740',
-    'api/refresh': 'data/load.json?v=20261217-0740',
-    'api/reports': 'data/load.json?v=20261217-0740',
-    'api/meeting': 'data/meeting.json?v=20261217-0740',
-    'api/meeting/pending': 'data/meeting.json?v=20261217-0740'
+    'api/load': 'data/load.json?v=20261217-0744',
+    'api/refresh': 'data/load.json?v=20261217-0744',
+    'api/reports': 'data/load.json?v=20261217-0744',
+    'api/meeting': 'data/meeting.json?v=20261217-0744',
+    'api/meeting/pending': 'data/meeting.json?v=20261217-0744'
   };
   var nativeFetch = (typeof window.fetch === 'function') ? window.fetch.bind(window) : null;
 

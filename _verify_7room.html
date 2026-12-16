@@ -7,36 +7,65 @@
 var q = new URLSearchParams(location.search);
 var sc = q.get('s') || 'home';
 var f = document.getElementById('f');
+var loads = 0;
 function click(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true, view:f.contentWindow })); }
+var FAKE_EVENTS = [
+  { date:'2026-12-17', time:'12:30', allDay:false, summary:'✈️ 에어부산 BX8054 (부산→김포)', location:'김해국제공항' },
+  { date:'2026-12-17', time:'17:00', allDay:false, summary:'부산 호텔 잠 101 숙박', location:'부산 사상구' },
+  { date:'2026-12-18', time:'10:00', allDay:false, summary:'치어킹 주간 회의', location:'' },
+  { date:'2026-12-19', time:'19:00', allDay:false, summary:'부산 원정 릴스 발행', location:'' }
+];
 f.addEventListener('load', function(){
+  loads++;
+  var d = f.contentDocument, w = f.contentWindow;
+  if (loads >= 2){   /* 강제 새로고침 뒤 다시 열린 화면 */
+    setTimeout(function(){
+      try{
+        var st = w.localStorage.getItem('ck_state_stamp') || '';
+        var det = w.localStorage.getItem('ck_idea_details') || '';
+        document.title = 'REFRESHED url=' + w.location.search + ' stamp=' + st + ' details=' + det.length + ' toast=' + ((d.getElementById('toast')||{}).textContent||'');
+      }catch(e){ document.title = 'ERR after refresh ' + e; }
+    }, 1200);
+    return;
+  }
   setTimeout(function(){
     try{
-      var d = f.contentDocument, w = f.contentWindow;
-      if (sc === 'ceo'){ click(d.querySelector('.rm-hit[data-room="ceo"]')); }
-      if (sc === 'sched' || sc === 'schedweek'){
-        click(d.querySelector('.cal-hit'));
-        if (sc === 'schedweek') setTimeout(function(){ var b = d.getElementById('schedBody'); if (b) b.scrollTop = b.scrollHeight; }, 500);
+      if (sc.indexOf('sched') === 0 || sc === 'ceo'){
+        var base = JSON.parse(JSON.stringify(w.initialData || {}));
+        base.events = FAKE_EVENTS;
+        var of = w.fetch;
+        w.fetch = function(u, o){
+          if (String(u).indexOf('api/load') >= 0) return Promise.resolve({ ok:true, json:function(){ return Promise.resolve(base); } });
+          return of(u, o);
+        };
+        w.document.dispatchEvent(new w.Event('visibilitychange'));
       }
-      if (sc === 'staff'){ click(d.querySelector('.chiproom[data-room="staff"]')); }
-      if (sc === 'staff2'){ click(d.querySelector('.chiproom[data-room="staff"]'));
-        setTimeout(function(){ var p = d.getElementById('panel'); if (p) p.scrollTop = 300; }, 500); }
-      if (sc.indexOf('ops') === 0){
-        click(d.querySelector('.chiproom[data-room="ops"]'));
-        setTimeout(function(){
-          try{
-            var sr = d.getElementById('opsHost').shadowRoot;
-            if (sc === 'ops-role'){ click(sr.querySelector('#tab-role')); }
-            if (sc === 'ops-detail'){ click(sr.querySelector('#tab-detail')); }
-            if (sc === 'ops-run'){ click(sr.querySelector('#tab-run')); }
-            if (sc === 'ops-filter'){ click(sr.querySelector('.filters .chip[data-filter="chisiljang"]')); }
-            if (sc === 'ops-rolescroll'){ click(sr.querySelector('#tab-role')); setTimeout(function(){ var p = sr.querySelector('#panel-role'); if(p) p.scrollIntoView(); }, 300); }
-          }catch(e){ document.title = 'ERR2 ' + e; }
-        }, 900);
-      }
-      if (sc === 'refresh'){ setTimeout(function(){ click(d.getElementById('refreshBtn')); }, 1500); }
-      if (sc === 'refreshcheck'){
-        setTimeout(function(){ click(d.getElementById('refreshBtn')); }, 1200);
-      }
+      setTimeout(function(){
+        try{
+          if (sc === 'ceo'){ click(d.querySelector('.rm-hit[data-room="ceo"]')); }
+          if (sc === 'sched' || sc === 'schedweek'){
+            click(d.querySelector('.cal-hit'));
+            if (sc === 'schedweek') setTimeout(function(){ var b = d.getElementById('schedBody'); if (b) b.scrollTop = b.scrollHeight; }, 500);
+          }
+          if (sc === 'staff'){ click(d.querySelector('.chiproom[data-room="staff"]')); }
+          if (sc === 'staff2'){ click(d.querySelector('.chiproom[data-room="staff"]'));
+            setTimeout(function(){ var p = d.getElementById('panel'); if (p) p.scrollTop = 300; }, 500); }
+          if (sc.indexOf('ops') === 0){
+            click(d.querySelector('.chiproom[data-room="ops"]'));
+            setTimeout(function(){
+              try{
+                var sr = d.getElementById('opsHost').shadowRoot;
+                if (sc === 'ops-role'){ click(sr.querySelector('#tab-role')); }
+                if (sc === 'ops-rolescroll'){ click(sr.querySelector('#tab-role')); setTimeout(function(){ var p = sr.querySelector('#panel-role'); if (p) p.scrollIntoView(); }, 400); }
+                if (sc === 'ops-detail'){ click(sr.querySelector('#tab-detail')); }
+                if (sc === 'ops-run'){ click(sr.querySelector('#tab-run')); }
+                if (sc === 'ops-filter'){ click(sr.querySelector('.filters .chip[data-filter="chisiljang"]')); }
+              }catch(e){ document.title = 'ERR2 ' + e; }
+            }, 900);
+          }
+          if (sc === 'refresh'){ setTimeout(function(){ click(d.getElementById('refreshBtn')); }, 800); }
+        }catch(e){ document.title = 'ERR ' + e; }
+      }, sc === 'ceo' || sc.indexOf('sched') === 0 ? 900 : 0);
     }catch(e){ document.title = 'ERR ' + e; }
   }, 1300);
 });
