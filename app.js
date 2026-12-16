@@ -1474,10 +1474,15 @@
   var PUB_DEFAULT = {
     'ck_pub_blog_2026-12-14': 'done',
     'ck_pub_blog_2026-12-15': 'done',
-    'ck_pub_blog_2026-12-16': 'done'
+    'ck_pub_blog_2026-12-16': 'done',
+    'ck_pub_youtube_2026-12-14': 'done',
+    'ck_pub_sns_2026-12-15': 'done'
   };
   var PUB_NOTE = {
-    'ck_pub_blog_2026-12-16': '구글 자동 발행 + 네이버 초안 전달 완료'
+    'ck_pub_blog_2026-12-16': '구글 자동 발행 + 네이버 초안 전달 완료',
+    'ck_pub_youtube_2026-12-14': '브랜드 인트로 19:00 공개 확인',
+    'ck_pub_youtube_2026-12-16': '오늘 19:00 · 소재·승인 확인 중',
+    'ck_pub_sns_2026-12-15': '공식 인스타 19:12 게시·스레드 첫 게시 확인'
   };
 
   var PUB_CHANNELS = [
