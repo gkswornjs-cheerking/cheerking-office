@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261216-1541';
+  link.href = 'ops.css?v=20261216-1640';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -153,7 +153,7 @@
 
   /* ---------- 상태 ---------- */
   var storedTab = draft('ck_tab');
-  var activeTab = (storedTab === 'report' || storedTab === 'board' || storedTab === 'idea' || storedTab === 'role' || storedTab === 'detail') ? storedTab : 'report';
+  var activeTab = (storedTab === 'report' || storedTab === 'board' || storedTab === 'idea' || storedTab === 'role' || storedTab === 'detail' || storedTab === 'run') ? storedTab : 'report';
   var filter = draft('ck_filter') || '';
   var addAi = draft('ck_addai') || 'chiking';
 
@@ -456,11 +456,12 @@
     root.querySelectorAll('.tab').forEach(function(b){
       b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false');
     });
-    ['report', 'board', 'idea', 'role', 'detail'].forEach(function(n){
+    ['report', 'board', 'idea', 'role', 'detail', 'run'].forEach(function(n){
       var p = root.querySelector('#panel-' + n);
       if(p) p.hidden = (n !== name);
     });
     if(name === 'detail') renderDetails();
+    if(name === 'run') renderRuns();
     if(fromUser){
       var t = root.querySelector('.tabs');
       if(t && t.getBoundingClientRect().top < 0){
@@ -976,10 +977,21 @@
     } catch(e){ return ''; }
   }
 
+  /* 이 아이디어가 🚀 아이디어 실행요청 목록(ck_idea_runs)에 있으면 실행 요청된 것으로 본다 */
+  function isRunText(text){
+    var key = ideaKeyOf(text);
+    var raw = rawRuns();
+    for(var i = 0; i < raw.length; i++){
+      var n = normalizeRun(raw[i], i);
+      if(n && n.ideaKey === key) return true;
+    }
+    return false;
+  }
+
   function ideaCard(it){
     var who = whoOf(it);
     var on = it.status !== IDEA_STATUS[0];
-    var ran = lastRunText() && lastRunText() === String(it.text || '');
+    var ran = isRunText(it.text);
     return '<article class="icard" data-id="' + esc(it.id) + '" style="--c:' + who.color + '">' +
       '<div class="icard-top">' +
         '<span class="iwho"><span class="d"></span>' + esc(who.name) + '</span>' +
@@ -1164,8 +1176,9 @@
         var ad = addDetailFromIdea(ri, 'ask', qval);
         if(!ad){ toast('옮기지 못했어요'); return; }
         toast('📌 관심 아이디어 탭으로 옮기고 질문을 보냈어요!');
-        // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 빼고 새 탭으로 옮긴다
-        setTimeout(function(){ renderIdeas(); renderDetails(); setTab('detail', true); }, 0);
+        // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 빼고 관심 아이디어 배지만 올린다
+        // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다)
+        setTimeout(function(){ renderIdeas(); renderDetails(); }, 0);
         return;
       }
       if(act === 'hide'){
@@ -1179,21 +1192,22 @@
         var dd = addDetailFromIdea(ri, 'detail', '');
         if(!dd){ toast('옮기지 못했어요'); return; }
         toast('📌 관심 아이디어 탭으로 옮기고 치킹이한테 자세한 설명 요청했어요!');
-        // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 빼고 새 탭으로 옮긴다
-        setTimeout(function(){ renderIdeas(); renderDetails(); setTab('detail', true); }, 0);
+        // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 빼고 관심 아이디어 배지만 올린다
+        // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다)
+        setTimeout(function(){ renderIdeas(); renderDetails(); }, 0);
         return;
       }
-      // prompt: 시트는 그대로 뜨고, 어느 아이디어였는지는 ck_idea_run 에 남긴다
-      if(ri){
-        try {
-          sset('ck_idea_run', JSON.stringify({
-            by: whoOf(ri).name, text: ri.text, ts: new Date().toISOString()
-          }));
-        } catch(err){}
+      // prompt: 시트는 그대로 뜨고, 이 아이디어는 🚀 아이디어 실행요청으로 옮긴다
+      // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않고 실행요청 배지만 올린다)
+      var runItem = addRunFromIdea(ri);
+      if(!runItem){
+        toast('옮기지 못했어요');
+        return;
       }
       run.textContent = '✅ 실행 요청됨';
       run.classList.add('done');
-      toast('🚀 치킹이한테 실행 요청했어요!');
+      setTimeout(function(){ renderIdeas(); renderRuns(); }, 0);
+      toast('🚀 아이디어 실행요청 탭으로 옮기고 치킹이한테 실행 요청했어요!');
       return;
     }
     var b = e.target.closest('[data-act="star"]');
@@ -1337,7 +1351,7 @@
   function detailCard(d){
     var who = detailWho(d);
     var done = d.status === '답변 완료';
-    var ran = lastRunText() && lastRunText() === String(d.text || '');
+    var ran = isRunText(d.text);
     var when = fmtWhen(d.requestedAt);
     return '<article class="dcard ' + (done ? 'done' : 'pending') + '" data-did="' + esc(d.id) + '" style="--c:' + who.color + '">' +
       '<div class="dcard-top">' +
@@ -1490,28 +1504,425 @@
       }
       var run = e.target.closest('[data-act="d-run"]');
       if(run){
-        // prompt: 링크 기본 동작은 그대로 두고, 어느 아이디어였는지 ck_idea_run 에 남긴다
+        // prompt: 링크 기본 동작은 그대로 두고, 이 아이디어를 🚀 아이디어 실행요청으로 옮긴다
+        // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않고 실행요청 배지만 올린다)
         var rc = run.closest('.dcard');
         var dl = loadDetails();
+        var hit = null;
         for(var j = 0; j < dl.length; j++){
-          if(dl[j].id === (rc && rc.dataset.did)){
-            try {
-              sset('ck_idea_run', JSON.stringify({ by: detailWho(dl[j]).name, text: dl[j].text, ts: new Date().toISOString() }));
-            } catch(err){}
-            break;
-          }
+          if(dl[j].id === (rc && rc.dataset.did)){ hit = dl[j]; break; }
         }
+        var runItem = addRunFromDetail(hit);
+        if(!runItem){ toast('옮기지 못했어요'); return; }
         run.textContent = '✅ 실행 요청됨';
         run.classList.add('done');
-        toast('🚀 치킹이한테 실행 요청했어요!');
+        // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 뺀다
+        setTimeout(function(){ renderDetails(); renderIdeas(); renderRuns(); }, 0);
+        toast('🚀 아이디어 실행요청 탭으로 옮기고 치킹이한테 실행 요청했어요!');
         return;
       }
     });
   })();
 
-  /* 다른 창·기기에서 ck_idea_details 가 바뀌면 바로 다시 그린다 */
+  /* ---------- 🚀 아이디어 실행요청 ----------
+     💡 아이디어나 📌 관심 아이디어에서 '🚀 이거 실행'을 누르면 그 아이디어는 이 탭으로 옮겨 온다.
+     (원래 목록에서는 hidden 처리해 사라지고, 보던 탭은 그대로 두고 배지만 올라간다)
+     저장은 ck_idea_runs 하나의 키에 JSON 배열로 한다.
+     항목 모양: { id, by, byName, text, status:'실행 요청됨'|'진행중'|'완료', note,
+                 requestedAt, updatedAt, fromKind:'idea'|'detail'|'ask',
+                 question, answer, ideaId, docKey, ideaKey }
+     치킹이가 ck_idea_runs 의 status·note(·updatedAt)를 채워 넣으면 이 화면에 바로 읽힌다. */
+  var RUN_KEY = 'ck_idea_runs';
+  var RUN_LABEL = { '실행 요청됨':'🚀 실행 요청됨', '진행중':'⚙️ 진행중', '완료':'✅ 실행 완료' };
+
+  function rawRuns(){
+    var raw = sget(RUN_KEY);
+    if(!raw) return [];
+    try {
+      var a = JSON.parse(raw);
+      return Array.isArray(a) ? a.filter(function(x){ return x && typeof x === 'object'; }) : [];
+    } catch(e){ return []; }
+  }
+  function saveRawRuns(arr){ sset(RUN_KEY, JSON.stringify(arr || [])); }
+
+  function normalizeRun(o, i){
+    if(!o || typeof o !== 'object') return null;
+    var text = String(o.text || o.idea || o.title || '').trim();
+    if(!text) return null;
+    var st = String(o.status || '').trim();
+    var status = '실행 요청됨';
+    if(st === '완료' || st === '✅ 실행 완료' || /완료|done/i.test(st)) status = '완료';
+    else if(st === '진행중' || /진행|progress/i.test(st)) status = '진행중';
+    var fk = String(o.fromKind || 'idea').trim();
+    return {
+      id: String(o.id || ('rn' + i)),
+      by: String(o.by || ''),
+      byName: String(o.byName || ''),
+      text: text,
+      status: status,
+      note: String(o.note || '').trim(),
+      requestedAt: String(o.requestedAt || o.ts || o.made || ''),
+      updatedAt: String(o.updatedAt || o.requestedAt || o.ts || ''),
+      fromKind: (fk === 'detail' || fk === 'ask') ? fk : 'idea',
+      question: String(o.question || '').trim(),
+      answer: String(o.answer || o.detail || o.explanation || '').trim(),
+      ideaId: String(o.ideaId || ''),
+      docKey: String(o.docKey || ''),
+      ideaKey: String(o.ideaKey || ideaKeyOf(text))
+    };
+  }
+
+  function loadRuns(){
+    var out = [];
+    rawRuns().forEach(function(o, i){
+      var r = normalizeRun(o, i);
+      if(r) out.push(r);
+    });
+    out.sort(function(a, b){ return String(b.requestedAt || '').localeCompare(String(a.requestedAt || '')); });
+    return out;
+  }
+
+  function runWho(r){
+    var p = ideaProposerOf({ by: r.by, name: r.byName });
+    if(p) return { name: p.name, color: p.color };
+    return { name: r.byName || r.by || '회의실', color: 'var(--ink3)' };
+  }
+
+  function newRunId(){
+    return 'rn' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36);
+  }
+
+  /* 💡 아이디어 → 🚀 아이디어 실행요청으로 옮긴다 */
+  function addRunFromIdea(ri){
+    if(!ri) return null;
+    var now = new Date().toISOString();
+    var who = whoOf(ri);
+    var text = String(ri.text || '').trim();
+    if(!text) return null;
+    var key = ideaKeyOf(text);
+    var p = ideaProposerOf(ri);
+    var raw = rawRuns();
+    var foundIdx = -1, i, n;
+    for(i = 0; i < raw.length; i++){
+      n = normalizeRun(raw[i], i);
+      if(n && n.ideaKey === key){ foundIdx = i; break; }
+    }
+    var item;
+    if(foundIdx >= 0){
+      item = raw[foundIdx];
+      if(!item.id) item.id = newRunId();
+      item.by = p ? p.id : (ri.by || item.by || '');
+      item.byName = who.name;
+      item.text = text;
+      item.status = '실행 요청됨';
+      item.requestedAt = now;
+      item.updatedAt = now;
+      item.ideaKey = key;
+    } else {
+      item = {
+        id: newRunId(),
+        by: p ? p.id : (ri.by || ''),
+        byName: who.name,
+        text: text,
+        status: '실행 요청됨',
+        note: '',
+        requestedAt: now,
+        updatedAt: now,
+        fromKind: 'idea',
+        question: '',
+        answer: '',
+        ideaId: '',
+        docKey: '',
+        ideaKey: key
+      };
+      raw.push(item);
+    }
+    // 원래 있던 💡 아이디어 목록에서는 숨긴다 (문서에서 온 제안이면 이때 처음 저장된다)
+    var touched = ideaTouch(ri, { hidden: true, hiddenByRun: item.id });
+    if(touched){
+      item.ideaId = touched.id;
+      item.docKey = touched.docKey || (ri.docKey || key);
+    }
+    saveRawRuns(raw);
+    // 기존 단건 키도 계속 갱신한다 — 치킹이가 마지막 실행 요청을 바로 찾을 수 있게
+    try {
+      sset('ck_idea_run', JSON.stringify({ by: who.name, text: text, ts: now }));
+    } catch(e){}
+    return item;
+  }
+
+  /* 📌 관심 아이디어 → 🚀 아이디어 실행요청으로 옮긴다 (관심 아이디어 목록에서는 빠진다) */
+  function addRunFromDetail(d){
+    if(!d) return null;
+    var now = new Date().toISOString();
+    var who = detailWho(d);
+    var text = String(d.text || '').trim();
+    if(!text) return null;
+    var key = d.ideaKey || ideaKeyOf(text);
+    var fromKind = d.kind === 'ask' ? 'ask' : 'detail';
+    var raw = rawRuns();
+    var foundIdx = -1, i, n;
+    for(i = 0; i < raw.length; i++){
+      n = normalizeRun(raw[i], i);
+      if(n && n.ideaKey === key){ foundIdx = i; break; }
+    }
+    var item;
+    if(foundIdx >= 0){
+      item = raw[foundIdx];
+      if(!item.id) item.id = newRunId();
+      item.by = d.by || item.by || '';
+      item.byName = who.name;
+      item.text = text;
+      item.status = '실행 요청됨';
+      item.requestedAt = now;
+      item.updatedAt = now;
+      item.fromKind = fromKind;
+      item.question = d.question || '';
+      item.answer = d.answer || '';
+      item.ideaId = d.ideaId || item.ideaId || '';
+      item.docKey = d.docKey || item.docKey || key;
+      item.ideaKey = key;
+    } else {
+      item = {
+        id: newRunId(),
+        by: d.by || '',
+        byName: who.name,
+        text: text,
+        status: '실행 요청됨',
+        note: '',
+        requestedAt: now,
+        updatedAt: now,
+        fromKind: fromKind,
+        question: d.question || '',
+        answer: d.answer || '',
+        ideaId: d.ideaId || '',
+        docKey: d.docKey || key,
+        ideaKey: key
+      };
+      raw.push(item);
+    }
+    // 원래 아이디어는 💡 아이디어 목록에 계속 숨겨 둔다 — 이제 이 카드에서 관리한다
+    var stored = loadIdeas();
+    var hit = null;
+    for(i = 0; i < stored.length; i++){
+      if((d.ideaId && stored[i].id === d.ideaId) || ideaKeyOf(stored[i].text) === key || (d.docKey && stored[i].docKey === d.docKey)){ hit = stored[i]; break; }
+    }
+    if(hit){
+      var touched = ideaTouch(hit, { hidden: true, hiddenByRun: item.id });
+      if(touched){
+        if(touched.hiddenByDetail){ delete touched.hiddenByDetail; saveIdeaItem(touched); }
+        item.ideaId = item.ideaId || touched.id;
+        item.docKey = item.docKey || touched.docKey || key;
+      }
+    } else if(!item.ideaId){
+      var hid = {
+        id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+        docKey: d.ideaKey || key,
+        by: d.by || '',
+        cat: '',
+        status: IDEA_STATUS[0],
+        text: text,
+        made: d.requestedAt || now,
+        hidden: true,
+        hiddenByRun: item.id
+      };
+      saveIdeaItem(hid);
+      item.ideaId = hid.id;
+      item.docKey = item.docKey || d.ideaKey || key;
+    }
+    saveRawRuns(raw);
+    // 기존 단건 키도 계속 갱신한다
+    try {
+      sset('ck_idea_run', JSON.stringify({ by: who.name, text: text, ts: now }));
+    } catch(e){}
+    // 📌 관심 아이디어 목록에서는 뺀다 (이동)
+    var dRaw = rawDetails(), out = [];
+    for(i = 0; i < dRaw.length; i++){
+      var dn = normalizeDetail(dRaw[i], i);
+      if(!dn || dn.id !== d.id) out.push(dRaw[i]);
+    }
+    saveRawDetails(out);
+    return item;
+  }
+
+  /* 🗑️ 빼기를 누르면 그 아이디어를 💡 아이디어 목록에 다시 보이게 되돌린다 */
+  function restoreIdeaOfRun(r){
+    if(!r) return false;
+    var key = r.ideaKey || ideaKeyOf(r.text);
+    var restored = false;
+    var stored = loadIdeas();
+    stored.forEach(function(it){
+      var hit = (r.ideaId && it.id === r.ideaId) || ideaKeyOf(it.text) === key || (r.docKey && it.docKey === r.docKey);
+      if(hit && (it.hidden || it.hiddenByRun || it.hiddenByDetail)){
+        delete it.hidden;
+        delete it.hiddenByRun;
+        delete it.hiddenByDetail;
+        saveIdeaItem(it);
+        restored = true;
+      }
+    });
+    return restored;
+  }
+
+  function runCard(r){
+    var who = runWho(r);
+    var status = r.status || '실행 요청됨';
+    var cls = status === '완료' ? 'done' : (status === '진행중' ? 'prog' : 'req');
+    var when = fmtWhen(r.requestedAt);
+    var fromDetail = (r.fromKind === 'detail' || r.fromKind === 'ask');
+    var kindLabel = r.fromKind === 'ask' ? '💬 질문' : '🔍 자세히 설명';
+    var detailBlock = '';
+    if(fromDetail && (r.question || r.answer)){
+      detailBlock = '<details class="rq">' +
+        '<summary>📌 관심 아이디어에서 보던 내용' + (r.question ? ' · 💬 질문' : ' · 🔍 상세 답변') + '</summary>' +
+        '<div class="rq-body">' +
+          (r.question ? '<div class="dq"><span class="dq-k">💬 질문</span><p>' + esc(r.question) + '</p></div>' : '') +
+          (r.answer
+            ? '<div class="dans"><div class="dans-h">💡 치킹이의 상세 설명</div><div class="dans-body">' + esc(r.answer) + '</div></div>'
+            : '<p class="dans-wait">치킹이가 준비한 상세 답변은 아직 없어요.</p>') +
+        '</div>' +
+      '</details>';
+    }
+    var noteBlock = r.note
+      ? '<div class="rnote ' + cls + '"><div class="rnote-h">📝 진행 메모</div><div class="rnote-body">' + esc(r.note) + '</div></div>'
+      : '<p class="rnote-empty">치킹이가 진행 상황이나 결과를 적어 두면 여기에 크게 보여요.</p>';
+    return '<article class="dcard runcard ' + cls + '" data-rid="' + esc(r.id) + '" style="--c:' + who.color + '">' +
+      '<div class="dcard-top">' +
+        '<span class="iwho"><span class="d"></span>' + esc(who.name) + '</span>' +
+        '<span class="dstat ' + cls + '">' + esc(RUN_LABEL[status] || RUN_LABEL['실행 요청됨']) + '</span>' +
+        (fromDetail ? '<span class="dkind">' + kindLabel + '</span>' : '') +
+        (when ? '<span class="dwhen">' + esc(when) + ' 요청</span>' : '') +
+      '</div>' +
+      '<div class="didea-lab">아이디어 원문</div>' +
+      '<p class="didea">' + esc(r.text) + '</p>' +
+      detailBlock +
+      noteBlock +
+      '<div class="dcard-foot">' +
+        '<button class="run-link del" type="button" data-act="r-del">🗑️ 빼기</button>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function renderRuns(){
+    var list = loadRuns();
+    var c = { '실행 요청됨':0, '진행중':0, '완료':0 };
+    list.forEach(function(r){ c[r.status] = (c[r.status] || 0) + 1; });
+    var nEl = $('#tabRunN');
+    if(nEl){
+      nEl.textContent = String(list.length);
+      if(list.length) nEl.removeAttribute('hidden'); else nEl.setAttribute('hidden', '');
+    }
+    var subEl = $('#runSub');
+    if(subEl) subEl.textContent = list.length
+      ? ('🚀 실행 요청됨 ' + c['실행 요청됨'] + ' · ⚙️ 진행중 ' + c['진행중'] + ' · ✅ 실행 완료 ' + c['완료'])
+      : '아이디어 실행요청';
+    var host = $('#runFeed');
+    if(!host) return;
+    if(!list.length){
+      host.innerHTML = '<div class="detail-empty">아이디어 탭이나 관심 아이디어 탭에서 🚀 이거 실행을 누르면 여기에 모여요.<br>지금 바로 실행 중인 아이디어들을 한눈에 볼 수 있어요.</div>';
+      return;
+    }
+    host.innerHTML = list.map(runCard).join('') +
+      '<p class="dfoot">🗑️ 빼기를 누르면 그 아이디어는 💡 아이디어 탭으로 돌아가요.</p>';
+  }
+
+  /* 예전 코드가 ck_idea_run 단건 키에 남긴 마지막 실행 요청을 처음 한 번
+     ck_idea_runs 배열로 옮기고, 그 아이디어도 💡 아이디어 목록에서 숨긴다. */
+  function migrateLegacyRun(){
+    if(sget(RUN_KEY) !== null) return;
+    var list = [];
+    var raw = sget('ck_idea_run');
+    if(raw){
+      var o = null;
+      try { o = JSON.parse(raw); } catch(e){}
+      if(o && o.text){
+        var text = String(o.text).trim();
+        var key = ideaKeyOf(text);
+        var p = ideaProposerOf({ by: o.by, name: o.by });
+        var when = String(o.ts || new Date().toISOString());
+        var id = newRunId();
+        var item = {
+          id: id,
+          by: p ? p.id : String(o.by || ''),
+          byName: p ? p.name : String(o.by || ''),
+          text: text,
+          status: '실행 요청됨',
+          note: '',
+          requestedAt: when,
+          updatedAt: when,
+          fromKind: 'idea',
+          question: '',
+          answer: '',
+          ideaId: '',
+          docKey: key,
+          ideaKey: key
+        };
+        var stored = loadIdeas();
+        var hit = null, i;
+        for(i = 0; i < stored.length; i++){
+          if(ideaKeyOf(stored[i].text) === key){ hit = stored[i]; break; }
+        }
+        if(hit){
+          var touched = ideaTouch(hit, { hidden: true, hiddenByRun: id });
+          if(touched){ item.ideaId = touched.id; item.docKey = touched.docKey || key; }
+        } else {
+          // 회의실 문서에서 온 제안은 아직 저장본이 없을 수 있어 docKey 로 숨김 표시를 남긴다
+          var hid = {
+            id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+            docKey: key,
+            by: p ? p.id : String(o.by || ''),
+            cat: '',
+            status: IDEA_STATUS[0],
+            text: text,
+            made: when,
+            hidden: true,
+            hiddenByRun: id
+          };
+          saveIdeaItem(hid);
+          item.ideaId = hid.id;
+        }
+        list.push(item);
+      }
+    }
+    saveRawRuns(list);
+  }
+
+  (function(){
+    var rf = $('#runFeed');
+    if(!rf) return;
+    rf.addEventListener('click', function(e){
+      var del = e.target.closest('[data-act="r-del"]');
+      if(!del) return;
+      var card = del.closest('.runcard');
+      var rid = card ? card.dataset.rid : '';
+      var list = loadRuns();
+      var found = null, i;
+      for(i = 0; i < list.length; i++){ if(list[i].id === rid) found = list[i]; }
+      var raw = rawRuns(), out = [];
+      raw.forEach(function(o, idx){
+        var n = normalizeRun(o, idx);
+        if(!n || n.id !== rid) out.push(o);
+      });
+      saveRawRuns(out);
+      var back = restoreIdeaOfRun(found);
+      // 단건 키도 정리한다 — 마지막 실행 요청이 이 항목이었으면 남은 실행 요청으로 바꾼다
+      if(found && lastRunText() === String(found.text || '')){
+        var rest = loadRuns();
+        try {
+          if(rest.length) sset('ck_idea_run', JSON.stringify({ by: rest[0].byName || rest[0].by, text: rest[0].text, ts: rest[0].requestedAt || new Date().toISOString() }));
+          else sdel('ck_idea_run');
+        } catch(err){}
+      }
+      renderRuns();
+      renderIdeas();
+      toast(back ? '🗑️ 뺐어요 — 💡 아이디어 탭으로 되돌렸어요' : '🗑️ 아이디어 실행요청에서 뺐어요');
+    });
+  })();
+
+  /* 다른 창·기기에서 ck_idea_details · ck_idea_runs 가 바뀌면 바로 다시 그린다 */
   window.addEventListener('storage', function(e){
     if(e && e.key === DETAIL_KEY) renderDetails();
+    if(e && e.key === RUN_KEY) renderRuns();
   });
 
   /* ---------- 회의실 캐릭터 산책 (치킹이·치비서·치실장·치부장) ----------
@@ -1844,10 +2255,12 @@
   renderIdeaBy();
   renderIdeas();
   renderDetails();
+  migrateLegacyRun();
+  renderRuns();
   bootReport();
   setTab(activeTab, false);
   LIFE.start();
 
   /* 바깥(사무실)에서 방을 열 때 다시 그릴 수 있게 */
-  window.__opsBoot = function(data){ bootReport(data); renderAll(); renderRoles(); renderIdeas(); renderDetails(); };
+  window.__opsBoot = function(data){ bootReport(data); renderAll(); renderRoles(); renderIdeas(); renderDetails(); renderRuns(); };
 })();

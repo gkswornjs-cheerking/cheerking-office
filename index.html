@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261216-1541">
-<link rel="stylesheet" href="pwa.css?v=20261216-1541">
+<link rel="stylesheet" href="office.css?v=20261216-1640">
+<link rel="stylesheet" href="pwa.css?v=20261216-1640">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표이사실·중앙회의실·업무상황실·자료실·일정·콘텐츠 스튜디오">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261216-1541">
+<link rel="manifest" href="manifest.json?v=20261216-1640">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -717,7 +717,8 @@
     <button class="tab" role="tab" id="tab-report" data-tab="report" aria-selected="true">📋 업무보고</button>
     <button class="tab" role="tab" id="tab-board" data-tab="board" aria-selected="false">✅ 할 일</button>
     <button class="tab" role="tab" id="tab-idea" data-tab="idea" aria-selected="false">💡 아이디어</button>
-    <button class="tab" role="tab" id="tab-detail" data-tab="detail" aria-selected="false">📌 관심 아이디어 <span class="tab-n" id="tabDetailN" hidden>0</span></button>
+    <button class="tab tab-long" role="tab" id="tab-detail" data-tab="detail" aria-selected="false">📌 관심 아이디어 <span class="tab-n" id="tabDetailN" hidden>0</span></button>
+    <button class="tab tab-long" role="tab" id="tab-run" data-tab="run" aria-selected="false">🚀 아이디어 실행요청 <span class="tab-n" id="tabRunN" hidden>0</span></button>
     <button class="tab" role="tab" id="tab-role" data-tab="role" aria-selected="false">👥 역할</button>
   </nav>
 
@@ -792,6 +793,19 @@
       <div class="detail-feed" id="detailFeed" aria-live="polite"></div>
     </section>
 
+    <!-- ===== 🚀 아이디어 실행요청 =====
+         2026-12-16: 💡 아이디어나 📌 관심 아이디어에서 '🚀 이거 실행'을 누르면
+         그 아이디어가 이 탭으로 옮겨 온다. 저장은 ck_idea_runs 배열에 한다. -->
+    <section class="panel" id="panel-run" role="tabpanel" aria-labelledby="tab-run" hidden>
+      <div class="rpt-bar">
+        <div class="rpt-bar-l">
+          <span class="rpt-title">🚀 아이디어 실행요청</span>
+          <span class="rpt-sub" id="runSub">아이디어 실행요청</span>
+        </div>
+      </div>
+      <div class="detail-feed" id="runFeed" aria-live="polite"></div>
+    </section>
+
     <!-- ===== 👥 역할 ===== -->
     <section class="panel" id="panel-role" role="tabpanel" aria-labelledby="tab-role" hidden>
       <div class="orgline" aria-label="조직도">
@@ -812,10 +826,10 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="scene.js?v=20261216-1541"></script>
-<script src="ops.js?v=20261216-1541"></script>
-<script src="data/load.js?v=20261216-1541"></script>
-<script src="pwa-static.js?v=20261216-1541"></script>
-<script src="app.js?v=20261216-1541"></script>
+<script src="scene.js?v=20261216-1640"></script>
+<script src="ops.js?v=20261216-1640"></script>
+<script src="data/load.js?v=20261216-1640"></script>
+<script src="pwa-static.js?v=20261216-1640"></script>
+<script src="app.js?v=20261216-1640"></script>
 </body>
 </html>
