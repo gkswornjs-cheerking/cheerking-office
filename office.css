@@ -919,4 +919,3 @@ a{ color:inherit; }
 
 .pub-foot{ margin:15px 2px 0; font-size:15px; line-height:1.7; color:var(--ink2); word-break:keep-all; }
 .pub-foot b{ color:var(--ink); font-weight:900; }
-@media (min-width:780px){ .pub-chs{ grid-template-columns:1fr 1fr; column-gap:16px; align-items:start; } }
