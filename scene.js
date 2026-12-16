@@ -17,7 +17,7 @@
       col:0, row:1, wu:1, wall:'var(--wall-mint)', floor:'var(--fl-chibiseo)' },
     { id:'chibujang', no:'03', name:'치부장실', short:'치부장', en:'CHIBUJANG',
       col:1, row:1, wu:1, wall:'var(--wall-sky)', floor:'var(--fl-chibujang)' },
-    { id:'chiking', no:'04', name:'치킹이실', short:'치킹이', en:'CHIKING',
+    { id:'chiking', no:'04', name:'부대표 치킹이실', short:'부대표 치킹이', en:'DEPUTY CHIKING',
       col:2, row:1, wu:1, wall:'var(--wall-rose)', floor:'var(--fl-chiking)' },
     { id:'ops', no:'06', name:'업무상황실', short:'상황실', en:'OPERATIONS',
       col:0, row:2, wu:1, wall:'var(--wall-mint)', floor:'var(--fl-ops)' },
@@ -498,7 +498,7 @@
       s += P.laptop(30, 87, 16);
       s += P.cup(24, 87);
       s += charChiking(62, 110);
-      s += nameplate(62, 70, '치킹이', 'var(--gold-d)');
+      s += nameplate(62, 70, '부대표 치킹이', 'var(--gold-d)');
       s += chatbub(22, 78);
     } else if (r.id === 'ops'){
       s += P.screenwall(10, 42, 74);

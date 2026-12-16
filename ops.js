@@ -153,7 +153,7 @@
 
   /* ---------- 상태 ---------- */
   var storedTab = draft('ck_tab');
-  var activeTab = (storedTab === 'report' || storedTab === 'board' || storedTab === 'idea' || storedTab === 'role') ? storedTab : 'report';
+  var activeTab = (storedTab === 'report' || storedTab === 'board' || storedTab === 'idea' || storedTab === 'role' || storedTab === 'publish') ? storedTab : 'report';
   var filter = draft('ck_filter') || '';
   var addAi = draft('ck_addai') || 'chiking';
 
@@ -442,6 +442,167 @@
     }).join('');
   }
 
+  /* ---------- 📅 주간 발행 현황 ---------- */
+  /* 칸 상태는 todo(⏳ 대기) → done(✅ 했다) → miss(❌ 못했다) 순서로 돈다.
+     칸마다 localStorage 키 하나씩(ck_pub_<채널>_<YYYY-MM-DD>)에 저장해서
+     새로고침·앱을 다시 열어도 값이 남고, 필요하면 `mini-app state set` 으로
+     치킹이가 직접 바꿔 둘 수도 있다. */
+  var PUB_FLOW = ['todo', 'done', 'miss'];
+  var PUB_BADGE = { todo:'⏳ 대기', done:'✅ 했다', miss:'❌ 못했다' };
+  var PUB_DOW = ['월', '화', '수', '목', '금', '토', '일'];
+
+  /* 이번 주 초기 상태 (2026-12-16 수요일 기준으로 대표님이 알려 주신 실제 진행) */
+  var PUB_DEFAULT = {
+    'ck_pub_blog_2026-12-14': 'done',
+    'ck_pub_blog_2026-12-15': 'done',
+    'ck_pub_blog_2026-12-16': 'done'
+  };
+  var PUB_NOTE = {
+    'ck_pub_blog_2026-12-16': '구글 자동 발행 + 네이버 초안 전달 완료'
+  };
+
+  var PUB_CHANNELS = [
+    {
+      id:'blog', em:'📝', name:'블로그', who:'치킹이', color:'#F472B6',
+      meta:'매일 10:30 · 네이버 + 구글',
+      slots:[
+        { dow:0, lab:'네이버 + 구글 블로그 · 10:30' },
+        { dow:1, lab:'네이버 + 구글 + 치어킹 공식 블로그 · 10:30' },
+        { dow:2, lab:'네이버 + 구글 블로그 · 10:30' },
+        { dow:3, lab:'네이버 + 구글 블로그 · 10:30' },
+        { dow:4, lab:'네이버 + 구글 + 치어킹 공식 블로그 · 10:30' },
+        { dow:5, lab:'네이버 + 구글 블로그 · 10:30' },
+        { dow:6, lab:'네이버 + 구글 블로그 · 10:30' }
+      ]
+    },
+    {
+      id:'youtube', em:'▶️', name:'유튜브', who:'치비서', color:'#10B981',
+      meta:'월·수·금 쇼츠 / 토 긴 영상 · 19:00',
+      slots:[
+        { dow:0, lab:'쇼츠 한 편 올리기 · 19:00' },
+        { dow:2, lab:'쇼츠 한 편 올리기 · 19:00' },
+        { dow:4, lab:'쇼츠 한 편 올리기 · 19:00' },
+        { dow:5, lab:'토요일 긴 영상 한 편 · 19:00' }
+      ]
+    },
+    {
+      id:'sns', em:'◎', name:'공식 인스타 · 스레드', who:'치부장', color:'#3B82F6',
+      meta:'화·목·일 19:00 · @cheerking_korea',
+      slots:[
+        { dow:1, lab:'인스타 릴스 + 스레드 · 19:00' },
+        { dow:3, lab:'인스타 릴스 + 스레드 · 19:00' },
+        { dow:6, lab:'인스타 릴스 + 스레드 · 19:00' }
+      ]
+    }
+  ];
+
+  function pubYmd(d){
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  /* 이번 주 월~일 (오늘이 속한 주). 날짜가 바뀌면 새 주가 자동으로 잡힌다. */
+  function pubWeek(){
+    var now = new Date();
+    var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    var todayKey = pubYmd(now), out = [];
+    for(var i = 0; i < 7; i++){
+      var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      var key = pubYmd(d);
+      out.push({
+        dow:i, ymd:key,
+        mmdd:(d.getMonth() + 1) + '/' + d.getDate(),
+        today:key === todayKey,
+        past:key < todayKey
+      });
+    }
+    return out;
+  }
+  function pubKey(chId, ymd){ return 'ck_pub_' + chId + '_' + ymd; }
+  function pubState(key){
+    var v = sget(key);
+    if(PUB_FLOW.indexOf(v) >= 0) return v;
+    return PUB_DEFAULT[key] || 'todo';
+  }
+
+  function renderPublish(){
+    var week = pubWeek();
+    var today = null;
+    for(var t = 0; t < week.length; t++){ if(week[t].today) today = week[t]; }
+    if(!today) today = week[0];
+
+    var wk = $('#pubWeek');
+    if(wk) wk.textContent = week[0].mmdd + '(월) ~ ' + week[6].mmdd + '(일) · 오늘 ' + PUB_DOW[today.dow] + '요일';
+
+    var cnt = { done:0, todo:0, miss:0 };
+    var own = {};
+    var html = '';
+
+    PUB_CHANNELS.forEach(function(ch){
+      var oc = { done:0, total:0 };
+      var rows = ch.slots.map(function(sl){
+        var day = week[sl.dow];
+        var key = pubKey(ch.id, day.ymd);
+        var st = pubState(key);
+        cnt[st]++;
+        oc.total++;
+        if(st === 'done') oc.done++;
+        var tags = '';
+        if(day.today) tags += '<span class="pub-tag today">오늘</span>';
+        else if(day.past && st === 'todo') tags += '<span class="pub-tag past">지난 날</span>';
+        return '<button class="pub-slot ' + st + '" type="button" data-key="' + esc(key) + '"' +
+            ' data-name="' + esc(ch.name) + '" data-when="' + esc(day.mmdd) + '"' +
+            ' aria-label="' + esc(day.mmdd + ' ' + PUB_DOW[day.dow] + '요일 ' + ch.name + ' — ' + PUB_BADGE[st] + ', 누르면 다음 상태로 바뀝니다') + '">' +
+            '<span class="pub-when"><b class="pub-day">' + PUB_DOW[day.dow] + '</b>' +
+              '<span class="pub-date">' + esc(day.mmdd) + '</span>' + tags + '</span>' +
+            '<span class="pub-badge">' + PUB_BADGE[st] + '</span>' +
+            '<span class="pub-lab">' + esc(sl.lab) + '</span>' +
+            (PUB_NOTE[key] ? '<span class="pub-note">· ' + esc(PUB_NOTE[key]) + '</span>' : '') +
+          '</button>';
+      }).join('');
+      own[ch.id] = oc;
+      html += '<article class="pub-ch" style="--c:' + ch.color + '">' +
+          '<header class="pub-ch-h">' +
+            '<span class="pub-em" aria-hidden="true">' + ch.em + '</span>' +
+            '<div class="pub-ch-tx">' +
+              '<h3>' + esc(ch.name) + '</h3>' +
+              '<p class="pub-ch-meta"><span class="pub-who">' + esc(ch.who) + '</span>' + esc(ch.meta) + '</p>' +
+            '</div>' +
+            '<span class="pub-ch-cnt">' + oc.done + '/' + oc.total + '</span>' +
+          '</header>' +
+          '<div class="pub-slots">' + rows + '</div>' +
+        '</article>';
+    });
+
+    var total = cnt.done + cnt.todo + cnt.miss;
+    var rate = total ? Math.round(cnt.done * 100 / total) : 0;
+    var sum = $('#pubSum');
+    if(sum) sum.innerHTML =
+      '<div class="pub-k done"><b>' + cnt.done + '</b><span>✅ 했다</span></div>' +
+      '<div class="pub-k todo"><b>' + cnt.todo + '</b><span>⏳ 대기</span></div>' +
+      '<div class="pub-k miss"><b>' + cnt.miss + '</b><span>❌ 못했다</span></div>';
+
+    var line = $('#pubLine');
+    if(line) line.innerHTML = '이번 주 달성률 <b>' + rate + '%</b> · 완료 ' + cnt.done +
+      '건 / 예정 ' + cnt.todo + '건 / 미완 ' + cnt.miss + '건';
+
+    var ow = $('#pubOwners');
+    if(ow) ow.innerHTML = PUB_CHANNELS.map(function(ch){
+      var c = own[ch.id];
+      return '<span class="pub-own" style="--c:' + ch.color + '"><span class="d"></span>' +
+        esc(ch.who) + ' <i>' + c.done + '/' + c.total + '</i></span>';
+    }).join('');
+
+    var chs = $('#pubChs');
+    if(chs) chs.innerHTML = html;
+  }
+
+  function pubCycle(key, btn){
+    var cur = pubState(key);
+    var next = PUB_FLOW[(PUB_FLOW.indexOf(cur) + 1) % PUB_FLOW.length];
+    sset(key, next);
+    renderPublish();
+    toast((btn ? btn.dataset.when + ' ' + btn.dataset.name + ' → ' : '') + PUB_BADGE[next]);
+  }
+
   function renderAll(){
     renderSummary();
     renderBubbles();
@@ -456,10 +617,11 @@
     root.querySelectorAll('.tab').forEach(function(b){
       b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false');
     });
-    ['report', 'board', 'idea', 'role'].forEach(function(n){
+    ['report', 'board', 'idea', 'publish', 'role'].forEach(function(n){
       var p = root.querySelector('#panel-' + n);
       if(p) p.hidden = (n !== name);
     });
+    if(name === 'publish') renderPublish();
     if(fromUser){
       var t = root.querySelector('.tabs');
       if(t && t.getBoundingClientRect().top < 0){
@@ -1332,10 +1494,20 @@
     }
   });
 
+  var pubHost = $('#pubChs');
+  if(pubHost){
+    pubHost.addEventListener('click', function(e){
+      var b = e.target.closest('.pub-slot');
+      if(!b) return;
+      pubCycle(b.dataset.key, b);
+    });
+  }
+
   /* ---------- 시작 ---------- */
   renderAll();
   renderRoles();
   renderAddPicks();
+  renderPublish();
   seedIdeas();
   renderIdeaBy();
   renderIdeas();
@@ -1343,5 +1515,5 @@
   setTab(activeTab, false);
 
   /* 바깥(사무실)에서 방을 열 때 다시 그릴 수 있게 */
-  window.__opsBoot = function(data){ bootReport(data); renderAll(); renderRoles(); renderIdeas(); };
+  window.__opsBoot = function(data){ bootReport(data); renderAll(); renderRoles(); renderIdeas(); renderPublish(); };
 })();

@@ -149,7 +149,7 @@
         </div>
       </section>
 
-      <!-- ④ 치킹이 -->
+      <!-- ④ 부대표 치킹이실 -->
       <section class="sec" data-room="chiking">
         <a class="openapp" href="prompt:치킹아, 지금 이야기 좀 하자!" style="text-decoration:none">
           <span class="em">🌸</span>
@@ -679,6 +679,7 @@
     <button class="tab" role="tab" id="tab-report" data-tab="report" aria-selected="true">📋 업무보고</button>
     <button class="tab" role="tab" id="tab-board" data-tab="board" aria-selected="false">✅ 할 일</button>
     <button class="tab" role="tab" id="tab-idea" data-tab="idea" aria-selected="false">💡 아이디어</button>
+    <button class="tab" role="tab" id="tab-publish" data-tab="publish" aria-selected="false">📅 발행현황</button>
     <button class="tab" role="tab" id="tab-role" data-tab="role" aria-selected="false">👥 역할</button>
   </nav>
 
@@ -739,6 +740,19 @@
       <div class="idea-feed" id="ideaFeed" aria-live="polite"></div>
     </section>
 
+    <!-- ===== 📅 발행현황 ===== -->
+    <section class="panel" id="panel-publish" role="tabpanel" aria-labelledby="tab-publish" hidden>
+      <div class="pub-top">
+        <h2 class="pub-title">📅 이번 주 발행 현황</h2>
+        <span class="pub-week" id="pubWeek">–</span>
+      </div>
+      <div class="pub-sum" id="pubSum" aria-live="polite"></div>
+      <p class="pub-line" id="pubLine"></p>
+      <div class="pub-owners" id="pubOwners" aria-label="담당자별 완료 수"></div>
+      <div class="pub-chs" id="pubChs"></div>
+      <p class="pub-foot">칸을 한 번 누를 때마다 <b>⏳ 대기 → ✅ 했다 → ❌ 못했다</b> 순서로 바뀝니다. 바뀐 상태는 이 기기에 저장돼 새로고침해도 그대로 남아요.</p>
+    </section>
+
     <!-- ===== 👥 역할 ===== -->
     <section class="panel" id="panel-role" role="tabpanel" aria-labelledby="tab-role" hidden>
       <div id="roles"></div>
@@ -753,7 +767,7 @@
 
 <script src="scene.js"></script>
 <script src="ops.js"></script>
-<script src="data/load.js?v=20261216-0716"></script>
+<script src="data/load.js?v=20261216-1135"></script>
 <script src="pwa-static.js"></script>
 <script src="app.js"></script>
 </body>
