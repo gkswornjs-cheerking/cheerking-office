@@ -2598,7 +2598,7 @@
     updateLegend();
   }
   function bindExec(){
-    var btn = $('#execRoomBtn'); if (btn) btn.addEventListener('click', openExec);
+    /* 진입점은 상단 알약이 아니라 도면 ⑧ 임원진 회의방(openRoom → openExecRoom) */
     var back = $('#execBack'); if (back) back.addEventListener('click', function(){ closeExec(); });
     var badge = $('#execBadge'); if (badge) badge.addEventListener('click', function(){ exOpenCfg(); });
     var gear = $('#execCfgBtn'); if (gear) gear.addEventListener('click', function(){ exOpenCfg(); });
