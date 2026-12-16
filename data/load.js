@@ -1,10 +1,22 @@
 window.initialData = {
- "as_of": "2026-12-16 12:02",
+ "as_of": "2026-12-16 12:16",
  "today": "2026-12-16",
  "count": 4,
  "note": "공개 뷰어 모드 — 일정·보고 원문은 피클 앱 치어킹사옥에서 열립니다.",
  "events": [],
  "docs": [
+  {
+   "kind": "doc",
+   "name": "치패밀리 회의방",
+   "modified": "2026-12-16 12:16",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "doc",
+   "name": "치어킹회의치킹이",
+   "modified": "2026-12-16 12:16",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
   {
    "kind": "doc",
    "name": "치어킹회의치비서",
@@ -33,18 +45,6 @@ window.initialData = {
    "kind": "doc",
    "name": "치어킹회의치실장",
    "modified": "2026-12-16 07:33",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치패밀리 회의방",
-   "modified": "2026-12-16 04:58",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치어킹회의치킹이",
-   "modified": "2026-12-16 04:35",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -77,7 +77,7 @@ window.initialData = {
    "ai": "chiking",
    "name": "치킹이",
    "ok": true,
-   "modified": "2026-12-16 04:35",
+   "modified": "2026-12-16 12:16",
    "done": [],
    "doing": "",
    "decide": "",

@@ -167,7 +167,7 @@
     overflow:visible;
   }
   .bub::after{
-    content:''; position:absolute; left:50%; bottom:-5px;
+    content:''; position:absolute; left:calc(50% + var(--tail, 0px)); bottom:-5px;
     width:9px; height:9px; margin-left:-4.5px;
     background:var(--card);
     border-right:1px solid var(--line);
@@ -183,10 +183,11 @@
   .bub.on{ border-color:var(--c); box-shadow:0 0 0 2px var(--c), var(--shadow-sm); }
   .bub.on .what{ color:var(--ink); }
 
-  .b1{ left:12.5%; bottom:54.5%; }
-  .b2{ left:37.5%; bottom:61%; }
-  .b3{ left:62.5%; bottom:61%; }
-  .b4{ left:87.5%; bottom:54.5%; }
+  /* 처음 위치 — 실제 위치는 ops.js 가 캐릭터를 따라 움직이며 맞춘다 */
+  .b1{ left:13.4%; bottom:55.5%; }
+  .b2{ left:35.9%; bottom:70%; }
+  .b3{ left:68.2%; bottom:71%; }
+  .b4{ left:86.3%; bottom:53%; }
 
   @media (min-width:700px){
     .bub .who{ font-size:10px; }
@@ -213,6 +214,52 @@
   .avatar .ring{ fill:none; stroke:var(--c); stroke-width:2; stroke-dasharray:4 5; opacity:0; transition:opacity .22s ease; }
   .avatar.on .halo{ opacity:.26; }
   .avatar.on .ring{ opacity:1; }
+
+  /* ---------- 살아 움직이는 캐릭터 ---------- */
+  /* 멈춰 있으면 숨쉬기, 걸으면 통통 튀기, 톡 누르면 폴짝 */
+  .avatar .av-body{
+    transform-box:fill-box; transform-origin:50% 100%;
+    animation:avBreathe 3.6s ease-in-out infinite;
+    will-change:transform;
+  }
+  .avatar.walking .av-body{ animation:avWalk .46s ease-in-out infinite; }
+  .avatar.hop .av-body{ animation:avHop .62s cubic-bezier(.32,1.5,.5,1) both; }
+  @keyframes avBreathe{
+    0%,100%{ transform:scale(1,1); }
+    50%{ transform:scale(1.028,1.055); }
+  }
+  @keyframes avWalk{
+    0%,100%{ transform:translateY(0) scale(1,1) rotate(0deg); }
+    25%{ transform:translateY(-5px) scale(.985,1.035) rotate(-3.2deg); }
+    50%{ transform:translateY(0) scale(1.022,.978) rotate(0deg); }
+    75%{ transform:translateY(-5px) scale(.985,1.035) rotate(3.2deg); }
+  }
+  @keyframes avHop{
+    0%{ transform:translateY(0) scale(1,1); }
+    18%{ transform:translateY(0) scale(1.12,.86); }
+    48%{ transform:translateY(-26px) scale(.93,1.09); }
+    72%{ transform:translateY(0) scale(1.09,.9); }
+    86%{ transform:translateY(-7px) scale(1,1); }
+    100%{ transform:translateY(0) scale(1,1); }
+  }
+  /* 눈 깜빡임 — 캐릭터마다 --blink-delay 로 시점을 어긋나게 */
+  .avatar .eye{
+    transform-box:fill-box; transform-origin:50% 50%;
+    animation:avBlink 4.8s ease-in-out infinite;
+    animation-delay:var(--blink-delay, 0s);
+  }
+  .avatar .eye-hl{
+    animation:avBlinkHl 4.8s ease-in-out infinite;
+    animation-delay:var(--blink-delay, 0s);
+  }
+  @keyframes avBlink{
+    0%,90%,100%{ transform:scaleY(1); }
+    93.5%,95.5%{ transform:scaleY(.1); }
+  }
+  @keyframes avBlinkHl{
+    0%,90%,100%{ opacity:1; }
+    93.5%,95.5%{ opacity:0; }
+  }
 
   @media (prefers-color-scheme: dark){
     .scene .desk-rim{ stroke:rgba(255,255,255,.16); }

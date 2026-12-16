@@ -1209,11 +1209,192 @@
     toast(on ? '찜을 풀었어요' : '⭐ 찜했어요');
   });
 
+  /* ---------- 회의실 캐릭터 산책 (치킹이·치비서·치실장·치부장) ----------
+     회의실 전경(440x330)의 오크 테이블 둘레를 도는 한 붉은 트랙을 따라
+     네 캐릭터가 각자 방향·속도를 가지고 아장아장 걷는다.
+     - 트랙: 뒤쪽 직선 -> 오른쪽 반원 -> 앞쪽 직선 -> 왼쪽 반원 (시계 방향)
+     - 뒤/앞 레이어(#avBack·#avFront)를 y 위치에 따라 오가며 테이블에 가려지거나 앞을 막는다
+     - 서로 너무 가까우면 잠시 서 있다가(숨쉬기) 방향을 돌린다
+     - 말풍선(.bub)은 캐릭터 머리 위를 따라다니고, 서로 겹치면 위로 비켜 준다 */
+  var LIFE = (function(){
+    var VB_W = 440, VB_H = 330;
+    var X_L = 104, X_R = 336, Y_T = 224, Y_B = 314, RAD = 45, CY = (Y_T + Y_B) / 2;
+    var STRAIGHT = X_R - X_L, ARC = Math.PI * RAD, LOOP = 2 * STRAIGHT + 2 * ARC;
+    var GAP_LOOP = 112, GAP_PX = 92, FRONT_Y = 252, BUB_W = 24;
+
+    var sceneEl = $('#scene'), backG = $('#avBack'), frontG = $('#avFront');
+    if(!sceneEl || !backG || !frontG) return { start:function(){} };
+
+    function r2(v){ return Math.round(v * 100) / 100; }
+    function wrap(s){ s = s % LOOP; return s < 0 ? s + LOOP : s; }
+    function point(s){
+      s = wrap(s);
+      if(s < STRAIGHT) return { x: X_L + s, y: Y_T };
+      s -= STRAIGHT;
+      if(s < ARC){
+        var a = -Math.PI / 2 + (s / ARC) * Math.PI;
+        return { x: X_R + RAD * Math.cos(a), y: CY + RAD * Math.sin(a) };
+      }
+      s -= ARC;
+      if(s < STRAIGHT) return { x: X_R - s, y: Y_B };
+      s -= STRAIGHT;
+      var b = Math.PI / 2 + (s / ARC) * Math.PI;
+      return { x: X_L + RAD * Math.cos(b), y: CY + RAD * Math.sin(b) };
+    }
+
+    /* head = 발끝(0,0)에서 머리 꼭대기까지의 세로 길이(그림 좌표) */
+    var SPEC = [
+      { id:'chiking',    scale:1.62, head:77, speed:31, s:534.7, wait:0.6 },
+      { id:'chibiseo',   scale:1.50, head:85, speed:26, s:54,    wait:2.2 },
+      { id:'chisiljang', scale:1.45, head:90, speed:28, s:196,   wait:1.4 },
+      { id:'chibujang',  scale:1.58, head:78, speed:33, s:314,   wait:3.0 }
+    ];
+    var walkers = [];
+    SPEC.forEach(function(sp){
+      var el = sceneEl.querySelector('.avatar[data-ai="' + sp.id + '"]');
+      if(!el) return;
+      var bub = sceneEl.querySelector('.bub[data-ai="' + sp.id + '"]');
+      walkers.push({ id:sp.id, el:el, bub:bub, scale:sp.scale, head:sp.head, speed:sp.speed,
+        s:sp.s, dir:1, face:1, state:'wait', wait:sp.wait, blocked:0, walked:0,
+        trip:180, x:0, y:0, layer:'', bh:40, moving:false, walking:false });
+    });
+    if(!walkers.length) return { start:function(){} };
+
+    function blocked(w, ns){
+      var p = point(ns);
+      for(var j = 0; j < walkers.length; j++){
+        var o = walkers[j];
+        if(o === w) continue;
+        var d = wrap(o.s - ns);
+        var ahead = w.dir > 0 ? d : (d === 0 ? 0 : LOOP - d);
+        if(ahead > 0 && ahead < GAP_LOOP) return true;
+        var dx = o.x - p.x, dy = o.y - p.y;
+        if(dx * dx + dy * dy < GAP_PX * GAP_PX) return true;
+      }
+      return false;
+    }
+
+    function placeBubbles(){
+      var W = sceneEl.clientWidth, H = sceneEl.clientHeight;
+      if(!W || !H) return;
+      var i, b;
+      for(i = 0; i < walkers.length; i++){
+        b = walkers[i].bub;
+        if(b) walkers[i].bh = b.offsetHeight || walkers[i].bh || 40;
+      }
+      var placed = [];
+      for(i = 0; i < walkers.length; i++){
+        var w = walkers[i];
+        b = w.bub;
+        if(!b) continue;
+        var hpct = (w.bh / H) * 100;
+        var headY = w.y - w.head * w.scale;
+        var bottom = ((VB_H - headY) / VB_H) * 100 + 1.2;
+        var cx = (w.x / VB_W) * 100;
+        cx = Math.max(0.6 + BUB_W / 2, Math.min(99.4 - BUB_W / 2, cx));
+        for(var k = 0; k < placed.length; k++){
+          var p = placed[k];
+          if(Math.abs(cx - p.cx) < BUB_W + 0.5 && bottom < p.top && bottom + hpct > p.bottom){
+            bottom = p.top + 0.9;
+          }
+        }
+        if(bottom + hpct > 99) bottom = Math.max(0.5, 99 - hpct);
+        placed.push({ cx:cx, bottom:bottom, top:bottom + hpct });
+        b.style.left = cx.toFixed(2) + '%';
+        b.style.bottom = bottom.toFixed(2) + '%';
+        /* 말풍선 꼬리가 캐릭터를 가리키도록 좌우로 옮긴다 */
+        var tail = (w.x / VB_W) * W - (cx / 100) * W;
+        var lim = (BUB_W / 100) * W / 2 - 8;
+        tail = Math.max(-lim, Math.min(lim, tail));
+        b.style.setProperty('--tail', tail.toFixed(1) + 'px');
+      }
+    }
+
+    function render(){
+      for(var i = 0; i < walkers.length; i++){
+        var w = walkers[i];
+        var p = point(w.s);
+        if(p.x > w.x + 0.0001) w.face = 1;
+        else if(p.x < w.x - 0.0001) w.face = -1;
+        w.x = p.x; w.y = p.y;
+        var layer = p.y < FRONT_Y ? 'back' : 'front';
+        if(layer !== w.layer){
+          (layer === 'back' ? backG : frontG).appendChild(w.el);
+          w.layer = layer;
+        }
+        w.el.setAttribute('transform', 'translate(' + r2(p.x) + ',' + r2(p.y) + ') scale(' + r2(w.scale * w.face) + ',' + r2(w.scale) + ')');
+        var isWalking = w.state === 'walk' && w.moving;
+        if(isWalking !== w.walking){
+          w.walking = isWalking;
+          w.el.classList.toggle('walking', isWalking);
+        }
+      }
+      placeBubbles();
+    }
+
+    var last = 0, started = false;
+    function tick(now){
+      if(!started) return;
+      var dt = last ? Math.min(0.06, (now - last) / 1000) : 0;
+      last = now;
+      if(sceneEl.clientWidth > 0 && sceneEl.clientHeight > 0){
+        for(var i = 0; i < walkers.length; i++){
+          var w = walkers[i];
+          w.moving = false;
+          if(w.state === 'wait'){
+            w.wait -= dt;
+            if(w.wait <= 0){
+              w.state = 'walk'; w.blocked = 0; w.walked = 0;
+              w.trip = 110 + Math.random() * 280;
+              if(Math.random() < 0.35) w.dir = -w.dir;
+            }
+            continue;
+          }
+          var stepLen = w.speed * dt;
+          var ns = wrap(w.s + w.dir * stepLen);
+          if(blocked(w, ns)){
+            w.blocked += dt;
+            if(w.blocked > 1.6){ w.dir = -w.dir; w.blocked = 0; }
+            continue;
+          }
+          w.blocked = 0;
+          w.s = ns; w.moving = true;
+          w.walked += stepLen;
+          if(w.walked >= w.trip){ w.state = 'wait'; w.wait = 1.0 + Math.random() * 3.2; }
+        }
+        render();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function start(){
+      if(started) return;
+      started = true; last = 0;
+      render();
+      requestAnimationFrame(tick);
+    }
+    return { start: start };
+  })();
+
+  /* 톡 누르면 폴짝 뛰는 반응 */
+  var hopTimers = {};
+  function hop(ai){
+    if(!ai) return;
+    var el = $('#scene .avatar[data-ai="' + ai + '"]');
+    if(!el) return;
+    el.classList.remove('hop');
+    try { el.getBoundingClientRect(); } catch(err){}
+    el.classList.add('hop');
+    if(hopTimers[ai]) clearTimeout(hopTimers[ai]);
+    hopTimers[ai] = setTimeout(function(){ el.classList.remove('hop'); }, 700);
+  }
+
   /* ---------- 이벤트 ---------- */
   $('#filters').addEventListener('click', function(e){
     var b = e.target.closest('.chip');
     if(!b) return;
     setFilter(b.dataset.filter, true);
+    hop(b.dataset.filter);
   });
 
   $('#scene').addEventListener('click', function(e){
@@ -1221,6 +1402,7 @@
     if(!el) return;
     var ai = el.dataset.ai;
     setFilter(filter === ai ? '' : ai, true);
+    hop(ai);
   });
   $('#scene').addEventListener('keydown', function(e){
     if(e.key !== 'Enter' && e.key !== ' ') return;
@@ -1229,6 +1411,7 @@
     e.preventDefault();
     var ai = el.dataset.ai;
     setFilter(filter === ai ? '' : ai, true);
+    hop(ai);
   });
 
   root.querySelectorAll('.tab').forEach(function(b){
@@ -1341,6 +1524,7 @@
   renderIdeas();
   bootReport();
   setTab(activeTab, false);
+  LIFE.start();
 
   /* 바깥(사무실)에서 방을 열 때 다시 그릴 수 있게 */
   window.__opsBoot = function(data){ bootReport(data); renderAll(); renderRoles(); renderIdeas(); };

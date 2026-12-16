@@ -489,7 +489,7 @@
   <section class="studio" aria-label="회의실 전경">
     <div class="scene-wrap">
       <div class="scene" id="scene">
-        <svg viewBox="0 0 400 300" role="img" aria-label="오크 테이블을 둘러싼 치어킹 AI 팀 — 연분홍 ㅊ 인형 치킹이, 하얀 구름 인형 치비서, 라벤더 별 인형 치실장, 베이지 솜털 인형 치부장">
+        <svg viewBox="0 0 440 330" role="img" aria-label="오크 테이블을 둘러싼 치어킹 AI 팀 — 연분홍 ㅊ 인형 치킹이, 하얀 구름 인형 치비서, 라벤더 별 인형 치실장, 베이지 솜털 인형 치부장">
           <defs>
             <radialGradient id="roomGlow" cx="50%" cy="34%" r="72%">
               <stop offset="0%" class="st-bg1"/>
@@ -515,149 +515,107 @@
             <clipPath id="tableClip">
               <path d="M58,205 Q200,186 342,205 Q352,246 318,266 Q200,288 82,266 Q48,246 58,205 Z"/>
             </clipPath>
-          <!-- ── 4인 캐릭터 (scene.js 와 같은 인형 모습) ── -->
-          <linearGradient id="kingBody" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FDE4EC"/>
-            <stop offset="100%" stop-color="#F7BCCE"/>
-          </linearGradient>
-          <linearGradient id="starBody" x1="0" y1="0" x2="0.25" y2="1">
-            <stop offset="0%" stop-color="#D6C8FB"/>
-            <stop offset="55%" stop-color="#B4A6F6"/>
-            <stop offset="100%" stop-color="#93B4F5"/>
-          </linearGradient>
-          <!-- 구름 실루엣(외곽선 합치기용) -->
-          <g id="cloudShape">
-            <rect x="-30" y="-48" width="60" height="34" rx="17"/>
-            <circle cx="-19" cy="-48" r="15"/>
-            <circle cx="19" cy="-48" r="15"/>
-            <circle cx="-7" cy="-60" r="14"/>
-            <circle cx="11" cy="-64" r="15.5"/>
-          </g>
-
-          <!-- 솜털 실루엣(치부장) -->
-          <g id="furShape">
-            <circle cx="0" cy="-46" r="24.5"/>
-            <circle cx="24.5" cy="-46" r="7.2"/>
-            <circle cx="21.2" cy="-35.5" r="7.2"/>
-            <circle cx="12.3" cy="-28.4" r="7.2"/>
-            <circle cx="0" cy="-26" r="7.2"/>
-            <circle cx="-12.3" cy="-28.4" r="7.2"/>
-            <circle cx="-21.2" cy="-35.5" r="7.2"/>
-            <circle cx="-24.5" cy="-46" r="7.2"/>
-            <circle cx="-21.2" cy="-56.5" r="7.2"/>
-            <circle cx="-12.3" cy="-63.6" r="7.2"/>
-            <circle cx="0" cy="-66" r="7.2"/>
-            <circle cx="12.3" cy="-63.6" r="7.2"/>
-            <circle cx="21.2" cy="-56.5" r="7.2"/>
-            <circle cx="-7" cy="-70" r="5.4"/>
-            <circle cx="0" cy="-72.4" r="5.8"/>
-            <circle cx="7.4" cy="-69.6" r="5.2"/>
-          </g>
-
-          <!-- ① 치킹이 — 피클 공식 연분홍 ㅊ 크리터 -->
-          <g id="fig-chiking">
-            <ellipse cx="0" cy="-3" rx="24" ry="6" fill="#7A5A4E" opacity=".15"/>
-            <path d="M 0,-77 C 9,-77 13,-70 11,-61 C 21,-61 32,-56 32,-46 C 32,-38 25,-34 19,-32 C 25,-23 26,-11 18,-7 C 11,-4 5,-11 0,-18 C -5,-11 -11,-4 -18,-7 C -26,-11 -25,-23 -19,-32 C -25,-34 -32,-38 -32,-46 C -32,-56 -21,-61 -11,-61 C -13,-70 -9,-77 0,-77 Z" fill="#FF96BA" stroke="#EC6E9B" stroke-width="1.8" stroke-linejoin="round"/>
-            <ellipse cx="-11" cy="-58" rx="9" ry="5" fill="#FFFFFF" opacity=".32" transform="rotate(-22 -11 -58)"/>
-            <ellipse cx="-7.5" cy="-42" rx="3.4" ry="6.2" fill="#23191E"/>
-            <ellipse cx="7.5" cy="-42" rx="3.4" ry="6.2" fill="#23191E"/>
-          </g>
-
-          <!-- ② 치비서 — 포근한 하얀 구름 + 민트 리본 · 두 눈 -->
-          <g id="fig-chibiseo">
-            <ellipse cx="0" cy="-3" rx="25" ry="6" fill="#7A5A4E" opacity=".12"/>
-            <ellipse cx="-15" cy="-5" rx="9.4" ry="5.4" fill="#E4F4EE" stroke="#B9E4D4" stroke-width="1.3"/>
-            <ellipse cx="15" cy="-5" rx="9.4" ry="5.4" fill="#E4F4EE" stroke="#B9E4D4" stroke-width="1.3"/>
-            <use href="#cloudShape" xlink:href="#cloudShape" fill="#DCCFBD" stroke="#DCCFBD" stroke-width="3.4"/>
-            <use href="#cloudShape" xlink:href="#cloudShape" fill="#FDFBF7" stroke="#F0E8DA" stroke-width="1.1"/>
-            <ellipse cx="-10" cy="-54" rx="4" ry="4.6" fill="#4A3A33"/>
-            <ellipse cx="10" cy="-54" rx="4" ry="4.6" fill="#4A3A33"/>
-            <circle cx="-8.7" cy="-55.9" r="1.5" fill="#FFFFFF"/>
-            <circle cx="11.3" cy="-55.9" r="1.5" fill="#FFFFFF"/>
-            <path d="M-4,-45 q4,3.4 8,0" fill="none" stroke="#B4705C" stroke-width="1.8" stroke-linecap="round"/>
-            <ellipse cx="-18.5" cy="-47" rx="4.4" ry="2.9" fill="#F0A0AA" opacity=".45"/>
-            <ellipse cx="18.5" cy="-47" rx="4.4" ry="2.9" fill="#F0A0AA" opacity=".45"/>
-            <g transform="translate(9,-78) rotate(-8)">
-              <path d="M0,0 C-2.6,-5.6 -10,-6.4 -10,-1.1 C-10,4.2 -2.6,3.6 0,0 Z" fill="#10B981"/>
-              <path d="M0,0 C2.6,-5.6 10,-6.4 10,-1.1 C10,4.2 2.6,3.6 0,0 Z" fill="#10B981"/>
-              <path d="M0,0 C-2.2,-3.4 -7,-3.8 -7,-1 C-7,2.2 -2.2,2 0,0 Z" fill="#3FD6A2" opacity=".55"/>
-              <circle r="2.6" fill="#0B8A61"/>
+            <linearGradient id="starBody" x1="0" y1="0" x2="0.25" y2="1">
+              <stop offset="0%" stop-color="#D6C8FB"/>
+              <stop offset="55%" stop-color="#B4A6F6"/>
+              <stop offset="100%" stop-color="#93B4F5"/>
+            </linearGradient>
+            <!-- 구름 실루엣(외곽선 합치기용) -->
+            <g id="cloudShape">
+              <rect x="-30" y="-48" width="60" height="34" rx="17"/>
+              <circle cx="-19" cy="-48" r="15"/>
+              <circle cx="19" cy="-48" r="15"/>
+              <circle cx="-7" cy="-60" r="14"/>
+              <circle cx="11" cy="-64" r="15.5"/>
             </g>
-          </g>
-
-          <!-- ③ 치실장 — 라벤더·블루 제미나이 별 인형 · 두 눈 -->
-          <g id="fig-chisiljang">
-            <ellipse cx="0" cy="-3" rx="23" ry="6" fill="#7A5A4E" opacity=".13"/>
-            <ellipse cx="-12" cy="-4" rx="8.4" ry="5" fill="#C7B8F5" stroke="#A393E8" stroke-width="1.2"/>
-            <ellipse cx="12" cy="-4" rx="8.4" ry="5" fill="#C7B8F5" stroke="#A393E8" stroke-width="1.2"/>
-            <path d="M0,-86 C2.6,-63 9.5,-55 31,-48 C9.5,-41 2.6,-33 0,-10 C-2.6,-33 -9.5,-41 -31,-48 C-9.5,-55 -2.6,-63 0,-86 Z"
-                  fill="url(#starBody)" stroke="#8B76D9" stroke-width="1.7" stroke-linejoin="round"/>
-            <path d="M0,-78 C0.9,-62 3,-55.5 10,-48 C3,-40.5 0.9,-34 0,-18 C-0.9,-34 -3,-40.5 -10,-48 C-3,-55.5 -0.9,-62 0,-78 Z"
-                  fill="#FFFFFF" opacity=".14"/>
-            <ellipse cx="-9" cy="-51" rx="3.8" ry="4.4" fill="#332A52"/>
-            <ellipse cx="9" cy="-51" rx="3.8" ry="4.4" fill="#332A52"/>
-            <circle cx="-7.8" cy="-52.8" r="1.4" fill="#FFFFFF"/>
-            <circle cx="10.2" cy="-52.8" r="1.4" fill="#FFFFFF"/>
-            <path d="M-3.8,-43 q3.8,3.4 7.6,0" fill="none" stroke="#6B5B9B" stroke-width="1.8" stroke-linecap="round"/>
-            <ellipse cx="-17" cy="-45" rx="4.4" ry="2.8" fill="#D98CD0" opacity=".4"/>
-            <ellipse cx="17" cy="-45" rx="4.4" ry="2.8" fill="#D98CD0" opacity=".4"/>
-            <g transform="translate(29,-79) scale(.36)">
-              <path d="M0,-30 C2.6,-14 9.5,-8 30,-4 C9.5,0 2.6,6 0,22 C-2.6,6 -9.5,0 -30,-4 C-9.5,-8 -2.6,-14 0,-30 Z"
-                    fill="#BFD0FB" stroke="#93AEF0" stroke-width="4" stroke-linejoin="round"/>
+            <!-- 솜털 실루엣(치부장) -->
+            <g id="furShape">
+              <circle cx="0" cy="-46" r="24.5"/>
+              <circle cx="24.5" cy="-46" r="7.2"/>
+              <circle cx="21.2" cy="-35.5" r="7.2"/>
+              <circle cx="12.3" cy="-28.4" r="7.2"/>
+              <circle cx="0" cy="-26" r="7.2"/>
+              <circle cx="-12.3" cy="-28.4" r="7.2"/>
+              <circle cx="-21.2" cy="-35.5" r="7.2"/>
+              <circle cx="-24.5" cy="-46" r="7.2"/>
+              <circle cx="-21.2" cy="-56.5" r="7.2"/>
+              <circle cx="-12.3" cy="-63.6" r="7.2"/>
+              <circle cx="0" cy="-66" r="7.2"/>
+              <circle cx="12.3" cy="-63.6" r="7.2"/>
+              <circle cx="21.2" cy="-56.5" r="7.2"/>
+              <circle cx="-7" cy="-70" r="5.4"/>
+              <circle cx="0" cy="-72.4" r="5.8"/>
+              <circle cx="7.4" cy="-69.6" r="5.2"/>
             </g>
-            <g fill="#C9B6F7">
-              <circle cx="-27" cy="-72" r="2.2"/>
-              <circle cx="-33" cy="-62" r="1.5"/>
-              <circle cx="22" cy="-66" r="1.4"/>
-            </g>
-          </g>
+          </defs>
 
-          <!-- ④ 치부장 — 포근한 연베이지 솜털 인형 · 두 눈 -->
-          <g id="fig-chibujang">
-            <ellipse cx="0" cy="-3" rx="25" ry="6" fill="#7A5A4E" opacity=".13"/>
-            <path d="M-12,-24 C-14,-15 -14,-8 -13,-4" fill="none" stroke="#D5BE9E" stroke-width="11" stroke-linecap="round"/>
-            <path d="M12,-24 C14,-15 14,-8 13,-4" fill="none" stroke="#D5BE9E" stroke-width="11" stroke-linecap="round"/>
-            <ellipse cx="-13" cy="-3" rx="8.6" ry="5.2" fill="#E3CDB0" stroke="#C2A582" stroke-width="1.2"/>
-            <ellipse cx="13" cy="-3" rx="8.6" ry="5.2" fill="#E3CDB0" stroke="#C2A582" stroke-width="1.2"/>
-            <use href="#furShape" xlink:href="#furShape" fill="#C9AE8C" stroke="#C9AE8C" stroke-width="3.2"/>
-            <use href="#furShape" xlink:href="#furShape" fill="#EADAC2"/>
-            <circle cx="0" cy="-46" r="19" fill="#F9F1E4" stroke="#E3CDB0" stroke-width="1.2"/>
-            <ellipse cx="-8" cy="-50" rx="3.6" ry="4.2" fill="#3F3126"/>
-            <ellipse cx="8" cy="-50" rx="3.6" ry="4.2" fill="#3F3126"/>
-            <circle cx="-6.9" cy="-51.6" r="1.35" fill="#FFFFFF"/>
-            <circle cx="9.1" cy="-51.6" r="1.35" fill="#FFFFFF"/>
-            <ellipse cx="0" cy="-40.5" rx="8" ry="5.6" fill="#F6E9D8"/>
-            <ellipse cx="0" cy="-43" rx="2.9" ry="2.2" fill="#B08A63"/>
-            <path d="M0,-41 v2.2" stroke="#B08A63" stroke-width="1.1" stroke-linecap="round"/>
-            <path d="M-3.4,-37.2 q3.4,2.6 6.8,0" fill="none" stroke="#8E6B4C" stroke-width="1.5" stroke-linecap="round"/>
-            <ellipse cx="-16.5" cy="-42.5" rx="4" ry="2.7" fill="#D98C8C" opacity=".33"/>
-            <ellipse cx="16.5" cy="-42.5" rx="4" ry="2.7" fill="#D98C8C" opacity=".33"/>
-          </g>
-</defs>
-
-          <rect x="0" y="0" width="400" height="300" fill="url(#roomGlow)"/>
+          <rect x="0" y="0" width="440" height="330" fill="url(#roomGlow)"/>
 
           <!-- 스튜디오 벽 로고 사인 -->
           <g>
-            <rect x="92" y="4" width="216" height="64" rx="14" fill="#FFF8EA" opacity=".5"/>
-            <rect x="96" y="9" width="208" height="54" rx="10" fill="#FFFDF8" stroke="#E7D8C0" stroke-width="1.5"/>
-            <image x="112" y="18" width="176" height="38" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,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"/>
+            <rect x="112" y="4" width="216" height="64" rx="14" fill="#FFF8EA" opacity=".5"/>
+            <rect x="116" y="9" width="208" height="54" rx="10" fill="#FFFDF8" stroke="#E7D8C0" stroke-width="1.5"/>
+            <image x="132" y="18" width="176" height="38" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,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"/>
           </g>
 
-          <!-- 뒤쪽 : 치비서(구름 인형) · 치실장(별 인형) -->
-          <g class="avatar" data-ai="chibiseo" style="--c:#10B981" transform="translate(150,215) scale(1)" tabindex="0" role="button" aria-label="치비서 — 하얀 구름 인형">
-            <circle class="spot" cx="0" cy="-44" r="46"/>
-            <ellipse class="halo" cx="0" cy="-4" rx="28" ry="7"/>
-            <circle class="ring" cx="0" cy="-44" r="40"/>
-            <use href="#fig-chibiseo" xlink:href="#fig-chibiseo"/>
-          </g>
-          <g class="avatar" data-ai="chisiljang" style="--c:#8B5CF6" transform="translate(250,215) scale(1)" tabindex="0" role="button" aria-label="치실장 — 라벤더 별 인형">
-            <circle class="spot" cx="0" cy="-46" r="46"/>
-            <ellipse class="halo" cx="0" cy="-4" rx="26" ry="7"/>
-            <circle class="ring" cx="0" cy="-46" r="40"/>
-            <use href="#fig-chisiljang" xlink:href="#fig-chisiljang"/>
+          <!-- 뒤쪽 레이어: 테이블 뒤를 걷는 캐릭터 (ops.js 가 위치를 움직인다) -->
+          <g id="avBack">
+            <g class="avatar" data-ai="chibiseo" style="--c:#10B981; --blink-delay:-2.1s" transform="translate(158,224) scale(1.5)" tabindex="0" role="button" aria-label="치비서 — 하얀 구름 인형">
+              <circle class="spot" cx="0" cy="-44" r="50"/>
+              <ellipse class="halo" cx="0" cy="-4" rx="30" ry="7.5"/>
+              <circle class="ring" cx="0" cy="-45" r="46"/>
+              <g class="av-body">
+                <ellipse cx="0" cy="-3" rx="25" ry="6" fill="#7A5A4E" opacity=".12"/>
+                <ellipse cx="-15" cy="-5" rx="9.4" ry="5.4" fill="#E4F4EE" stroke="#B9E4D4" stroke-width="1.3"/>
+                <ellipse cx="15" cy="-5" rx="9.4" ry="5.4" fill="#E4F4EE" stroke="#B9E4D4" stroke-width="1.3"/>
+                <use href="#cloudShape" xlink:href="#cloudShape" fill="#DCCFBD" stroke="#DCCFBD" stroke-width="3.4"/>
+                <use href="#cloudShape" xlink:href="#cloudShape" fill="#FDFBF7" stroke="#F0E8DA" stroke-width="1.1"/>
+                <ellipse class="eye" cx="-10" cy="-54" rx="4" ry="4.6" fill="#4A3A33"/>
+                <ellipse class="eye" cx="10" cy="-54" rx="4" ry="4.6" fill="#4A3A33"/>
+                <circle class="eye-hl" cx="-8.7" cy="-55.9" r="1.5" fill="#FFFFFF"/>
+                <circle class="eye-hl" cx="11.3" cy="-55.9" r="1.5" fill="#FFFFFF"/>
+                <path d="M-4,-45 q4,3.4 8,0" fill="none" stroke="#B4705C" stroke-width="1.8" stroke-linecap="round"/>
+                <ellipse cx="-18.5" cy="-47" rx="4.4" ry="2.9" fill="#F0A0AA" opacity=".45"/>
+                <ellipse cx="18.5" cy="-47" rx="4.4" ry="2.9" fill="#F0A0AA" opacity=".45"/>
+                <g transform="translate(9,-78) rotate(-8)">
+                  <path d="M0,0 C-2.6,-5.6 -10,-6.4 -10,-1.1 C-10,4.2 -2.6,3.6 0,0 Z" fill="#10B981"/>
+                  <path d="M0,0 C2.6,-5.6 10,-6.4 10,-1.1 C10,4.2 2.6,3.6 0,0 Z" fill="#10B981"/>
+                  <path d="M0,0 C-2.2,-3.4 -7,-3.8 -7,-1 C-7,2.2 -2.2,2 0,0 Z" fill="#3FD6A2" opacity=".55"/>
+                  <circle r="2.6" fill="#0B8A61"/>
+                </g>
+              </g>
+            </g>
+            <g class="avatar" data-ai="chisiljang" style="--c:#8B5CF6; --blink-delay:-3.3s" transform="translate(300,224) scale(1.45)" tabindex="0" role="button" aria-label="치실장 — 라벤더 별 인형">
+              <circle class="spot" cx="0" cy="-44" r="50"/>
+              <ellipse class="halo" cx="0" cy="-4" rx="30" ry="7.5"/>
+              <circle class="ring" cx="0" cy="-45" r="46"/>
+              <g class="av-body">
+                <ellipse cx="0" cy="-3" rx="23" ry="6" fill="#7A5A4E" opacity=".13"/>
+                <ellipse cx="-12" cy="-4" rx="8.4" ry="5" fill="#C7B8F5" stroke="#A393E8" stroke-width="1.2"/>
+                <ellipse cx="12" cy="-4" rx="8.4" ry="5" fill="#C7B8F5" stroke="#A393E8" stroke-width="1.2"/>
+                <path d="M0,-86 C2.6,-63 9.5,-55 31,-48 C9.5,-41 2.6,-33 0,-10 C-2.6,-33 -9.5,-41 -31,-48 C-9.5,-55 -2.6,-63 0,-86 Z" fill="url(#starBody)" stroke="#8B76D9" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M0,-78 C0.9,-62 3,-55.5 10,-48 C3,-40.5 0.9,-34 0,-18 C-0.9,-34 -3,-40.5 -10,-48 C-3,-55.5 -0.9,-62 0,-78 Z" fill="#FFFFFF" opacity=".14"/>
+                <ellipse class="eye" cx="-9" cy="-51" rx="3.8" ry="4.4" fill="#332A52"/>
+                <ellipse class="eye" cx="9" cy="-51" rx="3.8" ry="4.4" fill="#332A52"/>
+                <circle class="eye-hl" cx="-7.8" cy="-52.8" r="1.4" fill="#FFFFFF"/>
+                <circle class="eye-hl" cx="10.2" cy="-52.8" r="1.4" fill="#FFFFFF"/>
+                <path d="M-3.8,-43 q3.8,3.4 7.6,0" fill="none" stroke="#6B5B9B" stroke-width="1.8" stroke-linecap="round"/>
+                <ellipse cx="-17" cy="-45" rx="4.4" ry="2.8" fill="#D98CD0" opacity=".4"/>
+                <ellipse cx="17" cy="-45" rx="4.4" ry="2.8" fill="#D98CD0" opacity=".4"/>
+                <g transform="translate(29,-79) scale(.36)">
+                  <path d="M0,-30 C2.6,-14 9.5,-8 30,-4 C9.5,0 2.6,6 0,22 C-2.6,6 -9.5,0 -30,-4 C-9.5,-8 -2.6,-14 0,-30 Z" fill="#BFD0FB" stroke="#93AEF0" stroke-width="4" stroke-linejoin="round"/>
+                </g>
+                <g fill="#C9B6F7">
+                  <circle cx="-27" cy="-72" r="2.2"/>
+                  <circle cx="-33" cy="-62" r="1.5"/>
+                  <circle cx="22" cy="-66" r="1.4"/>
+                </g>
+              </g>
+            </g>
           </g>
 
+          <!-- 오크 테이블 (440x330 방 가운데로: +20, +8) -->
+          <g id="tableScene" transform="translate(20,8)">
           <!-- 오크 테이블 -->
           <g>
             <ellipse cx="200" cy="283" rx="146" ry="9" fill="#3A2C20" opacity=".11"/>
@@ -691,19 +649,49 @@
             <rect x="-15" y="-11" width="31" height="19" rx="2" fill="#FFFDF9" stroke="#D9C6AC" stroke-width="1.2" transform="rotate(4)"/>
             <path d="M-8,-4 H8 M-8,1 H8 M-8,6 H2" stroke="#D9C6AC" stroke-width="1.6" stroke-linecap="round" transform="rotate(4)"/>
           </g>
-
-          <!-- 앞쪽 : 치킹이(ㅊ 인형) · 치부장(솜털 인형) -->
-          <g class="avatar" data-ai="chiking" style="--c:#F472B6" transform="translate(48,258) scale(1.22)" tabindex="0" role="button" aria-label="치킹이 — 연분홍 ㅊ 인형">
-            <circle class="spot" cx="0" cy="-46" r="46"/>
-            <ellipse class="halo" cx="0" cy="-3" rx="28" ry="7"/>
-            <circle class="ring" cx="0" cy="-46" r="40"/>
-            <use href="#fig-chiking" xlink:href="#fig-chiking"/>
           </g>
-          <g class="avatar" data-ai="chibujang" style="--c:#3B82F6" transform="translate(352,258) scale(1.18)" tabindex="0" role="button" aria-label="치부장 — 베이지 솜털 인형">
-            <circle class="spot" cx="0" cy="-46" r="46"/>
-            <ellipse class="halo" cx="0" cy="-3" rx="28" ry="7"/>
-            <circle class="ring" cx="0" cy="-46" r="40"/>
-            <use href="#fig-chibujang" xlink:href="#fig-chibujang"/>
+
+          <!-- 앞쪽 레이어: 테이블 앞을 걷는 캐릭터 -->
+          <g id="avFront">
+            <g class="avatar" data-ai="chiking" style="--c:#F472B6; --blink-delay:-0.4s" transform="translate(59,269) scale(1.62)" tabindex="0" role="button" aria-label="치킹이 — 연분홍 ㅊ 인형">
+              <circle class="spot" cx="0" cy="-44" r="50"/>
+              <ellipse class="halo" cx="0" cy="-4" rx="30" ry="7.5"/>
+              <circle class="ring" cx="0" cy="-45" r="46"/>
+              <g class="av-body">
+                <ellipse cx="0" cy="-3" rx="24" ry="6" fill="#7A5A4E" opacity=".15"/>
+                <path d="M 0,-77 C 9,-77 13,-70 11,-61 C 21,-61 32,-56 32,-46 C 32,-38 25,-34 19,-32 C 25,-23 26,-11 18,-7 C 11,-4 5,-11 0,-18 C -5,-11 -11,-4 -18,-7 C -26,-11 -25,-23 -19,-32 C -25,-34 -32,-38 -32,-46 C -32,-56 -21,-61 -11,-61 C -13,-70 -9,-77 0,-77 Z" fill="#FF96BA" stroke="#EC6E9B" stroke-width="1.8" stroke-linejoin="round"/>
+                <ellipse cx="-11" cy="-58" rx="9" ry="5" fill="#FFFFFF" opacity=".32" transform="rotate(-22 -11 -58)"/>
+                <ellipse class="eye" cx="-7.5" cy="-42" rx="3.4" ry="6.2" fill="#23191E"/>
+                <ellipse class="eye" cx="7.5" cy="-42" rx="3.4" ry="6.2" fill="#23191E"/>
+                <circle class="eye-hl" cx="-6.3" cy="-44.2" r="1.15" fill="#FFFFFF"/>
+                <circle class="eye-hl" cx="8.7" cy="-44.2" r="1.15" fill="#FFFFFF"/>
+              </g>
+            </g>
+            <g class="avatar" data-ai="chibujang" style="--c:#3B82F6; --blink-delay:-1.5s" transform="translate(379.6,280.2) scale(1.58)" tabindex="0" role="button" aria-label="치부장 — 베이지 솜털 인형">
+              <circle class="spot" cx="0" cy="-44" r="50"/>
+              <ellipse class="halo" cx="0" cy="-4" rx="30" ry="7.5"/>
+              <circle class="ring" cx="0" cy="-45" r="46"/>
+              <g class="av-body">
+                <ellipse cx="0" cy="-3" rx="25" ry="6" fill="#7A5A4E" opacity=".13"/>
+                <path d="M-12,-24 C-14,-15 -14,-8 -13,-4" fill="none" stroke="#D5BE9E" stroke-width="11" stroke-linecap="round"/>
+                <path d="M12,-24 C14,-15 14,-8 13,-4" fill="none" stroke="#D5BE9E" stroke-width="11" stroke-linecap="round"/>
+                <ellipse cx="-13" cy="-3" rx="8.6" ry="5.2" fill="#E3CDB0" stroke="#C2A582" stroke-width="1.2"/>
+                <ellipse cx="13" cy="-3" rx="8.6" ry="5.2" fill="#E3CDB0" stroke="#C2A582" stroke-width="1.2"/>
+                <use href="#furShape" xlink:href="#furShape" fill="#C9AE8C" stroke="#C9AE8C" stroke-width="3.2"/>
+                <use href="#furShape" xlink:href="#furShape" fill="#EADAC2"/>
+                <circle cx="0" cy="-46" r="19" fill="#F9F1E4" stroke="#E3CDB0" stroke-width="1.2"/>
+                <ellipse class="eye" cx="-8" cy="-50" rx="3.6" ry="4.2" fill="#3F3126"/>
+                <ellipse class="eye" cx="8" cy="-50" rx="3.6" ry="4.2" fill="#3F3126"/>
+                <circle class="eye-hl" cx="-6.9" cy="-51.6" r="1.35" fill="#FFFFFF"/>
+                <circle class="eye-hl" cx="9.1" cy="-51.6" r="1.35" fill="#FFFFFF"/>
+                <ellipse cx="0" cy="-40.5" rx="8" ry="5.6" fill="#F6E9D8"/>
+                <ellipse cx="0" cy="-43" rx="2.9" ry="2.2" fill="#B08A63"/>
+                <path d="M0,-41 v2.2" stroke="#B08A63" stroke-width="1.1" stroke-linecap="round"/>
+                <path d="M-3.4,-37.2 q3.4,2.6 6.8,0" fill="none" stroke="#8E6B4C" stroke-width="1.5" stroke-linecap="round"/>
+                <ellipse cx="-16.5" cy="-42.5" rx="4" ry="2.7" fill="#D98C8C" opacity=".33"/>
+                <ellipse cx="16.5" cy="-42.5" rx="4" ry="2.7" fill="#D98C8C" opacity=".33"/>
+              </g>
+            </g>
           </g>
         </svg>
 
@@ -811,7 +799,7 @@
 
 <script src="scene.js"></script>
 <script src="ops.js"></script>
-<script src="data/load.js?v=20261216-1216"></script>
+<script src="data/load.js?v=20261216-1405"></script>
 <script src="pwa-static.js"></script>
 <script src="app.js"></script>
 </body>

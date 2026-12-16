@@ -407,6 +407,11 @@
       '</g></g>';
   }
 
+  /* 도면 속 캐릭터에 살짝 숨쉬는 모션 (office.css 의 .ch · breathe) */
+  function chWrap(inner, delay){
+    return '<g class="ch" style="animation-delay:-' + (delay || 0) + 's">' + inner + '</g>';
+  }
+
   /* ── 방 내용 ─────────────────────────────────────────── */
   function roomContent(r, staff, extras){
     var w = r.wu * CELL + (r.wu - 1) * GAP;
@@ -438,7 +443,7 @@
       s += P.desk(22, 106, 56, 19);
       s += P.monitor(58, 87, 15);
       s += P.cup(22, 87) + P.books(26, 89);
-      s += charCeo(38, 110);
+      s += chWrap(charCeo(38, 110), 0.6);
       s += nameplate(38, 70, '대표님', 'var(--gold-d)');
       s += chatbub(68, 76);
     } else if (r.id === 'meeting'){
@@ -453,7 +458,7 @@
       /* 회의 테이블 */
       s += P.chair(56, 108) + P.chair(84, 108) + P.chair(112, 108) + P.chair(140, 108);
       /* 앉은 사람들 (테이블 뒤) */
-      s += charChiking(56, 106) + charChibiseo(84, 106) + charChibujang(112, 106) + charCeo(140, 106);
+      s += chWrap(charChiking(56, 106), 0.2) + chWrap(charChibiseo(84, 106), 1.4) + chWrap(charChibujang(112, 106), 2.3) + chWrap(charCeo(140, 106), 0.9);
       s += '<ellipse cx="' + n(103) + '" cy="' + n(104) + '" rx="62" ry="7" fill="var(--wood-a)"/>';
       s += '<ellipse cx="' + n(103) + '" cy="' + n(102) + '" rx="62" ry="6.2" fill="var(--wood)"/>';
       s += P.cup(72, 100) + P.cup(104, 100) + P.cup(136, 100);
@@ -470,7 +475,7 @@
       s += P.desk(18, 106, 56, 19);
       s += P.laptop(28, 87, 17);
       s += P.cup(69, 87);
-      s += charChibiseo(56, 110);
+      s += chWrap(charChibiseo(56, 110), 1.4);
       s += nameplate(56, 70, '치비서', 'var(--ok)');
       s += P.cabinet(w - 20, 62, 12, 14);
       s += chatbub(80, 78);
@@ -483,7 +488,7 @@
       s += P.desk(16, 106, 56, 19);
       s += P.monitor(26, 87, 17);
       s += P.cup(70, 87);
-      s += charChibujang(58, 110);
+      s += chWrap(charChibujang(58, 110), 2.3);
       s += nameplate(58, 70, '치부장', 'var(--run)');
       s += P.camera(78, 112);
       s += P.ringlight(8, 114);
@@ -497,7 +502,7 @@
       s += P.desk(20, 106, 56, 19);
       s += P.laptop(30, 87, 16);
       s += P.cup(24, 87);
-      s += charChiking(62, 110);
+      s += chWrap(charChiking(62, 110), 0.2);
       s += nameplate(62, 70, '부대표 치킹이', 'var(--gold-d)');
       s += chatbub(22, 78);
     } else if (r.id === 'ops'){
@@ -538,7 +543,7 @@
       s += P.frame(78, 46, 14, 11, 'var(--sky)');
       s += P.plant(w - 11, 114, 0.9);
       s += P.rug(48, 100, 66, 24, 'rgba(190,217,238,.36)');
-      s += person(44, 102, { color: 'var(--run)', hair: '#4A3A2E' });
+      s += chWrap(person(44, 102, { color: 'var(--run)', hair: '#4A3A2E' }), 0.8);
       s += P.desk(16, 106, 54, 19);
       s += P.monitor(28, 87, 16);
       s += P.cup(52, 87);
@@ -585,7 +590,7 @@
     for (var k = 0; k < extras.length; k++){
       var ex = extras[k];
       if (ex.room !== r.id) continue;
-      s += person(ex.x, ex.y, { color: ex.color || 'var(--slate)', hair: ex.hair || '#4A3A2E' });
+      s += chWrap(person(ex.x, ex.y, { color: ex.color || 'var(--slate)', hair: ex.hair || '#4A3A2E' }), (k * 0.9) % 4);
       s += nameplate(ex.x, ex.y - 34, ex.name || '직원', 'var(--ink3)');
     }
 
