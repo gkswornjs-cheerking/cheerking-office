@@ -519,7 +519,8 @@
       idleMin: 1.2, idleMax: 3.4, bd: -2.8,
       tag: { text:'치부장', color:'var(--run)' }, bubble: true,
       visit: { room:'lounge', minX: 264, maxX: 286, y0: 497,
-               outAxis: 'v', backAxis: 'h',
+               outVia: [{ x: 186, y: 241 }, { x: 186, y: 497 }],
+               backVia: [{ x: 186, y: 497 }, { x: 186, y: 241 }],
                lingerMin: 4.5, lingerMax: 7.5, due: 15, everyMin: 20, everyMax: 32 }
     });
     /* 대표님 일정실 담당 */
@@ -544,8 +545,8 @@
           idleMin: 1.3, idleMax: 3.6, bd: -1.6,
           tag: { text: ex.name || '치실장', color: ex.color || '#7C5CC4' }, bubble: false,
           visit: { room:'terrace', minX: 205, maxX: 265, y0: 625,
-                   outVia: [{ x: 15, y: 368 }, { x: 15, y: 625 }],
-                   backVia: [{ x: 15, y: 625 }, { x: 15, y: 368 }],
+                   outVia: [{ x: 196, y: 368 }, { x: 196, y: 625 }],
+                   backVia: [{ x: 196, y: 625 }, { x: 196, y: 368 }],
                    lingerMin: 5.5, lingerMax: 8.5, due: 20, everyMin: 22, everyMax: 34 }
         });
       } else {
