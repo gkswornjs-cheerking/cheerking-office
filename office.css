@@ -981,3 +981,12 @@ a{ color:inherit; }
 .sched-week .ev{ font-size:12.5px; }
 .sched-week .day:last-child{ margin-bottom:0; }
 .sched-week .day-h .d{ font-size:12.5px; }
+
+/* 다크모드 — 중앙회의실 말풍선의 '더 보기 / 접기' 버튼이 흰 배경으로 뜨지 않게 */
+.bubble .more{ -webkit-appearance:none; appearance:none; background:transparent !important; background-color:transparent !important; border:0 !important; box-shadow:none !important; }
+@media (prefers-color-scheme: dark){
+  .bubble .more{ background:transparent !important; color:var(--gold-d); }
+  .fs-chat .bubble .more{ background:transparent !important; color:var(--kt-ink2); }
+  .fs-chat .msg.me .bubble .more{ background:transparent !important; color:var(--kt-me-ink); }
+  .msg.me .bubble .more{ background:transparent !important; color:#F7EAD2; }
+}

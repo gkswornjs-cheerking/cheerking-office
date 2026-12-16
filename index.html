@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261217-0744">
-<link rel="stylesheet" href="pwa.css?v=20261217-0744">
+<link rel="stylesheet" href="office.css?v=20261217-0749">
+<link rel="stylesheet" href="pwa.css?v=20261217-0749">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261217-0744">
+<link rel="manifest" href="manifest.json?v=20261217-0749">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -80,24 +80,10 @@
         <div class="links">
           <button class="chip gold" id="ceoSchedBtn" type="button">📅 대표님 일정 전체화면으로 크게 보기</button>
         </div>
-        <div class="box">
-          <div class="box-h">전체 직원 지시</div>
-          <textarea class="ta" id="cmdAll" rows="3" placeholder="예) 이번 주는 신년회 응원 섭외 영업에 집중하자. 치비서는 제안서, 치부장은 홍보 영상부터."></textarea>
-          <div class="row">
-            <span class="saved" id="savedAll">이 기기에 저장됩니다</span>
-            <button class="btn ghost sm" data-copy="cmdAll">복사</button>
-            <a class="btn dark" href="prompt:CHEER FAMILY AI OFFICE 대표이사실에 저장해 둔 전체 지시문을 확인해서 팀 전체에 전달하고 실행해 줘">팀 전체에 전달</a>
-          </div>
-        </div>
       </section>
 
       <!-- ③ 치부장 -->
       <section class="sec" data-room="chibujang">
-        <button class="openapp" data-app="chibujang">
-          <span class="em">🎬</span>
-          <span class="tx"><span class="t1">Muse 앱 열기</span><span class="t2">치부장 본부장 · 영상과 콘텐츠</span></span>
-          <span class="ar">↗</span>
-        </button>
         <p class="sec-lead">드라이브 <b>치어킹회의치부장</b>의 최근 보고를 읽어 옵니다.</p>
         <div class="rep-head">
           <span class="badge">🎬 치부장</span>
@@ -107,27 +93,10 @@
         <div class="rep-block"><div class="k done"><span class="tag">한 일</span></div><ul class="mini" id="done-chibujang"></ul></div>
         <div class="rep-block"><div class="k run"><span class="tag">진행</span></div><p class="mini-1" id="doing-chibujang"></p></div>
         <div class="rep-block"><div class="k wait"><span class="tag">결정</span></div><p class="mini-1" id="decide-chibujang"></p></div>
-        <div class="links">
-          <a class="chip" href="https://www.instagram.com/cheerking_korea/" target="_blank" rel="noopener">◎ 인스타 @cheerking_korea</a>
-        </div>
-        <div class="box">
-          <div class="box-h">치부장 본부장에게 보낼 지시문</div>
-          <textarea class="ta" id="cmdChibujang" rows="3" placeholder="예) 이번 주 공식 릴스는 부산 원정 비하인드로 30초 한 편 잡아 줘."></textarea>
-          <div class="row">
-            <span class="saved" id="savedChibujang">이 기기에 저장됩니다</span>
-            <button class="btn ghost sm" data-copy="cmdChibujang">복사</button>
-            <a class="btn dark" href="prompt:CHEER FAMILY AI OFFICE 치부장 사무실에 저장해 둔 지시문을 확인해서 처리해 줘">치부장에게 전달</a>
-          </div>
-        </div>
       </section>
 
       <!-- ④ 부대표 치킹이실 -->
       <section class="sec" data-room="chiking">
-        <a class="openapp" href="prompt:치킹아, 지금 이야기 좀 하자!" style="text-decoration:none">
-          <span class="em">🌸</span>
-          <span class="tx"><span class="t1">치킹이한테 바로 말 걸기</span><span class="t2">기본 채팅창으로 나가려면 왼쪽 위 ← 또는 폰 뒤로가기</span></span>
-          <span class="ar">💬</span>
-        </a>
         <p class="sec-lead">드라이브 <b>치어킹회의치킹이</b>의 최근 보고를 읽어 옵니다.</p>
         <div class="rep-head">
           <span class="badge">🐣 치킹이</span>
@@ -137,15 +106,6 @@
         <div class="rep-block"><div class="k done"><span class="tag">한 일</span></div><ul class="mini" id="done-chiking"></ul></div>
         <div class="rep-block"><div class="k run"><span class="tag">진행</span></div><p class="mini-1" id="doing-chiking"></p></div>
         <div class="rep-block"><div class="k wait"><span class="tag">결정</span></div><p class="mini-1" id="decide-chiking"></p></div>
-        <div class="box">
-          <div class="box-h">치킹이에게 바로 1:1 지시</div>
-          <textarea class="ta" id="cmdChiking" rows="3" placeholder="예) 내일 부산 출장 가는 편 항공권 알아보고 예매 직전에 다시 물어봐."></textarea>
-          <div class="row">
-            <span class="saved" id="savedChiking">이 기기에 저장됩니다</span>
-            <button class="btn ghost sm" data-copy="cmdChiking">복사</button>
-            <a class="btn dark" href="prompt:CHEER FAMILY AI OFFICE 치킹이 사무실에 저장해 둔 1:1 지시문을 확인해서 바로 처리해 줘">치킹이에게 지시</a>
-          </div>
-        </div>
       </section>
 
       <!-- ⑤ 중앙회의실 · ⑥ 업무상황실은 풀스크린 방으로 열립니다 (아래 #chatFull · #opsFull) -->
@@ -192,7 +152,6 @@
             <div class="teamcard" style="--c:#2E8B6F">
               <span class="em">🧠</span>
               <div class="tx"><b>치비서 <i>차장</i></b><span>ChatGPT · Codex 겸임 — 유튜브 치어킹코리아·치어킹받네 전담, 카피·BGM</span></div>
-              <button class="btn ghost sm" type="button" data-app="chibiseo">ChatGPT 앱 열기 ↗</button>
             </div>
             <div class="teamcard" style="--c:#C9652E">
               <span class="em">🦊</span>
@@ -201,22 +160,11 @@
             <div class="teamcard" style="--c:#7C5CC4">
               <span class="em">🌟</span>
               <div class="tx"><b>치과장 <i>과장</i></b><span>제미나이(구 치실장) — 영상 콘티·B2B 패키지 설계·드라이브 자료 선별</span></div>
-              <button class="btn ghost sm" type="button" data-app="chisiljang">Gemini 앱 열기 ↗</button>
             </div>
             <div class="teamcard" style="--c:#4141B0">
               <span class="em">🐈‍⬛</span>
               <div class="tx"><b>치록이 <i>신입사원</i></b><span>그록 — X 실시간 트렌드, 치어킹받네 B급 밈·바이럴 대본 (특수임무)</span></div>
             </div>
-          </div>
-        </div>
-
-        <div class="box">
-          <div class="box-h">치비서 차장에게 보낼 지시문</div>
-          <textarea class="ta" id="cmdChibiseo" rows="3" placeholder="예) 2027 신년회 응원 섭외 제안서 초안을 A4 한 장으로 잡아 줘."></textarea>
-          <div class="row">
-            <span class="saved" id="savedChibiseo">이 기기에 저장됩니다</span>
-            <button class="btn ghost sm" data-copy="cmdChibiseo">복사</button>
-            <a class="btn dark" href="prompt:CHEER FAMILY AI OFFICE 치비서 사무실에 저장해 둔 지시문을 확인해서 처리해 줘">치비서에게 전달</a>
           </div>
         </div>
 
@@ -257,7 +205,7 @@
 
       <!-- ⑩ 콘텐츠 스튜디오 -->
       <section class="sec" data-room="studio">
-        <p class="sec-lead">쇼츠·포스터·응원가를 만드는 방입니다. 채널로 바로 가거나, 만들 것을 적어 요청하세요.</p>
+        <p class="sec-lead">쇼츠·포스터·응원가를 만드는 방입니다. 이번 주 발행 현황과 채널 바로가기입니다.</p>
         <div class="links" style="margin-top:0">
           <a class="chip" href="https://www.instagram.com/cheerking_korea/" target="_blank" rel="noopener">◎ 인스타그램</a>
           <a class="chip" href="https://www.threads.net/@cheerking_korea" target="_blank" rel="noopener">＠ 스레드</a>
@@ -270,7 +218,6 @@
         </div>
         <div class="stu-tabs" role="tablist" aria-label="콘텐츠 스튜디오 화면">
           <button class="stu-tab on" type="button" role="tab" data-studio="pub" aria-selected="true">📅 주간 발행 현황</button>
-          <button class="stu-tab" type="button" role="tab" data-studio="req" aria-selected="false">🎬 제작 요청</button>
         </div>
 
         <!-- 📅 주간 발행 현황 — 치킹이가 정기 동기화 때 자동 반영하는 읽기 전용 판 -->
@@ -286,23 +233,6 @@
           <p class="pub-foot">치킹이가 매일 <b>04:30 · 12:10 · 22:10</b> 발행 여부를 확인해 자동 반영합니다. 이 판은 보기 전용이에요.</p>
         </div>
 
-        <div class="stu-panel" id="studioReq" role="tabpanel" aria-label="제작 요청" hidden>
-        <div class="box">
-          <div class="box-h">제작 요청</div>
-          <div class="links" style="margin:0 0 8px" id="studioKinds">
-            <button class="chip" data-kind="쇼츠·릴스">쇼츠·릴스</button>
-            <button class="chip" data-kind="포스터">포스터</button>
-            <button class="chip" data-kind="응원가">응원가</button>
-            <button class="chip" data-kind="블로그 글">블로그 글</button>
-          </div>
-          <textarea class="ta" id="cmdStudio" rows="3" placeholder="예) 부산 원정 비하인드로 30초 세로 쇼츠. 자막은 응원가 가사 첫 소절."></textarea>
-          <div class="row">
-            <span class="saved" id="savedStudio">이 기기에 저장됩니다</span>
-            <button class="btn ghost sm" data-copy="cmdStudio">복사</button>
-            <a class="btn dark" href="prompt:CHEER FAMILY AI OFFICE 콘텐츠 스튜디오에 적어 둔 제작 요청을 확인해서 진행해 줘">제작 요청 보내기</a>
-          </div>
-        </div>
-        </div>
       </section>
 
     </div>
@@ -373,16 +303,6 @@
             <a class="chip" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">🗂 아이디어회의방</a>
           </div>
           <p class="muted" style="margin:7px 0 0">사진은 여기서 바로 올라가고, 동영상은 구글 드라이브에 올린 뒤 링크를 붙여 주세요.</p>
-        </div>
-
-        <div class="box">
-          <div class="box-h">회의 안건 메모</div>
-          <textarea class="ta" id="cmdMeeting" rows="2" placeholder="예) 내일 오전 10시, 부산 출장 전에 30분 회의. 안건은 12월 콘텐츠 마감과 1월 항공권."></textarea>
-          <div class="row">
-            <span class="saved" id="savedMeeting">이 기기에 저장됩니다</span>
-            <button class="btn ghost sm" data-copy="cmdMeeting">복사</button>
-            <a class="btn dark" href="prompt:CHEER FAMILY AI OFFICE 중앙회의실에 적어 둔 안건으로 팀 회의를 소집해 줘">회의 소집 요청</a>
-          </div>
         </div>
 
         <div class="box">
@@ -873,11 +793,11 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261217-0744"></script>
-<script src="scene.js?v=20261217-0744"></script>
-<script src="ops.js?v=20261217-0744"></script>
-<script src="data/load.js?v=20261217-0744"></script>
-<script src="pwa-static.js?v=20261217-0744"></script>
-<script src="app.js?v=20261217-0744"></script>
+<script src="data/state.js?v=20261217-0749"></script>
+<script src="scene.js?v=20261217-0749"></script>
+<script src="ops.js?v=20261217-0749"></script>
+<script src="data/load.js?v=20261217-0749"></script>
+<script src="pwa-static.js?v=20261217-0749"></script>
+<script src="app.js?v=20261217-0749"></script>
 </body>
 </html>

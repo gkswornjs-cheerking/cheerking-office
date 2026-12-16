@@ -3,9 +3,9 @@
   'use strict';
 
   var CELL = 100, GAP = 6, ROWH = 122;
-  var COLS = 3, ROWS = 5;
+  var COLS = 3, ROWS = 3;
   var PLAN_W = COLS * CELL + (COLS - 1) * GAP;      /* 312 */
-  var PLAN_H = ROWS * ROWH + (ROWS - 1) * GAP;      /* 634 */
+  var PLAN_H = ROWS * ROWH + (ROWS - 1) * GAP;      /* 378 */
 
   /* ── 방 정의 ─────────────────────────────────────────── */
   var ROOMS = [
