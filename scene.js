@@ -11,10 +11,13 @@
                (ROWH + GAP) * 3 + EXEC_H + B1_GAP];  /* 0 · 128 · 256 · 384 · 552 */
   var PLAN_W = COLS * CELL + (COLS - 1) * GAP;      /* 312 */
   var PLAN_H = ROW_Y[4] + B1_H;                     /* 670 */
-  var ROOF_TOP = -108;                               /* 사옥 지붕 꼭대기(안테나 끝) — 1층 위로 지붕을 그린다 */
   var HOME_PICK = null;                              /* 대표님 시작 층 — 화면을 열 때 한 번 정해 유지 */
-  /* 화면에 보여 줄 좌표창 — 지붕이 잘리지 않게 위로, 아래는 안내문이 지하 1층을 가리지 않게 */
-  var VB = { x: -26, y: ROOF_TOP - 8, w: PLAN_W + 52, h: (PLAN_H + 34) - (ROOF_TOP - 8) };
+  /* 사옥 로고 배너 — 2026 새 공식 로고(여백 크롭). 건물 가로폭에 꽉 차게, 1층 바로 위 */
+  var LOGO_W = PLAN_W + 4;                     /* 316 */
+  var LOGO_H = LOGO_W / 2.996;                 /* 105.5 — 원본 크롭 비율 그대로 */
+  var LOGO_Y = -(LOGO_H + 4);
+  /* 화면에 보여 줄 좌표창 — 배너 위쪽 여백 + 아래는 안내문이 지하 1층을 가리지 않게 */
+  var VB = { x: -26, y: LOGO_Y - 8, w: PLAN_W + 52, h: (PLAN_H + 34) - (LOGO_Y - 8) };
 
   /* ── 방 정의 ─────────────────────────────────────────── */
   var ROOMS = [
@@ -1533,73 +1536,18 @@
     return s;
   }
 
-  /* ── 사옥 루프탑 — 금장 마루 + 유리 옥탑 + 대형 백라이트 간판 ────
-     1층(대표님실·부대표 치킹이실·치부장 본부장실) 바로 위에 얹는다.
-     좌표는 도면과 같은 사용자 좌표계(음수 y)라 캐릭터 좌표와 어긋나지 않고,
-     y<0 구역만 쓰므로 1층 방 이름표(y 3~19)를 가리지 않는다. */
-  function roofSvg(){
-    var mid = PLAN_W / 2;                    /* 156 */
-    var L = -18, Rr = PLAN_W + 18;           /* 간판이 건물보다 양옆으로 내민다 */
-    var sTop = -92, sBot = -44;              /* 대형 간판 */
-    var sW = Rr - L, faceTop = sTop + 4.4, faceBot = sBot - 4.4;
+  /* ── 사옥 로고 배너 — 2026 새 공식 로고(위아래 여백 크롭)를 건물 가로폭에 꽉 차게 ──
+     대표님 지시(2026-12-17): 지붕 틀·유리 옥탑·안테나 없이 배너 한 장만 통으로 올린다. */
+  function logoBannerSvg(){
+    var w = LOGO_W, h = LOGO_H, x = -2, y = LOGO_Y;
     var s = '';
-
-    /* ① 처마 밑 그림자 */
-    s += R(-10, -3.4, PLAN_W + 20, 5.8, 'rgba(52,38,20,.16)', 2.9);
-
-    /* ② 간판 백라이트 — 뒤로 번지는 금빛 기운 */
-    s += R(L - 8, sTop - 8, sW + 16, sBot - sTop + 14, 'rgba(255,206,110,.07)', 10);
-    s += R(L - 3.6, sTop - 3.6, sW + 7.2, sBot - sTop + 7.2, 'rgba(255,216,136,.11)', 7);
-
-    /* ③ 간판 지지 기둥 — 마루에서 간판까지 */
-    var posts = [L + 11, L + 76, Rr - 80, Rr - 11], pi;
-    for (pi = 0; pi < posts.length; pi++){
-      s += R(posts[pi] - 1.6, sBot, 3.2, 34, 'var(--gold-d)', 0.9);
-      s += R(posts[pi] - 1.6, sBot, 1.1, 34, 'rgba(255,236,190,.45)', 0.5);
-    }
-
-    /* ④ 유리 옥탑(기계실) — 금장 세로살 · 유리 반사 */
-    s += RS(44, -40, 224, 30, '#16233A', 'var(--gold-d)', 0.9, 2);
-    s += R(45, -39, 222, 28, 'rgba(148,188,220,.10)', 1.6);
-    for (var gx = 62; gx <= 250; gx += 18.8){
-      s += R(gx, -38.8, 0.7, 27.6, 'rgba(226,190,120,.32)', 0.3);
-    }
-    s += '<path d="M48 -14L96 -38.4H124L76 -14Z" fill="rgba(255,255,255,.06)"/>';
-    s += R(44, -40, 224, 1.7, 'var(--gold)', 0.7);
-
-    /* ⑤ 루프탑 마루 — 금장 테두리 + 업라이트 */
-    s += RS(-12, -11.6, PLAN_W + 24, 9.6, 'var(--exec-plate)', 'var(--gold-d)', 0.9, 2.2);
-    s += R(-12, -11.6, PLAN_W + 24, 2.5, 'var(--gold)', 1.3);
-    s += R(-12, -11.6, PLAN_W + 24, 0.9, 'rgba(255,240,200,.5)', 0.5);
-    for (var ux = 26; ux <= PLAN_W - 22; ux += 43){
-      s += C(ux, -9.3, 1.4, 'rgba(255,222,150,.7)');
-    }
-
-    /* ⑥ 대형 간판 — 금장 프레임 + 다크 네이비 면 */
-    s += RS(L, sTop, sW, sBot - sTop, 'var(--exec-plate)', 'var(--gold)', 1.7, 4.4);
-    s += R(L + 4, faceTop, sW - 8, faceBot - faceTop, '#000', 2.4);
-    s += R(L + 4, faceTop, sW - 8, 13, 'rgba(255,255,255,.045)', 2.4);
-    s += '<rect x="' + n(L + 5) + '" y="' + n(faceTop + 1) + '" width="' + n(sW - 10) + '" height="' + n(faceBot - faceTop - 2) +
-         '" rx="2" fill="none" stroke="rgba(226,190,120,.40)" stroke-width="0.5"/>';
-    s += C(L + 9.6, (faceTop + faceBot) / 2, 1.5, 'var(--gold)') + C(Rr - 9.6, (faceTop + faceBot) / 2, 1.5, 'var(--gold)');
-
-    /* ⑦ 새 공식 로고(2026-12-17) — 왕관 CK 엠블럼 + CHEERKING 치어킹코리아 워드마크
-       대표님이 보내 준 블랙 배너에서 뜬 이미지 두 장을 간판 판 가운데에 나란히 올린다. */
-    var midY = (faceTop + faceBot) / 2;
-    var emH = 37, wmH = 21, wmW = wmH * 3.338, lgGap = 8;
-    var lgW = emH + lgGap + wmW;
-    var lgX = (L + Rr) / 2 - lgW / 2;
-    s += '<image href="logo-ck-emblem.jpg" x="' + n(lgX) + '" y="' + n(midY - emH / 2) +
-         '" width="' + n(emH) + '" height="' + n(emH) + '" preserveAspectRatio="xMidYMid meet"/>';
-    s += '<image href="logo-cheerking-word.jpg" x="' + n(lgX + emH + lgGap) + '" y="' + n(midY - wmH / 2) +
-         '" width="' + n(wmW) + '" height="' + n(wmH) + '" preserveAspectRatio="xMidYMid meet"/>';
-
-    /* ⑧ 꼭대기 안테나 + 금빛 구 */
-    s += '<line x1="' + n(mid) + '" y1="' + n(sTop) + '" x2="' + n(mid) + '" y2="' + n(ROOF_TOP + 4) + '" stroke="var(--gold-d)" stroke-width="1.1"/>';
-    s += C(mid, ROOF_TOP + 2.6, 2.1, 'var(--gold)');
-    s += C(L + 7, sTop + 1, 1.3, 'var(--gold)') + C(Rr - 7, sTop + 1, 1.3, 'var(--gold)');
+    s += R(x + 1.6, y + 5, w - 3.2, h, 'rgba(52,38,20,.20)', 4);          /* 배너 그림자 */
+    s += R(x - 4, y - 4, w + 8, h + 8, 'rgba(217,164,65,.10)', 5);        /* 금빛 번짐 */
+    s += '<image href="logo-cheerking-2026.jpg" x="' + n(x) + '" y="' + n(y) +
+         '" width="' + n(w) + '" height="' + n(h) + '" preserveAspectRatio="xMidYMid meet"/>';
     return s;
   }
+
 
   /* ── 지하 1층 지표 띠 — 4층 아래에 지하층이 시작된다는 표시 ──
      흙 단면 + 잔디 지표선 + 가운데 '지하 1층' 금장 표지. 도면 좌표계 그대로. */
@@ -1639,8 +1587,8 @@
     /* 건물 바탕 */
     s += RS(-6, -6, PLAN_W + 12, PLAN_H + 12, 'var(--card2)', 'var(--line)', 1, 14);
     s += RS(-2, -2, PLAN_W + 4, PLAN_H + 4, 'var(--paper2)', 'rgba(190,160,110,.25)', 0.8, 11);
-    /* 🏠 사옥 지붕 — 1층 위 */
-    s += roofSvg();
+    /* 🏷 사옥 로고 배너 — 1층 위 (지붕 틀 없이 배너만) */
+    s += logoBannerSvg();
     /* ⛏ 지하 1층 지표 띠 — 4층 아래 */
     s += b1GroundSvg();
 
