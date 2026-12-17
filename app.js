@@ -586,12 +586,7 @@
       prompt:'15-second K-pop jingle for a shorts intro, [Genre: EDM] [Mood: Playful], funky synth bass, 808 drums, bright female shout vocal, one-word chant hook, punchy drop at 0:08, quick logo sting ending, tight broadcast-clean mix'
     }
   ];
-  var MU_TRACKS = [
-    { em:'🎵', nm:'Hearts on Fire · WKBL 올스타전 응원타임', mt:'박다빈(크리에이티브피앤피) · 12/16 wav 수신 · 회신 완료 · 세금계산서 1,732만 원', badge:'완료', cls:'ok' },
-    { em:'🎼', nm:'JJON LIM 응원곡 5곳', mt:'임종윤 님 · 수신·회신 완료 · 편곡 의향 확인 답장 대기(미읽음 2통)', badge:'답장 대기', cls:'wait' },
-    { em:'💽', nm:'우리카드음악 · 11월 정산', mt:'음악 정액 1,600,000원 · 회사 마진 460,000원', badge:'정산', cls:'ok' },
-    { em:'🔊', nm:'불꽃음향 · 11월 정산', mt:'음향 정액 900,000원 · 회사 마진 400,000원', badge:'정산', cls:'ok' }
-  ];
+  var MU_TRACKS = [];
   function muDraft(id){
     for (var i = 0; i < MU_DRAFTS.length; i++){ if (MU_DRAFTS[i].id === id) return MU_DRAFTS[i]; }
     return null;
@@ -626,12 +621,20 @@
     var host = $('#musicBody');
     if (!host) return;
     var html = '';
+    /* 공개 PWA 에서는 거래처·금액을 빼고 상태만 (MU_TRACKS 자체도 빌드에서 비운다) */
+    var tracks = VIEWER ? [
+      { em:'🎵', nm:'구단 응원타임 음원 수신', mt:'수신·회신 완료 · 거래처·금액은 피클 앱에서', badge:'완료', cls:'ok' },
+      { em:'🎼', nm:'응원곡 5곳 수신', mt:'편곡 의향 확인 답상 대기', badge:'답상 대기', cls:'wait' },
+      { em:'💽', nm:'음악 정액 정산', mt:'11월 정산 반영', badge:'정산', cls:'ok' },
+      { em:'🔊', nm:'음향 정액 정산', mt:'11월 정산 반영', badge:'정산', cls:'ok' }
+    ] : MU_TRACKS;
+
     html += '<div class="mu-hero">' +
       '<h2>🎧 응원가 · 오프닝 제작 작업방</h2>' +
       '<p>Suno에 붙여넣을 <b>영문 스타일 프롬프트</b>와 <b>가사</b>를 카드로 모아 둡니다. 버튼 한 번 누르면 폰 클립보드에 들어가요.</p>' +
       '<div class="mu-stats">' +
         '<div class="mu-s"><b>' + MU_DRAFTS.length + '</b><span>가사·프롬프트 초안</span></div>' +
-        '<div class="mu-s"><b>' + MU_TRACKS.length + '</b><span>수신·계약 곡</span></div>' +
+        '<div class="mu-s"><b>' + tracks.length + '</b><span>수신·계약 곡</span></div>' +
         '<div class="mu-s"><b>1</b><span>답장·확인 대기</span></div>' +
       '</div></div>';
 
@@ -656,12 +659,6 @@
     });
 
     html += '<div class="mu-sec"><b>📦 응원곡 현황</b><span>수신·정산 실데이터</span></div>';
-    var tracks = VIEWER ? [
-      { em:'🎵', nm:'구단 응원타임 음원 수신', mt:'수신·회신 완료 · 거래처·금액은 피클 앱에서', badge:'완료', cls:'ok' },
-      { em:'🎼', nm:'응원곡 5곳 수신', mt:'편곡 의향 확인 답상 대기', badge:'답상 대기', cls:'wait' },
-      { em:'💽', nm:'음악 정액 정산', mt:'11월 정산 반영', badge:'정산', cls:'ok' },
-      { em:'🔊', nm:'음향 정액 정산', mt:'11월 정산 반영', badge:'정산', cls:'ok' }
-    ] : MU_TRACKS;
     tracks.forEach(function(t){
       html += '<div class="mu-row"><span class="em">' + t.em + '</span>' +
         '<span class="tx"><span class="nm">' + esc(t.nm) + '</span>' +
@@ -679,7 +676,7 @@
     html += '<p class="mu-note">저장한 요청은 이 사옥 앱에 남고, <b>치킹이에게 말을 걸어</b> Suno 작업까지 이어 갑니다. 프롬프트 복사가 막히면 글자를 길게 눌러 선택해 주세요.</p>';
     host.innerHTML = html;
     var sub = $('#musicSub');
-    if (sub) sub.textContent = '초안 ' + MU_DRAFTS.length + '곡 · 수신·계약 ' + MU_TRACKS.length + '건';
+    if (sub) sub.textContent = '초안 ' + MU_DRAFTS.length + '곡 · 수신·계약 ' + tracks.length + '건';
   }
   function muSaveReq(){
     var t = $('#muTeam'), m = $('#muMemo');
@@ -701,29 +698,8 @@
      (수치는 downloads/26년_11월_응원단장_정산내역서.xlsx · 월간 요약 기준)
      ══════════════════════════════════════════════════════════════ */
   var FI_SHEET = 'https://docs.google.com/document/u/0/';
-  var FI_TOP = [
-    { nm:'우리카드음악', v:460000 }, { nm:'불꽃음향', v:400000 },
-    { nm:'우리카드응원', v:350000 }, { nm:'sk주니어', v:300000 },
-    { nm:'현대건설', v:280000 }
-  ];
-  var FI_VENDORS = [
-    ['플레이', '(주)플레이위드어스스포테인먼트', '105-87-78425', ''],
-    ['정엔터', '주식회사 정엔터테인먼트', '230-81-09315', ''],
-    ['pnp', '주식회사 크리에이티브피엔피', '211-88-61658', ''],
-    ['엔터트루', '(주)엔터트루커뮤니케이션', '605-81-97686', ''],
-    ['더뉴', '주식회사 더뉴', '423-81-02777', ''],
-    ['이디아', '(주)이디아스포츠', '119-86-71308', ''],
-    ['hs컴', '(주)에이치에스컴', '107-86-06798', ''],
-    ['에이펙스', '(주)에이펙스커뮤니케이션즈', '114-87-04039', ''],
-    ['아마토르', '주식회사 아마토르 스포테인먼트', '430-88-00761', ''],
-    ['트윙클', '(주)리앤영컴퍼니', '미확인', '대표님 확인'],
-    ['에스컴', '(주)에스컴', '617-81-63078', ''],
-    ['와이에스', '주식회사 와이에스플랜', '290-86-02264', ''],
-    ['슈프림', '슈프림타임 (개인사업자)', '503-44-33061', ''],
-    ['피치웍스', '주식회사 피치웍스', '413-88-01993', ''],
-    ['스튜디오C!', '스튜디오시원 주식회사', '202-88-02747', ''],
-    ['신과함께', '주식회사 신과함께 (WITH NEW)', '597-88-03265', '']
-  ];
+  var FI_TOP = [];
+  var FI_VENDORS = [];
   function won(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function renderFinance(){
     var host = $('#financeBody');
@@ -732,7 +708,7 @@
     /* 공개 PWA 에서는 금액을 싣지 않는다 (거래처·매출은 피클 앱 안에서만) */
     var KPI = VIEWER
       ? ['—', '—', '—', '—', '—', '—']
-      : ['38,210,000원', '33,630,000원', '33,374,070원', '4,580,000원', '897,930원', '642,000원'];
+      : ['—', '—', '—', '—', '—', '—'];
 
     html += '<div class="fi-hero">' +
       '<h2>26년 11월 응원단장 정산내역서</h2>' +
@@ -760,7 +736,7 @@
           '<span class="bb"><i style="width:' + Math.round(t.v / maxV * 100) + '%"></i></span>' +
           '<span class="vl">' + won(t.v) + '원</span></div>';
       });
-      html += '<p class="fi-warn">맨 아래는 <b>불꽃야구단장 −500,000원</b> — 입금 50만인데 지급이 100만이라 마이너스예요(원본 지급합계 35만 오기를 100만으로 바로잡은 값).</p>';
+      html += '<p class="fi-warn">맨 아래는 <b>지급이 입금보다 큰 구단</b> — 입금 50만인데 지급이 100만이라 마이너스예요(원본 지급합계 35만 오기를 100만으로 바로잡은 값).</p>';
       html += '</div>';
     }
 
@@ -786,9 +762,9 @@
       '추천 글을 올려 승인을 신청했고, 최종 승인만 남았어요.',
       '시간당 단가로 등록해 두었고, 지금은 비공개로 오픈 준비 중이에요.'
     ] : [
-      'pub-5155233536241977 · 네이버·구글 3곳에 글은 매일 올라가는 중. 남은 일은 애드센스 이메일 확인과 블로그 연결 하나예요.',
-      'AF2128441 · 가습기 추천 글을 올려 승인 신청 완료. 인스타 스크린샷 등록과 최종 승인이 남았어요.',
-      '아워플레이스 65056 · 시간당 87,500원으로 등록, 지금은 비공개. 매트 홀·주차장·화장실 사진과 저녁 시간표를 받으면 공개로 돌립니다.'
+      '네이버·구글 3곳에 글은 매일 올라가는 중. 남은 일은 애드센스 이메일 확인과 블로그 연결 하나예요.',
+      '가습기 추천 글을 올려 승인 신청 완료. 인스타 스크린샷 등록과 최종 승인이 남았어요.',
+      '시간당 87,500원으로 등록, 지금은 비공개. 매트 홀·주차장·화장실 사진과 저녁 시간표를 받으면 공개로 돌립니다.'
     ];
     html += '<div class="fi-sec"><b>💰 개인 수익 파이프라인</b><span>블로그 · 쿠팡 · 김포 대관</span></div>';
     html += '<div class="fi-pipes">' +
@@ -804,11 +780,11 @@
     '</div>';
 
     html += '<div class="fi-links"><a class="fi-link" href="' + FI_SHEET + '" target="_blank" rel="noopener">📊 정산서 원본 열기</a>' +
-      '<a class="fi-link" href="https://hourplace.co.kr/place/65056" target="_blank" rel="noopener">🏢 김포 대관 페이지</a></div>';
+      '<a class="fi-link" href="https://hourplace.co.kr" target="_blank" rel="noopener">🏢 김포 대관 페이지</a></div>';
     html += '<p class="fi-foot">이 방은 <b>요약</b>입니다. 금액은 정산서 원본에서 고치고, 바뀌면 치킹이가 이 화면도 같이 맞춥니다.</p>';
     host.innerHTML = html;
     var sub = $('#finSub');
-    if (sub) sub.textContent = VIEWER ? '26년 11월 · 요약' : '26년 11월 · 회사 순수익 4,580,000원 (12.0%)';
+    if (sub) sub.textContent = VIEWER ? '26년 11월 · 요약' : '26년 11월 · 요약';
   }
 
   function renderReport(ai){
