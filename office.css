@@ -1710,4 +1710,12 @@ a{ color:inherit; }
 .logo-tag b{ font-size:9px; font-weight:700; color:#E8C766; }
 .logo-bar:hover .logo-tag{ color:#FFF0C8; border-color:rgba(232,199,102,.7); background:rgba(0,0,0,.6); }
 @media (max-width: 369px){ .logo-tag i{ display:none; } }   /* 아주 좁은 폰: 화살표만 */
+
+/* ── 폰(≤879px): 사옥을 화면 끝까지 꽉 차게 — 노안 배려(여백 최소·가로 100%) ── */
+@media (max-width: 879px){
+  .topbar{ padding-left:8px; padding-right:8px; }
+  .plan-wrap{ padding:2px 2px 0; }
+  .logo-bar{ width:100%; max-width:none; border-radius:9px; }
+  .roomstrip{ padding-left:3px; padding-right:3px; }
+}
 #scene{ flex:1 1 auto; min-height:0; }
