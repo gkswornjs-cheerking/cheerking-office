@@ -1,10 +1,16 @@
 {
- "as_of": "2026-12-17 12:12",
+ "as_of": "2026-12-17 12:13",
  "today": "2026-12-17",
  "count": 3,
  "note": "공개 뷰어 모드 — 일정·보고 원문은 피클 앱 치어킹사옥에서 열립니다.",
  "events": [],
  "docs": [
+  {
+   "kind": "doc",
+   "name": "치어킹 소속원 23인 + 주니어 팀 프로필·인스타·추천 배치 (2026-12-17 확정)",
+   "modified": "2026-12-17 12:40",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
   {
    "kind": "doc",
    "name": "치패밀리 회의방",
@@ -14,7 +20,7 @@
   {
    "kind": "doc",
    "name": "치어킹회의치킹이",
-   "modified": "2026-12-17 12:12",
+   "modified": "2026-12-17 12:13",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -70,12 +76,6 @@
    "name": "20261215_치어킹AI팀_운영변경공지_치비서",
    "modified": "2026-12-15 11:42",
    "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "20261215_치어킹AI팀_최종운영헌장및공지_치비서",
-   "modified": "2026-12-15 11:30",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
   }
  ],
  "reports": [
@@ -83,7 +83,7 @@
    "ai": "chiking",
    "name": "치킹이",
    "ok": true,
-   "modified": "2026-12-17 12:12",
+   "modified": "2026-12-17 12:13",
    "done": [],
    "doing": "",
    "decide": "",
