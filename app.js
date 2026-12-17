@@ -925,7 +925,7 @@
   function renderFinance(){
     var host = $('#financeBody');
     if (!host) return;
-    var F = FI_NOV, html = '';
+    var F = VIEWER ? null : FI_NOV, html = '';   /* 공개 PWA 는 금액을 그리지 않는다 */
 
     /* 금액 한 칸 — 공개 PWA(VIEWER)에서는 FI_NOV 가 비어 있어 숫자 대신 — 를 그린다 */
     function step(cls, k, note, v, sub){
