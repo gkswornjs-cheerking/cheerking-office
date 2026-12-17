@@ -567,6 +567,11 @@
   /* 곡 카드 상태(⭐ 저장 · ✖️ 패스 · 🔄 재요청) — 한 곡당 키 하나. 미니앱 저장값(localStorage)으로 서버에도 남는다 */
   var MU_CARD = 'ck_mu_card_';
   var MU_VIEW = 'ck_mu_view';        /* 지금 보고 있는 카드 필터(all·star·pass) — 이 기기만 */
+  /* 곡마다 대표님이 직접 적는 의견(피드백 메모) — 한 곡당 키 하나 · 미니앱 state 로 서버에도 남는다
+     ck_mu_note_<곡id> = {"text":"…","at":"YYYYMMDDHHmm","by":"대표님"}
+     아직 저장하지 않은 입력은 이 기기만: sessionStorage ck_mu_draft_<곡id> */
+  var MU_NOTE = 'ck_mu_note_';
+  var MU_NOTE_DR = 'ck_mu_draft_';
   var MU_TEAM = ['치부장', '치비서', '치프로', '치과장', '치록이'];
   /* 공개 PWA(깃허브 페이지)에서는 거래처·금액을 싣지 않는다 — pwa-static.js 가 세우는 표시 */
   var VIEWER = !!window.__CFO_VIEWER__;
@@ -611,6 +616,89 @@
     for (var k in patch){ if (Object.prototype.hasOwnProperty.call(patch, k)) s[k] = patch[k]; }
     lsSet(MU_CARD + id, JSON.stringify(s));
     return s;
+  }
+  /* ── 대표님 의견(곡별 피드백 메모) ───────────────────────────── */
+  function muNoteGet(id){
+    var v = lsJson(MU_NOTE + id, null);
+    if (!v) return { text:'', at:'' };
+    if (typeof v === 'string') return { text:String(v), at:'' };
+    return { text:String(v.text || ''), at:String(v.at || '') };
+  }
+  function muNoteDraft(id){
+    try{ var v = sessionStorage.getItem(MU_NOTE_DR + id); return v == null ? null : v; }catch(e){ return null; }
+  }
+  function muNoteDraftSet(id, v){
+    try{
+      if (v) sessionStorage.setItem(MU_NOTE_DR + id, v);
+      else sessionStorage.removeItem(MU_NOTE_DR + id);
+    }catch(e){}
+  }
+  function muNoteWhen(at){
+    var s = String(at || '');
+    if (s.length >= 12) return s.slice(4, 6) + '/' + s.slice(6, 8) + ' ' + s.slice(8, 10) + ':' + s.slice(10, 12);
+    return '';
+  }
+  function muNoteN(){
+    return MU_DRAFTS.filter(function(d){ return !!muNoteGet(d.id).text; }).length;
+  }
+  /* 카드 맨 아래 — 대표님 의견 입력칸 + [💬 의견 저장]. 저장된 의견이 있으면 금색 메모 상자로 바뀐다 */
+  function muMemoHTML(d){
+    var n = muNoteGet(d.id);
+    var draft = muNoteDraft(d.id);
+    var val = (draft == null) ? n.text : draft;
+    var dirty = (draft != null) && (draft !== n.text);
+    var room = !VIEWER && exCfgOk();
+    return '<div class="mu-memo' + (n.text ? ' on' : '') + '">' +
+      '<div class="mu-memo-h">' +
+        '<b>💬 대표님 의견</b>' +
+        (n.text ? '<span class="mu-memo-at">📌 ' + esc(muNoteWhen(n.at)) + ' 저장' + (dirty ? ' · 고친 내용 저장 전' : '') + '</span>'
+                : '<span class="mu-memo-at">비워 두면 그대로 갑니다</span>') +
+      '</div>' +
+      '<textarea class="mu-memo-ta" id="muMemo-' + esc(d.id) + '" data-memo="' + esc(d.id) + '" rows="3" ' +
+        'placeholder="예: A버전 좋음, 1분 30초로 늘려줘 / 가사 여기 수정...">' + esc(val) + '</textarea>' +
+      '<div class="mu-memo-btns">' +
+        '<button class="mu-memo-save' + (dirty ? ' dirty' : '') + '" type="button" data-memo-save="' + esc(d.id) + '">💬 의견 저장</button>' +
+        (n.text ? '<button class="mu-memo-del" type="button" data-memo-del="' + esc(d.id) + '">지우기</button>' : '') +
+        (n.text && room ? '<button class="mu-memo-room" type="button" data-memo-room="' + esc(d.id) + '">👑 회의방에 알리기</button>' : '') +
+      '</div>' +
+      (n.text && VIEWER ? '<p class="mu-memo-ft">이 브라우저에만 저장됩니다 — 팀까지 보내려면 피클 앱 치어킹사옥에서 저장해 주세요.</p>' : '') +
+    '</div>';
+  }
+  function muMemoSave(id){
+    var d = muDraft(id);
+    var ta = document.getElementById('muMemo-' + id);
+    if (!d || !ta) return;
+    var text = String(ta.value || '').replace(/\s+$/, '');
+    if (!text){
+      if (muNoteGet(id).text){ muMemoClear(id, true); return; }
+      toast('의견을 먼저 적어 주세요', true);
+      ta.focus();
+      return;
+    }
+    var ok = lsSet(MU_NOTE + id, JSON.stringify({ text:text, at:muNow(), by:'대표님' }));
+    muNoteDraftSet(id, '');
+    renderMusic();
+    toast(ok ? '💬 의견을 저장했어요 — 다음 회의·브리핑 때 ' + (d.who || 'AI팀') + '에게 전달됩니다'
+             : '저장하지 못했어요 — 잠시 뒤 다시 눌러 주세요', !ok);
+  }
+  function muMemoClear(id, quiet){
+    try{ localStorage.removeItem(MU_NOTE + id); }catch(e){}
+    muNoteDraftSet(id, '');
+    renderMusic();
+    if (!quiet) toast('의견을 지웠어요');
+  }
+  /* 저장한 의견을 임원진 회의방(치킹이·치부장)으로 한 줄 보낸다 — 연결된 경우에만 버튼이 보인다 */
+  function muMemoToRoom(id){
+    var d = muDraft(id), n = muNoteGet(id);
+    if (!d || !n.text) return;
+    var body = '💬 음악실 대표님 의견 · ' + d.title + (d.temp ? ' (' + d.temp + ')' : '') + ' — ' + n.text;
+    EX.msgs.push({
+      id:'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      who:'me', name:'대표님', text:body, at:new Date().toISOString(), sent:false, sid:'', err:''
+    });
+    exSaveMsgs();
+    if (exCfgOk()){ exFlush(); toast('👑 임원진 회의방으로 보냈어요'); }
+    else toast('회의방 연결 전이라 대기열에 담아 두었어요 — 연결되면 보내집니다');
   }
   function muView(){
     var v = '';
@@ -719,7 +807,7 @@
 
     html += '<div class="mu-hero">' +
       '<h2>🎧 응원가 · 오프닝 제작 작업방</h2>' +
-      '<p>Suno에 붙여넣을 <b>영문 스타일 프롬프트</b>와 <b>가사</b>를 카드로 모아 둡니다. 끌리는 곡은 <b>⭐ 저장</b>, 다시 뽑을 곡은 <b>🔄 더 뽑아보기</b>.</p>' +
+      '<p>Suno에 붙여넣을 <b>영문 스타일 프롬프트</b>와 <b>가사</b>를 카드로 모아 둡니다. 끌리는 곡은 <b>⭐ 저장</b>, 다시 뽑을 곡은 <b>🔄 더 뽑아보기</b>, 고칠 점은 카드 아래 <b>💬 대표님 의견</b>에 적어 두면 팀이 읽고 반영합니다.</p>' +
       '<div class="mu-stats">' +
         '<div class="mu-s"><b>' + MU_DRAFTS.length + '</b><span>가사·프롬프트 초안</span></div>' +
         '<div class="mu-s"><b>' + starN + '</b><span>⭐ 저장한 곡</span></div>' +
@@ -728,7 +816,7 @@
       muDailyHTML(daily) +
     '</div>';
 
-    html += '<div class="mu-sec"><b>🎚 Suno 작업 카드</b><span>AI팀 초안 · 대표님 확인 전</span></div>';
+    html += '<div class="mu-sec"><b>🎚 Suno 작업 카드</b><span>AI팀 초안 · 💬 대표님 의견 ' + muNoteN() + '/' + MU_DRAFTS.length + '</span></div>';
     html += '<div class="mu-filter">' +
       muChip('all', '🎚 전체', MU_DRAFTS.length) +
       muChip('star', '⭐ 저장', starN) +
@@ -762,9 +850,10 @@
           '<span class="mu-state">' + esc(d.state) + '</span>' +
           '<span class="mu-mood">' + esc(d.temp) + ' · ' + esc(d.mood) + '</span>' +
         '</div>' +
-        ((st.save || st.again) ? '<div class="mu-flags">' +
+        ((st.save || st.again || muNoteGet(d.id).text) ? '<div class="mu-flags">' +
           (st.save ? '<span class="mu-flag star">⭐ 저장됨</span>' : '') +
-          (st.again ? '<span class="mu-flag again">🔄 재요청됨</span>' : '') + '</div>' : '') +
+          (st.again ? '<span class="mu-flag again">🔄 재요청됨</span>' : '') +
+          (muNoteGet(d.id).text ? '<span class="mu-flag memo">💬 의견 있음</span>' : '') + '</div>' : '') +
         muAudioHTML(d) +
         '<p class="mu-lab">가사</p>' +
         '<pre class="mu-txt">' + esc(d.lyric) + '</pre>' +
@@ -781,6 +870,7 @@
           '<button class="mu-btn" type="button" data-song="' + d.id + '" data-kind="prompt">📋 프롬프트 복사</button>' +
           '<button class="mu-btn" type="button" data-song="' + d.id + '" data-kind="lyric">📋 가사 복사</button>' +
         '</div>' +
+        muMemoHTML(d) +
       '</article>';
     });
 
@@ -799,10 +889,10 @@
       '<button class="mu-save" type="button" id="muSave">＋ 새 곡 요청 저장</button>' +
       '</div>';
     html += '<div id="muReqList">' + muReqHTML() + '</div>';
-    html += '<p class="mu-note"><b>⭐ 저장</b>한 곡은 ⭐ 저장 탭에, <b>🔄 더 뽑아보기</b>는 재요청됨으로 남아 다음 회의·동기화 때 AI팀이 새 버전을 뽑습니다. 프롬프트 복사가 막히면 글자를 길게 눌러 선택해 주세요.</p>';
+    html += '<p class="mu-note"><b>⭐ 저장</b>한 곡은 ⭐ 저장 탭에, <b>🔄 더 뽑아보기</b>는 재요청됨으로 남아 다음 회의·동기화 때 AI팀이 새 버전을 뽑습니다. <b>💬 대표님 의견</b>은 곡 카드마다 한 칸씩 적어 두면 그대로 저장되고, 다음 회의·브리핑 때 담당이 읽고 반영합니다. 프롬프트 복사가 막히면 글자를 길게 눌러 선택해 주세요.</p>';
     host.innerHTML = html;
     var sub = $('#musicSub');
-    if (sub) sub.textContent = '초안 ' + MU_DRAFTS.length + '곡 · ⭐ ' + starN + ' · 🔄 ' + againN;
+    if (sub) sub.textContent = '초안 ' + MU_DRAFTS.length + '곡 · ⭐ ' + starN + ' · 🔄 ' + againN + ' · 💬 ' + muNoteN();
   }
   function muSaveReq(){
     var t = $('#muTeam'), m = $('#muMemo');
@@ -2451,7 +2541,21 @@
       toast('음악 스튜디오를 다시 그렸어요');
     });
     var mBody = $('#musicBody');
+    /* 대표님 의견 — 아직 저장하지 않은 입력은 이 기기에만 들고 있는다(다른 버튼을 눌러도 날아가지 않게) */
+    if (mBody) mBody.addEventListener('input', function(e){
+      var ta = e.target.closest ? e.target.closest('[data-memo]') : null;
+      if (!ta) return;
+      var mid = ta.getAttribute('data-memo');
+      if (ta.value === muNoteGet(mid).text) muNoteDraftSet(mid, '');
+      else muNoteDraftSet(mid, ta.value);
+    });
     if (mBody) mBody.addEventListener('click', function(e){
+      var ms = e.target.closest ? e.target.closest('[data-memo-save]') : null;
+      if (ms){ muMemoSave(ms.getAttribute('data-memo-save')); return; }
+      var md = e.target.closest ? e.target.closest('[data-memo-del]') : null;
+      if (md){ muMemoClear(md.getAttribute('data-memo-del')); return; }
+      var mr = e.target.closest ? e.target.closest('[data-memo-room]') : null;
+      if (mr){ muMemoToRoom(mr.getAttribute('data-memo-room')); return; }
       var fv = e.target.closest ? e.target.closest('[data-view]') : null;
       if (fv){ muViewSet(fv.getAttribute('data-view')); renderMusic(); return; }
       var cb = e.target.closest ? e.target.closest('[data-card][data-act]') : null;

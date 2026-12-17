@@ -1661,6 +1661,47 @@ a{ color:inherit; }
 .mu-btn.pass{ border-color:rgba(200,120,110,.45); background:rgba(200,120,110,.1); color:#E8C3BC; }
 .mu-btn.sm{ flex:0 0 auto; padding:6px 10px; font-size:10px; }
 
+/* ── 💬 대표님 의견 (곡별 피드백 메모) — 노안 배려 15px 입력 · 44px 버튼 ── */
+.mu-memo{
+  margin-top:9px; padding:9px 10px 10px; border-radius:13px;
+  border:1px dashed #35414F; background:rgba(255,255,255,.03);
+}
+.mu-memo.on{
+  border-style:solid; border-color:rgba(217,164,65,.6);
+  background:linear-gradient(160deg, rgba(217,164,65,.15) 0%, rgba(217,164,65,.05) 70%);
+  box-shadow:inset 3px 0 0 #E0B75F, 0 10px 22px -22px #000;
+}
+.mu-memo-h{ display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
+.mu-memo-h b{ font-size:12.5px; font-weight:900; letter-spacing:.01em; color:#FFE1A6; }
+.mu-memo-at{ margin-left:auto; font-size:10px; color:#8B9CAF; }
+.mu-memo.on .mu-memo-at{ color:#E7C98F; font-weight:800; }
+.mu-memo-ta{
+  display:block; width:100%; margin-top:7px; padding:9px 10px; border-radius:11px;
+  border:1px solid #2A3543; background:#0B1017; color:#EDF2F8;
+  font-family:inherit; font-size:15px; line-height:1.55; min-height:70px; resize:vertical;
+  -webkit-text-size-adjust:100%;
+}
+.mu-memo.on .mu-memo-ta{ border-color:rgba(217,164,65,.45); background:rgba(0,0,0,.3); color:#FFF3D8; }
+.mu-memo-ta::placeholder{ color:#6C7C8C; font-size:14px; }
+.mu-memo-ta:focus{ outline:2px solid rgba(232,199,102,.6); outline-offset:1px; border-color:rgba(217,164,65,.7); }
+.mu-memo-btns{ display:flex; gap:6px; margin-top:7px; flex-wrap:wrap; }
+.mu-memo-save{
+  flex:1 1 auto; min-width:0; min-height:44px; padding:10px 12px; border-radius:11px; cursor:pointer; border:0;
+  background:linear-gradient(180deg,#E0B75F,#C79A32); color:#2A1D09;
+  font-family:inherit; font-size:13.5px; font-weight:900; letter-spacing:.01em;
+}
+.mu-memo-save:active{ transform:scale(.99); }
+.mu-memo-save.dirty{ background:linear-gradient(180deg,#F7D891,#E3AF44); box-shadow:0 0 0 2px rgba(232,199,102,.3); }
+.mu-memo-del, .mu-memo-room{
+  flex:0 0 auto; min-height:44px; padding:10px 11px; border-radius:11px; cursor:pointer;
+  border:1px solid #3A4655; background:#1B222C; color:#C9D2DC;
+  font-family:inherit; font-size:12px; font-weight:800; white-space:nowrap;
+}
+.mu-memo-del{ border-color:rgba(200,120,110,.45); color:#E8C3BC; }
+.mu-memo-room{ border-color:rgba(120,160,230,.5); color:#CFE0FF; }
+.mu-memo-ft{ margin:7px 0 0; font-size:10px; line-height:1.5; color:#8B9CAF; word-break:keep-all; }
+.mu-flag.memo{ background:rgba(217,164,65,.18); color:#FFD98C; border:1px solid rgba(217,164,65,.5); }
+
 /* ── 패스한 곡(접힌 한 줄) ── */
 .mu-passed{ display:flex; align-items:center; gap:8px; margin-top:7px; padding:8px 11px;
   border-radius:12px; border:1px solid #2A3543; background:#111822; }
