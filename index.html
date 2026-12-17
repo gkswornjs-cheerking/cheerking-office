@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261217-1253">
-<link rel="stylesheet" href="pwa.css?v=20261217-1253">
+<link rel="stylesheet" href="office.css?v=20261217-1557">
+<link rel="stylesheet" href="pwa.css?v=20261217-1557">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261217-1253">
+<link rel="manifest" href="manifest.json?v=20261217-1557">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -54,22 +54,34 @@
 
     <div class="panel-body">
 
-      <!-- ① 대표이사실 -->
+      <!-- ① 대표이사실 — 방을 열면 맨 위에 📅 대표님 일정(달력)이 바로 펼쳐진다 -->
       <section class="sec" data-room="ceo">
-        <div class="statrow">
-          <div class="stat"><span class="n" id="statEvents">–</span><span class="l">오늘 일정</span></div>
-          <div class="stat"><span class="n" id="statDoing">–</span><span class="l">진행 중</span></div>
-          <div class="stat"><span class="n gold" id="statDecide">–</span><span class="l">승인 대기</span></div>
-          <div class="stat"><span class="n" id="statDocs">–</span><span class="l">팀 문서</span></div>
+        <div class="ceo-cal" id="ceoCal" aria-label="대표님 일정 달력">
+          <div class="cal-head">
+            <span class="cal-ico" aria-hidden="true">📅</span>
+            <div class="cal-tt"><b>대표님 일정</b><span id="calMonth">–</span></div>
+            <div class="cal-nav">
+              <button class="cal-btn" type="button" id="calPrev" aria-label="지난달">‹</button>
+              <button class="cal-btn today" type="button" id="calToday">오늘</button>
+              <button class="cal-btn" type="button" id="calNext" aria-label="다음달">›</button>
+            </div>
+          </div>
+          <div class="cal-week" aria-hidden="true">
+            <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-day" id="calDay" aria-live="polite"></div>
+          <div class="cal-sum" aria-label="오늘 한눈에">
+            <span><b id="statEvents">–</b>오늘 일정</span>
+            <span><b id="statDoing">–</b>진행 중</span>
+            <span><b class="gold" id="statDecide">–</b>승인 대기</span>
+            <span><b id="statDocs">–</b>팀 문서</span>
+          </div>
         </div>
-        <p class="sec-lead">대표님이 오늘 먼저 보실 것만 모았습니다.</p>
+
         <div class="ceo-grid">
           <div class="ceo-card">
-            <div class="k"><span class="tag">일정</span>오늘 일정</div>
-            <ul class="mini" id="ceoEvents"></ul>
-          </div>
-          <div class="ceo-card">
-            <div class="k run"><span class="tag">진행</span>팀이 챙기고 있는 일</div>
+            <div class="k run"><span class="tag">진행</span>오늘 진행 중인 일</div>
             <ul class="mini" id="ceoDoing"></ul>
           </div>
           <div class="ceo-card gold">
@@ -77,9 +89,11 @@
             <ul class="mini" id="ceoDecide"></ul>
           </div>
         </div>
-        <div class="links">
-          <button class="chip gold" id="ceoSchedBtn" type="button">📅 대표님 일정 전체화면으로 크게 보기</button>
-        </div>
+
+        <details class="ceo-week" id="ceoWeek">
+          <summary>🗓 이번 주 일정 전체 보기 <span class="cw-n" id="ceoWeekN"></span></summary>
+          <div class="sched-week" id="ceoWeekList"></div>
+        </details>
       </section>
 
       <!-- ③ 치부장 -->
@@ -349,6 +363,21 @@
     </div>
   </div>
   <button class="fs-fab-back fs-fab-chat" id="chatFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
+</div>
+
+<!-- 🏆 전 직원 성과실 — 2층 04. 6인 AI 직원 성적표 (실시간 대화는 4층 👑 임원진 회의방 몫) -->
+<div class="fs fs-perf" id="perfFull" hidden>
+  <header class="fs-top">
+    <button class="fs-back" id="perfBack">← 사무실로</button>
+    <div class="fs-tt"><b>🏆 전 직원 성과실</b><span id="perfSub">6인 AI 직원 성적표</span></div>
+    <button class="icon-btn" id="perfRefresh" aria-label="성적표 새로고침" title="새로고침">↻</button>
+  </header>
+  <div class="fs-body pf-body" id="perfBody">
+    <div class="pf-sum" id="pfSum" aria-live="polite"></div>
+    <div class="pf-grid" id="pfGrid"></div>
+    <div class="pf-foot" id="pfFoot"></div>
+  </div>
+  <button class="fs-fab-back" id="perfFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
 </div>
 
 <!-- ⑥ 업무상황실 — 풀스크린 (미니앱 '치어킹 AI팀 회의실' 화면 그대로) -->
@@ -868,11 +897,11 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261217-1253"></script>
-<script src="scene.js?v=20261217-1253"></script>
-<script src="ops.js?v=20261217-1253"></script>
-<script src="data/load.js?v=20261217-1253"></script>
-<script src="pwa-static.js?v=20261217-1253"></script>
-<script src="app.js?v=20261217-1253"></script>
+<script src="data/state.js?v=20261217-1557"></script>
+<script src="scene.js?v=20261217-1557"></script>
+<script src="ops.js?v=20261217-1557"></script>
+<script src="data/load.js?v=20261217-1557"></script>
+<script src="pwa-static.js?v=20261217-1557"></script>
+<script src="app.js?v=20261217-1557"></script>
 </body>
 </html>

@@ -1313,3 +1313,119 @@ a{ color:inherit; }
 .ex-local{
   align-self:flex-start; font-size:9.5px; line-height:1.4; opacity:.62;
 }
+
+/* ══════════════════════════════════════════════════════════════
+   📅 01 대표님실 — 방 안에 바로 펼치는 달력 (2026-12-17)
+   ══════════════════════════════════════════════════════════════ */
+.ceo-cal{
+  background:var(--card); border:1px solid var(--line); border-radius:18px;
+  padding:10px 10px 9px; margin-bottom:9px; box-shadow:var(--shadow-sm);
+}
+.cal-head{ display:flex; align-items:center; gap:7px; padding:1px 2px 8px; }
+.cal-ico{ font-size:15px; line-height:1; }
+.cal-tt{ flex:1 1 auto; min-width:0; display:flex; align-items:baseline; gap:6px; }
+.cal-tt b{ font-family:var(--font-title); font-size:14.5px; font-weight:400; }
+.cal-tt span{ font-size:10.5px; font-weight:700; color:var(--ink3); }
+.cal-nav{ display:flex; align-items:center; gap:4px; }
+.cal-btn{
+  min-width:27px; height:27px; padding:0 7px; border-radius:9px;
+  border:1px solid var(--line); background:var(--paper); color:var(--ink2);
+  font-family:inherit; font-size:13px; font-weight:700; line-height:1; cursor:pointer;
+}
+.cal-btn.today{ font-size:10.5px; color:var(--gold-d); border-color:rgba(217,164,65,.5); background:var(--goldwash); }
+.cal-btn:active{ transform:scale(.94); }
+.cal-week{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; padding:0 1px 2px; }
+.cal-week span{ text-align:center; font-size:9.5px; font-weight:700; color:var(--ink3); }
+.cal-week .sun{ color:var(--wait); }
+.cal-week .sat{ color:var(--run); }
+.cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+.cal-d{
+  position:relative; height:37px; border:0; border-radius:10px;
+  background:transparent; color:var(--ink);
+  font-family:inherit; font-size:12.5px; font-weight:700; line-height:1;
+  display:grid; place-items:center; cursor:pointer;
+}
+.cal-d.out{ color:var(--ink3); opacity:.42; }
+.cal-d.has{ background:var(--goldwash); }
+.cal-d.today{ background:var(--gold); color:#3A2A12; box-shadow:0 3px 9px -5px rgba(178,124,34,.95); }
+.cal-d.sel:not(.today){ box-shadow:inset 0 0 0 1.6px var(--gold-d); }
+.cal-d:active{ transform:scale(.95); }
+.cal-dot{
+  position:absolute; left:50%; bottom:4.5px; transform:translateX(-50%);
+  width:4px; height:4px; border-radius:99px; background:var(--gold-d);
+}
+.cal-dot[data-n]{ width:11px; }
+.cal-d.today .cal-dot{ background:#3A2A12; }
+.cal-day{ margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); display:grid; gap:5px; }
+.cal-day-h{ display:flex; align-items:center; gap:6px; }
+.cal-day-h b{ font-size:12px; }
+.cal-today{ font-size:9px; font-weight:700; color:var(--gold-d); border:1px solid rgba(217,164,65,.45); border-radius:99px; padding:1px 6px; }
+.cal-n{ margin-left:auto; font-size:10px; color:var(--ink3); }
+.cal-ev{ display:flex; gap:8px; align-items:flex-start; padding:8px 9px; border-radius:11px; background:var(--paper); border:1px solid var(--line2); }
+.cal-ev .tm{ flex:0 0 auto; min-width:44px; padding:4px 5px; border-radius:8px; background:var(--gold); color:#fff; text-align:center; font-size:11px; font-weight:800; }
+.cal-ev .tx{ min-width:0; flex:1 1 auto; font-size:12.5px; font-weight:600; line-height:1.45; color:var(--ink); word-break:keep-all; }
+.cal-ev .lc{ display:block; margin-top:2px; font-size:10px; font-weight:500; color:var(--ink3); }
+.cal-empty{ margin:0; padding:9px 4px; border-radius:10px; background:var(--paper); text-align:center; font-size:11.5px; color:var(--ink3); }
+.cal-sum{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:9px; padding-top:8px; border-top:1px solid var(--line2); }
+.cal-sum span{ text-align:center; font-size:9px; color:var(--ink3); white-space:nowrap; }
+.cal-sum b{ display:block; font-family:var(--font-title); font-size:15.5px; line-height:1.15; color:var(--ink); }
+.cal-sum b.gold{ color:var(--gold-d); }
+
+/* 이번 주 일정 접기 */
+.ceo-week{ margin-top:9px; padding:0 11px; border:1px solid var(--line); border-radius:14px; background:var(--card2); }
+.ceo-week summary{ list-style:none; display:flex; align-items:center; gap:6px; padding:10px 0; font-size:11.5px; font-weight:700; color:var(--ink2); cursor:pointer; }
+.ceo-week summary::-webkit-details-marker{ display:none; }
+.ceo-week summary::after{ content:'▾'; margin-left:auto; color:var(--ink3); }
+.ceo-week[open] summary::after{ content:'▴'; }
+.ceo-week .sched-week{ padding-bottom:10px; }
+.cw-n{ color:var(--gold-d); font-weight:700; }
+
+/* ══════════════════════════════════════════════════════════════
+   🏆 04 전 직원 성과실 — 6인 성적표 (2026-12-17)
+   ══════════════════════════════════════════════════════════════ */
+.fs-top .icon-btn{ margin-left:auto; }
+.pf-body{ padding:12px 13px calc(80px + env(safe-area-inset-bottom)); }
+.pf-sum{
+  padding:12px 13px 10px; border-radius:18px; border:1px solid var(--gold-d);
+  background:linear-gradient(152deg, #22314A 0%, #16233A 58%, #2E3D55 100%);
+  color:#F7E8C8; box-shadow:0 14px 28px -22px rgba(18,24,38,.95);
+}
+.pf-sum-in{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.pf-s{ text-align:center; }
+.pf-s b{ display:block; font-family:var(--font-title); font-size:25px; font-weight:400; line-height:1.1; color:#FFEDC6; }
+.pf-s span{ font-size:9.5px; color:#D6C9B0; }
+.pf-asof{ margin:9px 0 0; font-size:9.5px; color:#B4A88F; text-align:center; line-height:1.5; }
+.pf-runline{ margin:5px 0 0; font-size:10px; color:#FFD79A; text-align:center; }
+.pf-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(154px, 1fr)); gap:9px; margin-top:10px; }
+.pf-card{
+  position:relative; overflow:hidden; min-width:0;
+  padding:10px 10px 9px 12px; border-radius:16px;
+  background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-sm);
+}
+.pf-card::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--c); }
+.pf-top{ display:flex; align-items:center; gap:7px; }
+.pf-face{ flex:0 0 auto; width:31px; height:31px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:var(--paper2); border:1px solid var(--line); }
+.pf-face svg, .pf-face img{ display:block; width:100%; height:100%; }
+.pf-who{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; line-height:1.2; }
+.pf-who b{ font-family:var(--font-title); font-size:13.5px; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pf-who i{ font-style:normal; font-size:9.5px; font-weight:700; color:var(--ink3); }
+.pf-eng{ flex:0 0 auto; font-size:8.5px; color:var(--ink3); border:1px solid var(--line); border-radius:6px; padding:1px 4px; }
+.pf-nums{ display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin-top:8px; }
+.pf-nums span{ min-width:0; text-align:center; font-size:8.5px; line-height:1.25; color:var(--ink3); }
+.pf-nums b{ display:block; font-family:var(--font-title); font-size:15.5px; font-weight:400; color:var(--ink); }
+.pf-nums .n-done b{ color:var(--ok); }
+.pf-nums .n-run b{ color:var(--run); }
+.pf-nums .n-wait b{ color:var(--wait); }
+.pf-nums .n-idea b{ color:var(--gold-d); }
+.pf-bar{ height:4px; margin:7px 0; border-radius:99px; background:var(--line2); overflow:hidden; }
+.pf-bar i{ display:block; height:100%; border-radius:99px; background:var(--c); }
+.pf-latest{ margin:0; font-size:10.5px; line-height:1.5; color:var(--ink); word-break:keep-all; }
+.pf-latest .sub{ display:block; margin-top:3px; color:var(--ink2); }
+.pf-latest .none{ color:var(--ink3); }
+.pf-duty{ margin:6px 0 0; font-size:9px; line-height:1.45; color:var(--ink3); word-break:keep-all; }
+.pf-foot{ margin-top:14px; }
+.pf-note{ margin:0 0 9px; font-size:10.5px; line-height:1.6; color:var(--ink3); }
+.pf-note b{ color:var(--ink2); }
+.pf-note.warn{ color:var(--wait); }
+.pf-links{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.pf-doc{ font-size:10px; color:var(--ink3); text-decoration:none; border-bottom:1px dashed var(--line); }

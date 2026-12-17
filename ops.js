@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261217-1253';
+  link.href = 'ops.css?v=20261217-1557';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -2323,6 +2323,48 @@
   bootReport();
   setTab(activeTab, false);
   LIFE.start();
+
+  /* ══════════ 🏆 전 직원 성과실 집계 (2층 04) ══════════
+     app.js 의 성적표 카드가 window.__opsPerf() 로 가져간다.
+     할 일 보드(완료·진행·대기) · 아이디어 보드 · 업무보고(최근 한 일)를 한 번에 세다. */
+  function perfOfAi(ai){
+    var tasks = getTasks().filter(function(t){ return t.ai === ai; });
+    var done = 0, doing = 0, wait = 0;
+    tasks.forEach(function(t){
+      if(t.status === '완료') done++;
+      else if(t.status === '대기') wait++;
+      else doing++;
+    });
+    var ideas = ideaAll().filter(function(it){
+      var p = ideaProposerOf(it);
+      return p && p.id === ai;
+    });
+    var latest = tasks.filter(function(t){ return t.status === '완료'; })
+      .map(function(t){ return t.short || t.title; });
+    var rep = null;
+    for(var i = 0; i < rptReports.length; i++){
+      if(rptReports[i].ai === ai){ rep = rptReports[i]; break; }
+    }
+    var sm = (rep && rep.summary) || {};
+    var repDone = (sm.done || []).filter(function(x){ return !!x; });
+    var decide = (sm.decide && sm.decide !== '없음') ? sm.decide : '';
+    return {
+      ai: ai, done: done, doing: doing, wait: wait, ideas: ideas.length,
+      latest: repDone.concat(latest).slice(0, 3), decide: decide,
+      reportOk: !!(rep && rep.ok !== false), modified: (rep && rep.modified) || ''
+    };
+  }
+  window.__opsPerf = function(){
+    try {
+      var ids = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
+      return {
+        staff: ids.map(perfOfAi),
+        tasks: getTasks().length,
+        ideas: ideaAll().length,
+        asOf: rptAsOf || ''
+      };
+    } catch(e){ return null; }
+  };
 
   /* 바깥(사무실)에서 방을 열 때 다시 그릴 수 있게 */
   window.__opsBoot = function(data){ bootReport(data); renderAll(); renderRoles(); renderIdeas(); renderDetails(); renderRuns(); };

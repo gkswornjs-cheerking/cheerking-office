@@ -23,7 +23,8 @@
     { id:'chibujang', no:'03', name:'치부장 본부장실', short:'치부장 본부장', en:'HQ DIRECTOR CHIBUJANG',
       col:2, row:0, wu:1, wall:'var(--wall-sky)', floor:'var(--fl-chibujang)' },
     /* 2층 — 핵심 공용공간 */
-    { id:'meeting', no:'04', name:'중앙회의실', short:'중앙회의실', en:'MEETING ROOM',
+    /* 2026-12-17: 중앙회의실 → 🏆 전 직원 성과실 (실시간 대화는 4층 👑 임원진 회의방이 맡는다) */
+    { id:'meeting', no:'04', name:'🏆 전 직원 성과실', short:'전 직원 성과실', en:'ALL-STAFF SCOREBOARD',
       col:0, row:1, wu:1, wall:'var(--wall-peach)', floor:'var(--fl-meeting)' },
     { id:'ops', no:'05', name:'업무상황실', short:'업무상황실', en:'OPERATIONS',
       col:1, row:1, wu:1, wall:'var(--wall-ops)', floor:'var(--fl-ops)' },
@@ -103,6 +104,46 @@
       s += R(x + 3, y + 4 + i * (h - 8) / 4.2, (w - 6) * (i % 2 ? 0.62 : 0.85), 1.6, cols[i % 4], 0.8);
     }
     return s;
+  };
+  /* 🏆 전 직원 성과실 — 금장 액자에 여섯 명 막대 성적표 */
+  P.scoreboard = function(x, y, w, h){
+    var s = RS(x, y, w, h, 'var(--card)', 'var(--gold-d)', 1.1, 2);
+    s += RS(x + 1.5, y + 1.5, w - 3, h - 3, 'none', 'rgba(217,164,65,.45)', 0.5, 1.3);
+    s += R(x + 2.4, y + 2.4, w - 4.8, 2.8, 'var(--gold)', 0.9);
+    var cols = ['var(--rose)', 'var(--sky)', 'var(--mint)', 'var(--lilac)', 'var(--peach)', 'var(--butter)'];
+    var bw = (w - 6) / 7.6;
+    for (var i = 0; i < 6; i++){
+      var bh = 1.6 + (i % 3) * 1.5 + (i === 4 ? 1.6 : 0);
+      s += R(x + 3 + i * ((w - 6) / 6.3), y + h - 2.1 - bh, bw, bh, cols[i], 0.3);
+    }
+    return s;
+  };
+  /* 🏆 금빛 트로피 — 성과실 상징 */
+  P.trophy = function(x, y, s){
+    s = s || 1;
+    var out = shadow(x, y, 6.4 * s, 1.5 * s);
+    out += R(x - 5.6 * s, y - 2.4 * s, 11.2 * s, 2.4 * s, 'var(--gold-d)', 0.9);
+    out += R(x - 4.4 * s, y - 3.8 * s, 8.8 * s, 1.5 * s, 'var(--gold)', 0.6);
+    out += R(x - 1.2 * s, y - 8.2 * s, 2.4 * s, 4.5 * s, 'var(--gold-d)', 0.4);
+    out += '<path d="M' + n(x - 4.9 * s) + ' ' + n(y - 14.6 * s) + ' L' + n(x + 4.9 * s) + ' ' + n(y - 14.6 * s) +
+      ' Q' + n(x + 4.5 * s) + ' ' + n(y - 9.4 * s) + ' ' + n(x) + ' ' + n(y - 8.3 * s) +
+      ' Q' + n(x - 4.5 * s) + ' ' + n(y - 9.4 * s) + ' ' + n(x - 4.9 * s) + ' ' + n(y - 14.6 * s) + ' Z"' +
+      ' fill="var(--gold)" stroke="var(--gold-d)" stroke-width="0.5" stroke-linejoin="round"/>';
+    out += '<path d="M' + n(x - 4.9 * s) + ' ' + n(y - 13.4 * s) + ' q' + n(-3.3 * s) + ' 0.5 ' + n(-1.7 * s) + ' 3.1' +
+      ' q' + n(1.1 * s) + ' 1.4 ' + n(2.4 * s) + ' 0.5" fill="none" stroke="var(--gold-d)" stroke-width="' + n(1.1 * s) + '"/>';
+    out += '<path d="M' + n(x + 4.9 * s) + ' ' + n(y - 13.4 * s) + ' q' + n(3.3 * s) + ' 0.5 ' + n(1.7 * s) + ' 3.1' +
+      ' q' + n(-1.1 * s) + ' 1.4 ' + n(-2.4 * s) + ' 0.5" fill="none" stroke="var(--gold-d)" stroke-width="' + n(1.1 * s) + '"/>';
+    out += R(x - 4.4 * s, y - 14.9 * s, 8.8 * s, 1.1 * s, 'var(--butter)', 0.5);
+    out += C(x - 2.4 * s, y - 12.2 * s, 0.8 * s, 'rgba(255,255,255,.6)');
+    return out;
+  };
+  P.pedestal = function(x, y, s){
+    s = s || 1;
+    var out = shadow(x, y, 7 * s, 1.6 * s);
+    out += R(x - 6.2 * s, y - 12 * s, 12.4 * s, 12 * s, 'var(--cream)', 1.2);
+    out += R(x - 7 * s, y - 13.4 * s, 14 * s, 2.2 * s, 'var(--cream-a)', 0.9);
+    out += R(x - 4, y - 8.6 * s, 8, 0.8, 'rgba(178,124,34,.45)', 0.3);
+    return out;
   };
   P.wallshelf = function(x, y, w){
     var s = R(x, y, w, 2, 'var(--wood-a)', 0.8), i;
@@ -1224,17 +1265,21 @@
       s += P.cup(24, 87) + P.books(24, 91);
       /* 책상 위 달력 아이콘(.cal-hit)은 build() 가 방 위에 따로 그린다 */
     } else if (r.id === 'meeting'){
+      /* 🏆 전 직원 성과실 — 금장 성적표 판 · 트로피 진열대 · 둘러앉는 테이블 */
       s += P.window(34, 8, 34, 22);
-      s += P.board(74, 9, 20, 14, 'var(--cream)');
+      s += P.scoreboard(74, 9, 20, 14);
       s += P.clock(16, 20);
       s += P.plant(w - 10, 114, 0.85);
       s += P.plant(9, 116, 0.7);
-      s += P.rug(50, 100, 74, 26, 'rgba(247,198,165,.4)');
+      s += P.pedestal(20, 74, 0.95);
+      s += P.trophy(20, 62, 0.95);
+      s += P.rug(50, 100, 74, 26, 'rgba(217,164,65,.26)');
       s += P.chair(24, 112) + P.chair(50, 114) + P.chair(76, 112);
       s += P.table(50, 104, 19);
-      s += P.cup(40, 98) + P.cup(50, 97) + P.cup(60, 98);
-      s += R(42, 99, 16, 5, 'var(--cream)', 0.8);
-      s += nameplate(50, 44, '치패밀리 회의방', 'var(--gold-d)', 0.82);
+      s += P.cup(40, 98) + P.cup(60, 98);
+      s += P.trophy(50, 98, 0.62);
+      s += R(44, 102, 12, 3.4, 'var(--cream)', 0.7);
+      s += nameplate(50, 42, '🏆 전 직원 성과실', 'var(--gold-d)', 1.0);
     } else if (r.id === 'chiking'){
       s += P.window(58, 8, 32, 24);
       s += P.sticky(12, 26, 'var(--rose)') + P.sticky(20, 30, 'var(--butter)') + P.sticky(28, 25, 'var(--mint)');

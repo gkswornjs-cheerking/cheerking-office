@@ -131,7 +131,6 @@
     var b = {};
     if (decideItems().length) b.ceo = decideItems().length;
     if (todayEvents().length) b.ceo = (b.ceo || 0) + todayEvents().length;
-    if (meetingPending()) b.meeting = meetingPending();
     return b;
   }
   function state_docsCount(){ return S.docs.length; }
@@ -229,37 +228,34 @@
     if ($('#panelEmpty')) $('#panelEmpty').style.display = 'none';
     if (id === 'staff') renderStaff();
     if (id === 'studio') renderStudioPublish();
+    if (id === 'ceo') renderCEO();
     buildPlan();
     updateLegend();
   }
 
-  /* ⑤ 중앙회의실 · ⑥ 업무상황실은 반쪽 시트가 아니라 화면 전체를 채우는 방으로 연다 */
+  /* 🏆 전 직원 성과실 · ⑥ 업무상황실은 반쪽 시트가 아니라 화면 전체를 채우는 방으로 연다 */
   function openFull(which){
     closePanel(true);
     S.room = which;
     buildPlan();
     updateLegend();
-    var chat = $('#chatFull'), ops = $('#opsFull');
-    if (chat) chat.hidden = (which !== 'meeting');
+    var chat = $('#chatFull'), ops = $('#opsFull'), perf = $('#perfFull');
+    if (chat) chat.hidden = true;              /* 2층 대화형 회의실은 폐기 — 대화는 4층 👑 임원진 회의방 */
     if (ops) ops.hidden = (which !== 'ops');
+    if (perf) perf.hidden = (which !== 'meeting');
     if (which === 'meeting'){
-      /* 방을 열 때는 채팅이 화면을 다 쓰도록 결정 대기·안내는 접어 둔다 */
-      M.decideOpen = false;
-      var info = $('#chatInfo'); if (info) info.hidden = true;
-      var ib = $('#chatInfoBtn'); if (ib) ib.setAttribute('aria-expanded', 'false');
-      var gm = $('#chatMenu'); if (gm) gm.hidden = true;
-      renderChat();
-      fetchMeeting(false);
-      var b = $('#chatBody');
-      if (b) b.scrollTop = b.scrollHeight;
+      renderPerf();
+      var pb = $('#perfBody');
+      if (pb) pb.scrollTop = 0;
     } else if (which === 'ops'){
       if (window.__opsBoot) window.__opsBoot(D);
     }
   }
   function closeFull(fromPop){
-    var chat = $('#chatFull'), ops = $('#opsFull');
+    var chat = $('#chatFull'), ops = $('#opsFull'), perf = $('#perfFull');
     if (chat) chat.hidden = true;
     if (ops) ops.hidden = true;
+    if (perf) perf.hidden = true;
     var menu = $('#chatMenu'); if (menu) menu.hidden = true;
     S.room = null;
     buildPlan();
@@ -310,14 +306,6 @@
     if (D.as_of) $('#hint').textContent = '보고 ' + D.as_of;
   }
   function renderCEO(){
-    var evs = todayEvents();
-    if (!evs.length){
-      $('#ceoEvents').innerHTML = '<li class="empty">오늘 일정은 구글 캘린더에서 확인해 주세요</li>';
-    } else {
-      $('#ceoEvents').innerHTML = evs.map(function(e){
-        return '<li><span class="who">' + esc(e.allDay ? '종일' : e.time) + '</span>' + esc(e.summary) + '</li>';
-      }).join('');
-    }
     var doing = doingItems();
     $('#ceoDoing').innerHTML = doing.length
       ? doing.map(function(r){ return '<li><span class="who">' + esc(r.name) + '</span>' + esc(r.doing) + '</li>'; }).join('')
@@ -326,7 +314,195 @@
     $('#ceoDecide').innerHTML = dec.length
       ? dec.map(function(r){ return '<li><span class="who">' + esc(r.name) + '</span>' + esc(r.decide) + '</li>'; }).join('')
       : '<li class="empty">승인할 일은 피클 앱에서 여쭐게요</li>';
+    renderCeoCal();
   }
+  /* ══════════════════════════════════════════════════════════════
+     📅 대표님 일정 — 01 대표님실 안에 바로 펼쳐지는 달력
+     · S.events(api/load 의 events: 오늘부터 7일)를 달력에 찍는다
+     · 날짜를 누르면 그 날 일정이 바로 아래에 펼쳐진다
+     ══════════════════════════════════════════════════════════════ */
+  var CAL_WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var CAL = { month: '', sel: '' };
+
+  function calToday(){ return D.today || todayISO(); }
+  function calInit(){
+    var t = calToday();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(CAL.sel)) CAL.sel = t;
+    if (!/^\d{4}-\d{2}$/.test(CAL.month)) CAL.month = CAL.sel.slice(0, 7);
+  }
+  function calEventsOn(iso){
+    var out = [], i, e;
+    for (i = 0; i < S.events.length; i++){
+      e = S.events[i];
+      if (e && e.date === iso) out.push(e);
+    }
+    out.sort(function(a, b){
+      var aa = a.allDay ? '' : String(a.time || '');
+      var bb = b.allDay ? '' : String(b.time || '');
+      return aa === bb ? 0 : (aa < bb ? -1 : 1);
+    });
+    return out;
+  }
+  function calEvHTML(e){
+    var tm = e.allDay ? '종일' : (e.time || '–');
+    return '<div class="cal-ev"><span class="tm">' + esc(tm) + '</span><span class="tx">' +
+      esc(e.summary || '(제목 없음)') +
+      (e.location ? '<span class="lc">📍 ' + esc(e.location) + '</span>' : '') + '</span></div>';
+  }
+  function calDayLabel(iso){
+    var d = new Date(iso + 'T00:00:00');
+    return iso.slice(5).replace('-', '.') + ' (' + CAL_WD[d.getDay()] + ')';
+  }
+  function renderCeoCal(){
+    calInit();
+    var grid = $('#calGrid');
+    if (!grid) return;
+    var y = parseInt(CAL.month.slice(0, 4), 10);
+    var m = parseInt(CAL.month.slice(5, 7), 10);
+    var lead = new Date(y, m - 1, 1).getDay();
+    var last = new Date(y, m, 0).getDate();
+    var prevLast = new Date(y, m - 1, 0).getDate();
+    var rows = Math.ceil((lead + last) / 7);
+    var today = calToday();
+    var html = '', i;
+    for (i = 0; i < rows * 7; i++){
+      var dn, mm = m, yy = y, out = false;
+      if (i < lead){ dn = prevLast - lead + 1 + i; mm = m - 1; out = true; }
+      else if (i >= lead + last){ dn = i - lead - last + 1; mm = m + 1; out = true; }
+      else { dn = i - lead + 1; }
+      var dObj = new Date(yy, mm - 1, dn);
+      var iso = dObj.getFullYear() + '-' + pad(dObj.getMonth() + 1) + '-' + pad(dObj.getDate());
+      var n = calEventsOn(iso).length;
+      html += '<button type="button" class="cal-d' + (out ? ' out' : '') +
+        (iso === today ? ' today' : '') + (iso === CAL.sel ? ' sel' : '') +
+        (n ? ' has' : '') + '" data-cal="' + iso + '"' +
+        ' aria-label="' + esc(calDayLabel(iso) + (n ? ' 일정 ' + n + '건' : '')) + '">' +
+        dn + (n ? '<i class="cal-dot"' + (n > 1 ? ' data-n="' + n + '"' : '') + '></i>' : '') + '</button>';
+    }
+    grid.innerHTML = html;
+    var mt = $('#calMonth');
+    if (mt) mt.textContent = y + '년 ' + m + '월';
+    var box = $('#calDay');
+    if (box){
+      var evs = calEventsOn(CAL.sel);
+      box.innerHTML = '<div class="cal-day-h"><b>' + esc(calDayLabel(CAL.sel)) + '</b>' +
+        (CAL.sel === today ? '<span class="cal-today">오늘</span>' : '') +
+        '<span class="cal-n">' + (evs.length ? evs.length + '건' : '비어 있음') + '</span></div>' +
+        (evs.length ? evs.map(calEvHTML).join('')
+          : '<p class="cal-empty">이 날은 등록된 일정이 없어요.</p>');
+    }
+    renderCeoWeek();
+  }
+  function calWeekHTML(){
+    var t = calToday();
+    var order = [], byDate = {}, i, e, dt;
+    for (i = 0; i < S.events.length; i++){
+      e = S.events[i]; dt = e && e.date;
+      if (!dt) continue;
+      if (!byDate[dt]){ byDate[dt] = []; order.push(dt); }
+      byDate[dt].push(e);
+    }
+    order.sort();
+    if (!order.length) return { html: '', n: 0 };
+    var html = '', n = 0;
+    order.forEach(function(day){
+      var isToday = day === t;
+      html += '<div class="day"><div class="day-h"><span class="d">' + esc(calDayLabel(day)) + '</span>' +
+        (isToday ? '<span class="t">오늘</span>' : '') + '</div>';
+      byDate[day].forEach(function(ev){
+        n++;
+        html += '<div class="ev"><span class="tm">' + esc(ev.allDay ? '종일' : ev.time) + '</span><span class="tx">' +
+          esc(ev.summary) + (ev.location ? '<span class="lc">' + esc(ev.location) + '</span>' : '') + '</span></div>';
+      });
+      html += '</div>';
+    });
+    return { html: html, n: n };
+  }
+  function renderCeoWeek(){
+    var host = $('#ceoWeekList');
+    if (!host) return;
+    var w = calWeekHTML();
+    host.innerHTML = w.html || '<p class="mini-1 empty">이번 주에 읽어 온 일정이 없어요. 새로고침을 눌러 주세요.</p>';
+    var n = $('#ceoWeekN');
+    if (n) n.textContent = w.n ? w.n + '건' : '';
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     🏆 전 직원 성과실 — 6인 AI 직원 성적표
+     · 할 일 보드(완료/진행/대기) · 아이디어 보드 · 업무보고(최근 한 일)를
+       ops.js 의 window.__opsPerf() 에서 받아 한 장씩 카드로 찍는다
+     ══════════════════════════════════════════════════════════════ */
+  function perfData(){
+    try { return (window.__opsPerf && window.__opsPerf()) || null; } catch (e) { return null; }
+  }
+  function perfCard(st, s){
+    var done = s.done || 0, doing = s.doing || 0, ideas = s.ideas || 0, wait = s.wait || 0;
+    var rep = S.reports[st.id] || {};
+    var repDone = (rep.done || []).filter(function(x){ return !!x; });
+    var lines = repDone.slice(0, 2);
+    if (!lines.length) lines = (s.latest || []).slice(0, 2);
+    var total = done + doing;
+    var rate = total ? Math.round(done / total * 100) : 0;
+    return '<article class="pf-card" style="--c:' + esc(st.color || '#D9A441') + '">' +
+      '<div class="pf-top">' +
+        '<span class="pf-face">' + faceOf(st.id) + '</span>' +
+        '<span class="pf-who"><b>' + esc(st.name) + '</b><i>' + esc(st.role || '') + '</i></span>' +
+        '<span class="pf-eng">' + esc(st.engine || st.icon || '') + '</span>' +
+      '</div>' +
+      '<div class="pf-nums">' +
+        '<span class="n-done"><b>' + done + '</b>완료</span>' +
+        '<span class="n-run"><b>' + doing + '</b>진행</span>' +
+        '<span class="n-wait"><b>' + wait + '</b>대기</span>' +
+        '<span class="n-idea"><b>' + ideas + '</b>아이디어</span>' +
+      '</div>' +
+      '<div class="pf-bar" title="진행 대비 완료 ' + rate + '%"><i style="width:' + Math.max(rate, 3) + '%"></i></div>' +
+      '<p class="pf-latest">' + (lines.length
+        ? '✅ ' + esc(lines[0]) + (lines[1] ? '<span class="sub">✅ ' + esc(lines[1]) + '</span>' : '')
+        : '<span class="none">아직 보고된 성과가 없어요</span>') + '</p>' +
+      '<p class="pf-duty">' + esc(st.duty || '') + '</p>' +
+    '</article>';
+  }
+  function renderPerf(){
+    var grid = $('#pfGrid');
+    if (!grid) return;
+    var perf = perfData();
+    var map = {};
+    ((perf && perf.staff) || []).forEach(function(x){ if (x && x.ai) map[x.ai] = x; });
+    var staff = staffList();
+    var totalDone = 0, totalDoing = 0, totalIdeas = 0;
+    var cards = staff.map(function(st){
+      var s = map[st.id] || {};
+      totalDone += s.done || 0;
+      totalDoing += s.doing || 0;
+      totalIdeas += s.ideas || 0;
+      return perfCard(st, s);
+    });
+    grid.innerHTML = cards.join('');
+    var sum = $('#pfSum');
+    if (sum){
+      sum.innerHTML = '<div class="pf-sum-in">' +
+        '<div class="pf-s"><b>' + totalDone + '</b><span>총 완료 업무</span></div>' +
+        '<div class="pf-s"><b>' + totalIdeas + '</b><span>총 아이디어</span></div>' +
+        '<div class="pf-s"><b>' + staff.length + '</b><span>가동 인원</span></div>' +
+        '</div>' +
+        '<p class="pf-asof">' + esc((D.today || todayISO()).replace(/-/g, '.')) +
+          ' 기준 · 할 일 보드 ' + (perf ? (perf.tasks || 0) : 0) + '건 · 아이디어 보드 ' + (perf ? (perf.ideas || 0) : 0) + '건' +
+          (D.as_of ? ' · 보고 ' + esc(D.as_of) : '') + '</p>' +
+        (totalDoing ? '<p class="pf-runline">지금 ' + totalDoing + '건이 진행 중이에요</p>' : '');
+    }
+    var sub = $('#perfSub');
+    if (sub) sub.textContent = perf ? '6인 AI 직원 성적표 · ' + (perf.tasks || 0) + '업무 · ' + (perf.ideas || 0) + '아이디어' : '6인 AI 직원 성적표';
+    var foot = $('#pfFoot');
+    if (foot){
+      foot.innerHTML = '<p class="pf-note">실시간 대화는 4층 <b>👑 임원진 회의방</b>에서 이어집니다. 이 방은 6명이 각각 무엇을 얼마나 해냈는지 모아 보는 성적표예요.</p>' +
+        '<div class="pf-links">' +
+          '<button class="chip gold" type="button" data-perf-exec>👑 임원진 회의방 열기</button>' +
+          '<a class="pf-doc" href="https://docs.google.com/document/u/0/" target="_blank" rel="noopener">📄 치패밀리 회의방 회의록 ↗</a>' +
+        '</div>' +
+        (perf ? '' : '<p class="pf-note warn">집계를 아직 불러오지 못했어요 — 새로고침을 눌러 주세요.</p>');
+    }
+  }
+
   function renderReport(ai){
     var r = S.reports[ai];
     var metaEl = $('#meta-' + ai);
@@ -1815,6 +1991,7 @@
     renderOps();
     renderDocs();
     renderSchedule();
+    if (S.room === 'meeting') renderPerf();
     buildPlan();
     updateLegend();
     if (window.__opsBoot) window.__opsBoot(D);
@@ -1852,6 +2029,13 @@
     var oBack = $('#opsBack'); if (oBack) oBack.addEventListener('click', function(){ closeFull(); });
     var cFab = $('#chatFabBack'); if (cFab) cFab.addEventListener('click', function(){ closeFull(); });
     var oFab = $('#opsFabBack'); if (oFab) oFab.addEventListener('click', function(){ closeFull(); });
+    var pBack = $('#perfBack'); if (pBack) pBack.addEventListener('click', function(){ closeFull(); });
+    var pFab = $('#perfFabBack'); if (pFab) pFab.addEventListener('click', function(){ closeFull(); });
+    var pRef = $('#perfRefresh'); if (pRef) pRef.addEventListener('click', function(){
+      fetchData('api/refresh');
+      renderPerf();
+      toast('성적표를 새로 집계했어요');
+    });
     var cMore = $('#chatMore'); if (cMore) cMore.addEventListener('click', function(){
       var menu = $('#chatMenu');
       if (!menu) return;
@@ -1883,6 +2067,29 @@
       fetchMeeting(true);
     });
     var ceoSchedBtn = $('#ceoSchedBtn'); if (ceoSchedBtn) ceoSchedBtn.addEventListener('click', openSchedule);
+    var calPrev = $('#calPrev'); if (calPrev) calPrev.addEventListener('click', function(){
+      var y = parseInt(CAL.month.slice(0, 4), 10), m = parseInt(CAL.month.slice(5, 7), 10) - 1;
+      if (m < 1){ m = 12; y -= 1; }
+      CAL.month = y + '-' + pad(m);
+      renderCeoCal();
+    });
+    var calNext = $('#calNext'); if (calNext) calNext.addEventListener('click', function(){
+      var y = parseInt(CAL.month.slice(0, 4), 10), m = parseInt(CAL.month.slice(5, 7), 10) + 1;
+      if (m > 12){ m = 1; y += 1; }
+      CAL.month = y + '-' + pad(m);
+      renderCeoCal();
+    });
+    var calTodayBtn = $('#calToday'); if (calTodayBtn) calTodayBtn.addEventListener('click', function(){
+      CAL.sel = calToday();
+      CAL.month = CAL.sel.slice(0, 7);
+      renderCeoCal();
+    });
+    var calBox = $('#ceoCal'); if (calBox) calBox.addEventListener('click', function(e){
+      var b = e.target.closest('[data-cal]');
+      if (!b) return;
+      CAL.sel = b.getAttribute('data-cal');
+      renderCeoCal();
+    });
     var schedBack = $('#schedBack'); if (schedBack) schedBack.addEventListener('click', function(){ closeSchedule(); });
     var schedFab = $('#schedFabBack'); if (schedFab) schedFab.addEventListener('click', function(){ closeSchedule(); });
 
@@ -1900,6 +2107,7 @@
       }
       var app = e.target.closest('[data-app]');
       if (app){ openApp(app.getAttribute('data-app')); return; }
+      if (e.target.closest('[data-perf-exec]')){ openExecRoom(); return; }
 
       var kind = e.target.closest('#studioKinds .chip');
       if (kind){
@@ -2208,9 +2416,11 @@
 
   function startPolling(){
     if (M.poll) clearInterval(M.poll);
+    /* 2026-12-17: 2층 방이 성과실로 바뀌면서 대화형 회의실은 화면에서 뺐다.
+       (대화는 4층 👑 임원진 회의방) — 옛 채팅방을 열었을 때만 새로 읽는다. */
     M.poll = setInterval(function(){
       if (document.visibilityState !== 'visible') return;
-      if (S.room !== 'meeting') return;
+      if (S.room !== 'chat') return;
       if (M.busy) return;
       fetchMeeting(false);
     }, 20000);
