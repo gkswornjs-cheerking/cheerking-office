@@ -1204,14 +1204,15 @@
   function ideaCardHTML(it){
     var p = proposerOfId(it.by) || proposerOfName(it.name) || { name: it.name || '회의실', color: '#A8977F' };
     var star = it.status && it.status !== '아이디어';
-    var ran = lsGet('cf_idea_run', '') && lsGet('cf_idea_run', '') === it.text;
+    var ran = false;
+    try{ var rv = JSON.parse(lsGet('cf_idea_run', '') || 'null'); ran = !!(rv && rv.text && rv.text === it.text); }catch(e){ ran = false; }
     return '<div class="icard" data-iid="' + esc(it.id) + '" style="--c:' + esc(p.color) + '">' +
       '<div class="icard-top"><span class="iwho"><span class="d"></span>' + esc(p.name) + '</span>' +
         '<button class="istar" data-iact="star" aria-label="찜하기">' + (star ? '⭐' : '☆') + '</button></div>' +
       '<p class="itxt">' + esc(it.text) + '</p>' +
       '<div class="icard-foot">' +
-        '<a class="run-link' + (ran ? ' done' : '') + '" data-iact="run" href="prompt:CHEER FAMILY AI OFFICE 업무상황실에서 방금 고른 아이디어 바로 실행해 줘">' +
-          (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</a>' +
+        '<button type="button" class="run-link' + (ran ? ' done' : '') + '" data-iact="run">' +
+          (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</button>' +
         '<a class="run-link" data-iact="detail" href="prompt:CHEER FAMILY AI OFFICE 업무상황실에서 방금 고른 아이디어를 더 자세히 설명해 줘">🔍 더 자세히 설명</a>' +
         '<button class="run-link" data-iact="ask">💬 질문하기</button>' +
         '<button class="run-link" data-iact="hide">🗑️ 빼기</button>' +
@@ -2987,7 +2988,7 @@
         toast(on ? '⭐ 찜했어요' : '찜을 풀었어요');
         return;
       }
-      // 🚀 이거 실행 — prompt: 링크가 열리기 전에 어느 아이디어인지 이 기기에 남긴다
+      // 🚀 이거 실행 — 사옥 밖(prompt:)으로 나가지 않고 이 기기에 실행 요청을 남긴다
       lsSet('cf_idea_run', JSON.stringify({ by: p.name, text: it ? it.text : '', ts: new Date().toISOString() }));
       act.textContent = '✅ 실행 요청됨';
       act.classList.add('done');

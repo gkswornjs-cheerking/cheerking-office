@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261218-0555';
+  link.href = 'ops.css?v=20261218-0730';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -894,15 +894,67 @@
     for(var i = 0; i < PROPOSERS.length; i++){ if(PROPOSERS[i].id === id) return PROPOSERS[i]; }
     return PROPOSERS[0];
   }
-  function ideaItemOf(id){
-    var raw = sget('ck_idea_' + id);
-    if(!raw) return null;
-    try {
-      var o = JSON.parse(raw);
-      return (o && o.id && o.text) ? o : null;
-    } catch(e){ return null; }
+  /* ---------- 아이디어 저장 기록 ----------
+     카드 하나는 localStorage 의 `ck_idea_<id>` 한 칸에 JSON 하나로 산다.
+     그런데 예전 이관 스크립트가 만든 기록은 *칸 이름*과 *기록 안의 id* 가 다르고
+     (예: ck_idea_h4760nw 안의 id 는 n4760nw), 문서에서 온 제안은 docKey 로 묶인다.
+     id 하나로만 찾던 예전 코드는 그런 카드를 못 찾아 🗑️ 빼기가 먹지 않았다.
+     이제는 (1) 저장 칸 이름을 직접 들고 다니고 (2) 같은 아이디어를 docKey·본문 해시로 찾는다. */
+  var IDEA_PREFIX = 'ck_idea_';
+  var IDEA_RESERVED = { run:1, runs:1, ask:1, detail:1, details:1 };   // 카드가 아닌 배열·단건 키
+
+  function ideaIdentOf(o){
+    if(!o) return '';
+    return String(o.docKey || '').trim() || ideaKeyOf(o.text);
   }
-  function saveIdeaItem(o){ sset('ck_idea_' + o.id, JSON.stringify(o)); }
+  function ideaEntries(){
+    var out = [], i, k, suffix, raw, o;
+    try{
+      for(i = 0; i < localStorage.length; i++){
+        k = localStorage.key(i);
+        if(!k || k.indexOf(IDEA_PREFIX) !== 0) continue;
+        suffix = k.slice(IDEA_PREFIX.length);
+        if(IDEA_RESERVED[suffix]) continue;
+        raw = null; o = null;
+        try{ raw = localStorage.getItem(k); o = raw ? JSON.parse(raw) : null; }catch(e){ o = null; }
+        if(!o || typeof o !== 'object' || Object.prototype.toString.call(o) === '[object Array]') continue;
+        if(!o.text) continue;
+        out.push({ key:k, rec:o, ident: ideaIdentOf(o) });
+      }
+    }catch(e){}
+    return out;
+  }
+  function ideaEntryOfId(id){
+    if(!id) return null;
+    var list = ideaEntries(), i;
+    for(i = 0; i < list.length; i++){ if(list[i].rec.id === id) return list[i]; }
+    return null;
+  }
+  function ideaEntryOf(it){
+    if(!it) return null;
+    var list = ideaEntries(), i;
+    var ident = it.docKey || ideaKeyOf(it.text);
+    var text = String(it.text || '').trim();
+    for(i = 0; i < list.length; i++){ if(it.id && list[i].rec.id === it.id) return list[i]; }
+    for(i = 0; i < list.length; i++){ if(list[i].ident === ident) return list[i]; }
+    for(i = 0; i < list.length; i++){ if(String(list[i].rec.text || '').trim() === text) return list[i]; }
+    return null;
+  }
+  function ideaItemOf(id){
+    var e = ideaEntryOfId(id);
+    return e ? e.rec : null;
+  }
+  /* 기록 저장 — 칸 이름을 주면 그 칸에, 안 주면 이미 있는 같은 아이디어의 칸에 덮어쓴다. */
+  function saveIdeaItem(o, key){
+    if(!o || !o.text) return null;
+    if(!o.id) o.id = 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36);
+    if(!key){
+      var e = ideaEntryOf(o);
+      key = e ? e.key : (IDEA_PREFIX + o.id);
+    }
+    sset(key, JSON.stringify(o));
+    return o;
+  }
 
   function seedIdeas(){
     purgePlaceholders();
@@ -915,14 +967,7 @@
 
   function loadIdeas(){
     var out = [];
-    try {
-      for(var i = 0; i < localStorage.length; i++){
-        var k = localStorage.key(i);
-        if(!k || k.indexOf('ck_idea_') !== 0) continue;
-        var o = ideaItemOf(k.slice('ck_idea_'.length));
-        if(o) out.push(o);
-      }
-    } catch(e){}
+    ideaEntries().forEach(function(e){ out.push(e.rec); });   // 숨긴 기록도 함께 — 되돌리기가 이 목록을 쓴다
     out.sort(function(a, b){ return String(b.made || '').localeCompare(String(a.made || '')); });
     return out;
   }
@@ -1002,18 +1047,24 @@
     return out;
   }
 
-  // 저장본 + 문서 제안을 하나로 합친 목록 (같은 글은 저장본 하나만)
+  // 저장본 + 문서 제안을 하나로 합친 목록 (같은 글은 한 장만, 숨긴 글은 문서에서도 안 보인다)
   function ideaAll(){
-    var stored = loadIdeas();
-    var hidden = {}, byKey = {};
-    stored.forEach(function(it){
-      var key = it.docKey || ideaKeyOf(it.text);
-      if(it.hidden) hidden[key] = 1;
-      if(it.docKey) byKey[it.docKey] = 1;
+    var list = ideaEntries();
+    var hidden = {}, byKey = {}, out = [], shown = {};
+    list.forEach(function(e){
+      if(e.rec.hidden) hidden[e.ident] = 1;
+      if(e.rec.docKey) byKey[String(e.rec.docKey)] = 1;
+      byKey[e.ident] = 1;
     });
-    var out = stored.filter(function(it){ return !it.hidden; });
+    list.forEach(function(e){
+      if(hidden[e.ident]) return;      // 같은 아이디어가 다른 칸에 숨김으로 남아 있어도 안 보인다
+      if(shown[e.ident]) return;
+      shown[e.ident] = 1;
+      out.push(e.rec);
+    });
     docItems().forEach(function(d){
-      if(hidden[d.docKey] || byKey[d.docKey]) return;
+      if(hidden[d.docKey] || byKey[d.docKey] || shown[d.docKey]) return;
+      shown[d.docKey] = 1;
       out.push(d);
     });
     out.sort(function(a, b){ return String(b.made || '').localeCompare(String(a.made || '')); });
@@ -1051,7 +1102,7 @@
       '</div>' +
       '<p class="itxt">' + esc(it.text) + '</p>' +
       '<div class="icard-foot">' +
-        '<a class="run-link' + (ran ? ' done' : '') + '" data-act="run" href="prompt:치어킹 AI팀 회의실에서 방금 고른 아이디어 바로 실행하자!">' + (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</a>' +
+        '<button class="run-link' + (ran ? ' done' : '') + '" type="button" data-act="run">' + (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</button>' +
         '<a class="run-link" data-act="detail" href="prompt:치어킹 AI팀 회의실에서 방금 고른 아이디어 더 자세히 설명해 줘!">🔍 더 자세히 설명</a>' +
         '<button class="run-link" type="button" data-act="ask-open">💬 질문하기</button>' +
         '<button class="run-link" type="button" data-act="hide">🗑️ 빼기</button>' +
@@ -1096,39 +1147,49 @@
   // 문서 원본은 건드리지 않고, 같은 글은 docKey 로 묶어 한 장만 보이게 한다.
   function ideaTouch(it, over){
     if(!it) return null;
-    var o = null;
-    if(it.doc){
+    var text = String(it.text || '').trim();
+    if(!text) return null;
+    var ident = it.docKey || ideaKeyOf(text);
+    var hit = ideaEntryOf(it);
+    var o, key;
+    if(hit){
+      o = hit.rec;
+      key = hit.key;                        // 원래 저장된 칸에 그대로 덮어쓴다 (칸 이름과 id 가 달라도)
+      if(it.docKey && !o.docKey) o.docKey = it.docKey;
+    } else {
       o = {
         id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
-        docKey: it.docKey,
         by: it.by || ideaBy,
-        cat: ideaCat,
+        cat: it.cat || ideaCat,
         status: it.status || IDEA_STATUS[0],
-        text: it.text,
+        text: text,
         made: it.made || new Date().toISOString()
       };
-    } else {
-      o = ideaItemOf(it.id);
-      if(o && it.docKey && !o.docKey) o.docKey = it.docKey;
+      if(it.docKey || it.doc) o.docKey = it.docKey || ident;
+      key = IDEA_PREFIX + o.id;
     }
-    if(!o) return null;
     if(over){ for(var k in over){ if(Object.prototype.hasOwnProperty.call(over, k)) o[k] = over[k]; } }
-    saveIdeaItem(o);
+    saveIdeaItem(o, key);
+    // 숨김은 같은 아이디어의 다른 칸까지 함께 — 새로고침 뒤에 다시 살아나지 않게 한다
+    if(over && over.hidden){
+      var byRun = Object.prototype.hasOwnProperty.call(over, 'hiddenByRun');
+      var byDetail = Object.prototype.hasOwnProperty.call(over, 'hiddenByDetail');
+      ideaEntries().forEach(function(e2){
+        if(e2.key === key || e2.ident !== ident || e2.rec.hidden) return;
+        e2.rec.hidden = true;
+        if(byRun) e2.rec.hiddenByRun = over.hiddenByRun;
+        if(byDetail) e2.rec.hiddenByDetail = over.hiddenByDetail;
+        saveIdeaItem(e2.rec, e2.key);
+      });
+    }
     return o;
   }
 
   function purgePlaceholders(){
     // 예전에 깔아 둔 '치비서 자리 — …' 빈 자리 카드를 저장본에서 지운다
-    var kill = [];
-    try {
-      for(var i = 0; i < localStorage.length; i++){
-        var k = localStorage.key(i);
-        if(!k || k.indexOf('ck_idea_') !== 0) continue;
-        var o = ideaItemOf(k.slice('ck_idea_'.length));
-        if(o && PLACEHOLDER_RE.test(String(o.text || '').trim())) kill.push(o.id);
-      }
-    } catch(e){}
-    kill.forEach(function(id){ sdel('ck_idea_' + id); });
+    ideaEntries().forEach(function(e){
+      if(PLACEHOLDER_RE.test(String((e.rec && e.rec.text) || '').trim())) sdel(e.key);
+    });
   }
 
   function addIdea(text, by, cat, status){
@@ -1249,17 +1310,16 @@
         setTimeout(function(){ renderIdeas(); renderDetails(); }, 0);
         return;
       }
-      // prompt: 시트는 그대로 뜨고, 이 아이디어는 🚀 아이디어 실행요청으로 옮긴다
-      // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않고 실행요청 배지만 올린다)
+      // 🚀 이거 실행 — 사옥 밖(prompt: 채팅)으로 나가지 않고, 이 카드를 🚀 아이디어 실행요청 탭으로 옮긴다
       var runItem = addRunFromIdea(ri);
       if(!runItem){
         toast('옮기지 못했어요');
         return;
       }
-      run.textContent = '✅ 실행 요청됨';
-      run.classList.add('done');
-      setTimeout(function(){ renderIdeas(); renderRuns(); }, 0);
-      toast('🚀 아이디어 실행요청 탭으로 옮기고 ' + whoOf(ri).name + '한테 실행 요청했어요!');
+      renderIdeas();          // 💡 아이디어 목록에서 즉시 빠진다
+      renderRuns();           // 실행요청 카드 + 탭 배지 갱신
+      setTab('run', true);    // 🚀 아이디어 실행요청 탭으로 이동
+      toast('🚀 아이디어 실행요청 탭으로 옮겼어요 · ' + whoOf(ri).name + '에게 실행 요청');
       return;
     }
     var b = e.target.closest('[data-act="star"]');
@@ -1433,7 +1493,7 @@
           : '<p class="dans-wait">' + (done ? '답변 본문이 아직 비어 있어요.' : esc(nameWithGa(who.name)) + ' 상세 설명을 준비하고 있어요. 답변이 등록되면 여기에 바로 보여요.') + '</p>') +
       '</div>' +
       '<div class="dcard-foot">' +
-        (done ? '<a class="run-link' + (ran ? ' done' : '') + '" data-act="d-run" href="prompt:치어킹 AI팀 회의실에서 방금 고른 아이디어 바로 실행하자!">' + (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</a>' : '') +
+        (done ? '<button class="run-link' + (ran ? ' done' : '') + '" type="button" data-act="d-run">' + (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</button>' : '') +
         '<button class="run-link del" type="button" data-act="d-del">🗑️ 빼기</button>' +
       '</div>' +
       '</article>';
@@ -1565,8 +1625,7 @@
       }
       var run = e.target.closest('[data-act="d-run"]');
       if(run){
-        // prompt: 링크 기본 동작은 그대로 두고, 이 아이디어를 🚀 아이디어 실행요청으로 옮긴다
-        // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않고 실행요청 배지만 올린다)
+        // 🚀 이거 실행 — 관심 아이디어 카드에서도 사옥 밖으로 나가지 않고 실행요청 탭으로 옮긴다
         var rc = run.closest('.dcard');
         var dl = loadDetails();
         var hit = null;
@@ -1575,11 +1634,11 @@
         }
         var runItem = addRunFromDetail(hit);
         if(!runItem){ toast('옮기지 못했어요'); return; }
-        run.textContent = '✅ 실행 요청됨';
-        run.classList.add('done');
-        // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 뺀다
-        setTimeout(function(){ renderDetails(); renderIdeas(); renderRuns(); }, 0);
-        toast('🚀 아이디어 실행요청 탭으로 옮기고 ' + detailWho(hit).name + '한테 실행 요청했어요!');
+        renderDetails();        // 📌 관심 아이디어에서 즉시 빠진다
+        renderIdeas();
+        renderRuns();           // 실행요청 카드 + 탭 배지 갱신
+        setTab('run', true);    // 🚀 아이디어 실행요청 탭으로 이동
+        toast('🚀 아이디어 실행요청 탭으로 옮겼어요 · ' + detailWho(hit).name + '에게 실행 요청');
         return;
       }
     });
