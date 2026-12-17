@@ -663,7 +663,7 @@
       (list.length ? list.map(function(x){
         return '<div class="mu-audrow">' +
           '<span class="mu-audtag' + (x.label === 'B' ? ' b' : '') + '">' + esc(x.label || '♪') + '</span>' +
-          '<audio class="mu-aud" controls preload="none" src="' + esc(x.src) + '"></audio>' +
+          '<audio class="mu-aud" controls preload="metadata" src="' + esc(x.src) + '"></audio>' +
         '</div>';
       }).join('')
         : '<p class="mu-aud-na">수노에서 음원 생성 후 연결하면 여기서 바로 들을 수 있어요.</p>') +
