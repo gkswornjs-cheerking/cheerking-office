@@ -1505,10 +1505,11 @@ a{ color:inherit; }
   padding:11px 12px calc(84px + env(safe-area-inset-bottom));
   background:radial-gradient(130% 58% at 50% 0%, #1D2734 0%, #0E1117 62%);
 }
-/* 음악 스튜디오 상단 — Suno 바로가기 (새 창) */
+/* 음악 스튜디오 상단 — Suno 바로가기 (새 창) + 치킹이에게 재요청 전달 */
+.mu-top{ flex:0 0 auto; display:flex; align-items:stretch; gap:6px; margin:9px 12px 0; }
 .mu-suno{
-  flex:0 0 auto; display:flex; align-items:center; gap:6px;
-  margin:9px 12px 0; padding:9px 12px; border-radius:13px;
+  flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px;
+  padding:9px 12px; border-radius:13px;
   border:1px solid rgba(217,164,65,.5);
   background:linear-gradient(115deg, rgba(240,197,110,.2) 0%, rgba(255,255,255,.05) 62%);
   text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
@@ -1521,7 +1522,15 @@ a{ color:inherit; }
 .mu-suno:hover{ background:linear-gradient(115deg, rgba(240,197,110,.28) 0%, rgba(255,255,255,.08) 62%); border-color:rgba(232,199,102,.8); }
 .mu-suno:active{ transform:scale(.985); }
 .mu-suno:focus-visible{ outline:2px solid #E8C766; outline-offset:2px; }
-@media (min-width: 760px){ .mu-suno{ margin:9px auto 0; width:calc(100% - 24px); max-width:980px; } }
+.mu-ask{
+  flex:0 0 auto; display:flex; align-items:center; padding:0 11px; border-radius:13px;
+  border:1px solid #333E4B; background:#1B222C; color:#C9D2DC;
+  font-size:10.5px; font-weight:800; white-space:nowrap; text-decoration:none; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.mu-ask:hover{ border-color:#4A5768; color:#EDE4D4; }
+.mu-ask:active{ transform:scale(.97); }
+@media (min-width: 760px){ .mu-top{ margin:9px auto 0; width:calc(100% - 24px); max-width:980px; } }
 .mu-hero{
   padding:12px 12px 11px; border-radius:18px;
   border:1px solid rgba(217,164,65,.42);
@@ -1603,6 +1612,56 @@ a{ color:inherit; }
 .mu-empty{ margin:8px 0 0; font-size:10px; color:#7C8DA1; }
 .mu-note{ margin:8px 2px 0; font-size:9.5px; line-height:1.55; color:#7C8DA1; word-break:keep-all; }
 .mu-note b{ color:#B9C6D4; }
+
+/* ── 📤 오늘의 1일 1곡 현황 (음악실 상단·작게) ── */
+.mu-daily{ margin-top:10px; padding-top:9px; border-top:1px dashed rgba(217,164,65,.28); }
+.mu-daily-h{ display:flex; align-items:baseline; gap:6px; }
+.mu-daily-h b{ font-size:11px; font-weight:800; color:#FFE9BE; }
+.mu-daily-h span{ margin-left:auto; font-size:9.5px; color:#9DAEC1; }
+.mu-daily-l{ display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.mu-d{ display:inline-flex; align-items:center; gap:3px; padding:3px 7px; border-radius:999px;
+  border:1px solid #2A3543; background:rgba(255,255,255,.04); font-size:10px; color:#B7C4D2; }
+.mu-d i{ font-style:normal; font-weight:700; }
+.mu-d.ok{ border-color:rgba(90,190,140,.45); background:rgba(60,160,110,.14); color:#CFF3DF; }
+.mu-daily-n{ margin:6px 0 0; font-size:9px; line-height:1.5; color:#7C8DA1; }
+
+/* ── 곡 카드 필터 (전체 · ⭐ 저장 · ✖️ 패스) ── */
+.mu-filter{ display:flex; gap:5px; flex-wrap:wrap; }
+.mu-chip{ padding:5px 10px; border-radius:999px; cursor:pointer; font-family:inherit;
+  font-size:10.5px; font-weight:800; color:#C4D0DD; border:1px solid #2E3A49; background:#141B25; }
+.mu-chip b{ color:#F0C56E; font-weight:800; }
+.mu-chip.on{ border-color:rgba(217,164,65,.75); background:rgba(217,164,65,.18); color:#FFE9BE; }
+
+/* ── 카드 상태 배지 (⭐ 저장됨 · 🔄 재요청됨) ── */
+.mu-flags{ display:flex; gap:4px; flex-wrap:wrap; margin-top:6px; }
+.mu-flag{ font-size:9px; font-weight:800; padding:2px 7px; border-radius:999px; }
+.mu-flag.star{ background:rgba(240,197,110,.18); color:#F7D892; border:1px solid rgba(240,197,110,.45); }
+.mu-flag.again{ background:rgba(120,160,230,.16); color:#BBD4FF; border:1px solid rgba(120,160,230,.42); }
+.mu-card.star{ border-color:rgba(217,164,65,.55); }
+.mu-card.again{ border-color:rgba(120,160,230,.42); }
+
+/* ── ▶ 바로 듣기 ── */
+.mu-audio{ margin-top:8px; padding:7px 9px; border-radius:12px; border:1px dashed #2E3A49; background:rgba(255,255,255,.03); }
+.mu-audio.on{ border-style:solid; border-color:rgba(217,164,65,.42); background:rgba(217,164,65,.07); }
+.mu-audio-l{ display:block; font-size:9.5px; font-weight:800; letter-spacing:.01em; color:#C9A25A; }
+.mu-aud{ display:block; width:100%; margin-top:5px; height:34px; }
+.mu-aud-na{ margin:4px 0 0; font-size:9.5px; line-height:1.5; color:#8FA1B4; word-break:keep-all; }
+
+/* ── 카드 아래 ⭐ 저장 / 🔄 더 뽑아보기 / ✖️ 패스 ── */
+.mu-act{ gap:5px; }
+.mu-act .mu-btn{ padding:8px 4px; font-size:10px; }
+.mu-btn.star.on{ background:rgba(240,197,110,.3); border-color:#E8C766; color:#FFF3D2; }
+.mu-btn.again{ border-color:rgba(120,160,230,.5); background:rgba(120,160,230,.13); color:#CFE0FF; }
+.mu-btn.again.on{ background:rgba(120,160,230,.3); border-color:#8FB6F0; color:#EAF2FF; }
+.mu-btn.pass{ border-color:rgba(200,120,110,.45); background:rgba(200,120,110,.1); color:#E8C3BC; }
+.mu-btn.sm{ flex:0 0 auto; padding:6px 10px; font-size:10px; }
+
+/* ── 패스한 곡(접힌 한 줄) ── */
+.mu-passed{ display:flex; align-items:center; gap:8px; margin-top:7px; padding:8px 11px;
+  border-radius:12px; border:1px solid #2A3543; background:#111822; }
+.mu-passed .tx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.mu-passed .tx b{ font-size:12px; font-weight:700; color:#C8D3E0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mu-passed .tx i{ font-style:normal; font-size:9.5px; color:#7C8DA1; }
 
 /* ── 💸 정산·수익실 (B1) ── */
 .fs-fi{ background:#0C1411; }
