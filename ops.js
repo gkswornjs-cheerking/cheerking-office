@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261217-1703';
+  link.href = 'ops.css?v=20261217-1705';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -2058,10 +2058,10 @@
     }
 
     /* ── 말풍선 자리 ──────────────────────────────────────────────
-       벽면 로고 사인은 그림 위쪽(y 0~72)에 붙어 있으니, 말풍선은 그 아래 띠
-       (BUB_CEIL)에서만 움직인다 — 로고를 절대 가리지 않는다. 캐릭터 머리 위를
-       따라가되 자리가 겹치면 옆으로 비키고, 옆도 막히면 로고에 닿기 전까지만
-       위로 올린다. 매 프레임 다시 계산하면 말풍선이 떨리므로 200ms 마다만. */
+       벽면 로고 사인은 그림 위쪽(y 0~72)에 붙어 있다. 말풍선은 그 바로 아래 띠에
+       줄 맞춰 앉히고(BUB_CEIL), 6인 캐릭터 머리 위도 비워 둔다 — 로고와 얼굴이
+       서로 가리지 않게. 후보 자리마다 점수를 매겨 가장 덜 겹치는 자리를 고르며,
+       매 프레임 다시 계산하면 말풍선이 떨리므로 200ms 마다만 자리를 잡는다. */
     var BUB_CEIL = 77.0;
     var lastPlace = 0;
 
@@ -2071,45 +2071,77 @@
       var now = Date.now();
       if(!force && now - lastPlace < 200) return;
       lastPlace = now;
-      var i, b;
+
+      var i, list = [];
       for(i = 0; i < walkers.length; i++){
-        b = walkers[i].bub;
-        if(b) walkers[i].bh = b.offsetHeight || walkers[i].bh || 40;
+        var w0 = walkers[i], b0 = w0.bub;
+        if(!b0) continue;
+        w0.bh = b0.offsetHeight || w0.bh || 40;
+        list.push({ w:w0, b:b0, h:(w0.bh / H) * 100, cx:(w0.x / VB_W) * 100,
+          /* 걸을 때는 몸이 위로 5(그림 단위) 튀므로 그만큼 머리를 더 높게 본다 */
+          head:((VB_H - (w0.y - (w0.head + (w0.moving ? 5 : 0)) * w0.scale)) / VB_H) * 100 });
       }
+      if(!list.length) return;
+
+      var minX = 0.6 + BUB_W / 2, maxX = 99.4 - BUB_W / 2;
+      var maxH = 0;
+      for(i = 0; i < list.length; i++) maxH = Math.max(maxH, list[i].h);
+      var STEP = maxH + 1.4;                      /* 한 줄 높이(%) */
+      var rowsTop = [];                            /* 줄마다 말풍선 '윗변' 위치(%) */
+      for(i = 0; i < 3; i++) rowsTop.push(BUB_CEIL - i * STEP);
+      if(rowsTop[2] - maxH < 6) rowsTop.pop();     /* 맨 아래 줄이 바닥에 닿으면 뺀다 */
+
+      function hitsBub(placedArr, cx, bot, top){
+        for(var k = 0; k < placedArr.length; k++){
+          var p = placedArr[k];
+          if(Math.abs(cx - p.cx) < BUB_W + 0.5 && bot < p.top && top > p.bottom) return true;
+        }
+        return false;
+      }
+      /* 캐릭터 머리(얼굴)와 겹치는지 — 몸통은 봐주고 머리만 비켜 준다 */
+      function hitsHead(cx, bot, top){
+        for(var k = 0; k < walkers.length; k++){
+          var o = walkers[k];
+          var hTop = ((VB_H - (o.y - (o.head + (o.moving ? 5 : 0)) * o.scale)) / VB_H) * 100;
+          var hBot = ((VB_H - (o.y - (o.head - 30) * o.scale)) / VB_H) * 100;
+          var hx = (o.x / VB_W) * 100;
+          var half = ((o.scale * 13) / VB_W) * 100;
+          if(bot < hTop && top > hBot && cx + BUB_W / 2 > hx - half && cx - BUB_W / 2 < hx + half) return true;
+        }
+        return false;
+      }
+
+      /* 캐릭터 왼쪽부터 차례로, 가장 덜 겹치는 자리를 골라 앉힌다 */
+      list.sort(function(p, q){ return p.cx - q.cx; });
       var placed = [];
-      for(i = 0; i < walkers.length; i++){
-        var w = walkers[i];
-        b = w.bub;
-        if(!b) continue;
-        var hpct = (w.bh / H) * 100;
-        /* 걸을 때는 몸이 위로 5(그림 단위) 튀므로 그만큼 머리를 더 높게 본다 */
-        var headY = w.y - (w.head + (w.moving ? 5 : 0)) * w.scale;
-        var bottom = ((VB_H - headY) / VB_H) * 100 + 1.4;
-        var cx = (w.x / VB_W) * 100;
-        cx = Math.max(0.6 + BUB_W / 2, Math.min(99.4 - BUB_W / 2, cx));
-        /* 겹치면 옆으로 먼저 비키고, 옆이 막히면 로고 아래까지만 위로 올린다 */
-        for(var pass = 0; pass < 4; pass++){
-          var moved = false;
-          for(var k = 0; k < placed.length; k++){
-            var p = placed[k];
-            if(Math.abs(cx - p.cx) < BUB_W + 0.5 && bottom < p.top && bottom + hpct > p.bottom){
-              var dir = cx >= p.cx ? 1 : -1;
-              var nx = p.cx + dir * (BUB_W + 0.6);
-              if(nx >= 0.6 + BUB_W / 2 && nx <= 99.4 - BUB_W / 2){ cx = nx; moved = true; }
-              else if(p.top + 0.9 + hpct <= BUB_CEIL){ bottom = p.top + 0.9; moved = true; }
+      for(i = 0; i < list.length; i++){
+        var o = list[i];
+        var cx0 = Math.max(minX, Math.min(maxX, o.cx));
+        var best = null, bestScore = 1e9;
+        for(var ri = 0; ri < rowsTop.length; ri++){
+          var top = rowsTop[ri], bot = top - o.h;
+          if(bot < 2) continue;
+          for(var d = 0; d <= 4; d++){
+            for(var s = 0; s < (d ? 2 : 1); s++){
+              var dx = (d ? (s ? -1 : 1) : 0) * d * (BUB_W + 0.6);
+              var cx = cx0 + dx;
+              if(cx < minX || cx > maxX) continue;
+              var score = ri * 1.5 + Math.abs(dx) * 0.12;
+              if(hitsBub(placed, cx, bot, top)) score += 100;
+              if(hitsHead(cx, bot, top)) score += 12;
+              if(score < bestScore){ bestScore = score; best = { cx:cx, bottom:bot, top:top }; }
             }
           }
-          if(!moved) break;
         }
-        if(bottom + hpct > BUB_CEIL) bottom = Math.max(0.5, BUB_CEIL - hpct);
-        placed.push({ cx:cx, bottom:bottom, top:bottom + hpct });
-        b.style.left = cx.toFixed(2) + '%';
-        b.style.bottom = bottom.toFixed(2) + '%';
+        if(!best) best = { cx:cx0, bottom:Math.max(2, BUB_CEIL - o.h), top:BUB_CEIL };
+        placed.push(best);
+        o.b.style.left = best.cx.toFixed(2) + '%';
+        o.b.style.bottom = best.bottom.toFixed(2) + '%';
         /* 말풍선 꼬리가 캐릭터를 가리키도록 좌우로 옮긴다 */
-        var tail = (w.x / VB_W) * W - (cx / 100) * W;
+        var tail = (o.w.x / VB_W) * W - (best.cx / 100) * W;
         var lim = (BUB_W / 100) * W / 2 - 8;
         tail = Math.max(-lim, Math.min(lim, tail));
-        b.style.setProperty('--tail', tail.toFixed(1) + 'px');
+        o.b.style.setProperty('--tail', tail.toFixed(1) + 'px');
       }
     }
 
