@@ -1577,27 +1577,22 @@
 
     /* ⑥ 대형 간판 — 금장 프레임 + 다크 네이비 면 */
     s += RS(L, sTop, sW, sBot - sTop, 'var(--exec-plate)', 'var(--gold)', 1.7, 4.4);
-    s += R(L + 4, faceTop, sW - 8, faceBot - faceTop, '#111B2E', 2.4);
+    s += R(L + 4, faceTop, sW - 8, faceBot - faceTop, '#000', 2.4);
     s += R(L + 4, faceTop, sW - 8, 13, 'rgba(255,255,255,.045)', 2.4);
     s += '<rect x="' + n(L + 5) + '" y="' + n(faceTop + 1) + '" width="' + n(sW - 10) + '" height="' + n(faceBot - faceTop - 2) +
          '" rx="2" fill="none" stroke="rgba(226,190,120,.40)" stroke-width="0.5"/>';
     s += C(L + 9.6, (faceTop + faceBot) / 2, 1.5, 'var(--gold)') + C(Rr - 9.6, (faceTop + faceBot) / 2, 1.5, 'var(--gold)');
 
-    /* ⑦ 공식 심볼 + 큰 간판 글씨 */
-    s += ckMark(L + 39, (faceTop + faceBot) / 2, 30);
-    var tcx = L + 68 + (sW - 68 - 18) / 2;              /* 글자 영역 가운데 */
-    var krBaseline = -61.5, krSize = 30;
-    s += '<text x="' + n(tcx) + '" y="' + n(krBaseline) + '" text-anchor="middle" font-size="' + krSize + '"' +
-         ' font-weight="400" letter-spacing="0.4" font-family="\'Black Han Sans\', \'Do Hyeon\', \'Jua\', Pretendard, sans-serif"' +
-         ' fill="rgba(255,214,120,.42)" stroke="rgba(255,214,120,.40)" stroke-width="2.6"' +
-         ' class="roof-sign">치어킹코리아</text>';
-    s += '<text x="' + n(tcx) + '" y="' + n(krBaseline) + '" text-anchor="middle" font-size="' + krSize + '"' +
-         ' font-weight="400" letter-spacing="0.4" font-family="\'Black Han Sans\', \'Do Hyeon\', \'Jua\', Pretendard, sans-serif"' +
-         ' fill="#FFEDC6" class="roof-sign">치어킹코리아</text>';
-    s += '<text x="' + n(tcx) + '" y="' + n(krBaseline + 9.8) + '" text-anchor="middle" font-size="6.6"' +
-         ' font-weight="700" letter-spacing="2.9" font-family="\'Barlow Condensed\', Pretendard, sans-serif"' +
-         ' fill="var(--ck-silver,#D8DCE3)" opacity="0.92" class="roof-sub">CHEERKING KOREA</text>';
-    s += R(tcx - 42, krBaseline + 10.9, 84, 0.8, 'rgba(214,31,44,.92)', 0.4);
+    /* ⑦ 새 공식 로고(2026-12-17) — 왕관 CK 엠블럼 + CHEERKING 치어킹코리아 워드마크
+       대표님이 보내 준 블랙 배너에서 뜬 이미지 두 장을 간판 판 가운데에 나란히 올린다. */
+    var midY = (faceTop + faceBot) / 2;
+    var emH = 37, wmH = 21, wmW = wmH * 3.338, lgGap = 8;
+    var lgW = emH + lgGap + wmW;
+    var lgX = (L + Rr) / 2 - lgW / 2;
+    s += '<image href="logo-ck-emblem.jpg" x="' + n(lgX) + '" y="' + n(midY - emH / 2) +
+         '" width="' + n(emH) + '" height="' + n(emH) + '" preserveAspectRatio="xMidYMid meet"/>';
+    s += '<image href="logo-cheerking-word.jpg" x="' + n(lgX + emH + lgGap) + '" y="' + n(midY - wmH / 2) +
+         '" width="' + n(wmW) + '" height="' + n(wmH) + '" preserveAspectRatio="xMidYMid meet"/>';
 
     /* ⑧ 꼭대기 안테나 + 금빛 구 */
     s += '<line x1="' + n(mid) + '" y1="' + n(sTop) + '" x2="' + n(mid) + '" y2="' + n(ROOF_TOP + 4) + '" stroke="var(--gold-d)" stroke-width="1.1"/>';

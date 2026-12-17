@@ -3,23 +3,27 @@
    구글 드라이브·캘린더처럼 바깥으로 나가는 요청은 손대지 않는다.
    ● 모든 같은 출처 요청은 '네트워크 우선' — 온라인이면 늘 새 배포를 바로 받고,
      끊겼을 때만 캐시로 연다 (standalone PWA 에서도 새 배포가 즉시 반영). */
-var CACHE = 'cheerking-office-20261217-1629';
+var CACHE = 'cheerking-office-v4';
 var ASSETS = [
   './',
   './index.html',
-  './office.css?v=20261217-1629',
-  './ops.css?v=20261217-1629',
-  './pwa.css?v=20261217-1629',
-  './scene.js?v=20261217-1629',
-  './ops.js?v=20261217-1629',
-  './pwa-static.js?v=20261217-1629',
-  './app.js?v=20261217-1629',
-  './manifest.json?v=20261217-1629',
+  './office.css?v=20261217-1632',
+  './ops.css?v=20261217-1632',
+  './pwa.css?v=20261217-1632',
+  './scene.js?v=20261217-1632',
+  './ops.js?v=20261217-1632',
+  './pwa-static.js?v=20261217-1632',
+  './app.js?v=20261217-1632',
+  './manifest.json?v=20261217-1632',
   './data/load.json',
   './data/load.js',
   './data/meeting.json',
-  './data/state.js?v=20261217-1629',
+  './data/state.js?v=20261217-1632',
   './data/state.json',
+  './logo-ck-emblem.jpg',
+  './logo-cheerking-word.jpg',
+  './ceo-doll.png',
+  './ceo-avatar.jpg',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png'

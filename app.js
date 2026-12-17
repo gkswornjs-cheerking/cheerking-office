@@ -728,7 +728,6 @@
   function renderFinance(){
     var host = $('#financeBody');
     if (!host) return;
-    var maxV = FI_TOP[0].v;
     var html = '';
     /* 공개 PWA 에서는 금액을 싣지 않는다 (거래처·매출은 피클 앱 안에서만) */
     var KPI = VIEWER
@@ -752,7 +751,8 @@
           '<div class="fi-bar"><i style="width:12%"></i></div></div>') +
     '</div>';
 
-    if (!VIEWER){
+    if (!VIEWER && FI_TOP.length){
+      var maxV = FI_TOP[0].v || 1;
       html += '<div class="fi-sec"><b>📈 마진 톱 5</b><span>구단·행사별 회사 마진</span></div>';
       html += '<div class="fi-card">';
       FI_TOP.forEach(function(t){
