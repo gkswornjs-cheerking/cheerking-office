@@ -113,7 +113,7 @@
   }
 
   /* 클립보드 복사 — 앱 웹뷰에서 navigator.clipboard 가 막혀도 되게 두 길을 둔다 */
-  function fallbackCopy(t, done){
+  function clipFallback(t, done){
     var ta = document.createElement('textarea');
     ta.value = t;
     ta.setAttribute('readonly', '');
@@ -130,16 +130,16 @@
     if (ok) done();
     else toast('복사가 막혔어요 — 글자를 길게 눌러 선택해 주세요', true);
   }
-  function copyText(t, msg){
+  function copyClip(t, msg){
     if (!t) return;
     var done = function(){ toast(msg || '복사했어요 — 붙여넣기만 하세요'); };
     try{
       if (navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(t, done); });
+        navigator.clipboard.writeText(t).then(done, function(){ clipFallback(t, done); });
         return;
       }
     }catch(e){}
-    fallbackCopy(t, done);
+    clipFallback(t, done);
   }
 
   /* ───────────── 직원 ───────────── */
@@ -2325,7 +2325,7 @@
         var d = muDraft(song.getAttribute('data-song'));
         if (!d) return;
         var isPr = song.getAttribute('data-kind') === 'prompt';
-        copyText(isPr ? d.prompt : d.lyric, isPr ? 'Suno 스타일 프롬프트를 복사했어요 — Suno에 붙여넣기만 하세요'
+        copyClip(isPr ? d.prompt : d.lyric, isPr ? 'Suno 스타일 프롬프트를 복사했어요 — Suno에 붙여넣기만 하세요'
                                                       : '가사를 복사했어요 — Suno 가사칸에 붙여넣기만 하세요');
         return;
       }
@@ -2347,7 +2347,7 @@
       var b = e.target.closest('[data-copy-target]');
       if (!b) return;
       var el = document.getElementById(b.getAttribute('data-copy-target'));
-      if (el) copyText((el.textContent || '').trim(), '복사했어요 — 붙여넣기만 하세요');
+      if (el) copyClip((el.textContent || '').trim(), '복사했어요 — 붙여넣기만 하세요');
     });
     var pRef = $('#perfRefresh'); if (pRef) pRef.addEventListener('click', function(){
       fetchData('api/refresh');

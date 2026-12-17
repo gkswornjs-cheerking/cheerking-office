@@ -3,22 +3,22 @@
    구글 드라이브·캘린더처럼 바깥으로 나가는 요청은 손대지 않는다.
    ● 모든 같은 출처 요청은 '네트워크 우선' — 온라인이면 늘 새 배포를 바로 받고,
      끊겼을 때만 캐시로 연다 (standalone PWA 에서도 새 배포가 즉시 반영). */
-var CACHE = 'cheerking-office-20261217-1617';
+var CACHE = 'cheerking-office-20261217-1622';
 var ASSETS = [
   './',
   './index.html',
-  './office.css?v=20261217-1617',
-  './ops.css?v=20261217-1617',
-  './pwa.css?v=20261217-1617',
-  './scene.js?v=20261217-1617',
-  './ops.js?v=20261217-1617',
-  './pwa-static.js?v=20261217-1617',
-  './app.js?v=20261217-1617',
-  './manifest.json?v=20261217-1617',
+  './office.css?v=20261217-1622',
+  './ops.css?v=20261217-1622',
+  './pwa.css?v=20261217-1622',
+  './scene.js?v=20261217-1622',
+  './ops.js?v=20261217-1622',
+  './pwa-static.js?v=20261217-1622',
+  './app.js?v=20261217-1622',
+  './manifest.json?v=20261217-1622',
   './data/load.json',
   './data/load.js',
   './data/meeting.json',
-  './data/state.js?v=20261217-1617',
+  './data/state.js?v=20261217-1622',
   './data/state.json',
   './icon-192.png',
   './icon-512.png',
