@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261217-0840">
-<link rel="stylesheet" href="pwa.css?v=20261217-0840">
+<link rel="stylesheet" href="office.css?v=20261217-1214">
+<link rel="stylesheet" href="pwa.css?v=20261217-1214">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261217-0840">
+<link rel="manifest" href="manifest.json?v=20261217-1214">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -32,7 +32,7 @@
     </header>
 
     <div class="plan-wrap">
-      <svg id="scene" viewBox="0 0 324 518" preserveAspectRatio="xMidYMid meet" role="img" aria-label="치어킹코리아 AI 사무실 평면도">
+      <svg id="scene" viewBox="-8 -108 328 658" preserveAspectRatio="xMidYMid meet" role="img" aria-label="치어킹코리아 AI 사무실 평면도">
         <g id="planLayer"></g>
       </svg>
       <div class="plan-hint" id="hint">방을 눌러 업무를 열어 보세요</div>
@@ -374,6 +374,10 @@
     </div>
     <div class="ex-inner ex-statusrow">
       <button class="ex-badge wait" id="execBadge" type="button" aria-expanded="false" title="치부장 Cloudflare 고정 주소 연결 설정 열기">⏳ 치부장 Cloudflare 링크 연결 대기중</button>
+      <div class="ex-actions">
+        <a class="ex-badge sync" id="execSyncLink" hidden href="prompt:임원진 회의방에 올린 사진·영상을 드라이브에 올려 두고, 방에도 링크 남겨 줘" title="사옥에만 있는 첨부를 드라이브로 옮겨 달라고 치킹이에게 부탁합니다">☁️ 드라이브에 올려 두기</a>
+        <a class="ex-badge turbo" id="execNowLink" href="prompt:임원진 회의방 지금 바로 확인해서 처리해 주세요." title="치킹이에게 임원진 회의방을 지금 바로 확인해 처리해 달라고 부탁합니다">⚡ 지금 확인</a>
+      </div>
     </div>
     <div class="ex-inner ex-cfg" id="execCfg" hidden>
       <p class="ex-cfg-note">치부장이 보낸 <b>초대 문안의 고정 주소와 토큰</b>을 넣으면 바로 실시간으로 주고받아요. 토큰은 이 사옥 앱 안에만 저장돼요.</p>
@@ -398,19 +402,17 @@
     </div>
   </div>
 
-  <div class="ex-mentions" id="execMentions" hidden>
-    <div class="ex-inner ex-mentions-in">
-      <button class="ex-chip" type="button" data-mention="@전체">@전체</button>
-      <button class="ex-chip" type="button" data-mention="@치부장">@치부장</button>
-      <button class="ex-chip" type="button" data-mention="@치킹이">@치킹이</button>
-    </div>
-  </div>
-
   <div class="ex-inputbar">
     <div class="ex-inner ex-inputrow">
-      <button class="ex-at" id="execAtBtn" type="button" aria-label="멘션 붙이기" aria-expanded="false" aria-controls="execMentions">@</button>
+      <button class="ex-plus" id="exAttachBtn" type="button" aria-label="사진·영상 첨부" title="사진·영상 첨부">＋</button>
+      <input type="file" id="exFileInput" accept="image/*,video/*" multiple hidden>
       <textarea id="execText" rows="1" placeholder="임원진에게 남길 말을 적어 주세요"></textarea>
       <button class="ex-send" id="execSend" type="button">전송</button>
+    </div>
+    <div class="ex-inner ex-uprow" id="exUpload" hidden>
+      <span class="ex-upico" id="exUpIco">📷</span>
+      <span class="ex-uptxt" id="exUpTxt">사진 올리는 중…</span>
+      <span class="ex-upbar"><i id="exUpFill"></i></span>
     </div>
   </div>
 </div>
@@ -441,7 +443,16 @@
 <div class="app">
 
   <header class="top">
-    <div class="mark" aria-hidden="true"><img src="data:image/png;base64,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" alt=""></div>
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="-20 -19 55 38" role="img" aria-label="치어킹코리아 C★K 심볼">
+        <path d="M13.7 6.1A15 15 0 1 1 13.7 -6.1L8.04 -5.22A9.59 9.59 0 1 0 8.04 5.22Z" fill="#D61F2C" stroke="#D8DCE3" stroke-width="0.68" stroke-linejoin="round"/>
+        <path d="M0 -6.64L1.64 -2.26L6.31 -2.05L2.65 0.86L3.9 5.37L0 2.79L-3.9 5.37L-2.65 0.86L-6.31 -2.05L-1.64 -2.26Z" fill="#D61F2C"/>
+        <line x1="13.2" y1="0" x2="28.2" y2="-12.9" stroke="#D8DCE3" stroke-width="7.57" stroke-linecap="butt"/>
+        <line x1="13.2" y1="0" x2="28.2" y2="12.9" stroke="#D8DCE3" stroke-width="7.57" stroke-linecap="butt"/>
+        <line x1="13.2" y1="0" x2="28.2" y2="-12.9" stroke="#D61F2C" stroke-width="6.22" stroke-linecap="butt"/>
+        <line x1="13.2" y1="0" x2="28.2" y2="12.9" stroke="#D61F2C" stroke-width="6.22" stroke-linecap="butt"/>
+      </svg>
+    </div>
     <div class="top-txt">
       <h1>치어킹상황실</h1>
       <p class="tag">AI팀 여섯의 업무보고와 할 일을 한 자리에서</p>
@@ -515,11 +526,21 @@
 
           <rect x="0" y="0" width="440" height="345" fill="url(#roomGlow)"/>
 
-          <!-- 스튜디오 벽 로고 사인 -->
+          <!-- 스튜디오 벽 사인 — 금장 프레임 다크 플레이트 + 공식 C★K 심볼 -->
           <g>
-            <rect x="112" y="4" width="216" height="64" rx="14" fill="#FFF8EA" opacity=".5"/>
-            <rect x="116" y="9" width="208" height="54" rx="10" fill="#FFFDF8" stroke="#E7D8C0" stroke-width="1.5"/>
-            <image x="132" y="18" width="176" height="38" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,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"/>
+            <rect x="108" y="1" width="224" height="70" rx="16" fill="#0E1727" opacity=".16"/>
+            <rect x="112" y="4" width="216" height="64" rx="14" fill="#16233A" stroke="#C9A227" stroke-width="1.6"/>
+            <rect x="112" y="4" width="216" height="22" rx="14" fill="#FFFFFF" opacity=".045"/>
+            <rect x="116.5" y="8.5" width="207" height="55" rx="10.5" fill="none" stroke="rgba(226,190,120,.42)" stroke-width="0.8"/>
+            <path d="M161.88 41.29A13 13 0 1 1 161.88 30.71L156.97 31.47A8.31 8.31 0 1 0 156.97 40.53Z" fill="#D61F2C" stroke="#D8DCE3" stroke-width="0.59" stroke-linejoin="round"/>
+            <path d="M150 30.25L151.42 34.04L155.47 34.22L152.3 36.75L153.38 40.66L150 38.42L146.62 40.66L147.7 36.75L144.53 34.22L148.58 34.04Z" fill="#D61F2C"/>
+            <line x1="161.44" y1="36" x2="174.44" y2="24.82" stroke="#D8DCE3" stroke-width="6.56" stroke-linecap="butt"/>
+            <line x1="161.44" y1="36" x2="174.44" y2="47.18" stroke="#D8DCE3" stroke-width="6.56" stroke-linecap="butt"/>
+            <line x1="161.44" y1="36" x2="174.44" y2="24.82" stroke="#D61F2C" stroke-width="5.39" stroke-linecap="butt"/>
+            <line x1="161.44" y1="36" x2="174.44" y2="47.18" stroke="#D61F2C" stroke-width="5.39" stroke-linecap="butt"/>
+            <text x="178" y="35" font-size="20" font-family="'Black Han Sans', 'Do Hyeon', 'Jua', sans-serif" fill="#F7E8C8" letter-spacing="0.5">치어킹 상황실</text>
+            <text x="178.6" y="47.2" font-size="5.8" font-family="'Barlow Condensed', sans-serif" font-weight="700" letter-spacing="1.5" fill="#D8DCE3" opacity=".92">CHEERKING KOREA · OPERATIONS</text>
+            <rect x="178.6" y="52.2" width="84" height="1.1" rx="0.5" fill="#D61F2C"/>
           </g>
 
           <!-- 뒤쪽 레이어: 테이블 뒤를 걷는 캐릭터 (ops.js 가 위치를 움직인다) -->
@@ -847,11 +868,11 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261217-0840"></script>
-<script src="scene.js?v=20261217-0840"></script>
-<script src="ops.js?v=20261217-0840"></script>
-<script src="data/load.js?v=20261217-0840"></script>
-<script src="pwa-static.js?v=20261217-0840"></script>
-<script src="app.js?v=20261217-0840"></script>
+<script src="data/state.js?v=20261217-1214"></script>
+<script src="scene.js?v=20261217-1214"></script>
+<script src="ops.js?v=20261217-1214"></script>
+<script src="data/load.js?v=20261217-1214"></script>
+<script src="pwa-static.js?v=20261217-1214"></script>
+<script src="app.js?v=20261217-1214"></script>
 </body>
 </html>

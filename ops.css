@@ -111,15 +111,16 @@
   /* ---------- header ---------- */
   .top{ display:flex; align-items:center; gap:10px; padding:4px 4px 10px; min-width:0; }
   .mark{
-    width:46px; height:46px; flex:0 0 auto;
-    border-radius:14px;
-    background:#FFFCF5;
-    border:1px solid var(--line);
-    padding:6px;
+    width:56px; height:44px; flex:0 0 auto;
+    border-radius:13px;
+    /* 사옥 다크·골드 톤 — 공식 C★K 심볼 판 */
+    background:linear-gradient(158deg,#1E2D49 0%,#111C31 100%);
+    border:1px solid rgba(201,162,39,.62);
+    padding:7px 6px;
     display:grid; place-items:center;
-    box-shadow:var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.5);
+    box-shadow:0 8px 18px -10px rgba(24,18,10,.55), inset 0 1px 0 rgba(255,255,255,.10);
   }
-  .mark img{ width:100%; height:100%; object-fit:contain; display:block; }
+  .mark svg{ width:100%; height:100%; display:block; overflow:visible; }
   .top-txt{ min-width:0; }
   h1{
     font-family:var(--font-title);

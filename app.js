@@ -143,7 +143,10 @@
     var host = $('#planLayer');
     if (!host || !window.OFFICE_SCENE) return;
     host.innerHTML = window.OFFICE_SCENE.build(staffList(), badges(), S.room);
-    $('#scene').setAttribute('viewBox', '-8 -8 ' + (window.OFFICE_SCENE.PLAN_W + 16) + ' ' + (window.OFFICE_SCENE.PLAN_H + 22));
+    var vb = window.OFFICE_SCENE.VB;
+    $('#scene').setAttribute('viewBox', vb
+      ? (vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h)
+      : ('-8 -8 ' + (window.OFFICE_SCENE.PLAN_W + 16) + ' ' + (window.OFFICE_SCENE.PLAN_H + 22)));
   }
   function buildLegend(){
     var rooms = window.OFFICE_SCENE.ROOMS.filter(function(r){ return !r.deco; });
@@ -2238,8 +2241,14 @@
   };
   var EX = {
     msgs: [], api: '', token: '', since: '', status: 'wait',
-    timer: null, busy: false, sending: false, cfgOpen: false, max: 200
+    timer: null, busy: false, sending: false, cfgOpen: false, max: 200,
+    upBusy: false, pollN: 0
   };
+  /* 첨부: 요청 본문이 192KB 라서 사진은 줄여서, 영상은 조각으로 나눠 올린다 */
+  var EX_CHUNK = 120 * 1024;
+  var EX_MEDIA_MAX = 16 * 1024 * 1024;
+  var EX_MEDIA_CNT = 6;
+  var EX_DRIVE_RE = /https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([A-Za-z0-9_-]{15,})/g;
 
   function exReEsc(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function exLoad(){
@@ -2308,6 +2317,293 @@
     if (f) return f;
     return '<span class="ex-emo">' + esc((EX_WHO[who] && EX_WHO[who].icon) || '💬') + '</span>';
   }
+  /* ────────────── 사진·영상 첨부 ────────────── */
+  function exDriveLinks(text){
+    var s = String(text == null ? '' : text), out = [], m;
+    EX_DRIVE_RE.lastIndex = 0;
+    while ((m = EX_DRIVE_RE.exec(s))){
+      var id = m[1];
+      var dup = false;
+      for (var i = 0; i < out.length; i++){ if (out[i].driveId === id){ dup = true; break; } }
+      if (!dup) out.push({ driveId: id });
+    }
+    return out;
+  }
+  function exMediaList(m){
+    var list = [], seen = {};
+    (m.media || []).forEach(function(x){
+      if (!x || (!x.id && !x.driveId)) return;
+      var key = x.driveId || x.id;
+      if (seen[key]) return;
+      seen[key] = 1;
+      list.push({ id: x.id || '', driveId: x.driveId || '', kind: (x.kind === 'video' ? 'video' : 'image'),
+                  name: x.name || '', poster: x.poster || '', preview: x.preview || '' });
+    });
+    var links = exDriveLinks(m.text);
+    if (links.length){
+      var txt = String(m.text || '');
+      var vidHint = /🎬/.test(txt) || /\.(mp4|mov|m4v|webm|avi|mkv|3gp)\b/i.test(txt);
+      var imgHint = /📷/.test(txt) || /\.(jpe?g|png|gif|webp|heic|heif)\b/i.test(txt);
+      if (vidHint || imgHint){
+        links.forEach(function(l){
+          if (seen[l.driveId]) return;
+          seen[l.driveId] = 1;
+          list.push({ id: '', driveId: l.driveId, kind: vidHint ? 'video' : 'image', name: '', poster: '' });
+        });
+      }
+    }
+    return list.slice(0, EX_MEDIA_CNT);
+  }
+  function exMediaHTML(m){
+    var list = exMediaList(m);
+    if (!list.length) return '';
+    var h = '', withDrive = '';
+    for (var i = 0; i < list.length; i++){
+      var x = list[i];
+      /* 사옥 캐시에 있는 파일은 그 파일 이름으로, 남이 보낸 드라이브 링크는 드라이브 ID 로 */
+      var key = x.id || x.driveId;
+      var src = 'api/exec_room/media/' + encodeURIComponent(key);
+      if (!withDrive && x.driveId) withDrive = x.driveId;
+      if (x.kind === 'video'){
+        /* 사옥이 만들어 둔 짧은 미리보기 클립이 있으면 그걸 먼저 튼다 (본 영상은 드라이브에서) */
+        var vsrc = x.preview ? ('api/exec_room/media/' + encodeURIComponent(x.preview)) : src;
+        h += '<div class="ex-media video">' +
+          '<video controls playsinline preload="metadata"' +
+            (x.poster ? ' poster="' + esc(x.poster) + '"' : '') +
+            ' src="' + esc(vsrc) + '"></video>' +
+          '<div class="ex-miss">🎬 영상을 아직 사옥에서 못 불러왔어요 · 드라이브에 올리면 여기서 재생돼요</div></div>';
+      } else {
+        h += '<div class="ex-media">' +
+          '<img src="' + esc(src) + '" alt="' + esc(x.name || '사진') + '" loading="lazy" data-zoom="' + esc(src) + '">' +
+          '<div class="ex-miss">📷 사진을 아직 사옥에서 못 불러왔어요</div></div>';
+      }
+    }
+    if (withDrive){
+      h += '<a class="ex-drive" href="https://drive.google.com/file/d/' + esc(withDrive) +
+           '/view" target="_blank" rel="noopener">📂 드라이브에서 열기</a>';
+    } else if ((m.media || []).length){
+      h += '<span class="ex-local">이 사옥에 저장됨 · 드라이브에는 아직 안 올라갔어요</span>';
+    }
+    return '<div class="ex-mwrap">' + h + '</div>';
+  }
+
+  function exUpSet(label, pct){
+    var txt = $('#exUpTxt'), fill = $('#exUpFill');
+    if (txt) txt.textContent = label;
+    if (fill) fill.style.width = Math.max(2, Math.min(100, Math.round((pct || 0) * 100))) + '%';
+  }
+  function exUpShow(kind){
+    var row = $('#exUpload'), ico = $('#exUpIco');
+    if (row) row.hidden = false;
+    if (ico) ico.textContent = kind === 'video' ? '🎬' : '📷';
+  }
+  function exUpHide(){
+    var row = $('#exUpload');
+    if (row) row.hidden = true;
+    exUpSet('', 0);
+  }
+  function exUpErr(err){
+    if (err === 'too_large') return '파일이 너무 커요 — 조금 작게 다시 시도해 주세요';
+    if (err === 'chunk_too_big') return '한 번에 담기엔 커요 — 다시 시도해 주세요';
+    if (err === 'network') return '연결이 끊겼어요 — 다시 올려 주세요';
+    if (err === 'timeout') return '시간이 오래 걸려 멈췄어요 — 다시 올려 주세요';
+    return '올리지 못했어요 — ' + (err || '알 수 없는 오류');
+  }
+  function exTinyImage(data, cb){
+    if (!data){ cb(''); return; }
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var max = 360, w = img.width || max, h = img.height || max;
+        var k = Math.min(max / w, max / h, 1);
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(w * k));
+        cv.height = Math.max(1, Math.round(h * k));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        var out = cv.toDataURL('image/jpeg', 0.55);
+        cb(out.length < 20000 ? out : '');
+      } catch(e){ cb(''); }
+    };
+    img.onerror = function(){ cb(''); };
+    img.src = data;
+  }
+
+  function exDataToBlob(d){
+    var parts = String(d || '').split(',');
+    if (parts.length < 2) return null;
+    var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+    try {
+      var bin = atob(parts[1]), u = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return new Blob([u], { type: mime });
+    } catch(e){ return null; }
+  }
+  function exUploadBlob(blob, name, kind, onProg){
+    return new Promise(function(resolve, reject){
+      if (!blob || !blob.size){ reject('빈 파일'); return; }
+      if (blob.size > EX_MEDIA_MAX){ reject('too_large'); return; }
+      var total = Math.max(1, Math.ceil(blob.size / EX_CHUNK));
+      var upid = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      var seq = 0;
+      function step(){
+        var start = seq * EX_CHUNK, end = Math.min(blob.size, start + EX_CHUNK);
+        var fd = new FormData();
+        fd.append('file', blob.slice(start, end), name || 'attach');
+        fd.append('uploadId', upid);
+        fd.append('seq', String(seq));
+        fd.append('total', String(total));
+        fd.append('name', name || 'attach');
+        fd.append('kind', kind);
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', 'api/exec_room/upload', true);
+        xhr.timeout = 60000;
+        xhr.onload = function(){
+          var j = null;
+          try { j = JSON.parse(xhr.responseText || 'null'); } catch(e){}
+          if (!j || !j.ok){ reject((j && j.error) || ('HTTP ' + xhr.status)); return; }
+          if (j.file_id){ if (onProg) onProg(1); resolve(j); return; }
+          seq++;
+          if (onProg) onProg(end / blob.size);
+          step();
+        };
+        xhr.onerror = function(){ reject('network'); };
+        xhr.ontimeout = function(){ reject('timeout'); };
+        xhr.send(fd);
+      }
+      step();
+    });
+  }
+  function exPickFiles(){
+    var inp = $('#exFileInput');
+    if (!inp) return;
+    inp.value = '';
+    inp.click();
+  }
+  function exPostMedia(media){
+    var ta = $('#execText');
+    var typed = ta ? String(ta.value || '').trim() : '';
+    var nImg = media.filter(function(x){ return x.kind === 'image'; }).length;
+    var nVid = media.filter(function(x){ return x.kind === 'video'; }).length;
+    var def = '';
+    if (nImg && nVid) def = '📷 사진 ' + nImg + '장 · 🎬 영상 ' + nVid + '편 첨부';
+    else if (nImg) def = (nImg === 1) ? '📷 사진 첨부' : ('📷 사진 ' + nImg + '장 첨부');
+    else if (nVid) def = (nVid === 1) ? '🎬 영상 첨부' : ('🎬 영상 ' + nVid + '편 첨부');
+    var m = {
+      id: 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      who: 'me', name: '대표님', text: (typed || def), at: new Date().toISOString(),
+      sent: false, sid: '', err: '', media: media
+    };
+    EX.msgs.push(m);
+    if (ta){ ta.value = ''; ta.style.height = 'auto'; }
+    exHideMentions();
+    exSaveMsgs();
+    exRender(true);
+    exUpdateSyncLink();
+    if (exCfgOk()) exFlush();
+    else toast('사진·영상을 사옥에 저장했어요 · 연결되면 임원진에게도 보내져요');
+  }
+  function exOnFiles(files){
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    if (EX.upBusy){ toast('지금 올리는 중이에요 — 조금만 기다려 주세요'); return; }
+    var picked = [], skipped = 0;
+    list.forEach(function(f){
+      if (/^image\//.test(f.type) || /^video\//.test(f.type)) picked.push(f);
+      else skipped++;
+    });
+    if (skipped) toast('사진과 영상만 붙일 수 있어요', true);
+    if (!picked.length) return;
+    if (picked.length > EX_MEDIA_CNT){
+      toast('한 번에 ' + EX_MEDIA_CNT + '개까지 붙일 수 있어요');
+      picked = picked.slice(0, EX_MEDIA_CNT);
+    }
+    EX.upBusy = true;
+    var btn = $('#exAttachBtn'); if (btn) btn.classList.add('on');
+    var media = [];
+    var chain = Promise.resolve();
+    picked.forEach(function(f, idx){
+      var kind = /^video\//.test(f.type) ? 'video' : 'image';
+      chain = chain.then(function(){
+        if (kind === 'video' && f.size > EX_MEDIA_MAX){
+          toast('영상이 ' + Math.round(f.size / 1048576) + 'MB 예요 · ' +
+                Math.round(EX_MEDIA_MAX / 1048576) + 'MB까지 붙일 수 있어요', true);
+          return;
+        }
+        exUpShow(kind);
+        exUpSet((kind === 'video' ? '영상' : '사진') + ' 올리는 중 ' + (idx + 1) + '/' + picked.length + ' · 0%', 0);
+        if (kind === 'image'){
+          return new Promise(function(res){
+            compressImage(f, function(data){
+              var blob = data ? exDataToBlob(data) : null;
+              if (!blob){ toast('사진을 읽지 못했어요', true); res(); return; }
+              exUploadBlob(blob, f.name, 'image', function(p){
+                exUpSet('사진 올리는 중 ' + (idx + 1) + '/' + picked.length + ' · ' + Math.round(p * 100) + '%', p);
+              }).then(function(j){
+                media.push({ id: j.file_id, kind: 'image', name: f.name, bytes: j.bytes, driveId: j.driveId || '' });
+                res();
+              }).catch(function(err){ toast(exUpErr(err), true); res(); });
+            });
+          });
+        }
+        return new Promise(function(res){
+          videoThumb(f, function(raw){
+            exTinyImage(raw, function(poster){
+            exUploadBlob(f, f.name, 'video', function(p){
+              exUpSet('영상 올리는 중 ' + (idx + 1) + '/' + picked.length + ' · ' + Math.round(p * 100) + '%', p);
+            }).then(function(j){
+              media.push({ id: j.file_id, kind: 'video', name: f.name, bytes: j.bytes, driveId: j.driveId || '',
+                           poster: (poster && poster.length < 20000) ? poster : '' });
+              res();
+            }).catch(function(err){ toast(exUpErr(err), true); res(); });
+            });
+          });
+        });
+      });
+    });
+    chain.then(function(){
+      EX.upBusy = false;
+      if (btn) btn.classList.remove('on');
+      exUpHide();
+      if (!media.length){ exUpdateSyncLink(); return; }
+      exPostMedia(media);
+    });
+  }
+  function exUnsyncedCount(){
+    var n = 0;
+    (EX.msgs || []).forEach(function(m){
+      (m.media || []).forEach(function(x){ if (x && x.id && !x.driveId) n++; });
+    });
+    return n;
+  }
+  function exUpdateSyncLink(){
+    var a = $('#execSyncLink');
+    if (!a) return;
+    a.hidden = !(exUnsyncedCount() > 0);
+  }
+  function exRefreshMediaMeta(){
+    var ids = [];
+    (EX.msgs || []).forEach(function(m){
+      (m.media || []).forEach(function(x){ if (x && x.id && !x.driveId) ids.push(x.id); });
+    });
+    if (!ids.length){ exUpdateSyncLink(); return; }
+    fetch('api/exec_room/media_meta?ids=' + encodeURIComponent(ids.slice(-40).join(',')))
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (!j || !j.ok || !j.items) return;
+        var changed = false;
+        (EX.msgs || []).forEach(function(m){
+          (m.media || []).forEach(function(x){
+            var it = x && j.items[x.id];
+            if (!it) return;
+            if (it.driveId && it.driveId !== x.driveId){ x.driveId = it.driveId; changed = true; }
+            if (it.preview && it.preview !== x.preview){ x.preview = it.preview; changed = true; }
+          });
+        });
+        if (changed){ exSaveMsgs(); exRender(); }
+        exUpdateSyncLink();
+      }).catch(function(){});
+  }
+
   function exMsgHTML(m){
     var who = m.who;
     if (who !== 'me' && who !== 'chiking' && who !== 'chibujang') who = 'other';
@@ -2323,7 +2619,7 @@
     return '<div class="ex-msg' + (isMe ? ' me' : (who === 'other' ? ' other' : '')) + '" data-mid="' + esc(m.id || '') + '">' +
       av +
       '<div class="ex-col">' + (nm ? '<span class="ex-nm">' + esc(nm) + '</span>' : '') +
-        '<div class="ex-bubble">' + linkify(txt) + '</div>' +
+        '<div class="ex-bubble">' + linkify(txt) + exMediaHTML(m) + '</div>' +
       '</div>' +
       '<span class="ex-tm">' + esc(exTime(m.at)) + tags + '</span>' +
     '</div>';
@@ -2371,6 +2667,7 @@
     if (forceBottom || near) body.scrollTop = body.scrollHeight;
     exUpdateBadge();
     exUpdatePending();
+    exUpdateSyncLink();
   }
   function exOpenCfg(force){
     var p = $('#execCfg');
@@ -2409,26 +2706,7 @@
     exPoll();
   }
   function exHideMentions(){
-    var m = $('#execMentions'), b = $('#execAtBtn');
-    if (m) m.hidden = true;
-    if (b){ b.setAttribute('aria-expanded', 'false'); b.classList.remove('on'); }
-  }
-  function exToggleMentions(){
-    var m = $('#execMentions'), b = $('#execAtBtn');
-    if (!m) return;
-    var open = m.hidden;
-    m.hidden = !open;
-    if (b){ b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.classList.toggle('on', open); }
-  }
-  function exAddMention(tag){
-    var ta = $('#execText');
-    if (!ta || !tag) return;
-    var v = ta.value || '';
-    ta.value = (v && !/\s$/.test(v)) ? (v + ' ' + tag + ' ') : (v + tag + ' ');
-    exHideMentions();
-    ta.focus();
-    try { ta.dispatchEvent(new Event('input')); } catch (e) {}
-    try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+    /* @ 멘션 칩 UI 는 제거됨(카톡형 입력창) — 예전 호출부가 남아 있어도 오류가 나지 않게 빈 함수로 둔다 */
   }
   function exMerge(list){
     var changed = false, i, k;
@@ -2444,10 +2722,13 @@
       var who = exWhoOf(name, text) || 'other';
       if (who === 'me'){
         var plain = exPlain(exStripTag('me', text));
+        /* 백엔드가 멘션 없는 글에 자동으로 붙인 ' @전체'는 로컬 말풍선에는 없다 */
+        var plainBase = plain.replace(/\s+@전체$/, '');
         var linked = false;
         for (k = EX.msgs.length - 1; k >= 0; k--){
           var lm = EX.msgs[k];
-          if (lm.who === 'me' && !lm.sid && exPlain(lm.text) === plain){
+          var lmt = exPlain(lm.text);
+          if (lm.who === 'me' && !lm.sid && (lmt === plain || lmt === plainBase)){
             lm.sid = sid; lm.sent = true; lm.err = ''; linked = true; changed = true; break;
           }
         }
@@ -2462,8 +2743,10 @@
     return changed;
   }
   function exPoll(){
-    if (!exCfgOk() || EX.busy) return;
     if (document.visibilityState === 'hidden') return;
+    EX.pollN = (EX.pollN || 0) + 1;
+    if (EX.pollN % 6 === 0) exRefreshMediaMeta();
+    if (!exCfgOk() || EX.busy) return;
     EX.busy = true;
     fetch('api/exec_room/poll', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -2569,6 +2852,7 @@
       if (!(window.history.state && window.history.state.cfoExec)) window.history.pushState({ cfoExec: 1 }, '');
     } catch (e) {}
     exRender(true);
+    exRefreshMediaMeta();
     if (exCfgOk()){
       if (EX.status === 'error') EX.status = 'linking';
       exUpdateBadge();
@@ -2580,6 +2864,8 @@
     var el = document.getElementById('execFull');
     if (!el || el.hidden) return;
     el.hidden = true;
+    /* 키보드 맞춤으로 넣어 둔 인라인 높이를 되돌린다 */
+    el.style.height = ''; el.style.top = ''; el.style.bottom = '';
     exStopPoll();
     if (S.room === 'execroom'){
       S.room = null;
@@ -2596,7 +2882,55 @@
     S.room = 'execroom';
     buildPlan();
     updateLegend();
+    exKickBottom();
   }
+  /* ── 키보드가 올라와도 마지막 말풍선이 보이게 ────────────────
+     focus · visualViewport resize 직후 80/180/280ms 에 목록을 맨 아래로 내리고,
+     화면 높이를 보이는 영역(visualViewport)에 맞춰 입력줄이 키보드 위에 붙게 한다. */
+  var EX_VP_BOUND = false;
+  function exScrollBottom(){
+    var body = $('#execBody');
+    if (!body) return;
+    body.scrollTop = body.scrollHeight;
+  }
+  function exFitKeyboard(){
+    var box = $('#execFull');
+    if (!box || box.hidden) return;
+    var vv = window.visualViewport;
+    if (vv && vv.height > 80){
+      box.style.height = Math.round(vv.height) + 'px';
+      box.style.top = Math.round(vv.offsetTop) + 'px';
+      box.style.bottom = 'auto';
+    } else {
+      box.style.height = '';
+      box.style.top = '';
+      box.style.bottom = '';
+    }
+    exScrollBottom();
+  }
+  function exKickBottom(){
+    exFitKeyboard();
+    setTimeout(exScrollBottom, 80);
+    setTimeout(exScrollBottom, 180);
+    setTimeout(exScrollBottom, 280);
+  }
+  function exBindViewport(){
+    if (EX_VP_BOUND) return;
+    EX_VP_BOUND = true;
+    var onView = function(){
+      var box = $('#execFull');
+      if (!box || box.hidden) return;
+      exKickBottom();
+    };
+    var vv = window.visualViewport;
+    if (vv){
+      try { vv.addEventListener('resize', onView); } catch (e) {}
+      try { vv.addEventListener('scroll', onView); } catch (e) {}
+    }
+    window.addEventListener('resize', onView);
+    window.addEventListener('orientationchange', onView);
+  }
+
   function bindExec(){
     /* 진입점은 상단 알약이 아니라 도면 ⑧ 임원진 회의방(openRoom → openExecRoom) */
     var back = $('#execBack'); if (back) back.addEventListener('click', function(){ closeExec(); });
@@ -2610,18 +2944,34 @@
       ta.addEventListener('keydown', function(e){
         if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); exSend(); }
       });
+      ta.addEventListener('focus', exKickBottom);
+      ta.addEventListener('click', exKickBottom);
       ta.addEventListener('input', function(){
         this.style.height = 'auto';
         this.style.height = Math.min(110, this.scrollHeight) + 'px';
       });
     }
-    var at = $('#execAtBtn'); if (at) at.addEventListener('click', exToggleMentions);
-    var men = $('#execMentions');
-    if (men) men.addEventListener('click', function(e){
-      var c = e.target.closest('.ex-chip');
-      if (c) exAddMention(c.getAttribute('data-mention'));
-    });
+    exBindViewport();
     var pendBtn = $('#execPendingBtn'); if (pendBtn) pendBtn.addEventListener('click', exFlush);
+    /* 사진·영상 첨부 */
+    var plus = $('#exAttachBtn'); if (plus) plus.addEventListener('click', exPickFiles);
+    var fi = $('#exFileInput');
+    if (fi) fi.addEventListener('change', function(){ exOnFiles(this.files); });
+    var exBody = $('#execBody');
+    if (exBody){
+      exBody.addEventListener('error', function(e){
+        var t = e.target;
+        if (!t || (t.tagName !== 'IMG' && t.tagName !== 'VIDEO')) return;
+        var box = t.closest ? t.closest('.ex-media') : null;
+        if (box) box.classList.add('miss');
+      }, true);
+      exBody.addEventListener('click', function(e){
+        var img = e.target.closest ? e.target.closest('img[data-zoom]') : null;
+        if (!img) return;
+        if (img.closest('.ex-media.miss')) return;
+        lightbox(img.getAttribute('data-zoom'));
+      });
+    }
   }
 
   /* ───────────── 시작 ───────────── */
