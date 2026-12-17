@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261218-0730';
+  link.href = 'ops.css?v=20261218-0733';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1052,9 +1052,12 @@
     var list = ideaEntries();
     var hidden = {}, byKey = {}, out = [], shown = {};
     list.forEach(function(e){
-      if(e.rec.hidden) hidden[e.ident] = 1;
+      // 본문 해시도 함께 본다 — 기록의 docKey 와 문서 본문이 어긋나도(문서가 조금 고쳐져도) 같은 글이면 같이 본다
+      var hk = ideaKeyOf(e.rec.text);
+      if(e.rec.hidden){ hidden[e.ident] = 1; hidden[hk] = 1; }
       if(e.rec.docKey) byKey[String(e.rec.docKey)] = 1;
       byKey[e.ident] = 1;
+      byKey[hk] = 1;
     });
     list.forEach(function(e){
       if(hidden[e.ident]) return;      // 같은 아이디어가 다른 칸에 숨김으로 남아 있어도 안 보인다
@@ -1174,8 +1177,10 @@
     if(over && over.hidden){
       var byRun = Object.prototype.hasOwnProperty.call(over, 'hiddenByRun');
       var byDetail = Object.prototype.hasOwnProperty.call(over, 'hiddenByDetail');
+      var hk = ideaKeyOf(text);
       ideaEntries().forEach(function(e2){
-        if(e2.key === key || e2.ident !== ident || e2.rec.hidden) return;
+        if(e2.key === key || e2.rec.hidden) return;
+        if(e2.ident !== ident && ideaKeyOf(e2.rec.text) !== hk) return;
         e2.rec.hidden = true;
         if(byRun) e2.rec.hiddenByRun = over.hiddenByRun;
         if(byDetail) e2.rec.hiddenByDetail = over.hiddenByDetail;
