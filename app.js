@@ -573,19 +573,22 @@
   var MU_DRAFTS = [
     {
       id:'bears', who:'치부장', whoC:'#3F6FB5', title:'두산 베어스 2027 응원가',
-      temp:'가칭 「다시, 잠실」', mood:'웅장한 락 · 남성 떼창 · 128 BPM', state:'가사 초안',
+      temp:'가칭 「다시, 잠실」', mood:'웅장한 락 · 남성 떼창 · 128 BPM', state:'음원 A/B',
+      audioUrls:[{label:'A', src:'bears_A.mp3', len:'0:53'}, {label:'B', src:'bears_B.mp3', len:'1:12'}],
       lyric:'[Verse]\n잠실의 밤이 붉게 물들면\n우리 가슴이 다시 뛴다\n지난겨울 눈물은 접어 두고\n오늘을 향해 달려 보자\n\n[Chorus]\n가자 가자 두산 가자\n마지막 아웃까지\n목이 터져라 외쳐 보자\n영원한 우리 베어스\n\n[Bridge]\n넘어져도 다시 일어나\n한 팀이 된 이 밤\n\n[Outro]\n두산! 두산! 두산!',
       prompt:'Korean baseball stadium anthem, [Genre: Rock] [Mood: Powerful] [Mood: Energetic], 128 BPM, male gang vocals chanting in unison, brass section, driving electric guitar riff, drum machine with stadium claps, big singalong chorus hook, crowd ambience, anthemic uplifting build, 90-second edit, clean broadcast mix'
     },
     {
       id:'junior', who:'치비서', whoC:'#2E8B6F', title:'SK나이츠 주니어 응원곡',
-      temp:'가칭 「점프 업」', mood:'밝은 K-pop · 여성 보컬 · 118 BPM', state:'가사 초안',
+      temp:'가칭 「점프 업」', mood:'밝은 K-pop · 여성 보컬 · 118 BPM', state:'음원 A/B',
+      audioUrls:[{label:'A', src:'junior_A.mp3', len:'0:35'}, {label:'B', src:'junior_B.mp3', len:'0:48'}],
       lyric:'[Verse]\n교복 대신 유니폼 입고\n오늘도 코트 위로 달려가\n떨리는 손끝 꼭 잡고서\n하나 둘 셋 하고 외쳐 봐\n\n[Chorus]\n점프 업 더 높이 점프 업\n우리 함께라면 두렵지 않아\n점프 업 다 같이 점프 업\n빛나는 오늘의 주인공\n\n[Bridge]\n넘어져도 웃으면서\n다시 뛰는 우리야\n\n[Outro]\n나이츠 주니어! 점프 업!',
       prompt:'Bright Korean K-pop cheer song for junior cheerleaders, [Genre: K-pop] [Mood: Uplifting] [Mood: Playful], 118 BPM, soft female vocals with kids gang chorus, synth bass, punchy 808 drums, hand claps, bright piano stabs, catchy two-line hook, cheerful and confident, radio-clean mix, 60-second edit'
     },
     {
       id:'jingles', who:'치프로', whoC:'#C9652E', title:'치어킹받네 시그니처 징글',
-      temp:'쇼츠 오프닝 15초', mood:'펑키 EDM · 짧은 로고송', state:'가사 초안',
+      temp:'쇼츠 오프닝 15초', mood:'펑키 EDM · 짧은 로고송', state:'음원 A/B',
+      audioUrls:[{label:'A', src:'jingles_A.mp3', len:'0:14'}, {label:'B', src:'jingles_B.mp3', len:'0:15'}],
       lyric:'[Intro]\n치어킹! 받네!\n\n[Chorus]\n한 번 보면 웃음이 나\n두 번 보면 못 참겠지\n치어킹 받네 (받네!)\n오늘도 받아 버려\n\n[End]\n치어킹 받네!',
       prompt:'15-second K-pop jingle for a shorts intro, [Genre: EDM] [Mood: Playful], funky synth bass, 808 drums, bright female shout vocal, one-word chant hook, punchy drop at 0:08, quick logo sting ending, tight broadcast-clean mix'
     }
@@ -641,12 +644,29 @@
     return '<button class="mu-chip' + (muView() === v ? ' on' : '') + '" type="button" data-view="' + v + '">' +
       label + ' <b>' + n + '</b></button>';
   }
+  /* 음원 카드 — Suno 1회 생성 = A·B 2버전. audioUrls 배열이 있으면 버전별 플레이어를 나란히 놓는다 */
   function muAudioHTML(d){
-    var url = d.audioUrl || d.audio || '';
-    return '<div class="mu-audio' + (url ? ' on' : '') + '">' +
-      '<span class="mu-audio-l">▶ 바로 듣기</span>' +
-      (url ? '<audio class="mu-aud" controls preload="none" src="' + esc(url) + '"></audio>'
-           : '<p class="mu-aud-na">수노에서 음원 생성 후 연결하면 여기서 바로 들을 수 있어요.</p>') +
+    var list = [];
+    if (Object.prototype.toString.call(d.audioUrls) === '[object Array]'){
+      list = d.audioUrls.filter(function(x){ return x && x.src; });
+    } else if (d.audioUrl || d.audio){
+      list = [{ label:'', src:(d.audioUrl || d.audio) }];
+    }
+    var head = '▶ 바로 듣기';
+    if (list.length > 1){
+      head += ' · ' + list.map(function(x){
+        return (x.label ? esc(x.label) + ' 버전' : '음원') + (x.len ? ' ' + esc(x.len) : '');
+      }).join(' / ');
+    }
+    return '<div class="mu-audio' + (list.length ? ' on' : '') + '">' +
+      '<span class="mu-audio-l">' + head + '</span>' +
+      (list.length ? list.map(function(x){
+        return '<div class="mu-audrow">' +
+          '<span class="mu-audtag' + (x.label === 'B' ? ' b' : '') + '">' + esc(x.label || '♪') + '</span>' +
+          '<audio class="mu-aud" controls preload="none" src="' + esc(x.src) + '"></audio>' +
+        '</div>';
+      }).join('')
+        : '<p class="mu-aud-na">수노에서 음원 생성 후 연결하면 여기서 바로 들을 수 있어요.</p>') +
     '</div>';
   }
   function muReqs(){
