@@ -112,6 +112,36 @@
     toastT = setTimeout(function(){ el.className = 'toast'; }, 2400);
   }
 
+  /* 클립보드 복사 — 앱 웹뷰에서 navigator.clipboard 가 막혀도 되게 두 길을 둔다 */
+  function fallbackCopy(t, done){
+    var ta = document.createElement('textarea');
+    ta.value = t;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+    document.body.appendChild(ta);
+    var ok = false;
+    try{
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, t.length);
+      ok = document.execCommand('copy');
+    }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    if (ok) done();
+    else toast('복사가 막혔어요 — 글자를 길게 눌러 선택해 주세요', true);
+  }
+  function copyText(t, msg){
+    if (!t) return;
+    var done = function(){ toast(msg || '복사했어요 — 붙여넣기만 하세요'); };
+    try{
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(t, done); });
+        return;
+      }
+    }catch(e){}
+    fallbackCopy(t, done);
+  }
+
   /* ───────────── 직원 ───────────── */
   function staffList(){
     if (!S.staff){
@@ -209,15 +239,17 @@
     if (!r) return;
     pushRoomHistory(id);
     S.room = id;
-    if (id === 'meeting' || id === 'ops'){
+    if (id === 'meeting' || id === 'ops' || id === 'music' || id === 'finance'){
       buildPlan();
       updateLegend();
       openFull(id);
       return;
     }
-    var cf = $('#chatFull'), of = $('#opsFull');
+    var cf = $('#chatFull'), of = $('#opsFull'), mf = $('#musicFull'), ff = $('#financeFull');
     if (cf) cf.hidden = true;
     if (of) of.hidden = true;
+    if (mf) mf.hidden = true;
+    if (ff) ff.hidden = true;
     $('#panelNo').textContent = r.no;
     $('#panelName').textContent = r.name;
     $('#panelEn').textContent = r.en;
@@ -233,29 +265,44 @@
     updateLegend();
   }
 
-  /* 🏆 전 직원 성과실 · ⑥ 업무상황실은 반쪽 시트가 아니라 화면 전체를 채우는 방으로 연다 */
+  /* 🏆 전 직원 성과실 · ⑥ 업무상황실 · B1 음악 스튜디오 · B1 정산·수익실은
+     반쪽 시트가 아니라 화면 전체를 채우는 방으로 연다 */
   function openFull(which){
     closePanel(true);
     S.room = which;
     buildPlan();
     updateLegend();
-    var chat = $('#chatFull'), ops = $('#opsFull'), perf = $('#perfFull');
+    var chat = $('#chatFull'), ops = $('#opsFull'), perf = $('#perfFull'),
+        mu = $('#musicFull'), fin = $('#financeFull');
     if (chat) chat.hidden = true;              /* 2층 대화형 회의실은 폐기 — 대화는 4층 👑 임원진 회의방 */
     if (ops) ops.hidden = (which !== 'ops');
     if (perf) perf.hidden = (which !== 'meeting');
+    if (mu) mu.hidden = (which !== 'music');
+    if (fin) fin.hidden = (which !== 'finance');
     if (which === 'meeting'){
       renderPerf();
       var pb = $('#perfBody');
       if (pb) pb.scrollTop = 0;
     } else if (which === 'ops'){
       if (window.__opsBoot) window.__opsBoot(D);
+    } else if (which === 'music'){
+      renderMusic();
+      var mb = $('#musicBody');
+      if (mb) mb.scrollTop = 0;
+    } else if (which === 'finance'){
+      renderFinance();
+      var fb = $('#financeBody');
+      if (fb) fb.scrollTop = 0;
     }
   }
   function closeFull(fromPop){
-    var chat = $('#chatFull'), ops = $('#opsFull'), perf = $('#perfFull');
+    var chat = $('#chatFull'), ops = $('#opsFull'), perf = $('#perfFull'),
+        mu = $('#musicFull'), fin = $('#financeFull');
     if (chat) chat.hidden = true;
     if (ops) ops.hidden = true;
     if (perf) perf.hidden = true;
+    if (mu) mu.hidden = true;
+    if (fin) fin.hidden = true;
     var menu = $('#chatMenu'); if (menu) menu.hidden = true;
     S.room = null;
     buildPlan();
@@ -507,6 +554,231 @@
         '</div>' +
         (perf ? '' : '<p class="pf-note warn">집계를 아직 불러오지 못했어요 — 새로고침을 눌러 주세요.</p>');
     }
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     🎧 지하 1층 음악 스튜디오 — 구단 응원가 · Suno 작업방
+     · AI팀(치부장·치비서·치프로)이 짠 가사 + Suno 영문 스타일 프롬프트를
+       카드로 보여 주고, [📋 프롬프트 복사]·[📋 가사 복사] 한 번으로
+       폰에서 Suno 앱에 붙여넣게 한다
+     · 새 곡 요청은 ck_song_req_<시각> 키로 한 건씩 저장한다
+     ══════════════════════════════════════════════════════════════ */
+  var MU_REQ = 'ck_song_req_';
+  var MU_DRAFTS = [
+    {
+      id:'bears', who:'치부장', whoC:'#3F6FB5', title:'두산 베어스 2027 응원가',
+      temp:'가칭 「다시, 잠실」', mood:'웅장한 락 · 남성 떼창 · 128 BPM', state:'가사 초안',
+      lyric:'[Verse]\n잠실의 밤이 붉게 물들면\n우리 가슴이 다시 뛴다\n지난겨울 눈물은 접어 두고\n오늘을 향해 달려 보자\n\n[Chorus]\n가자 가자 두산 가자\n마지막 아웃까지\n목이 터져라 외쳐 보자\n영원한 우리 베어스\n\n[Bridge]\n넘어져도 다시 일어나\n한 팀이 된 이 밤\n\n[Outro]\n두산! 두산! 두산!',
+      prompt:'Korean baseball stadium anthem, [Genre: Rock] [Mood: Powerful] [Mood: Energetic], 128 BPM, male gang vocals chanting in unison, brass section, driving electric guitar riff, drum machine with stadium claps, big singalong chorus hook, crowd ambience, anthemic uplifting build, 90-second edit, clean broadcast mix'
+    },
+    {
+      id:'junior', who:'치비서', whoC:'#2E8B6F', title:'SK나이츠 주니어 응원곡',
+      temp:'가칭 「점프 업」', mood:'밝은 K-pop · 여성 보컬 · 118 BPM', state:'가사 초안',
+      lyric:'[Verse]\n교복 대신 유니폼 입고\n오늘도 코트 위로 달려가\n떨리는 손끝 꼭 잡고서\n하나 둘 셋 하고 외쳐 봐\n\n[Chorus]\n점프 업 더 높이 점프 업\n우리 함께라면 두렵지 않아\n점프 업 다 같이 점프 업\n빛나는 오늘의 주인공\n\n[Bridge]\n넘어져도 웃으면서\n다시 뛰는 우리야\n\n[Outro]\n나이츠 주니어! 점프 업!',
+      prompt:'Bright Korean K-pop cheer song for junior cheerleaders, [Genre: K-pop] [Mood: Uplifting] [Mood: Playful], 118 BPM, soft female vocals with kids gang chorus, synth bass, punchy 808 drums, hand claps, bright piano stabs, catchy two-line hook, cheerful and confident, radio-clean mix, 60-second edit'
+    },
+    {
+      id:'jingles', who:'치프로', whoC:'#C9652E', title:'치어킹받네 시그니처 징글',
+      temp:'쇼츠 오프닝 15초', mood:'펑키 EDM · 짧은 로고송', state:'가사 초안',
+      lyric:'[Intro]\n치어킹! 받네!\n\n[Chorus]\n한 번 보면 웃음이 나\n두 번 보면 못 참겠지\n치어킹 받네 (받네!)\n오늘도 받아 버려\n\n[End]\n치어킹 받네!',
+      prompt:'15-second K-pop jingle for a shorts intro, [Genre: EDM] [Mood: Playful], funky synth bass, 808 drums, bright female shout vocal, one-word chant hook, punchy drop at 0:08, quick logo sting ending, tight broadcast-clean mix'
+    }
+  ];
+  var MU_TRACKS = [
+    { em:'🎵', nm:'Hearts on Fire · WKBL 올스타전 응원타임', mt:'박다빈(크리에이티브피앤피) · 12/16 wav 수신 · 회신 완료 · 세금계산서 1,732만 원', badge:'완료', cls:'ok' },
+    { em:'🎼', nm:'JJON LIM 응원곡 5곳', mt:'임종윤 님 · 수신·회신 완료 · 편곡 의향 확인 답장 대기(미읽음 2통)', badge:'답장 대기', cls:'wait' },
+    { em:'💽', nm:'우리카드음악 · 11월 정산', mt:'음악 정액 1,600,000원 · 회사 마진 460,000원', badge:'정산', cls:'ok' },
+    { em:'🔊', nm:'불꽃음향 · 11월 정산', mt:'음향 정액 900,000원 · 회사 마진 400,000원', badge:'정산', cls:'ok' }
+  ];
+  function muDraft(id){
+    for (var i = 0; i < MU_DRAFTS.length; i++){ if (MU_DRAFTS[i].id === id) return MU_DRAFTS[i]; }
+    return null;
+  }
+  function muReqs(){
+    var out = [];
+    try{
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(MU_REQ) !== 0) continue;
+        var v = lsJson(k, null);
+        if (!v) continue;
+        out.push({ key:k, at:k.slice(MU_REQ.length), team:v.team || '', memo:v.memo || '' });
+      }
+    }catch(e){}
+    out.sort(function(a, b){ return a.at < b.at ? 1 : (a.at > b.at ? -1 : 0); });
+    return out;
+  }
+  function muReqHTML(){
+    var list = muReqs();
+    if (!list.length) return '<p class="mu-empty">아직 적어 둔 새 곡 요청이 없어요. 구단명과 분위기만 적으면 여기에 쌓입니다.</p>';
+    return list.map(function(r){
+      var d = String(r.at);
+      var when = d.length >= 12 ? (d.slice(4, 6) + '/' + d.slice(6, 8) + ' ' + d.slice(8, 10) + ':' + d.slice(10, 12)) : '';
+      return '<div class="mu-req"><span class="tx"><b>' + esc(r.team || '(구단명 없음)') + '</b>' +
+        (r.memo ? '<i>' + esc(r.memo) + '</i>' : '') +
+        '<span class="dt">' + esc(when) + ' 접수</span></span>' +
+        '<button class="mu-del" type="button" data-req-del="' + esc(r.key) + '" aria-label="이 요청 지우기">✕</button></div>';
+    }).join('');
+  }
+  function renderMusic(){
+    var host = $('#musicBody');
+    if (!host) return;
+    var html = '';
+    html += '<div class="mu-hero">' +
+      '<h2>🎧 응원가 · 오프닝 제작 작업방</h2>' +
+      '<p>Suno에 붙여넣을 <b>영문 스타일 프롬프트</b>와 <b>가사</b>를 카드로 모아 둡니다. 버튼 한 번 누르면 폰 클립보드에 들어가요.</p>' +
+      '<div class="mu-stats">' +
+        '<div class="mu-s"><b>' + MU_DRAFTS.length + '</b><span>가사·프롬프트 초안</span></div>' +
+        '<div class="mu-s"><b>' + MU_TRACKS.length + '</b><span>수신·계약 곡</span></div>' +
+        '<div class="mu-s"><b>1</b><span>답장·확인 대기</span></div>' +
+      '</div></div>';
+
+    html += '<div class="mu-sec"><b>🎚 Suno 작업 카드</b><span>AI팀 초안 · 대표님 확인 전</span></div>';
+    MU_DRAFTS.forEach(function(d){
+      html += '<article class="mu-card">' +
+        '<div class="mu-card-h">' +
+          '<b>' + esc(d.title) + '</b>' +
+          '<span class="mu-who" style="color:' + d.whoC + '">' + esc(d.who) + '</span>' +
+          '<span class="mu-state">' + esc(d.state) + '</span>' +
+          '<span class="mu-mood">' + esc(d.temp) + ' · ' + esc(d.mood) + '</span>' +
+        '</div>' +
+        '<p class="mu-lab">가사</p>' +
+        '<pre class="mu-txt">' + esc(d.lyric) + '</pre>' +
+        '<p class="mu-lab">Suno 스타일 프롬프트</p>' +
+        '<pre class="mu-txt pr">' + esc(d.prompt) + '</pre>' +
+        '<div class="mu-btns">' +
+          '<button class="mu-btn" type="button" data-song="' + d.id + '" data-kind="prompt">📋 프롬프트 복사</button>' +
+          '<button class="mu-btn" type="button" data-song="' + d.id + '" data-kind="lyric">📋 가사 복사</button>' +
+        '</div>' +
+      '</article>';
+    });
+
+    html += '<div class="mu-sec"><b>📦 응원곡 현황</b><span>수신·정산 실데이터</span></div>';
+    MU_TRACKS.forEach(function(t){
+      html += '<div class="mu-row"><span class="em">' + t.em + '</span>' +
+        '<span class="tx"><span class="nm">' + esc(t.nm) + '</span>' +
+        '<span class="mt">' + esc(t.mt) + '</span></span>' +
+        '<span class="mu-badge ' + t.cls + '">' + esc(t.badge) + '</span></div>';
+    });
+
+    html += '<div class="mu-sec"><b>✍️ 새 곡 요청</b><span>구단명·분위기만 적으면 저장됩니다</span></div>';
+    html += '<div class="mu-form">' +
+      '<input class="mu-inp" id="muTeam" type="text" placeholder="구단명 · 예) 두산 베어스 2027" autocomplete="off">' +
+      '<textarea class="mu-ta" id="muMemo" placeholder="분위기·메모 · 예) 여성 보컬, 빠른 템포, 후렴 떼창"></textarea>' +
+      '<button class="mu-save" type="button" id="muSave">＋ 새 곡 요청 저장</button>' +
+      '</div>';
+    html += '<div id="muReqList">' + muReqHTML() + '</div>';
+    html += '<p class="mu-note">저장한 요청은 이 사옥 앱에 남고, <b>치킹이에게 말을 걸어</b> Suno 작업까지 이어 갑니다. 프롬프트 복사가 막히면 글자를 길게 눌러 선택해 주세요.</p>';
+    host.innerHTML = html;
+    var sub = $('#musicSub');
+    if (sub) sub.textContent = '초안 ' + MU_DRAFTS.length + '곡 · 수신·계약 ' + MU_TRACKS.length + '건';
+  }
+  function muSaveReq(){
+    var t = $('#muTeam'), m = $('#muMemo');
+    if (!t || !m) return;
+    var team = (t.value || '').trim(), memo = (m.value || '').trim();
+    if (!team && !memo){ toast('구단명이나 메모를 먼저 적어 주세요', true); t.focus(); return; }
+    var now = new Date();
+    var at = '' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) +
+      pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+    lsSet(MU_REQ + at, JSON.stringify({ team:team, memo:memo, at:at }));
+    t.value = ''; m.value = '';
+    var box = $('#muReqList');
+    if (box) box.innerHTML = muReqHTML();
+    toast('새 곡 요청을 저장했어요');
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     💸 지하 1층 정산·수익실 — 26년 11월 응원단장 정산 + 개인 수익
+     (수치는 downloads/26년_11월_응원단장_정산내역서.xlsx · 월간 요약 기준)
+     ══════════════════════════════════════════════════════════════ */
+  var FI_SHEET = 'https://docs.google.com/document/u/0/';
+  var FI_TOP = [
+    { nm:'우리카드음악', v:460000 }, { nm:'불꽃음향', v:400000 },
+    { nm:'우리카드응원', v:350000 }, { nm:'sk주니어', v:300000 },
+    { nm:'현대건설', v:280000 }
+  ];
+  var FI_VENDORS = [
+    ['플레이', '(주)플레이위드어스스포테인먼트', '105-87-78425', ''],
+    ['정엔터', '주식회사 정엔터테인먼트', '230-81-09315', ''],
+    ['pnp', '주식회사 크리에이티브피엔피', '211-88-61658', ''],
+    ['엔터트루', '(주)엔터트루커뮤니케이션', '605-81-97686', ''],
+    ['더뉴', '주식회사 더뉴', '423-81-02777', ''],
+    ['이디아', '(주)이디아스포츠', '119-86-71308', ''],
+    ['hs컴', '(주)에이치에스컴', '107-86-06798', ''],
+    ['에이펙스', '(주)에이펙스커뮤니케이션즈', '114-87-04039', ''],
+    ['아마토르', '주식회사 아마토르 스포테인먼트', '430-88-00761', ''],
+    ['트윙클', '(주)리앤영컴퍼니', '미확인', '대표님 확인'],
+    ['에스컴', '(주)에스컴', '617-81-63078', ''],
+    ['와이에스', '주식회사 와이에스플랜', '290-86-02264', ''],
+    ['슈프림', '슈프림타임 (개인사업자)', '503-44-33061', ''],
+    ['피치웍스', '주식회사 피치웍스', '413-88-01993', ''],
+    ['스튜디오C!', '스튜디오시원 주식회사', '202-88-02747', ''],
+    ['신과함께', '주식회사 신과함께 (WITH NEW)', '597-88-03265', '']
+  ];
+  function won(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function renderFinance(){
+    var host = $('#financeBody');
+    if (!host) return;
+    var maxV = FI_TOP[0].v;
+    var html = '';
+
+    html += '<div class="fi-hero">' +
+      '<h2>26년 11월 응원단장 정산내역서</h2>' +
+      '<p>2026년 11월 · 43경기 · 3.3% 원천징수 / 업체 부가세 10% 반영한 세전 기준</p>' +
+      '<div class="fi-kpi">' +
+        '<div class="fi-k"><span>총 입금</span><b>38,210,000원</b></div>' +
+        '<div class="fi-k"><span>총 지급 (세전)</span><b>33,630,000원</b></div>' +
+        '<div class="fi-k"><span>실지급</span><b>33,374,070원</b></div>' +
+        '<div class="fi-k gold"><span>회사 순수익</span><b>4,580,000원</b></div>' +
+        '<div class="fi-k wait"><span>원천징수 3.3%</span><b>897,930원</b></div>' +
+        '<div class="fi-k wait"><span>업체 부가세 10%</span><b>642,000원</b></div>' +
+      '</div>' +
+      '<div class="fi-margin"><div class="lab">마진율 <b>12.0%</b><span>회사 순수익 ÷ 총 입금</span></div>' +
+        '<div class="fi-bar"><i style="width:12%"></i></div></div>' +
+    '</div>';
+
+    html += '<div class="fi-sec"><b>📈 마진 톱 5</b><span>구단·행사별 회사 마진</span></div>';
+    html += '<div class="fi-card">';
+    FI_TOP.forEach(function(t){
+      html += '<div class="fi-mrow"><span class="nm">' + esc(t.nm) + '</span>' +
+        '<span class="bb"><i style="width:' + Math.round(t.v / maxV * 100) + '%"></i></span>' +
+        '<span class="vl">' + won(t.v) + '원</span></div>';
+    });
+    html += '<p class="fi-warn">맨 아래는 <b>불꽃야구단장 −500,000원</b> — 입금 50만인데 지급이 100만이라 마이너스예요(원본 지급합계 35만 오기를 100만으로 바로잡은 값).</p>';
+    html += '</div>';
+
+    html += '<div class="fi-sec"><b>🏢 거래처 매칭</b><span>약칭 → 정식 상호 · 사업자번호</span></div>';
+    html += '<div class="fi-card"><div class="fi-vsum"><span class="big">16 / 16</span>' +
+      '<span class="tag">정식 상호 확정</span></div>' +
+      '<p class="fi-foot">12월 29일 세금계산서 발행 때 홈택스 거래처 조회로 이메일만 채우면 됩니다.</p>' +
+      '<div class="fi-vend">';
+    FI_VENDORS.forEach(function(v){
+      html += '<div class="fi-v"><span class="ab">' + esc(v[0]) + '</span>' +
+        '<span class="of">' + esc(v[1]) + (v[3] ? ' <span class="ck">· ' + esc(v[3]) + '</span>' : '') + '</span>' +
+        '<span class="no">' + esc(v[2]) + '</span></div>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="fi-sec"><b>💰 개인 수익 파이프라인</b><span>블로그 · 쿠팡 · 김포 대관</span></div>';
+    html += '<div class="fi-pipes">' +
+      '<div class="fi-pipe"><div class="top"><span class="em">📝</span><span class="nm">블로그 애드센스</span>' +
+        '<span class="st">연결 대기</span></div>' +
+        '<p>pub-5155233536241977 · 네이버·구글 3곳에 글은 매일 올라가는 중. 남은 일은 애드센스 이메일 확인과 블로그 연결 하나예요.</p></div>' +
+      '<div class="fi-pipe"><div class="top"><span class="em">🛒</span><span class="nm">쿠팡 파트너스</span>' +
+        '<span class="st">최종 승인 대기</span></div>' +
+        '<p>AF2128441 · 가습기 추천 글을 올려 승인 신청 완료. 인스타 스크린샷 등록과 최종 승인이 남았어요.</p></div>' +
+      '<div class="fi-pipe"><div class="top"><span class="em">🏢</span><span class="nm">김포 센터 대관</span>' +
+        '<span class="st">비공개 · 오픈 준비</span></div>' +
+        '<p>아워플레이스 65056 · 시간당 87,500원으로 등록, 지금은 비공개. 매트 홀·주차장·화장실 사진과 저녁 시간표를 받으면 공개로 돌립니다.</p></div>' +
+    '</div>';
+
+    html += '<div class="fi-links"><a class="fi-link" href="' + FI_SHEET + '" target="_blank" rel="noopener">📊 정산서 원본 열기</a>' +
+      '<a class="fi-link" href="https://hourplace.co.kr/place/65056" target="_blank" rel="noopener">🏢 김포 대관 페이지</a></div>';
+    html += '<p class="fi-foot">이 방은 <b>요약</b>입니다. 금액은 정산서 원본에서 고치고, 바뀌면 치킹이가 이 화면도 같이 맞춥니다.</p>';
+    host.innerHTML = html;
+    var sub = $('#finSub');
+    if (sub) sub.textContent = '26년 11월 · 회사 순수익 4,580,000원 (12.0%)';
   }
 
   function renderReport(ai){
@@ -2037,6 +2309,46 @@
     var oFab = $('#opsFabBack'); if (oFab) oFab.addEventListener('click', function(){ closeFull(); });
     var pBack = $('#perfBack'); if (pBack) pBack.addEventListener('click', function(){ closeFull(); });
     var pFab = $('#perfFabBack'); if (pFab) pFab.addEventListener('click', function(){ closeFull(); });
+    /* B1 음악 스튜디오 · 정산·수익실 */
+    var mBack = $('#musicBack'); if (mBack) mBack.addEventListener('click', function(){ closeFull(); });
+    var mFab = $('#musicFabBack'); if (mFab) mFab.addEventListener('click', function(){ closeFull(); });
+    var fBack = $('#finBack'); if (fBack) fBack.addEventListener('click', function(){ closeFull(); });
+    var fFab = $('#finFabBack'); if (fFab) fFab.addEventListener('click', function(){ closeFull(); });
+    var mRef = $('#musicRefresh'); if (mRef) mRef.addEventListener('click', function(){
+      renderMusic();
+      toast('음악 스튜디오를 다시 그렸어요');
+    });
+    var mBody = $('#musicBody');
+    if (mBody) mBody.addEventListener('click', function(e){
+      var song = e.target.closest ? e.target.closest('[data-song]') : null;
+      if (song){
+        var d = muDraft(song.getAttribute('data-song'));
+        if (!d) return;
+        var isPr = song.getAttribute('data-kind') === 'prompt';
+        copyText(isPr ? d.prompt : d.lyric, isPr ? 'Suno 스타일 프롬프트를 복사했어요 — Suno에 붙여넣기만 하세요'
+                                                      : '가사를 복사했어요 — Suno 가사칸에 붙여넣기만 하세요');
+        return;
+      }
+      var del = e.target.closest ? e.target.closest('[data-req-del]') : null;
+      if (del){
+        var key = del.getAttribute('data-req-del');
+        try{ localStorage.removeItem(key); }catch(err){}
+        var box = $('#muReqList');
+        if (box) box.innerHTML = muReqHTML();
+        toast('요청을 지웠어요');
+        return;
+      }
+      var save = e.target.closest ? e.target.closest('#muSave') : null;
+      if (save) muSaveReq();
+    });
+    /* 홍보·마케팅실 캡션·고정댓글 복사 (data-copy-target="요소 id") */
+    document.addEventListener('click', function(e){
+      if (!e.target.closest) return;
+      var b = e.target.closest('[data-copy-target]');
+      if (!b) return;
+      var el = document.getElementById(b.getAttribute('data-copy-target'));
+      if (el) copyText((el.textContent || '').trim(), '복사했어요 — 붙여넣기만 하세요');
+    });
     var pRef = $('#perfRefresh'); if (pRef) pRef.addEventListener('click', function(){
       fetchData('api/refresh');
       renderPerf();

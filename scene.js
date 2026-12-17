@@ -5,9 +5,12 @@
   var CELL = 100, GAP = 6, ROWH = 122;
   var COLS = 3, ROWS = 3;
   var EXEC_H = 152;                                 /* 👑 임원진 회의방 — 대회의실은 한 칸 더 높다 */
-  var ROW_Y = [0, ROWH + GAP, (ROWH + GAP) * 2, (ROWH + GAP) * 3];   /* 0 · 128 · 256 · 384 */
+  var B1_GAP = 16;                                  /* 4층 아래 흙 단면 띠 — 지표선 + '지하 1층' 표지 */
+  var B1_H = 118;                                   /* 지하 1층 — 음악 스튜디오 · 정산·수익실 */
+  var ROW_Y = [0, ROWH + GAP, (ROWH + GAP) * 2, (ROWH + GAP) * 3,
+               (ROWH + GAP) * 3 + EXEC_H + B1_GAP];  /* 0 · 128 · 256 · 384 · 552 */
   var PLAN_W = COLS * CELL + (COLS - 1) * GAP;      /* 312 */
-  var PLAN_H = ROW_Y[3] + EXEC_H;                   /* 536 */
+  var PLAN_H = ROW_Y[4] + B1_H;                     /* 670 */
   var ROOF_TOP = -108;                               /* 사옥 지붕 꼭대기(안테나 끝) — 1층 위로 지붕을 그린다 */
   var HOME_PICK = null;                              /* 대표님 시작 층 — 화면을 열 때 한 번 정해 유지 */
   /* 화면에 보여 줄 좌표창 — 지붕이 잘리지 않게 위쪽으로 넓혔다 (좌표계는 그대로) */
@@ -28,14 +31,19 @@
       col:0, row:1, wu:1, wall:'var(--wall-peach)', floor:'var(--fl-meeting)' },
     { id:'ops', no:'05', name:'업무상황실', short:'업무상황실', en:'OPERATIONS',
       col:1, row:1, wu:1, wall:'var(--wall-ops)', floor:'var(--fl-ops)' },
-    { id:'studio', no:'06', name:'콘텐츠 스튜디오', short:'콘텐츠 스튜디오', en:'CONTENT STUDIO',
+    { id:'studio', no:'06', name:'📢 홍보·마케팅실', short:'📢 홍보·마케팅실', en:'PR & MARKETING',
       col:2, row:1, wu:1, wall:'var(--wall-lilac)', floor:'var(--fl-studio)' },
     /* 3층 — 실무팀 통합 사무실 */
     { id:'staff', no:'07', name:'AI팀 실무실', short:'AI팀 실무실', en:'AI TEAM OFFICE',
       col:0, row:2, wu:3, wall:'var(--wall-cream)', floor:'var(--fl-staff)' },
     /* 4층 — 임원 전용 대회의실 (대표님 · 부대표 치킹이 · 치부장 본부장) */
     { id:'execroom', no:'08', name:'👑 임원진 회의방', short:'임원진 회의방', en:'EXECUTIVE BOARDROOM',
-      col:0, row:3, wu:3, h:EXEC_H, wall:'var(--wall-exec)', floor:'var(--fl-exec)' }
+      col:0, row:3, wu:3, h:EXEC_H, wall:'var(--wall-exec)', floor:'var(--fl-exec)' },
+    /* 지하 1층(B1) — 건물 아래 2칸 대칭 (wx·ww 로 폭을 직접 잡는다) */
+    { id:'music', no:'B1', name:'🎧 음악 스튜디오', short:'🎧 음악 스튜디오', en:'MUSIC STUDIO',
+      col:0, row:4, wu:1, h:B1_H, wx:0, ww:153, wall:'var(--wall-music)', floor:'var(--fl-music)' },
+    { id:'finance', no:'B1', name:'💸 정산·수익실', short:'💸 정산·수익실', en:'FINANCE & SETTLEMENT',
+      col:2, row:4, wu:1, h:B1_H, wx:159, ww:153, wall:'var(--wall-fin)', floor:'var(--fl-fin)' }
   ];
 
   /* 추가 직원이 앉을 자리 (방 안 좌표) */
@@ -631,12 +639,13 @@
     for (var i = 0; i < ROOMS.length; i++){
       var r = ROOMS[i];
       if (r.id === id){
-        return { x: r.col * (CELL + GAP), y: ROW_Y[r.row],
-                 w: r.wu * CELL + (r.wu - 1) * GAP, h: r.h || ROWH };
+        return { x: roomX(r), y: ROW_Y[r.row], w: roomW(r), h: r.h || ROWH };
       }
     }
     return null;
   }
+  function roomX(r){ return r.wx != null ? r.wx : r.col * (CELL + GAP); }
+  function roomW(r){ return r.ww != null ? r.ww : r.wu * CELL + (r.wu - 1) * GAP; }
 
   /* 도면에서 움직일 캐릭터들의 사양 (전역 좌표)
      방 좌표: 1층 y 0~122 · 2층 y 128~250 · 3층 y 256~378
@@ -1356,6 +1365,85 @@
         s += P.cup(tm.cx + 20, 88);
         s += P.chair(tm.cx, 116, 'var(--slate)');
       }
+    } else if (r.id === 'music'){
+      /* 🎧 지하 1층 음악 스튜디오 — 어두운 녹음실 (방음판·콘솔·마이크·스피커) */
+      var fp, fq;
+      for (fp = 0; fp < 4; fp++){
+        for (fq = 0; fq < 2; fq++){
+          s += RS(9 + fp * 8.4, 25.5 + fq * 8.4, 7.2, 7.2, 'var(--foam)', 'rgba(255,255,255,.07)', 0.3, 1);
+          s += RS(112 + fp * 8.4, 25.5 + fq * 8.4, 7.2, 7.2, 'var(--foam)', 'rgba(255,255,255,.07)', 0.3, 1);
+        }
+      }
+      /* ON AIR 사인 */
+      s += RS(58, 6.6, 34, 10.6, '#2B1214', 'rgba(226,90,90,.55)', 0.6, 2.4);
+      s += C(63.6, 11.9, 1.5, 'var(--rec)');
+      s += T(80, 14.4, 5.2, '#FFC9C9', 'ON AIR', 'mu-onair');
+      /* 모니터 스피커 2대 */
+      s += RS(30, 45, 12, 11.6, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4) +
+           C(36, 48.2, 2.4, 'var(--slate-a)') + C(36, 53, 1.5, 'var(--slate-a)');
+      s += RS(111, 45, 12, 11.6, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4) +
+           C(117, 48.2, 2.4, 'var(--slate-a)') + C(117, 53, 1.5, 'var(--slate-a)');
+      /* 콘솔 · 러그 */
+      s += P.rug(76, 101, 74, 22, 'rgba(217,164,65,.10)');
+      s += P.desk(20, 110, 112, 19);
+      /* 믹싱 콘솔 — 페이더·노브 */
+      s += RS(30, 92.4, 46, 12.4, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4);
+      for (fp = 0; fp < 6; fp++){
+        s += C(34.4 + fp * 6.4, 96.2, 1.5, 'var(--gold)');
+        s += R(33.2 + fp * 6.4, 99.6, 2.4, 3.4, 'var(--slate-a)', 0.4);
+      }
+      s += P.laptop(82, 100, 16);
+      s += P.cup(24, 92);
+      /* 마이크 (붐 스탠드) */
+      s += '<line x1="132" y1="106" x2="132" y2="86" stroke="var(--slate-a)" stroke-width="1"/>' +
+           '<line x1="132" y1="86" x2="126" y2="82" stroke="var(--slate-a)" stroke-width="1"/>';
+      s += RS(122.6, 78, 6.8, 5.4, 'var(--slate)', 'var(--slate-a)', 0.5, 2.4);
+      s += R(124.4, 78.6, 3.2, 1.2, 'rgba(255,255,255,.25)', 0.4);
+      /* 헤드폰 */
+      s += '<path d="M40 78 a6 6 0 0 1 12 0" fill="none" stroke="var(--gold-d)" stroke-width="1.3"/>' +
+           R(38.6, 77.4, 2.8, 5, 'var(--gold-d)', 1.2) + R(50.6, 77.4, 2.8, 5, 'var(--gold-d)', 1.2);
+      s += P.plant(w - 9, 116, 0.7);
+    } else if (r.id === 'finance'){
+      /* 💸 지하 1층 정산·수익실 — 금고·차트·계산대·화폐 느낌의 재무실 */
+      /* 금고 문 */
+      s += C(27, 36, 15.4, 'var(--vault)') +
+           '<circle cx="27" cy="36" r="15.4" fill="none" stroke="var(--gold)" stroke-width="1.1"/>' +
+           '<circle cx="27" cy="36" r="11.4" fill="none" stroke="rgba(226,190,120,.45)" stroke-width="0.5"/>' +
+           C(27, 36, 3.4, 'var(--gold)') + C(27, 36, 1.4, 'var(--vault)');
+      for (var sp = 0; sp < 4; sp++){
+        var ang = sp * Math.PI / 2 + 0.4;
+        s += R(26.4 + Math.cos(ang) * 7.4, 35.4 + Math.sin(ang) * 7.4, 1.2, 1.2, 'var(--gold)', 0.6);
+      }
+      /* 금고 서랍 (벽면 3×3) */
+      s += RS(52, 22, 30, 24, 'var(--vault)', 'rgba(226,190,120,.45)', 0.5, 1.6);
+      for (var bx = 0; bx < 3; bx++){
+        for (var by = 0; by < 3; by++){
+          s += RS(53.6 + bx * 9.6, 23.6 + by * 7.6, 8, 6, 'var(--vault-deep)', 'rgba(226,190,120,.22)', 0.3, 0.8);
+          s += R(56.4 + bx * 9.6, 26 + by * 7.6, 2.4, 0.8, 'var(--gold-d)', 0.4);
+        }
+      }
+      /* 금장 막대 차트 */
+      s += P.frame(92, 14, 50, 32, 'var(--fl-fin)');
+      var bars = [11, 17, 9, 22, 15, 26];
+      for (var bi = 0; bi < bars.length; bi++){
+        s += R(96 + bi * 7.6, 42 - bars[bi], 5.2, bars[bi], bi === 5 ? 'var(--gold)' : 'rgba(217,164,65,.55)', 0.6);
+      }
+      s += R(95, 42.4, 44, 0.8, 'rgba(226,190,120,.65)', 0.3);
+      /* 계산대 · 장부 · 동전 */
+      s += P.rug(74, 101, 76, 22, 'rgba(217,164,65,.10)');
+      s += P.desk(22, 110, 108, 19);
+      s += RS(30, 93, 26, 11.4, 'var(--slate)', 'var(--slate-a)', 0.5, 1.2);
+      s += R(32, 94.6, 22, 3.4, 'var(--screen)', 0.6);
+      for (var cb = 0; cb < 6; cb++) s += R(32 + cb * 3.6, 99.2, 2.6, 1.8, 'var(--slate-a)', 0.3);
+      for (var cb2 = 0; cb2 < 6; cb2++) s += R(32 + cb2 * 3.6, 101.6, 2.6, 1.8, 'var(--slate-a)', 0.3);
+      s += RS(72, 96, 30, 13, 'var(--card)', 'rgba(190,160,110,.65)', 0.5, 1);
+      s += R(75, 98.6, 24, 0.9, 'rgba(120,90,50,.30)', 0.3) + R(75, 101.4, 18, 0.9, 'rgba(120,90,50,.22)', 0.3) +
+           R(75, 104.2, 21, 0.9, 'rgba(120,90,50,.22)', 0.3);
+      for (var cn = 0; cn < 4; cn++){
+        s += E(112, 100.4 - cn * 2.2, 5.2, 1.9, 'var(--gold)');
+      }
+      s += C(120, 87.6, 3.4, 'var(--gold)') + C(120, 87.6, 1.6, 'var(--gold-d)');
+      s += P.plant(w - 9, 116, 0.7);
     }
 
     /* 이름표 (벽면 사인) — 방 폭에 맞춰 글자 크기를 줄인다 */
@@ -1399,8 +1487,8 @@
       var r = ROOMS[i];
       out.push({
         id: r.id, no: r.no, name: r.name, short: r.short, en: r.en, deco: !!r.deco,
-        x: r.col * (CELL + GAP), y: ROW_Y[r.row],
-        w: r.wu * CELL + (r.wu - 1) * GAP, h: r.h || ROWH, spec: r
+        x: roomX(r), y: ROW_Y[r.row],
+        w: roomW(r), h: r.h || ROWH, spec: r
       });
     }
     return out;
@@ -1516,6 +1604,22 @@
     return s;
   }
 
+  /* ── 지하 1층 지표 띠 — 4층 아래에 지하층이 시작된다는 표시 ──
+     흙 단면 + 잔디 지표선 + 가운데 '지하 1층' 금장 표지. 도면 좌표계 그대로. */
+  function b1GroundSvg(){
+    var y = ROW_Y[4] - B1_GAP;                 /* 536 */
+    var s = '';
+    s += R(-2, y, PLAN_W + 4, B1_GAP, 'var(--soil)', 0);
+    for (var i = 0; i < 30; i++){
+      var gx = 4 + ((i * 41) % (PLAN_W - 8));
+      s += C(gx, y + 4.4 + (i % 3) * 4.2, 1 + (i % 2) * 0.5, 'rgba(255,255,255,.07)');
+    }
+    s += R(-2, y, PLAN_W + 4, 2.4, 'var(--ground)', 0);   /* 잔디 지표선 */
+    s += RS(PLAN_W / 2 - 40, y + 3.6, 80, 10.4, 'var(--exec-plate)', 'rgba(217,164,65,.7)', 0.6, 5.2);
+    s += T(PLAN_W / 2, y + 11, 6.2, '#F7E8C8', '지하 1층 · B1', 'b1-lab');
+    return s;
+  }
+
   function build(staffList, badges, selectedId){
     var placed = layout();
     var extras = [];
@@ -1540,6 +1644,8 @@
     s += RS(-2, -2, PLAN_W + 4, PLAN_H + 4, 'var(--paper2)', 'rgba(190,160,110,.25)', 0.8, 11);
     /* 🏠 사옥 지붕 — 1층 위 */
     s += roofSvg();
+    /* ⛏ 지하 1층 지표 띠 — 4층 아래 */
+    s += b1GroundSvg();
 
     for (i = 0; i < placed.length; i++){
       var rm = placed[i], sp = rm.spec;
