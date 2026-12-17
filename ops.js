@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261217-1659';
+  link.href = 'ops.css?v=20261217-1702';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -2108,6 +2108,9 @@
 
       /* 캐릭터 왼쪽부터 차례로 자리를 잡는다 */
       list.sort(function(p, q){ return p.cx - q.cx; });
+      var maxH = 0;
+      for(i = 0; i < list.length; i++) maxH = Math.max(maxH, list[i].h);
+      var STEP = maxH + 1.2;               /* 말풍선 한 줄 높이(%) */
       var placed = [];
       for(i = 0; i < list.length; i++){
         var o = list[i];
@@ -2117,8 +2120,12 @@
           cands.push(cx0 + d * (BUB_W + 0.6));
           cands.push(cx0 - d * (BUB_W + 0.6));
         }
-        /* 머리 위 / 로고 바로 아래 줄 — 두 줄 안에서만 */
-        var rowsY = [Math.min(o.head + 1.4, BUB_CEIL - o.h), BUB_CEIL - o.h];
+        /* 앉힐 줄: ① 자기 머리 바로 위 ② 로고 바로 아래 ③ 그 밑으로 두 줄 더 */
+        var rowsY = [Math.min(o.head + 1.4, BUB_CEIL - o.h)], r, ry;
+        for(r = 0; r < 3; r++){
+          ry = BUB_CEIL - r * STEP - o.h;
+          if(ry > 0.5 && rowsY.indexOf(ry) === -1) rowsY.push(ry);
+        }
         var spot = null, ci, ri, bx, by;
         for(ci = 0; ci < cands.length && !spot; ci++){
           bx = cands[ci];
@@ -2136,9 +2143,13 @@
         for(ci = 0; ci < cands.length && !spot; ci++){
           bx = cands[ci];
           if(bx < minX || bx > maxX) continue;
-          by = BUB_CEIL - o.h;
-          if(hitsBub(placed, bx, by, by + o.h)) continue;
-          spot = { cx:bx, bottom:by, top:by + o.h };
+          for(ri = 0; ri < rowsY.length; ri++){
+            by = rowsY[ri];
+            if(by + o.h > BUB_CEIL + 0.01) continue;
+            if(hitsBub(placed, bx, by, by + o.h)) continue;
+            spot = { cx:bx, bottom:by, top:by + o.h };
+            break;
+          }
         }
         if(!spot) spot = { cx:cx0, bottom:Math.max(2, BUB_CEIL - o.h), top:BUB_CEIL };
 
