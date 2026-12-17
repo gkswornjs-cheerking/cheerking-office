@@ -2443,7 +2443,7 @@
           toast(prev.save ? '⭐ 저장을 풀었어요' : '⭐ 저장했어요 — ⭐ 저장 탭에서 모아 볼 수 있어요');
         } else if (act === 'again'){
           muCardPatch(cid, { again: !prev.again, pass: false, againAt: prev.again ? '' : muNow() });
-          toast(prev.again ? '🔄 재요청을 취소했어요' : '🔄 재요청됨으로 남겼어요 — 다음 회의·동기화 때 ' + ((d0 && d0.who) || 'AI팀') + '이(가) 새 버전을 뽑습니다');
+          toast(prev.again ? '🔄 재요청을 취소했어요' : '🔄 재요청됨으로 남겼어요 — 다음 회의·동기화 때 ' + ((d0 && d0.who) || 'AI팀') + ' 쪽이 새 버전을 뽑습니다');
         } else if (act === 'pass'){
           muCardPatch(cid, { pass: true });
           toast('✖️ 패스했어요 — ✖️ 패스 탭에서 되돌릴 수 있어요');
