@@ -564,6 +564,8 @@
      · 새 곡 요청은 ck_song_req_<시각> 키로 한 건씩 저장한다
      ══════════════════════════════════════════════════════════════ */
   var MU_REQ = 'ck_song_req_';
+  /* 공개 PWA(깃허브 페이지)에서는 거래처·금액을 싣지 않는다 — pwa-static.js 가 세우는 표시 */
+  var VIEWER = !!window.__CFO_VIEWER__;
   var MU_DRAFTS = [
     {
       id:'bears', who:'치부장', whoC:'#3F6FB5', title:'두산 베어스 2027 응원가',
@@ -654,7 +656,13 @@
     });
 
     html += '<div class="mu-sec"><b>📦 응원곡 현황</b><span>수신·정산 실데이터</span></div>';
-    MU_TRACKS.forEach(function(t){
+    var tracks = VIEWER ? [
+      { em:'🎵', nm:'구단 응원타임 음원 수신', mt:'수신·회신 완료 · 거래처·금액은 피클 앱에서', badge:'완료', cls:'ok' },
+      { em:'🎼', nm:'응원곡 5곳 수신', mt:'편곡 의향 확인 답상 대기', badge:'답상 대기', cls:'wait' },
+      { em:'💽', nm:'음악 정액 정산', mt:'11월 정산 반영', badge:'정산', cls:'ok' },
+      { em:'🔊', nm:'음향 정액 정산', mt:'11월 정산 반영', badge:'정산', cls:'ok' }
+    ] : MU_TRACKS;
+    tracks.forEach(function(t){
       html += '<div class="mu-row"><span class="em">' + t.em + '</span>' +
         '<span class="tx"><span class="nm">' + esc(t.nm) + '</span>' +
         '<span class="mt">' + esc(t.mt) + '</span></span>' +
@@ -722,55 +730,77 @@
     if (!host) return;
     var maxV = FI_TOP[0].v;
     var html = '';
+    /* 공개 PWA 에서는 금액을 싣지 않는다 (거래처·매출은 피클 앱 안에서만) */
+    var KPI = VIEWER
+      ? ['—', '—', '—', '—', '—', '—']
+      : ['38,210,000원', '33,630,000원', '33,374,070원', '4,580,000원', '897,930원', '642,000원'];
 
     html += '<div class="fi-hero">' +
       '<h2>26년 11월 응원단장 정산내역서</h2>' +
       '<p>2026년 11월 · 43경기 · 3.3% 원천징수 / 업체 부가세 10% 반영한 세전 기준</p>' +
       '<div class="fi-kpi">' +
-        '<div class="fi-k"><span>총 입금</span><b>38,210,000원</b></div>' +
-        '<div class="fi-k"><span>총 지급 (세전)</span><b>33,630,000원</b></div>' +
-        '<div class="fi-k"><span>실지급</span><b>33,374,070원</b></div>' +
-        '<div class="fi-k gold"><span>회사 순수익</span><b>4,580,000원</b></div>' +
-        '<div class="fi-k wait"><span>원천징수 3.3%</span><b>897,930원</b></div>' +
-        '<div class="fi-k wait"><span>업체 부가세 10%</span><b>642,000원</b></div>' +
+        '<div class="fi-k"><span>총 입금</span><b>' + KPI[0] + '</b></div>' +
+        '<div class="fi-k"><span>총 지급 (세전)</span><b>' + KPI[1] + '</b></div>' +
+        '<div class="fi-k"><span>실지급</span><b>' + KPI[2] + '</b></div>' +
+        '<div class="fi-k gold"><span>회사 순수익</span><b>' + KPI[3] + '</b></div>' +
+        '<div class="fi-k wait"><span>원천징수 3.3%</span><b>' + KPI[4] + '</b></div>' +
+        '<div class="fi-k wait"><span>업체 부가세 10%</span><b>' + KPI[5] + '</b></div>' +
       '</div>' +
-      '<div class="fi-margin"><div class="lab">마진율 <b>12.0%</b><span>회사 순수익 ÷ 총 입금</span></div>' +
-        '<div class="fi-bar"><i style="width:12%"></i></div></div>' +
+      (VIEWER
+        ? '<p class="fi-foot">금액은 공개 페이지에 싣지 않습니다 — 피클 앱 치어킹사옥의 💸 정산·수익실에서 보세요.</p>'
+        : '<div class="fi-margin"><div class="lab">마진율 <b>12.0%</b><span>회사 순수익 ÷ 총 입금</span></div>' +
+          '<div class="fi-bar"><i style="width:12%"></i></div></div>') +
     '</div>';
 
-    html += '<div class="fi-sec"><b>📈 마진 톱 5</b><span>구단·행사별 회사 마진</span></div>';
-    html += '<div class="fi-card">';
-    FI_TOP.forEach(function(t){
-      html += '<div class="fi-mrow"><span class="nm">' + esc(t.nm) + '</span>' +
-        '<span class="bb"><i style="width:' + Math.round(t.v / maxV * 100) + '%"></i></span>' +
-        '<span class="vl">' + won(t.v) + '원</span></div>';
-    });
-    html += '<p class="fi-warn">맨 아래는 <b>불꽃야구단장 −500,000원</b> — 입금 50만인데 지급이 100만이라 마이너스예요(원본 지급합계 35만 오기를 100만으로 바로잡은 값).</p>';
-    html += '</div>';
+    if (!VIEWER){
+      html += '<div class="fi-sec"><b>📈 마진 톱 5</b><span>구단·행사별 회사 마진</span></div>';
+      html += '<div class="fi-card">';
+      FI_TOP.forEach(function(t){
+        html += '<div class="fi-mrow"><span class="nm">' + esc(t.nm) + '</span>' +
+          '<span class="bb"><i style="width:' + Math.round(t.v / maxV * 100) + '%"></i></span>' +
+          '<span class="vl">' + won(t.v) + '원</span></div>';
+      });
+      html += '<p class="fi-warn">맨 아래는 <b>불꽃야구단장 −500,000원</b> — 입금 50만인데 지급이 100만이라 마이너스예요(원본 지급합계 35만 오기를 100만으로 바로잡은 값).</p>';
+      html += '</div>';
+    }
 
     html += '<div class="fi-sec"><b>🏢 거래처 매칭</b><span>약칭 → 정식 상호 · 사업자번호</span></div>';
     html += '<div class="fi-card"><div class="fi-vsum"><span class="big">16 / 16</span>' +
-      '<span class="tag">정식 상호 확정</span></div>' +
-      '<p class="fi-foot">12월 29일 세금계산서 발행 때 홈택스 거래처 조회로 이메일만 채우면 됩니다.</p>' +
-      '<div class="fi-vend">';
-    FI_VENDORS.forEach(function(v){
-      html += '<div class="fi-v"><span class="ab">' + esc(v[0]) + '</span>' +
-        '<span class="of">' + esc(v[1]) + (v[3] ? ' <span class="ck">· ' + esc(v[3]) + '</span>' : '') + '</span>' +
-        '<span class="no">' + esc(v[2]) + '</span></div>';
-    });
-    html += '</div></div>';
+      '<span class="tag">정식 상호 확정</span></div>';
+    if (VIEWER){
+      html += '<p class="fi-foot">거래처 상호·사업자번호는 공개 페이지에 싣지 않습니다 — 피클 앱에서 확인하세요.</p>';
+    } else {
+      html += '<p class="fi-foot">12월 29일 세금계산서 발행 때 홈택스 거래처 조회로 이메일만 채우면 됩니다.</p>' +
+        '<div class="fi-vend">';
+      FI_VENDORS.forEach(function(v){
+        html += '<div class="fi-v"><span class="ab">' + esc(v[0]) + '</span>' +
+          '<span class="of">' + esc(v[1]) + (v[3] ? ' <span class="ck">· ' + esc(v[3]) + '</span>' : '') + '</span>' +
+          '<span class="no">' + esc(v[2]) + '</span></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
 
+    var pipeNote = VIEWER ? [
+      '글은 네이버·구글 3곳에 매일 올라가는 중 — 계정 연결만 남았어요.',
+      '추천 글을 올려 승인을 신청했고, 최종 승인만 남았어요.',
+      '시간당 단가로 등록해 두었고, 지금은 비공개로 오픈 준비 중이에요.'
+    ] : [
+      'pub-5155233536241977 · 네이버·구글 3곳에 글은 매일 올라가는 중. 남은 일은 애드센스 이메일 확인과 블로그 연결 하나예요.',
+      'AF2128441 · 가습기 추천 글을 올려 승인 신청 완료. 인스타 스크린샷 등록과 최종 승인이 남았어요.',
+      '아워플레이스 65056 · 시간당 87,500원으로 등록, 지금은 비공개. 매트 홀·주차장·화장실 사진과 저녁 시간표를 받으면 공개로 돌립니다.'
+    ];
     html += '<div class="fi-sec"><b>💰 개인 수익 파이프라인</b><span>블로그 · 쿠팡 · 김포 대관</span></div>';
     html += '<div class="fi-pipes">' +
       '<div class="fi-pipe"><div class="top"><span class="em">📝</span><span class="nm">블로그 애드센스</span>' +
         '<span class="st">연결 대기</span></div>' +
-        '<p>pub-5155233536241977 · 네이버·구글 3곳에 글은 매일 올라가는 중. 남은 일은 애드센스 이메일 확인과 블로그 연결 하나예요.</p></div>' +
+        '<p>' + pipeNote[0] + '</p></div>' +
       '<div class="fi-pipe"><div class="top"><span class="em">🛒</span><span class="nm">쿠팡 파트너스</span>' +
         '<span class="st">최종 승인 대기</span></div>' +
-        '<p>AF2128441 · 가습기 추천 글을 올려 승인 신청 완료. 인스타 스크린샷 등록과 최종 승인이 남았어요.</p></div>' +
+        '<p>' + pipeNote[1] + '</p></div>' +
       '<div class="fi-pipe"><div class="top"><span class="em">🏢</span><span class="nm">김포 센터 대관</span>' +
         '<span class="st">비공개 · 오픈 준비</span></div>' +
-        '<p>아워플레이스 65056 · 시간당 87,500원으로 등록, 지금은 비공개. 매트 홀·주차장·화장실 사진과 저녁 시간표를 받으면 공개로 돌립니다.</p></div>' +
+        '<p>' + pipeNote[2] + '</p></div>' +
     '</div>';
 
     html += '<div class="fi-links"><a class="fi-link" href="' + FI_SHEET + '" target="_blank" rel="noopener">📊 정산서 원본 열기</a>' +
@@ -778,7 +808,7 @@
     html += '<p class="fi-foot">이 방은 <b>요약</b>입니다. 금액은 정산서 원본에서 고치고, 바뀌면 치킹이가 이 화면도 같이 맞춥니다.</p>';
     host.innerHTML = html;
     var sub = $('#finSub');
-    if (sub) sub.textContent = '26년 11월 · 회사 순수익 4,580,000원 (12.0%)';
+    if (sub) sub.textContent = VIEWER ? '26년 11월 · 요약' : '26년 11월 · 회사 순수익 4,580,000원 (12.0%)';
   }
 
   function renderReport(ai){
