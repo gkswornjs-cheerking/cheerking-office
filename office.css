@@ -1734,6 +1734,24 @@ a{ color:inherit; }
 .fi-k.gold{ border-color:rgba(217,164,65,.5); background:#1A2318; }
 .fi-k.gold b{ color:#FFD98C; }
 .fi-k.wait b{ color:#F0B27E; }
+/* 26년 11월 통합 정산 흐름 — 입금 → 지급 → 현장 총이익 → 고정비 → 최종 순이익 */
+.fi-flow{ margin-top:10px; }
+.fi-step{ padding:9px 10px; border-radius:13px; background:#122019; border:1px solid #24382D; }
+.fi-step .k{ display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; font-size:11px; font-weight:800; color:#AFC4B7; }
+.fi-step .k i{ font-style:normal; font-size:9px; font-weight:800; padding:1px 7px; border-radius:999px; background:#1B2A22; color:#8BA295; }
+.fi-step b{
+  display:block; margin-top:2px; font-size:21px; font-weight:800; letter-spacing:-.6px;
+  color:#F2F7F3; font-variant-numeric:tabular-nums; font-family:'JetBrains Mono','Pretendard',monospace;
+  word-break:break-all;
+}
+.fi-step .s{ display:block; margin-top:3px; font-size:9.5px; line-height:1.5; color:#8BA295; word-break:keep-all; }
+.fi-step.gross{ border-color:rgba(124,199,155,.42); }
+.fi-step.gross b{ color:#A8E6C0; }
+.fi-step.final{ border-color:rgba(217,164,65,.6); background:linear-gradient(150deg,#1E2C1F,#141F19); }
+.fi-step.final b{ color:#FFD98C; font-size:25px; }
+.fi-op{ display:flex; align-items:center; justify-content:center; height:15px; font-size:12px; font-weight:800; color:#7F9388; }
+.fi-note{ margin:8px 0 0; font-size:9.5px; line-height:1.6; color:#BDB192; word-break:keep-all; }
+.fi-note b{ color:#FFD98C; }
 .fi-margin{ margin-top:9px; }
 .fi-margin .lab{ display:flex; align-items:baseline; gap:6px; font-size:10px; color:#8BA295; }
 .fi-margin .lab b{ font-family:var(--font-title); font-size:19px; font-weight:400; color:#FFD98C; }
