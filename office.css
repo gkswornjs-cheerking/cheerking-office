@@ -1660,3 +1660,11 @@ a{ color:inherit; }
   .mu-body > *, .fi-body > *{ max-width:980px; margin-left:auto; margin-right:auto; }
   .mu-card, .mu-row, .fi-card, .fi-pipe{ max-width:980px; margin-left:auto; margin-right:auto; }
 }
+
+/* 사옥 로고 배너 — 2026 새 공식 로고(여백 크롭)를 평면도 위에 통으로 올린다 */
+.plan-wrap{ flex-direction:column; gap:6px; }
+.logo-banner{
+  flex:0 0 auto; display:block; width:100%; max-width:430px; height:auto;
+  border-radius:10px; box-shadow:0 12px 24px -18px rgba(40,24,8,.65);
+}
+#scene{ flex:1 1 auto; min-height:0; }

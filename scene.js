@@ -12,12 +12,9 @@
   var PLAN_W = COLS * CELL + (COLS - 1) * GAP;      /* 312 */
   var PLAN_H = ROW_Y[4] + B1_H;                     /* 670 */
   var HOME_PICK = null;                              /* 대표님 시작 층 — 화면을 열 때 한 번 정해 유지 */
-  /* 사옥 로고 배너 — 2026 새 공식 로고(여백 크롭). 건물 가로폭에 꽉 차게, 1층 바로 위 */
-  var LOGO_W = PLAN_W + 4;                     /* 316 */
-  var LOGO_H = LOGO_W / 2.996;                 /* 105.5 — 원본 크롭 비율 그대로 */
-  var LOGO_Y = -(LOGO_H + 4);
-  /* 화면에 보여 줄 좌표창 — 배너 위쪽 여백 + 아래는 안내문이 지하 1층을 가리지 않게 */
-  var VB = { x: -26, y: LOGO_Y - 8, w: PLAN_W + 52, h: (PLAN_H + 34) - (LOGO_Y - 8) };
+  /* 화면에 보여 줄 좌표창 — 지붕/배너는 도면 위 HTML 배너(.logo-banner)로 올린다.
+     아래는 안내문이 지하 1층을 가리지 않게 여백을 둔다 */
+  var VB = { x: -26, y: -8, w: PLAN_W + 52, h: (PLAN_H + 34) + 8 };
 
   /* ── 방 정의 ─────────────────────────────────────────── */
   var ROOMS = [
@@ -1536,17 +1533,6 @@
     return s;
   }
 
-  /* ── 사옥 로고 배너 — 2026 새 공식 로고(위아래 여백 크롭)를 건물 가로폭에 꽉 차게 ──
-     대표님 지시(2026-12-17): 지붕 틀·유리 옥탑·안테나 없이 배너 한 장만 통으로 올린다. */
-  function logoBannerSvg(){
-    var w = LOGO_W, h = LOGO_H, x = -2, y = LOGO_Y;
-    var s = '';
-    s += R(x + 1.6, y + 5, w - 3.2, h, 'rgba(52,38,20,.20)', 4);          /* 배너 그림자 */
-    s += R(x - 4, y - 4, w + 8, h + 8, 'rgba(217,164,65,.10)', 5);        /* 금빛 번짐 */
-    s += '<image href="logo-cheerking-2026.jpg" x="' + n(x) + '" y="' + n(y) +
-         '" width="' + n(w) + '" height="' + n(h) + '" preserveAspectRatio="xMidYMid meet"/>';
-    return s;
-  }
 
 
   /* ── 지하 1층 지표 띠 — 4층 아래에 지하층이 시작된다는 표시 ──
@@ -1587,8 +1573,6 @@
     /* 건물 바탕 */
     s += RS(-6, -6, PLAN_W + 12, PLAN_H + 12, 'var(--card2)', 'var(--line)', 1, 14);
     s += RS(-2, -2, PLAN_W + 4, PLAN_H + 4, 'var(--paper2)', 'rgba(190,160,110,.25)', 0.8, 11);
-    /* 🏷 사옥 로고 배너 — 1층 위 (지붕 틀 없이 배너만) */
-    s += logoBannerSvg();
     /* ⛏ 지하 1층 지표 띠 — 4층 아래 */
     s += b1GroundSvg();
 
