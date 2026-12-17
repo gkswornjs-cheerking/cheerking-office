@@ -1669,8 +1669,28 @@ a{ color:inherit; }
   height:clamp(56px, 19vw, 80px);          /* 390px 폰 → 74px · 데스크톱 → 80px */
   border-radius:11px; overflow:hidden; background:#000;
   box-shadow:0 10px 20px -16px rgba(40,24,8,.7), inset 0 0 0 1px rgba(201,162,39,.42);
+  /* 로고 배너 = 공식 홈페이지 링크 */
+  text-decoration:none; color:inherit; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:box-shadow .16s ease, transform .16s ease;
 }
+.logo-bar:hover{ box-shadow:0 10px 22px -14px rgba(40,24,8,.75), inset 0 0 0 1px rgba(214,178,70,.7); }
+.logo-bar:active{ transform:scale(.985); }
+.logo-bar:focus-visible{ outline:2px solid #E8C766; outline-offset:2px; }
 .logo-banner{
   display:block; width:100%; height:100%; object-fit:contain; object-position:center;
 }
+/* 링크라는 걸 알리는 작은 뱃지 — 로고는 가운데(contain)라 양옆 검정 여백에만 얹힌다 */
+.logo-tag{
+  position:absolute; right:6px; bottom:5px; display:inline-flex; align-items:center; gap:3px;
+  padding:2px 5px 2px 6px; border-radius:999px;
+  font-size:8px; line-height:1; font-weight:700; letter-spacing:.02em;
+  color:#F2DA96; background:rgba(0,0,0,.42);
+  border:1px solid rgba(201,162,39,.38);
+  pointer-events:none; white-space:nowrap;
+}
+.logo-tag i{ font-style:normal; }
+.logo-tag b{ font-size:9px; font-weight:700; color:#E8C766; }
+.logo-bar:hover .logo-tag{ color:#FFF0C8; border-color:rgba(232,199,102,.7); background:rgba(0,0,0,.6); }
+@media (max-width: 369px){ .logo-tag i{ display:none; } }   /* 아주 좁은 폰: 화살표만 */
 #scene{ flex:1 1 auto; min-height:0; }
