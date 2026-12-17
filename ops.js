@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261217-1557';
+  link.href = 'ops.css?v=20261217-1559';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -2327,6 +2327,23 @@
   /* ══════════ 🏆 전 직원 성과실 집계 (2층 04) ══════════
      app.js 의 성적표 카드가 window.__opsPerf() 로 가져간다.
      할 일 보드(완료·진행·대기) · 아이디어 보드 · 업무보고(최근 한 일)를 한 번에 세다. */
+  /* 성과실 집계용 아이디어 — 보드에서 숨긴 것(관심 아이디어·실행요청으로 옮긴 것)도
+     '제안한 아이디어'로 센다. 문서에서 온 제안은 글 기준으로 한 번만. */
+  function perfIdeas(){
+    var seen = {}, out = [];
+    loadIdeas().forEach(function(it){
+      var key = it.docKey || ideaKeyOf(it.text);
+      if(seen[key]) return;
+      seen[key] = 1;
+      out.push(it);
+    });
+    docItems().forEach(function(d){
+      if(seen[d.docKey]) return;
+      seen[d.docKey] = 1;
+      out.push(d);
+    });
+    return out;
+  }
   function perfOfAi(ai){
     var tasks = getTasks().filter(function(t){ return t.ai === ai; });
     var done = 0, doing = 0, wait = 0;
@@ -2335,12 +2352,18 @@
       else if(t.status === '대기') wait++;
       else doing++;
     });
-    var ideas = ideaAll().filter(function(it){
+    var ideas = perfIdeas().filter(function(it){
       var p = ideaProposerOf(it);
       return p && p.id === ai;
     });
-    var latest = tasks.filter(function(t){ return t.status === '완료'; })
+    var doneTitles = tasks.filter(function(t){ return t.status === '완료'; })
       .map(function(t){ return t.short || t.title; });
+    var doingTask = null;
+    for(var ti = 0; ti < tasks.length; ti++){
+      if(tasks[ti].status === '진행중'){ doingTask = tasks[ti]; break; }
+    }
+    var topIdea = ideas.length ? String(ideas[0].text || '') : '';
+    if(topIdea.length > 64) topIdea = topIdea.slice(0, 64).replace(/\s+$/, '') + '…';
     var rep = null;
     for(var i = 0; i < rptReports.length; i++){
       if(rptReports[i].ai === ai){ rep = rptReports[i]; break; }
@@ -2350,7 +2373,10 @@
     var decide = (sm.decide && sm.decide !== '없음') ? sm.decide : '';
     return {
       ai: ai, done: done, doing: doing, wait: wait, ideas: ideas.length,
-      latest: repDone.concat(latest).slice(0, 3), decide: decide,
+      latest: repDone.concat(doneTitles).slice(0, 3),
+      doingTitle: doingTask ? (doingTask.short || doingTask.title) : '',
+      ideaTop: topIdea,
+      decide: decide,
       reportOk: !!(rep && rep.ok !== false), modified: (rep && rep.modified) || ''
     };
   }
@@ -2360,7 +2386,7 @@
       return {
         staff: ids.map(perfOfAi),
         tasks: getTasks().length,
-        ideas: ideaAll().length,
+        ideas: perfIdeas().length,
         asOf: rptAsOf || ''
       };
     } catch(e){ return null; }

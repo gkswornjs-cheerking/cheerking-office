@@ -441,6 +441,12 @@
     var repDone = (rep.done || []).filter(function(x){ return !!x; });
     var lines = repDone.slice(0, 2);
     if (!lines.length) lines = (s.latest || []).slice(0, 2);
+    var empty = '';
+    if (!lines.length){
+      if (s.doingTitle) empty = '<span class="none">🔄 ' + esc(s.doingTitle) + ' 진행 중</span>';
+      else if (s.ideaTop) empty = '<span class="none">💡 ' + esc(s.ideaTop) + '</span>';
+      else empty = '<span class="none">아직 보고된 성과가 없어요</span>';
+    }
     var total = done + doing;
     var rate = total ? Math.round(done / total * 100) : 0;
     return '<article class="pf-card" style="--c:' + esc(st.color || '#D9A441') + '">' +
@@ -458,7 +464,7 @@
       '<div class="pf-bar" title="진행 대비 완료 ' + rate + '%"><i style="width:' + Math.max(rate, 3) + '%"></i></div>' +
       '<p class="pf-latest">' + (lines.length
         ? '✅ ' + esc(lines[0]) + (lines[1] ? '<span class="sub">✅ ' + esc(lines[1]) + '</span>' : '')
-        : '<span class="none">아직 보고된 성과가 없어요</span>') + '</p>' +
+        : empty) + '</p>' +
       '<p class="pf-duty">' + esc(st.duty || '') + '</p>' +
     '</article>';
   }
@@ -491,7 +497,7 @@
         (totalDoing ? '<p class="pf-runline">지금 ' + totalDoing + '건이 진행 중이에요</p>' : '');
     }
     var sub = $('#perfSub');
-    if (sub) sub.textContent = perf ? '6인 AI 직원 성적표 · ' + (perf.tasks || 0) + '업무 · ' + (perf.ideas || 0) + '아이디어' : '6인 AI 직원 성적표';
+    if (sub) sub.textContent = perf ? '6인 AI 직원 성적표 · 업무 ' + (perf.tasks || 0) + '건 · 아이디어 ' + (perf.ideas || 0) + '건' : '6인 AI 직원 성적표';
     var foot = $('#pfFoot');
     if (foot){
       foot.innerHTML = '<p class="pf-note">실시간 대화는 4층 <b>👑 임원진 회의방</b>에서 이어집니다. 이 방은 6명이 각각 무엇을 얼마나 해냈는지 모아 보는 성적표예요.</p>' +
