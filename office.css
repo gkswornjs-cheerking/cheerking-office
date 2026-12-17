@@ -1505,6 +1505,22 @@ a{ color:inherit; }
   padding:11px 12px calc(84px + env(safe-area-inset-bottom));
   background:radial-gradient(130% 58% at 50% 0%, #1D2734 0%, #0E1117 62%);
 }
+/* 음악 스튜디오 상단 — Suno 바로가기 (새 창) */
+.mu-suno{
+  flex:0 0 auto; display:flex; align-items:center; gap:6px;
+  margin:9px 12px 0; padding:9px 12px; border-radius:13px;
+  border:1px solid rgba(217,164,65,.5);
+  background:linear-gradient(115deg, rgba(240,197,110,.2) 0%, rgba(255,255,255,.05) 62%);
+  text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  box-shadow:0 12px 22px -20px #000;
+  transition:background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.mu-suno .n{ font-size:13px; line-height:1; }
+.mu-suno b{ flex:1 1 auto; font-size:12.5px; font-weight:800; letter-spacing:.01em; color:#FFE9BE; }
+.mu-suno .go{ font-size:13px; font-weight:800; color:#F0C56E; }
+.mu-suno:hover{ background:linear-gradient(115deg, rgba(240,197,110,.28) 0%, rgba(255,255,255,.08) 62%); border-color:rgba(232,199,102,.8); }
+.mu-suno:active{ transform:scale(.985); }
+.mu-suno:focus-visible{ outline:2px solid #E8C766; outline-offset:2px; }
 .mu-hero{
   padding:12px 12px 11px; border-radius:18px;
   border:1px solid rgba(217,164,65,.42);
