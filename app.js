@@ -389,7 +389,7 @@
         (CAL.sel === today ? '<span class="cal-today">오늘</span>' : '') +
         '<span class="cal-n">' + (evs.length ? evs.length + '건' : '비어 있음') + '</span></div>' +
         (evs.length ? evs.map(calEvHTML).join('')
-          : '<p class="cal-empty">이 날은 등록된 일정이 없어요.</p>');
+          : '<p class="cal-empty">일정 원문은 피클 앱 치어킹사옥의 대표님실에서 보여요</p>');
     }
     renderCeoWeek();
   }
@@ -422,7 +422,7 @@
     var host = $('#ceoWeekList');
     if (!host) return;
     var w = calWeekHTML();
-    host.innerHTML = w.html || '<p class="mini-1 empty">이번 주에 읽어 온 일정이 없어요. 새로고침을 눌러 주세요.</p>';
+    host.innerHTML = w.html || '<p class="mini-1 empty">이번 주 일정 원문은 피클 앱 치어킹사옥에서 보여요</p>';
     var n = $('#ceoWeekN');
     if (n) n.textContent = w.n ? w.n + '건' : '';
   }
@@ -889,7 +889,7 @@
     }
   }
 
-  /* ───────────── 중앙회의실 채팅방 ───────────── */
+  /* ───────────── (옛) 중앙회의실 채팅방 — 2026-12-17 화면에서 뺐다 (성과실로 개편) ───────────── */
   function saveMeetingMirror(){
     try{ lsSet(K.meetingMsgs, JSON.stringify(M.msgs.slice(-80))); }catch(e){}
   }

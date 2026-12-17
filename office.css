@@ -1429,3 +1429,8 @@ a{ color:inherit; }
 .pf-note.warn{ color:var(--wait); }
 .pf-links{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .pf-doc{ font-size:10px; color:var(--ink3); text-decoration:none; border-bottom:1px dashed var(--line); }
+
+/* 넓은 화면(PC·태블릿)에서는 성적표를 가운데로 모아 읽기 좋게 */
+@media (min-width: 760px){
+  .pf-sum, .pf-grid, .pf-foot{ max-width:1240px; margin-left:auto; margin-right:auto; }
+}

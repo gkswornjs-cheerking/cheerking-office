@@ -554,7 +554,7 @@
       '</g></g>';
   }
 
-  /* 중앙회의실 테이블에 앉은 캐릭터 — 앉은 채 살랑살랑 */
+  /* 🏆 전 직원 성과실(옛 중앙회의실) 테이블에 앉은 캐릭터 — 앉은 채 살랑살랑 */
   function seatSvg(x, y, s, drawFn, bd, dur, withBub){
     return '<g transform="translate(' + n(x) + ',' + n(y) + ')">' +
       '<g class="m-ch" style="--m-bd:' + (bd || 0) + 's; animation-duration:' + (dur || 2.9) + 's">' +
@@ -648,7 +648,7 @@
     var EXY = ROW_Y[3] + 112;   /* 496 — 대회의실 안 발끝 위치 */
     if (!HOME_PICK) HOME_PICK = { ceo: (Math.random() < 0.5 ? 'ceo' : 'execroom') };
     var ceoAtExec = HOME_PICK.ceo === 'execroom';
-    /* 대표님 인형 — 대표님실(1층) ↔ 👑 임원진 회의방(4층), 가끔 중앙회의실(2층) */
+    /* 대표님 인형 — 대표님실(1층) ↔ 👑 임원진 회의방(4층), 가끔 성과실(2층) */
     list.push({
       key:'ceo', kind:'ceo', room: ceoAtExec ? 'execroom' : 'ceo',
       x: ceoAtExec ? 76 : 70, y0: ceoAtExec ? EXY : 112,
@@ -668,7 +668,7 @@
           lingerMin: 4.0, lingerMax: 7.0, everyMin: 90, everyMax: 135, weight: 1 }
       ]
     });
-    /* ② 부대표 치킹이 — 1층 자기 방 · 4층 대회의실 · 2층 업무상황실/중앙회의실 */
+    /* ② 부대표 치킹이 — 1층 자기 방 · 4층 대회의실 · 2층 업무상황실/성과실 */
     list.push({
       key:'chiking', kind:'chiking', room:'chiking',
       x: 156, y0: 112, minX: 122, maxX: 190, face: -1,
