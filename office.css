@@ -1521,6 +1521,7 @@ a{ color:inherit; }
 .mu-suno:hover{ background:linear-gradient(115deg, rgba(240,197,110,.28) 0%, rgba(255,255,255,.08) 62%); border-color:rgba(232,199,102,.8); }
 .mu-suno:active{ transform:scale(.985); }
 .mu-suno:focus-visible{ outline:2px solid #E8C766; outline-offset:2px; }
+@media (min-width: 760px){ .mu-suno{ margin:9px auto 0; width:calc(100% - 24px); max-width:980px; } }
 .mu-hero{
   padding:12px 12px 11px; border-radius:18px;
   border:1px solid rgba(217,164,65,.42);
