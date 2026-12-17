@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261217-1645';
+  link.href = 'ops.css?v=20261217-1659';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1992,7 +1992,7 @@
      - 트랙: 뒤쪽 직선 -> 오른쪽 반원 -> 앞쪽 직선 -> 왼쪽 반원 (시계 방향)
      - 뒤/앞 레이어(#avBack·#avFront)를 y 위치에 따라 오가며 테이블에 가려지거나 앞을 막는다
      - 서로 너무 가까우면 잠시 서 있다가(숨쉬기) 방향을 돌린다
-     - 말풍선(.bub)은 캐릭터 머리 위를 따라다니고, 서로 겹치면 위로 비켜 준다 */
+     - 말풍선(.bub)은 캐릭터 머리 위를 따라다니되, 벽면 로고 아래 띠를 벗어나지 않는다 */
   var LIFE = (function(){
     var VB_W = 440, VB_H = 345;
     var X_L = 104, X_R = 336, Y_T = 236, Y_B = 322, RAD = 43, CY = (Y_T + Y_B) / 2;
@@ -2057,50 +2057,100 @@
       return false;
     }
 
-    function placeBubbles(){
+    /* ── 말풍선 자리 ──────────────────────────────────────────────
+       벽면 로고 사인은 그림 위쪽(y 0~72)에 붙어 있으니, 말풍선은 그 아래 띠
+       (BUB_CEIL = 77.2%)에서만 움직인다. 자기 머리 바로 위 → 옆으로 비켜서 →
+       로고 바로 아래 줄 순서로 빈자리를 찾고, 6인 캐릭터 얼굴도 가리지 않는다.
+       매 프레임 다시 계산하면 말풍선이 떨리므로 200ms 마다만 자리를 잡는다. */
+    var BUB_CEIL = 77.2;
+    var lastPlace = 0, prevBub = {};
+
+    function placeBubbles(force){
       var W = sceneEl.clientWidth, H = sceneEl.clientHeight;
       if(!W || !H) return;
-      var i, b;
+      var now = Date.now();
+      if(!force && now - lastPlace < 200) return;
+      lastPlace = now;
+
+      var i, list = [];
       for(i = 0; i < walkers.length; i++){
-        b = walkers[i].bub;
-        if(b) walkers[i].bh = b.offsetHeight || walkers[i].bh || 40;
+        var w0 = walkers[i], b0 = w0.bub;
+        if(!b0) continue;
+        w0.bh = b0.offsetHeight || w0.bh || 40;
+        list.push({
+          w:w0, b:b0, h:(w0.bh / H) * 100, cx:(w0.x / VB_W) * 100,
+          /* 걸을 때는 몸이 위로 5(그림 단위) 튀므로 그만큼 머리를 더 높게 본다 */
+          head:((VB_H - (w0.y - (w0.head + (w0.moving ? 5 : 0)) * w0.scale)) / VB_H) * 100
+        });
       }
-      var placed = [];
-      for(i = 0; i < walkers.length; i++){
-        var w = walkers[i];
-        b = w.bub;
-        if(!b) continue;
-        var hpct = (w.bh / H) * 100;
-        /* 걸을 때는 몸이 위로 5(그림 단위) 튀므로 그만큼 머리를 더 높게 본다 */
-        var headY = w.y - (w.head + (w.moving ? 5 : 0)) * w.scale;
-        var bottom = ((VB_H - headY) / VB_H) * 100 + 1.4;
-        var cx = (w.x / VB_W) * 100;
-        cx = Math.max(0.6 + BUB_W / 2, Math.min(99.4 - BUB_W / 2, cx));
-        /* 말풍선끼리 겹치면: 조금 겹칠 땐 좌우로 살짝 비키고, 많이 겹칠 땐 위로 올린다 */
-        for(var pass = 0; pass < 3; pass++){
-          var moved = false;
-          for(var k = 0; k < placed.length; k++){
-            var p = placed[k];
-            if(Math.abs(cx - p.cx) < BUB_W + 0.5 && bottom < p.top && bottom + hpct > p.bottom){
-              var need = (BUB_W + 0.6) - Math.abs(cx - p.cx);
-              if(need <= 9){
-                var nx = p.cx + (cx >= p.cx ? 1 : -1) * (BUB_W + 0.6);
-                if(nx >= 0.6 + BUB_W / 2 && nx <= 99.4 - BUB_W / 2){ cx = nx; moved = true; continue; }
-              }
-              bottom = p.top + 0.9; moved = true;
-            }
-          }
-          if(!moved) break;
+      if(!list.length) return;
+      var minX = 0.6 + BUB_W / 2, maxX = 99.4 - BUB_W / 2;
+
+      function hitsBub(row, cx, bot, top){
+        for(var k = 0; k < row.length; k++){
+          var p = row[k];
+          if(Math.abs(cx - p.cx) < BUB_W + 0.5 && bot < p.top && top > p.bottom) return true;
         }
-        if(bottom + hpct > 99.2) bottom = Math.max(0.5, 99.2 - hpct);
-        placed.push({ cx:cx, bottom:bottom, top:bottom + hpct });
-        b.style.left = cx.toFixed(2) + '%';
-        b.style.bottom = bottom.toFixed(2) + '%';
+        return false;
+      }
+      /* 캐릭터 머리·몸통과 겹치는지 — 얼굴을 가리지 않게 */
+      function hitsChar(cx, bot, top){
+        for(var k = 0; k < walkers.length; k++){
+          var o = walkers[k];
+          var hTop = ((VB_H - (o.y - (o.head + (o.moving ? 5 : 0)) * o.scale)) / VB_H) * 100;
+          var feet = ((VB_H - o.y) / VB_H) * 100;
+          var hx = (o.x / VB_W) * 100;
+          var half = ((o.scale * 17) / VB_W) * 100;
+          if(bot < hTop && top > feet && cx + BUB_W / 2 > hx - half && cx - BUB_W / 2 < hx + half) return true;
+        }
+        return false;
+      }
+
+      /* 캐릭터 왼쪽부터 차례로 자리를 잡는다 */
+      list.sort(function(p, q){ return p.cx - q.cx; });
+      var placed = [];
+      for(i = 0; i < list.length; i++){
+        var o = list[i];
+        var cx0 = Math.max(minX, Math.min(maxX, o.cx));
+        var cands = [cx0];
+        for(var d = 1; d <= 4; d++){
+          cands.push(cx0 + d * (BUB_W + 0.6));
+          cands.push(cx0 - d * (BUB_W + 0.6));
+        }
+        /* 머리 위 / 로고 바로 아래 줄 — 두 줄 안에서만 */
+        var rowsY = [Math.min(o.head + 1.4, BUB_CEIL - o.h), BUB_CEIL - o.h];
+        var spot = null, ci, ri, bx, by;
+        for(ci = 0; ci < cands.length && !spot; ci++){
+          bx = cands[ci];
+          if(bx < minX || bx > maxX) continue;
+          for(ri = 0; ri < rowsY.length; ri++){
+            by = rowsY[ri];
+            if(by + o.h > BUB_CEIL + 0.01) continue;
+            if(hitsBub(placed, bx, by, by + o.h)) continue;
+            if(hitsChar(bx, by, by + o.h)) continue;
+            spot = { cx:bx, bottom:by, top:by + o.h };
+            break;
+          }
+        }
+        /* 캐릭터와 살짝 겹쳐도 좋으니 로고만은 가리지 않게 (거의 안 쓰이는 마지막 수단) */
+        for(ci = 0; ci < cands.length && !spot; ci++){
+          bx = cands[ci];
+          if(bx < minX || bx > maxX) continue;
+          by = BUB_CEIL - o.h;
+          if(hitsBub(placed, bx, by, by + o.h)) continue;
+          spot = { cx:bx, bottom:by, top:by + o.h };
+        }
+        if(!spot) spot = { cx:cx0, bottom:Math.max(2, BUB_CEIL - o.h), top:BUB_CEIL };
+
+        placed.push(spot);
+        prevBub[o.w.id] = spot;
+        o.b.style.left = spot.cx.toFixed(2) + '%';
+        o.b.style.bottom = spot.bottom.toFixed(2) + '%';
         /* 말풍선 꼬리가 캐릭터를 가리키도록 좌우로 옮긴다 */
-        var tail = (w.x / VB_W) * W - (cx / 100) * W;
+        var tail = (o.w.x / VB_W) * W - (spot.cx / 100) * W;
         var lim = (BUB_W / 100) * W / 2 - 8;
         tail = Math.max(-lim, Math.min(lim, tail));
-        b.style.setProperty('--tail', tail.toFixed(1) + 'px');
+        o.b.style.setProperty('--tail', tail.toFixed(1) + 'px');
       }
     }
 

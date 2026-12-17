@@ -111,15 +111,16 @@
   /* ---------- header ---------- */
   .top{ display:flex; align-items:center; gap:10px; padding:4px 4px 10px; min-width:0; }
   .mark{
-    width:56px; height:44px; flex:0 0 auto;
+    width:50px; height:48px; flex:0 0 auto;
     border-radius:13px;
-    /* 사옥 다크·골드 톤 — 공식 C★K 심볼 판 */
-    background:linear-gradient(158deg,#1E2D49 0%,#111C31 100%);
+    /* 사옥 다크·골드 톤 — 공식 C★K 엠블럼 판 (여백 없이 꽉 차게) */
+    background:#000;
     border:1px solid rgba(201,162,39,.62);
-    padding:7px 6px;
+    padding:0; overflow:hidden;
     display:grid; place-items:center;
     box-shadow:0 8px 18px -10px rgba(24,18,10,.55), inset 0 1px 0 rgba(255,255,255,.10);
   }
+  .mark img{ width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
   .mark svg{ width:100%; height:100%; display:block; overflow:visible; }
   .top-txt{ min-width:0; }
   h1{

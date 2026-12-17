@@ -1661,10 +1661,16 @@ a{ color:inherit; }
   .mu-card, .mu-row, .fi-card, .fi-pipe{ max-width:980px; margin-left:auto; margin-right:auto; }
 }
 
-/* 사옥 로고 배너 — 2026 새 공식 로고(여백 크롭)를 평면도 위에 통으로 올린다 */
-.plan-wrap{ flex-direction:column; gap:6px; }
+/* 사옥 로고 — 2026 새 공식 로고를 슬림한 '전광판 바'에 담아 평면도가 위로 올라오게 */
+.plan-wrap{ flex-direction:column; gap:7px; }
+.logo-bar{
+  flex:0 0 auto; position:relative; display:flex; align-items:center; justify-content:center;
+  width:100%; max-width:430px; margin:0 auto;
+  height:clamp(56px, 19vw, 80px);          /* 390px 폰 → 74px · 데스크톱 → 80px */
+  border-radius:11px; overflow:hidden; background:#000;
+  box-shadow:0 10px 20px -16px rgba(40,24,8,.7), inset 0 0 0 1px rgba(201,162,39,.42);
+}
 .logo-banner{
-  flex:0 0 auto; display:block; width:100%; max-width:430px; height:auto;
-  border-radius:10px; box-shadow:0 12px 24px -18px rgba(40,24,8,.65);
+  display:block; width:100%; height:100%; object-fit:contain; object-position:center;
 }
 #scene{ flex:1 1 auto; min-height:0; }
