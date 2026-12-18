@@ -730,6 +730,15 @@
   /* ---------- 🚀 아이디어 실행요청 ---------- */
   .dstat.req{ color:#fff; background:var(--oak-d); }
   .dstat.prog{ color:var(--prog); background:var(--prog-bg); }
+  .dstat.arch{ color:var(--ink2); background:var(--line2); }
+  .runcard.arch{ opacity:.88; }
+  .run-arch{ margin:4px 0 0; padding:0 12px; border:1px solid var(--line); border-radius:14px; background:var(--bg2); }
+  .run-arch > summary{ cursor:pointer; list-style:none; padding:13px 2px; display:flex; align-items:center; gap:6px; font-size:14px; font-weight:900; color:var(--ink2); }
+  .run-arch > summary::-webkit-details-marker{ display:none; }
+  .run-arch > summary::after{ content:'▾'; margin-left:auto; color:var(--ink3); }
+  .run-arch[open] > summary::after{ content:'▴'; }
+  .run-arch-hint{ margin:0 2px 10px; font-size:12.5px; line-height:1.55; font-weight:600; color:var(--ink3); word-break:keep-all; }
+  .run-arch .runcard{ margin:0 0 10px; }
   .rq{
     margin:0 0 10px; padding:9px 11px;
     background:var(--bg2); border:1px solid var(--line); border-radius:10px;

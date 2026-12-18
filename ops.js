@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261219-0652';
+  link.href = 'ops.css?v=20261219-0702';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1684,7 +1684,7 @@
                  question, answer, ideaId, docKey, ideaKey }
      치킹이가 ck_idea_runs 의 status·note(·updatedAt)를 채워 넣으면 이 화면에 바로 읽힌다. */
   var RUN_KEY = 'ck_idea_runs';
-  var RUN_LABEL = { '실행 요청됨':'🚀 실행 요청됨', '진행중':'⚙️ 진행중', '완료':'✅ 실행 완료' };
+  var RUN_LABEL = { '실행 요청됨':'🚀 실행 요청됨', '진행중':'⚙️ 진행중', '완료':'✅ 실행 완료', '보관':'📦 보관' };
 
   function rawRuns(){
     var raw = sget(RUN_KEY);
@@ -1702,7 +1702,9 @@
     if(!text) return null;
     var st = String(o.status || '').trim();
     var status = '실행 요청됨';
-    if(st === '완료' || st === '✅ 실행 완료' || /완료|done/i.test(st)) status = '완료';
+    // 빼기(삭제) 대신 '보관'으로 접어 두는 항목 — 목록에는 접힌 보관함으로만 보인다 (2026-12-19)
+    if(st === '보관' || /보관|보류|archive/i.test(st)) status = '보관';
+    else if(st === '완료' || st === '✅ 실행 완료' || /완료|done/i.test(st)) status = '완료';
     else if(st === '진행중' || /진행|progress/i.test(st)) status = '진행중';
     var fk = String(o.fromKind || 'idea').trim();
     return {
@@ -1918,7 +1920,7 @@
   function runCard(r){
     var who = runWho(r);
     var status = r.status || '실행 요청됨';
-    var cls = status === '완료' ? 'done' : (status === '진행중' ? 'prog' : 'req');
+    var cls = status === '완료' ? 'done' : (status === '진행중' ? 'prog' : (status === '보관' ? 'arch' : 'req'));
     var when = fmtWhen(r.requestedAt);
     var fromDetail = (r.fromKind === 'detail' || r.fromKind === 'ask');
     var kindLabel = r.fromKind === 'ask' ? '💬 질문' : '🔍 자세히 설명';
@@ -1949,32 +1951,46 @@
       detailBlock +
       noteBlock +
       '<div class="dcard-foot">' +
-        '<button class="run-link del" type="button" data-act="r-del">🗑️ 빼기</button>' +
+        (status === '보관'
+          ? '<button class="run-link" type="button" data-act="r-unarchive">↩️ 다시 진행중으로</button>'
+          : '<button class="run-link del" type="button" data-act="r-del">🗑️ 빼기</button>') +
       '</div>' +
       '</article>';
   }
 
   function renderRuns(){
     var list = loadRuns();
+    // 보관(status:'보관')은 지우지 않고 접어만 둔다 — 탭 배지·요약·본문에는 진행중/완료만 보인다 (2026-12-19 대청소)
+    var active = [], archived = [];
+    list.forEach(function(r){ (r.status === '보관' ? archived : active).push(r); });
     var c = { '실행 요청됨':0, '진행중':0, '완료':0 };
-    list.forEach(function(r){ c[r.status] = (c[r.status] || 0) + 1; });
+    active.forEach(function(r){ c[r.status] = (c[r.status] || 0) + 1; });
     var nEl = $('#tabRunN');
     if(nEl){
-      nEl.textContent = String(list.length);
-      if(list.length) nEl.removeAttribute('hidden'); else nEl.setAttribute('hidden', '');
+      nEl.textContent = String(active.length);
+      if(active.length) nEl.removeAttribute('hidden'); else nEl.setAttribute('hidden', '');
     }
     var subEl = $('#runSub');
-    if(subEl) subEl.textContent = list.length
-      ? ('🚀 실행 요청됨 ' + c['실행 요청됨'] + ' · ⚙️ 진행중 ' + c['진행중'] + ' · ✅ 실행 완료 ' + c['완료'])
+    if(subEl) subEl.textContent = active.length
+      ? ('🚀 실행 요청됨 ' + c['실행 요청됨'] + ' · ⚙️ 진행중 ' + c['진행중'] + ' · ✅ 실행 완료 ' + c['완료'] +
+         (archived.length ? ' · 📦 보관 ' + archived.length : ''))
       : '아이디어 실행요청';
     var host = $('#runFeed');
     if(!host) return;
-    if(!list.length){
+    if(!active.length && !archived.length){
       host.innerHTML = '<div class="detail-empty">아이디어 탭이나 관심 아이디어 탭에서 🚀 이거 실행을 누르면 여기에 모여요.<br>지금 바로 실행 중인 아이디어들을 한눈에 볼 수 있어요.</div>';
       return;
     }
-    host.innerHTML = list.map(runCard).join('') +
-      '<p class="dfoot">🗑️ 빼기를 누르면 그 아이디어는 💡 아이디어 탭으로 돌아가요.</p>';
+    var html = active.map(runCard).join('');
+    if(archived.length){
+      html += '<details class="run-arch">' +
+        '<summary>📦 보관함 ' + archived.length + '건 — 필요할 때 펼쳐 보기</summary>' +
+        '<p class="run-arch-hint">2026-12-19 대표님 확정: 이번 주 핵심 5건에 집중하려고 나머지 실행요청은 지우지 않고 보관했습니다. 다시 꺼내려면 카드의 ↩️ 버튼을 누르세요.</p>' +
+        archived.map(runCard).join('') +
+      '</details>';
+    }
+    html += '<p class="dfoot">🗑️ 빼기를 누르면 그 아이디어는 💡 아이디어 탭으로 돌아가요.</p>';
+    host.innerHTML = html;
   }
 
   /* 예전 코드가 ck_idea_run 단건 키에 남긴 마지막 실행 요청을 처음 한 번
@@ -2042,6 +2058,23 @@
     var rf = $('#runFeed');
     if(!rf) return;
     rf.addEventListener('click', function(e){
+      // 📦 보관함에서 꺼내기 — status 를 다시 '진행중'으로 (원래 메모·요청시각 그대로)
+      var un = e.target.closest('[data-act="r-unarchive"]');
+      if(un){
+        var ucard = un.closest('.runcard');
+        var urid = ucard ? ucard.dataset.rid : '';
+        var uraw = rawRuns(), hit = false;
+        uraw.forEach(function(o, idx){
+          var n = normalizeRun(o, idx);
+          if(n && n.id === urid){ o.status = '진행중'; o.updatedAt = new Date().toISOString(); hit = true; }
+        });
+        if(hit){
+          saveRawRuns(uraw);
+          renderRuns(); renderIdeas();
+          toast('↩️ 보관함에서 다시 진행중으로 꺼냈어요');
+        }
+        return;
+      }
       var del = e.target.closest('[data-act="r-del"]');
       if(!del) return;
       var card = del.closest('.runcard');
