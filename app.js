@@ -2240,7 +2240,7 @@
     'ck_pub_clip_2026-12-18': '오늘부터 1일 1~3편 · 쇼핑커넥트 태그',
     'ck_pub_youtube_2026-12-17': '부산 원정 브이로그 19:00 · 공식 유튜브(치비서)',
     'ck_pub_youtube_2026-12-18': '대표님 결정으로 19:00 게시 보류 · 완결판 자료 보관(재지시 대기)',
-    'ck_pub_youtube_2026-12-19': "토요일 긴 영상 19:00 · '응원단장의 잠실 경기일' 3분(대표님 확인 후, 치비서)",
+    'ck_pub_youtube_2026-12-19': "대표님 승인 완료 · 19:00 업로드 확정 · '응원단장의 잠실 경기일' 3분 긴 영상(치비서)",
     'ck_pub_blog_2026-12-19': '토요일 · 네이버+구글 블로그 10:30(치킹이)',
     'ck_pub_clip_2026-12-19': '현장 3편 + 쇼핑커넥트 상품태그(치킹이)',
     'ck_pub_sns_2026-12-17': '부산 브이로그 릴스+스레드 19:00(치부장)',
@@ -3772,6 +3772,7 @@
   function bindExec(){
     /* 진입점은 상단 알약이 아니라 도면 ⑧ 임원진 회의방(openRoom → openExecRoom) */
     var back = $('#execBack'); if (back) back.addEventListener('click', function(){ closeExec(); });
+    var homeBtn = $('#execOfficeBtn'); if (homeBtn) homeBtn.addEventListener('click', function(){ closeExec(); });
     var badge = $('#execBadge'); if (badge) badge.addEventListener('click', function(){ exOpenCfg(); });
     var gear = $('#execCfgBtn'); if (gear) gear.addEventListener('click', function(){ exOpenCfg(); });
     var cfgClose = $('#execCfgClose'); if (cfgClose) cfgClose.addEventListener('click', function(){ exOpenCfg(false); });
