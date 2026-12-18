@@ -600,7 +600,7 @@
     {
       id:'clap2', who:'치킹이', whoC:'#D8678C', title:'치어킹 오리지널 경기장 응원가 「두 번 박수」',
       temp:'어느 홈팀 경기장에서나 쓰는 응원가', mood:'스타디움 락 · 2박 박수 떼창 · 124 BPM', state:'음원 A/B',
-      audioUrls:[{label:'A', src:'clap2_A.mp3', len:'1:32'}, {label:'B', src:'clap2_B.mp3', len:'1:33'}],
+      audioUrls:[{label:'A', src:'clap2_A.mp3', len:'1:31'}, {label:'B', src:'clap2_B.mp3', len:'1:32'}],
       lyric:'[Intro]\n짝짝! 짝짝! 두 번 박수!\n\n[Verse]\n우리 팀이 왔다 와!\n끝까지 간다 간다!\n목소리 높여 높여!\n다 같이 외친다 이야!\n\n[Chorus]\n짝짝! 짝짝! 박수 두 번!\n짝짝! 짝짝! 한 번 더!\n이기자 이기자 우리 팀!\n오늘도 함성으로 이긴다!\n\n[Bridge]\n지고 있어도 웃는다\n끝나는 순간까지\n너와 나 우리는 하나\n함성으로 이긴다!\n\n[Chorus]\n짝짝! 짝짝! 박수 두 번!\n짝짝! 짝짝! 한 번 더!\n이기자 이기자 우리 팀!\n오늘도 함성으로 이긴다!\n\n[Outro]\n짝짝! 짝짝! 두 번 박수!\n짝짝! 짝짝! 한 번 더!\n우리 팀! 최고!',
       prompt:'Korean stadium cheer chant (응원가), [Genre: Stadium Rock + Brass Band] [Mood: Energetic, Powerful, Celebratory], 124 BPM, male group gang vocals shouting in unison, call-and-response chants, constant 2-beat clap pattern (clap-clap!), stomping feet, brass stabs, big arena drums, crowd ambience and whistles, short repeated singalong chorus hook, 90-second edit, clean loud stadium mix'
     }
