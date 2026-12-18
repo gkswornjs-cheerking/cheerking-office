@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261218-1218';
+  link.href = 'ops.css?v=20261218-1304';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1071,7 +1071,31 @@
       out.push(d);
     });
     out.sort(function(a, b){ return String(b.made || '').localeCompare(String(a.made || '')); });
+    // 🚀 아이디어 실행요청(ck_idea_runs)에 이미 올라간 아이디어는 💡 아이디어 목록에서 뺀다.
+    // (다른 스크립트·기기에서 실행요청만 등록된 경우에도 '✅ 실행 요청됨' 카드가 남지 않게)
+    var runSet = runKeySet();
+    out = out.filter(function(it){ return !inRunSet(it, runSet); });
     return out;
+  }
+
+  /* ck_idea_runs 에 이미 올라간 아이디어를 찾는 열쇠 모음 — ideaKey · docKey · ideaId · 본문 해시 */
+  function runKeySet(){
+    var set = {}, raw = rawRuns();
+    for(var i = 0; i < raw.length; i++){
+      var n = normalizeRun(raw[i], i);
+      if(!n) continue;
+      if(n.ideaKey) set[n.ideaKey] = 1;
+      if(n.docKey) set[n.docKey] = 1;
+      if(n.ideaId) set[n.ideaId] = 1;
+      set[ideaKeyOf(n.text)] = 1;
+    }
+    return set;
+  }
+
+  function inRunSet(it, runSet){
+    if(!it || !runSet) return false;
+    var hk = ideaKeyOf(it.text);
+    return !!(runSet[hk] || (it.docKey && runSet[it.docKey]) || (it.id && runSet[it.id]));
   }
 
   function lastRunText(){
@@ -1321,7 +1345,9 @@
         toast('옮기지 못했어요');
         return;
       }
-      renderIdeas();          // 💡 아이디어 목록에서 즉시 빠진다
+      // 💡 아이디어 목록에서 즉시 빠진다 (카드 돔도 바로 치우고, ck_idea_runs 에 오른 아이디어는 renderIdeas 가 다시 그리지 않는다)
+      if(rc && rc.parentNode) rc.parentNode.removeChild(rc);
+      renderIdeas();
       renderRuns();           // 실행요청 카드 + 탭 배지 갱신
       // 보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다
       toast('🚀 아이디어 실행요청 탭으로 옮겼어요 · ' + whoOf(ri).name + '에게 실행 요청');
@@ -2047,7 +2073,7 @@
   /* 다른 창·기기에서 ck_idea_details · ck_idea_runs 가 바뀌면 바로 다시 그린다 */
   window.addEventListener('storage', function(e){
     if(e && e.key === DETAIL_KEY) renderDetails();
-    if(e && e.key === RUN_KEY) renderRuns();
+    if(e && e.key === RUN_KEY){ renderRuns(); renderIdeas(); }
   });
 
   /* ---------- 회의실 캐릭터 산책 (치킹이·치부장·치비서·치프로·치과장·치록이 6명) ----------
