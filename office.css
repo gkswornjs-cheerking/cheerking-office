@@ -1080,7 +1080,7 @@ a{ color:inherit; }
 }
 .ex-inner{ width:100%; max-width:760px; margin:0 auto; }
 
-/* 상단: ← · 👑 임원진 회의방 (참여자) · 사무실로 → · ⚙ + 연결 상태 배지 */
+/* 상단: ← · 👑 임원진 회의방 (참여자) · ⚙ + 연결 상태 배지 */
 .ex-top{
   flex:0 0 auto; background:var(--ex-card); border-bottom:1px solid var(--ex-line);
   padding-top:env(safe-area-inset-top);
@@ -1101,24 +1101,27 @@ a{ color:inherit; }
   font-size:10.5px; color:var(--ex-ink2); white-space:nowrap;
   overflow:hidden; text-overflow:ellipsis; max-width:100%;
 }
-/* 오른쪽 상단 '사무실로 →' — 오른손 엄지로 바로 누르는 큰 버튼 */
-.ex-office{
-  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
-  height:44px; padding:0 15px; border-radius:999px; border:0;
+/* 오른쪽 하단 '🏢 사무실로' 플로팅 알약 — 채팅 입력바 바로 위, 오른손 엄지가 바로 닿는 자리
+   (2026-12-19 상단 헤더 오른쪽에서 하단으로 이동. bottom 은 JS(exPlaceFab)가 입력바 높이에 맞춰 --ex-fab-b 로 넣어 준다) */
+.ex-fab{
+  position:absolute; right:14px;
+  bottom:var(--ex-fab-b, calc(66px + env(safe-area-inset-bottom)));
+  z-index:5; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  height:46px; padding:0 17px 0 14px; border-radius:999px; border:0;
   background:var(--ex-gold); color:#2A1E08;
-  font-family:inherit; font-size:14.5px; font-weight:800; letter-spacing:-.01em; line-height:1;
+  font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.01em; line-height:1;
   white-space:nowrap; cursor:pointer;
-  box-shadow:0 2px 8px rgba(150,104,20,.28), inset 0 1px 0 rgba(255,255,255,.35);
+  box-shadow:0 4px 14px rgba(150,104,20,.34), inset 0 1px 0 rgba(255,255,255,.35);
 }
-.ex-office:active{ transform:scale(.96); background:#C6932E; box-shadow:none; }
-.ex-office:focus-visible{ outline:3px solid var(--ex-ink); outline-offset:2px; }
+.ex-fab:active{ transform:scale(.96); background:#C6932E; box-shadow:none; }
+.ex-fab:focus-visible{ outline:3px solid var(--ex-ink); outline-offset:2px; }
 @media (prefers-color-scheme: dark){
-  .ex-office{ color:#1E1508; }
-  .ex-office:active{ background:#C6932E; }
+  .ex-fab{ color:#1E1508; }
+  .ex-fab:active{ background:#C6932E; }
 }
 @media (max-width:360px){
   .ex-toprow{ gap:4px; padding-left:8px; padding-right:8px; }
-  .ex-office{ padding:0 11px; font-size:13.5px; }
+  .ex-fab{ height:44px; padding:0 14px 0 12px; font-size:14px; }
   .ex-tt b{ font-size:14.5px; }
 }
 .ex-gear{
@@ -1169,7 +1172,7 @@ a{ color:inherit; }
 /* 대화 본문 */
 .ex-body{
   flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
-  overscroll-behavior:contain; padding:12px 12px 10px;
+  overscroll-behavior:contain; padding:12px 12px 68px;
   display:flex; flex-direction:column; gap:9px;
   width:100%; max-width:760px; margin:0 auto;
 }

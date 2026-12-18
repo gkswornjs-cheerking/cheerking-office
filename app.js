@@ -3481,6 +3481,7 @@
     var pend = (EX.msgs || []).filter(function(m){ return m.who === 'me' && m.sent === false; });
     var show = exCfgOk() && pend.length > 0;
     bar.hidden = !show;
+    exPlaceFab();
     if (!show) return;
     var t = $('#execPendingTxt');
     if (t) t.textContent = '전송 대기 ' + pend.length + '개 — 아직 Cloudflare 방으로 못 보낸 메모가 있어요';
@@ -3744,7 +3745,19 @@
       box.style.top = '';
       box.style.bottom = '';
     }
+    exPlaceFab();
     exScrollBottom();
+  }
+  /* 오른쪽 하단 '🏢 사무실로' 플로팅 버튼을 입력바(+전송 대기 바) 바로 위에 붙인다.
+     입력창이 여러 줄로 커지거나 전송 대기 바가 뜨고 져도 버튼이 입력줄을 가리지 않게
+     매번 실제 높이를 재서 --ex-fab-b 로 넣는다. */
+  function exPlaceFab(){
+    var box = $('#execFull');
+    if (!box || box.hidden) return;
+    var bar = box.querySelector('.ex-inputbar');
+    var pend = $('#execPending');
+    var h = (bar ? bar.offsetHeight : 56) + ((pend && !pend.hidden) ? pend.offsetHeight : 0);
+    box.style.setProperty('--ex-fab-b', Math.round(h + 10) + 'px');
   }
   function exKickBottom(){
     exFitKeyboard();
@@ -3788,6 +3801,7 @@
       ta.addEventListener('input', function(){
         this.style.height = 'auto';
         this.style.height = Math.min(110, this.scrollHeight) + 'px';
+        exPlaceFab();
       });
     }
     exBindViewport();
