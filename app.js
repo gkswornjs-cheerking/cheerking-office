@@ -572,7 +572,7 @@
      아직 저장하지 않은 입력은 이 기기만: sessionStorage ck_mu_draft_<곡id> */
   var MU_NOTE = 'ck_mu_note_';
   var MU_NOTE_DR = 'ck_mu_draft_';
-  var MU_TEAM = ['치부장', '치비서', '치프로', '치과장', '치록이'];
+  var MU_TEAM = ['치킹이', '치부장', '치비서', '치프로', '치과장', '치록이'];
   /* 공개 PWA(깃허브 페이지)에서는 거래처·금액을 싣지 않는다 — pwa-static.js 가 세우는 표시 */
   var VIEWER = !!window.__CFO_VIEWER__;
   var MU_DRAFTS = [
@@ -596,6 +596,13 @@
       audioUrls:[{label:'A', src:'jingles_A.mp3', len:'0:14'}, {label:'B', src:'jingles_B.mp3', len:'0:15'}],
       lyric:'[Intro]\n치어킹! 받네!\n\n[Chorus]\n한 번 보면 웃음이 나\n두 번 보면 못 참겠지\n치어킹 받네 (받네!)\n오늘도 받아 버려\n\n[End]\n치어킹 받네!',
       prompt:'15-second K-pop jingle for a shorts intro, [Genre: EDM] [Mood: Playful], funky synth bass, 808 drums, bright female shout vocal, one-word chant hook, punchy drop at 0:08, quick logo sting ending, tight broadcast-clean mix'
+    },
+    {
+      id:'clap2', who:'치킹이', whoC:'#D8678C', title:'치어킹 오리지널 경기장 응원가 「두 번 박수」',
+      temp:'어느 홈팀 경기장에서나 쓰는 응원가', mood:'스타디움 락 · 2박 박수 떼창 · 124 BPM', state:'음원 A/B',
+      audioUrls:[{label:'A', src:'clap2_A.mp3', len:'1:32'}, {label:'B', src:'clap2_B.mp3', len:'1:33'}],
+      lyric:'[Intro]\n짝짝! 짝짝! 두 번 박수!\n\n[Verse]\n우리 팀이 왔다 와!\n끝까지 간다 간다!\n목소리 높여 높여!\n다 같이 외친다 이야!\n\n[Chorus]\n짝짝! 짝짝! 박수 두 번!\n짝짝! 짝짝! 한 번 더!\n이기자 이기자 우리 팀!\n오늘도 함성으로 이긴다!\n\n[Bridge]\n지고 있어도 웃는다\n끝나는 순간까지\n너와 나 우리는 하나\n함성으로 이긴다!\n\n[Chorus]\n짝짝! 짝짝! 박수 두 번!\n짝짝! 짝짝! 한 번 더!\n이기자 이기자 우리 팀!\n오늘도 함성으로 이긴다!\n\n[Outro]\n짝짝! 짝짝! 두 번 박수!\n짝짝! 짝짝! 한 번 더!\n우리 팀! 최고!',
+      prompt:'Korean stadium cheer chant (응원가), [Genre: Stadium Rock + Brass Band] [Mood: Energetic, Powerful, Celebratory], 124 BPM, male group gang vocals shouting in unison, call-and-response chants, constant 2-beat clap pattern (clap-clap!), stomping feet, brass stabs, big arena drums, crowd ambience and whistles, short repeated singalong chorus hook, 90-second edit, clean loud stadium mix'
     }
   ];
   var MU_TRACKS = [];
