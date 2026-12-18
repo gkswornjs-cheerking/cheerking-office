@@ -1116,6 +1116,11 @@ a{ color:inherit; }
   .ex-office{ color:#1E1508; }
   .ex-office:active{ background:#C6932E; }
 }
+@media (max-width:360px){
+  .ex-toprow{ gap:4px; padding-left:8px; padding-right:8px; }
+  .ex-office{ padding:0 11px; font-size:13.5px; }
+  .ex-tt b{ font-size:14.5px; }
+}
 .ex-gear{
   flex:0 0 auto; width:44px; height:44px; border-radius:50%; border:0; background:transparent;
   color:var(--ex-ink2); font-size:19px; display:grid; place-items:center; cursor:pointer;
