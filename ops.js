@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261218-1046';
+  link.href = 'ops.css?v=20261218-1209';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1323,7 +1323,7 @@
       }
       renderIdeas();          // 💡 아이디어 목록에서 즉시 빠진다
       renderRuns();           // 실행요청 카드 + 탭 배지 갱신
-      setTab('run', true);    // 🚀 아이디어 실행요청 탭으로 이동
+      // 보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다
       toast('🚀 아이디어 실행요청 탭으로 옮겼어요 · ' + whoOf(ri).name + '에게 실행 요청');
       return;
     }
@@ -1642,7 +1642,7 @@
         renderDetails();        // 📌 관심 아이디어에서 즉시 빠진다
         renderIdeas();
         renderRuns();           // 실행요청 카드 + 탭 배지 갱신
-        setTab('run', true);    // 🚀 아이디어 실행요청 탭으로 이동
+        // 보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다
         toast('🚀 아이디어 실행요청 탭으로 옮겼어요 · ' + detailWho(hit).name + '에게 실행 요청');
         return;
       }
