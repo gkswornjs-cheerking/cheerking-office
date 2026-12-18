@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261219-0702';
+  link.href = 'ops.css?v=20261219-0727';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -196,7 +196,8 @@
 
   /* ---------- 상태 ---------- */
   var storedTab = draft('ck_tab');
-  var activeTab = (storedTab === 'report' || storedTab === 'board' || storedTab === 'idea' || storedTab === 'role' || storedTab === 'detail' || storedTab === 'run') ? storedTab : 'report';
+  /* 2026-12-19 사옥 대다이어트: 상황실은 🚀 실행요청 · 💡 아이디어 2개 탭만 — 기본은 실행요청 */
+  var activeTab = (storedTab === 'idea' || storedTab === 'run') ? storedTab : 'run';
   var filter = draft('ck_filter') || '';
   var addAi = draft('ck_addai') || 'chiking';
 
@@ -519,7 +520,7 @@
     renderFilters();
     renderBubbles();
     renderBoard();
-    if(fromUser && activeTab !== 'board') setTab('board', false);
+    /* 2026-12-19: '할 일' 탭이 숨겨져 필터를 눌러도 탭을 옮기지 않는다 */
   }
 
   /* ---------- 추가 폼 ---------- */

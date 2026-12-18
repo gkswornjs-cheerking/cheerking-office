@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261219-0702">
-<link rel="stylesheet" href="pwa.css?v=20261219-0702">
+<link rel="stylesheet" href="office.css?v=20261219-0727">
+<link rel="stylesheet" href="pwa.css?v=20261219-0727">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261219-0702">
+<link rel="manifest" href="manifest.json?v=20261219-0727">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -59,72 +59,107 @@
 
     <div class="panel-body">
 
-      <!-- ① 대표이사실 — 방을 열면 맨 위에 📅 대표님 일정(달력)이 바로 펼쳐진다 -->
-      <section class="sec" data-room="ceo">
-        <div class="ceo-cal" id="ceoCal" aria-label="대표님 일정 달력">
-          <div class="cal-head">
-            <span class="cal-ico" aria-hidden="true">📅</span>
-            <div class="cal-tt"><b>대표님 일정</b><span id="calMonth">–</span></div>
-            <div class="cal-nav">
-              <button class="cal-btn" type="button" id="calPrev" aria-label="지난달">‹</button>
-              <button class="cal-btn today" type="button" id="calToday">오늘</button>
-              <button class="cal-btn" type="button" id="calNext" aria-label="다음달">›</button>
+      <!-- ① 대표님실 — ① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고 (2026-12-19 개편) -->
+      <section class="sec" data-room="ceo" aria-label="대표님실 — 내 개인 스케줄·결재 대기·어제의 결과물">
+
+        <!-- ① 내 개인 스케줄 -->
+        <div class="ceo-block" id="ceoBlockSched">
+          <div class="ceo-b-head">
+            <span class="ceo-b-no" aria-hidden="true">1</span>
+            <h3 class="ceo-b-t">📅 내 개인 스케줄</h3>
+            <span class="ceo-b-sub">오늘 · 다음 일정</span>
+          </div>
+          <div class="ceo-up-h">오늘 <span class="cw-n" id="calTodayDate"></span></div>
+          <div class="ceo-today" id="ceoSchedToday" aria-live="polite"></div>
+
+          <div class="ceo-up-h">다음 일정 <span class="cw-n" id="ceoUpN"></span></div>
+          <div class="ceo-up sched-week" id="ceoSchedUpcoming" aria-live="polite"></div>
+
+          <details class="ceo-cal" id="ceoCal" aria-label="이번 달 달력">
+            <summary>🗓 이번 달 달력 크게 보기 <span class="cw-n" id="calMonthSum"></span></summary>
+            <div class="cal-head">
+              <div class="cal-tt"><b>대표님 일정</b><span id="calMonth">–</span></div>
+              <div class="cal-nav">
+                <button class="cal-btn" type="button" id="calPrev" aria-label="지난달">‹</button>
+                <button class="cal-btn today" type="button" id="calToday">오늘</button>
+                <button class="cal-btn" type="button" id="calNext" aria-label="다음달">›</button>
+              </div>
             </div>
-          </div>
-          <div class="cal-week" aria-hidden="true">
-            <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
-          </div>
-          <div class="cal-grid" id="calGrid"></div>
-          <div class="cal-day" id="calDay" aria-live="polite"></div>
+            <div class="cal-week" aria-hidden="true">
+              <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-day" id="calDay" aria-live="polite"></div>
+          </details>
+
           <div class="cal-sum" aria-label="오늘 한눈에">
             <span><b id="statEvents">–</b>오늘 일정</span>
             <span><b id="statDoing">–</b>진행 중</span>
-            <span><b class="gold" id="statDecide">–</b>승인 대기</span>
+            <span><b class="gold" id="statDecide">–</b>결재 대기</span>
             <span><b id="statDocs">–</b>팀 문서</span>
           </div>
         </div>
 
-        <div class="ceo-grid">
-          <div class="ceo-card">
-            <div class="k run"><span class="tag">진행</span>오늘 진행 중인 일</div>
-            <ul class="mini" id="ceoDoing"></ul>
+        <!-- ② 결재 대기 항목 -->
+        <div class="ceo-block" id="ceoBlockApprove">
+          <div class="ceo-b-head">
+            <span class="ceo-b-no" aria-hidden="true">2</span>
+            <h3 class="ceo-b-t">✍️ 결재 대기 항목</h3>
+            <span class="ceo-b-sub"><b id="ceoApproveN">–</b>건 · 대표님 결정만 남음</span>
           </div>
-          <div class="ceo-card gold">
-            <div class="k wait"><span class="tag">대기</span>대표님 결정·승인</div>
-            <ul class="mini" id="ceoDecide"></ul>
-          </div>
+          <div class="ceo-appr" id="ceoApprovals" aria-live="polite"></div>
         </div>
 
-        <details class="ceo-week" id="ceoWeek">
-          <summary>🗓 이번 주 일정 전체 보기 <span class="cw-n" id="ceoWeekN"></span></summary>
-          <div class="sched-week" id="ceoWeekList"></div>
-        </details>
+        <!-- ③ 어제의 결과물 정리 보고 -->
+        <div class="ceo-block" id="ceoBlockReport">
+          <div class="ceo-b-head">
+            <span class="ceo-b-no" aria-hidden="true">3</span>
+            <h3 class="ceo-b-t">📋 어제의 결과물 정리 보고</h3>
+            <span class="ceo-b-sub" id="ceoRepDate">–</span>
+          </div>
+          <p class="ceo-rep-lead" id="ceoRepLead"></p>
+          <ol class="ceo-rep-list" id="ceoReportList" aria-live="polite"></ol>
+          <p class="ceo-rep-foot" id="ceoRepFoot"></p>
+        </div>
       </section>
 
-      <!-- ③ 치부장 -->
-      <section class="sec" data-room="chibujang">
-        <p class="sec-lead">드라이브 <b>치어킹회의치부장</b>의 최근 보고를 읽어 옵니다.</p>
-        <div class="rep-head">
-          <span class="badge">🎬 치부장</span>
-          <span class="muted" id="meta-chibujang">보고 불러오는 중</span>
-          <a class="doc-link" id="link-chibujang" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">원문 열기 ↗</a>
+      <!-- 🧸 ③ 치부장방 — 공식 인스타·스레드 다음 업로드 예정 · 영업 메일 114곳 회신 현황 (2026-12-19 개편) -->
+      <section class="sec" data-room="chibujang" aria-label="치부장방 — 다음 업로드 예정·영업 메일 회신 현황">
+        <div class="cb-block">
+          <div class="cb-head">
+            <h3 class="cb-h">🧸 치부장방</h3>
+            <span class="cb-sub">공식 인스타·스레드 다음 업로드</span>
+          </div>
+          <div class="cb-up" id="cbUploads" aria-live="polite"></div>
+          <p class="cb-note" id="cbUploadNote"></p>
         </div>
-        <div class="rep-block"><div class="k done"><span class="tag">한 일</span></div><ul class="mini" id="done-chibujang"></ul></div>
-        <div class="rep-block"><div class="k run"><span class="tag">진행</span></div><p class="mini-1" id="doing-chibujang"></p></div>
-        <div class="rep-block"><div class="k wait"><span class="tag">결정</span></div><p class="mini-1" id="decide-chibujang"></p></div>
+        <div class="cb-block">
+          <div class="cb-head">
+            <h3 class="cb-h">📨 영업 메일 114곳 회신 현황</h3>
+            <span class="cb-sub" id="cbMailAsOf">–</span>
+          </div>
+          <div class="cb-mail-sum" id="cbMailSum" aria-live="polite"></div>
+          <p class="cb-mail-next" id="cbMailNext"></p>
+          <ol class="cb-steps" id="cbMailSteps"></ol>
+          <p class="cb-extra" id="cbMailExtra"></p>
+        </div>
       </section>
 
-      <!-- ④ 부대표 치킹이실 -->
-      <section class="sec" data-room="chiking">
-        <p class="sec-lead">드라이브 <b>치어킹회의치킹이</b>의 최근 보고를 읽어 옵니다.</p>
-        <div class="rep-head">
-          <span class="badge">🐣 치킹이</span>
-          <span class="muted" id="meta-chiking">보고 불러오는 중</span>
-          <a class="doc-link" id="link-chiking" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">원문 열기 ↗</a>
+      <!-- 🌸 ④ 부대표 치킹이방 — 자동 예약·루틴 현황 · 바로 톡하기 (2026-12-19 개편) -->
+      <section class="sec" data-room="chiking" aria-label="부대표 치킹이방 — 자동 예약·루틴 현황·바로 톡하기">
+        <div class="ck-block">
+          <div class="ck-head">
+            <h3 class="ck-h">🌸 부대표 치킹이방</h3>
+            <span class="ck-sub">치킹이가 뒤에서 챙기는 자동 예약·루틴</span>
+          </div>
+          <div id="ckRoutines" aria-live="polite"></div>
+          <a class="ck-talk" id="ckTalkBtn" href="pickle://" data-allow-pickle="1">
+            <span class="ck-talk-ico" aria-hidden="true">💬</span>
+            <span class="ck-talk-tx"><b>치킹이에게 바로 톡하기</b><i>한 번 누르면 피클 채팅으로 넘어가요</i></span>
+            <span class="ck-talk-ar" aria-hidden="true">→</span>
+          </a>
+          <p class="ck-talk-note">피클 앱이 바로 안 열리면 안내 창에서 <b>한 줄 남기기</b>로 말을 걸 수 있어요.</p>
         </div>
-        <div class="rep-block"><div class="k done"><span class="tag">한 일</span></div><ul class="mini" id="done-chiking"></ul></div>
-        <div class="rep-block"><div class="k run"><span class="tag">진행</span></div><p class="mini-1" id="doing-chiking"></p></div>
-        <div class="rep-block"><div class="k wait"><span class="tag">결정</span></div><p class="mini-1" id="decide-chiking"></p></div>
       </section>
 
       <!-- 🏆 전 직원 성과실 · ⑥ 업무상황실은 풀스크린 방으로 열립니다 (아래 #perfFull · #opsFull) -->
@@ -571,7 +606,7 @@
     </div>
     <div class="top-txt">
       <h1>치어킹상황실</h1>
-      <p class="tag">AI팀 여섯의 업무보고와 할 일을 한 자리에서</p>
+      <p class="tag">치킹이 실행요청과 새 아이디어를 한 자리에서</p>
     </div>
   </header>
 
@@ -860,13 +895,10 @@
     <div class="filters" id="filters" role="group" aria-label="팀원별로 보기"></div>
   </section>
 
-  <nav class="tabs" role="tablist" aria-label="화면 고르기">
-    <button class="tab" role="tab" id="tab-report" data-tab="report" aria-selected="true">📋 업무보고</button>
-    <button class="tab" role="tab" id="tab-board" data-tab="board" aria-selected="false">✅ 할 일</button>
+  <!-- 2026-12-19 사옥 대다이어트: 탭은 🚀 실행요청 · 💡 아이디어 2개만 (나머지 탭·패널은 숨김, 코드 보존) -->
+  <nav class="tabs tabs-2" role="tablist" aria-label="화면 고르기">
+    <button class="tab" role="tab" id="tab-run" data-tab="run" aria-selected="true">🚀 실행요청 <span class="tab-n" id="tabRunN" hidden>0</span></button>
     <button class="tab" role="tab" id="tab-idea" data-tab="idea" aria-selected="false">💡 아이디어</button>
-    <button class="tab tab-long" role="tab" id="tab-detail" data-tab="detail" aria-selected="false">📌 관심 아이디어 <span class="tab-n" id="tabDetailN" hidden>0</span></button>
-    <button class="tab tab-long" role="tab" id="tab-run" data-tab="run" aria-selected="false">🚀 아이디어 실행요청 <span class="tab-n" id="tabRunN" hidden>0</span></button>
-    <button class="tab" role="tab" id="tab-role" data-tab="role" aria-selected="false">👥 역할</button>
   </nav>
 
   <main>
@@ -975,11 +1007,11 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261219-0702"></script>
-<script src="scene.js?v=20261219-0702"></script>
-<script src="ops.js?v=20261219-0702"></script>
-<script src="data/load.js?v=20261219-0702"></script>
-<script src="pwa-static.js?v=20261219-0702"></script>
-<script src="app.js?v=20261219-0702"></script>
+<script src="data/state.js?v=20261219-0727"></script>
+<script src="scene.js?v=20261219-0727"></script>
+<script src="ops.js?v=20261219-0727"></script>
+<script src="data/load.js?v=20261219-0727"></script>
+<script src="pwa-static.js?v=20261219-0727"></script>
+<script src="app.js?v=20261219-0727"></script>
 </body>
 </html>

@@ -976,13 +976,7 @@ a{ color:inherit; }
 @keyframes csPom{ 0%,100%{ transform:rotate(-9deg) } 50%{ transform:rotate(9deg) } }
 @media (prefers-reduced-motion: reduce){ .cs-seat, .cs-eye, .cs-pom{ animation:none; } }
 
-/* 대표님실 책상 위 달력 아이콘 — 누르면 일정 전체화면 */
-.cal-hit{ cursor:pointer; }
-.cal-hit .cal-body{ transform-box:fill-box; transform-origin:50% 100%; animation:calNudge 3.2s ease-in-out infinite; }
-.cal-hit:active .cal-body{ animation:none; transform:scale(.94); }
-@keyframes calNudge{ 0%,100%{ transform:rotate(0deg) scale(1); } 6%{ transform:rotate(-3.5deg) scale(1.05); } 12%{ transform:rotate(3deg) scale(1.05); } 18%{ transform:rotate(0deg) scale(1); } }
-.cal-num{ font-family:var(--font-title); }
-.cal-lab{ font-family:var(--font); }
+/* (2026-12-19) 대표님실 책상 위 달력 아이콘(.cal-hit)은 대표님 요청으로 제거 — 규칙도 뺐다 */
 
 /* AI팀 실무실 패널 */
 .teambox{ margin:0 0 10px; padding:10px 12px 10px; border:1px solid var(--line); border-radius:14px; background:var(--card); }
@@ -1345,34 +1339,42 @@ a{ color:inherit; }
 }
 
 /* ══════════════════════════════════════════════════════════════
-   📅 01 대표님실 — 방 안에 바로 펼치는 달력 (2026-12-17)
+   📅 01 대표님실 — 방 안에 바로 펼치는 달력 (2026-12-17 · 2026-12-19 개편)
    ══════════════════════════════════════════════════════════════ */
-.ceo-cal{
-  background:var(--card); border:1px solid var(--line); border-radius:18px;
-  padding:10px 10px 9px; margin-bottom:9px; box-shadow:var(--shadow-sm);
+details.ceo-cal{
+  margin-top:10px; padding:0 10px 8px;
+  background:var(--card2); border:1px solid var(--line); border-radius:16px;
 }
-.cal-head{ display:flex; align-items:center; gap:7px; padding:1px 2px 8px; }
+details.ceo-cal > summary{
+  list-style:none; display:flex; align-items:center; gap:6px;
+  padding:11px 2px; font-size:13px; font-weight:800; color:var(--ink2); cursor:pointer;
+}
+details.ceo-cal > summary::-webkit-details-marker{ display:none; }
+details.ceo-cal > summary::after{ content:'▾'; margin-left:auto; color:var(--ink3); }
+details.ceo-cal[open] > summary::after{ content:'▴'; }
+details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bottom:8px; }
+.cal-head{ display:flex; align-items:center; gap:7px; padding:9px 2px 8px; }
 .cal-ico{ font-size:15px; line-height:1; }
 .cal-tt{ flex:1 1 auto; min-width:0; display:flex; align-items:baseline; gap:6px; }
 .cal-tt b{ font-family:var(--font-title); font-size:14.5px; font-weight:400; }
 .cal-tt span{ font-size:10.5px; font-weight:700; color:var(--ink3); }
 .cal-nav{ display:flex; align-items:center; gap:4px; }
 .cal-btn{
-  min-width:27px; height:27px; padding:0 7px; border-radius:9px;
+  min-width:32px; height:32px; padding:0 8px; border-radius:10px;
   border:1px solid var(--line); background:var(--paper); color:var(--ink2);
   font-family:inherit; font-size:13px; font-weight:700; line-height:1; cursor:pointer;
 }
-.cal-btn.today{ font-size:10.5px; color:var(--gold-d); border-color:rgba(217,164,65,.5); background:var(--goldwash); }
+.cal-btn.today{ font-size:11.5px; color:var(--gold-d); border-color:rgba(217,164,65,.5); background:var(--goldwash); }
 .cal-btn:active{ transform:scale(.94); }
 .cal-week{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; padding:0 1px 2px; }
-.cal-week span{ text-align:center; font-size:9.5px; font-weight:700; color:var(--ink3); }
+.cal-week span{ text-align:center; font-size:10.5px; font-weight:700; color:var(--ink3); }
 .cal-week .sun{ color:var(--wait); }
 .cal-week .sat{ color:var(--run); }
 .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
 .cal-d{
-  position:relative; height:37px; border:0; border-radius:10px;
+  position:relative; height:41px; border:0; border-radius:11px;
   background:transparent; color:var(--ink);
-  font-family:inherit; font-size:12.5px; font-weight:700; line-height:1;
+  font-family:inherit; font-size:14px; font-weight:700; line-height:1;
   display:grid; place-items:center; cursor:pointer;
 }
 .cal-d.out{ color:var(--ink3); opacity:.42; }
@@ -1388,18 +1390,19 @@ a{ color:inherit; }
 .cal-d.today .cal-dot{ background:#3A2A12; }
 .cal-day{ margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); display:grid; gap:5px; }
 .cal-day-h{ display:flex; align-items:center; gap:6px; }
-.cal-day-h b{ font-size:12px; }
-.cal-today{ font-size:9px; font-weight:700; color:var(--gold-d); border:1px solid rgba(217,164,65,.45); border-radius:99px; padding:1px 6px; }
-.cal-n{ margin-left:auto; font-size:10px; color:var(--ink3); }
+.cal-day-h b{ font-size:13px; }
+.cal-today{ font-size:10px; font-weight:700; color:var(--gold-d); border:1px solid rgba(217,164,65,.45); border-radius:99px; padding:1px 6px; }
+.cal-n{ margin-left:auto; font-size:11.5px; color:var(--ink3); }
 .cal-ev{ display:flex; gap:8px; align-items:flex-start; padding:8px 9px; border-radius:11px; background:var(--paper); border:1px solid var(--line2); }
 .cal-ev .tm{ flex:0 0 auto; min-width:44px; padding:4px 5px; border-radius:8px; background:var(--gold); color:#fff; text-align:center; font-size:11px; font-weight:800; }
 .cal-ev .tx{ min-width:0; flex:1 1 auto; font-size:12.5px; font-weight:600; line-height:1.45; color:var(--ink); word-break:keep-all; }
 .cal-ev .lc{ display:block; margin-top:2px; font-size:10px; font-weight:500; color:var(--ink3); }
 .cal-empty{ margin:0; padding:9px 4px; border-radius:10px; background:var(--paper); text-align:center; font-size:11.5px; color:var(--ink3); }
-.cal-sum{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:9px; padding-top:8px; border-top:1px solid var(--line2); }
-.cal-sum span{ text-align:center; font-size:9px; color:var(--ink3); white-space:nowrap; }
-.cal-sum b{ display:block; font-family:var(--font-title); font-size:15.5px; line-height:1.15; color:var(--ink); }
+.cal-sum{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:10px; padding-top:9px; border-top:1px solid var(--line2); }
+.cal-sum span{ text-align:center; font-size:11px; color:var(--ink3); white-space:nowrap; }
+.cal-sum b{ display:block; font-family:var(--font-title); font-size:19px; line-height:1.15; color:var(--ink); }
 .cal-sum b.gold{ color:var(--gold-d); }
+.cal-sum small{ display:block; }
 
 /* 이번 주 일정 접기 */
 .ceo-week{ margin-top:9px; padding:0 11px; border:1px solid var(--line); border-radius:14px; background:var(--card2); }
@@ -1869,3 +1872,130 @@ a{ color:inherit; }
   .roomstrip{ padding-left:3px; padding-right:3px; }
 }
 #scene{ flex:1 1 auto; min-height:0; }
+
+/* ══════════════════════════════════════════════════════════════
+   2026-12-19 · 대표님실 개편 (① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고)
+   부대표 치킹이방 (자동 예약·루틴 현황 · 바로 톡하기) · 치부장방 (다음 업로드 예정 · 영업 메일 회신 현황)
+   노안 배려: 큰 글씨 · 넉넉한 줄간격 · 카드형 보고서
+   ══════════════════════════════════════════════════════════════ */
+.ceo-block{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 12px 11px; margin-bottom:11px; box-shadow:var(--shadow-sm); }
+.ceo-b-head{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:0 0 9px; }
+.ceo-b-no{ flex:0 0 auto; width:24px; height:24px; display:grid; place-items:center; border-radius:50%; background:var(--gold); color:#3A2A12; font-weight:900; font-size:13px; line-height:1; }
+.ceo-b-t{ margin:0; font-family:var(--font-title); font-weight:400; font-size:18px; line-height:1.25; color:var(--ink); }
+.ceo-b-sub{ margin-left:auto; font-size:12px; font-weight:700; color:var(--ink3); white-space:nowrap; }
+.ceo-b-sub b{ color:var(--gold-d); font-size:14px; }
+.ceo-empty{ margin:0; padding:12px 4px; font-size:14px; color:var(--ink3); text-align:center; }
+
+/* ① 내 개인 스케줄 */
+.ceo-today{ display:grid; gap:7px; margin-bottom:8px; }
+.ceo-today .cal-ev{ padding:10px 11px; border-radius:13px; }
+.ceo-today .cal-ev .tm{ min-width:54px; font-size:13px; padding:6px 6px; }
+.ceo-today .cal-ev .tx{ font-size:15.5px; line-height:1.5; font-weight:700; }
+.ceo-today .cal-ev .lc{ font-size:12.5px; }
+.ceo-today .cal-empty{ font-size:14px; padding:12px 4px; }
+.ceo-up-h{ display:flex; align-items:center; gap:6px; margin:10px 2px 4px; font-size:13px; font-weight:800; color:var(--ink2); }
+.ceo-up-h .cw-n{ font-size:12.5px; }
+.ceo-up{ display:grid; gap:2px; }
+.ceo-up .day{ margin-bottom:9px; }
+.ceo-up .day:last-child{ margin-bottom:0; }
+.ceo-up .day-h .d{ font-size:14.5px; font-weight:800; color:var(--ink); }
+.ceo-up .day-h .t{ font-size:11px; padding:2px 7px; }
+.ceo-up .ev{ padding:8px 0; font-size:14.5px; line-height:1.5; gap:8px; }
+.ceo-up .ev .tm{ width:48px; font-size:12.5px; }
+.ceo-up .ev .tx{ font-weight:600; color:var(--ink); word-break:keep-all; }
+.ceo-up .ev .lc{ font-size:12px; }
+.ceo-up .mini-1.empty{ font-size:13.5px; }
+
+/* ② 결재 대기 항목 */
+.ceo-appr{ display:grid; gap:8px; }
+.ceo-ap{ display:flex; gap:10px; align-items:flex-start; padding:12px 12px; border-radius:14px; background:var(--goldwash); border:1px solid rgba(217,164,65,.45); }
+.ceo-ap-n{ flex:0 0 auto; width:28px; height:28px; border-radius:50%; background:var(--card); border:1.5px solid var(--gold); color:var(--gold-d); font-weight:900; font-size:14px; line-height:1; display:grid; place-items:center; }
+.ceo-ap-b{ min-width:0; flex:1 1 auto; display:grid; gap:3px; }
+.ceo-ap-tag{ justify-self:start; font-size:11.5px; font-weight:800; color:var(--gold-d); border:1px solid rgba(217,164,65,.55); border-radius:999px; padding:2px 8px; background:var(--card); line-height:1.3; }
+.ceo-ap-t{ font-size:16px; font-weight:800; line-height:1.42; color:var(--ink); word-break:keep-all; }
+.ceo-ap-d{ margin:0; font-size:14px; line-height:1.56; color:var(--ink2); word-break:keep-all; }
+.ceo-ap-w{ font-size:12.5px; font-weight:700; color:var(--ink3); }
+
+/* ③ 어제의 결과물 정리 보고 */
+.ceo-rep-lead{ margin:0 2px 10px; font-size:14.5px; line-height:1.6; color:var(--ink2); word-break:keep-all; }
+.ceo-rep-list{ list-style:none; margin:0; padding:0; display:grid; gap:9px; }
+.ceo-rep{ display:flex; gap:10px; align-items:flex-start; padding:12px 12px 11px; border-radius:14px; background:var(--paper); border:1px solid var(--line2); }
+.ceo-rep-n{ flex:0 0 auto; width:30px; height:30px; border-radius:10px; background:var(--slate); color:#FFF7EA; font-weight:900; font-size:15px; line-height:1; display:grid; place-items:center; }
+.ceo-rep-b{ min-width:0; flex:1 1 auto; display:grid; gap:4px; }
+.ceo-rep-h{ display:flex; align-items:flex-start; gap:6px; }
+.ceo-rep-ico{ flex:0 0 auto; font-size:19px; line-height:1.3; }
+.ceo-rep-t{ font-size:16.5px; font-weight:800; line-height:1.4; color:var(--ink); word-break:keep-all; }
+.ceo-rep-m{ justify-self:start; font-size:13px; font-weight:800; color:var(--gold-d); background:var(--goldwash); border:1px solid rgba(217,164,65,.45); border-radius:999px; padding:2px 9px; line-height:1.35; }
+.ceo-rep-d{ margin:0; font-size:14.5px; line-height:1.6; color:var(--ink2); word-break:keep-all; }
+.ceo-rep-pts{ margin:2px 0 0; padding:0 0 0 16px; display:grid; gap:3px; font-size:14.5px; line-height:1.55; color:var(--ink2); word-break:keep-all; }
+.ceo-rep-link{ justify-self:start; display:inline-flex; align-items:center; min-height:34px; margin-top:2px; font-size:13.5px; font-weight:800; color:var(--gold-d); text-decoration:none; border:1px solid rgba(217,164,65,.55); border-radius:999px; padding:4px 12px; background:var(--card); }
+.ceo-rep-link:active{ transform:scale(.97); }
+.ceo-rep-foot{ margin:10px 2px 0; font-size:12.5px; line-height:1.55; color:var(--ink3); }
+
+/* 🌸 부대표 치킹이방 */
+.ck-block{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 12px 12px; margin-bottom:11px; box-shadow:var(--shadow-sm); }
+.ck-head{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+.ck-h{ margin:0; font-family:var(--font-title); font-weight:400; font-size:19px; color:var(--ink); }
+.ck-sub{ font-size:12.5px; font-weight:700; color:var(--ink3); }
+.ck-gr-h{ margin:12px 2px 6px; font-size:13.5px; font-weight:800; color:var(--gold-d); }
+.ck-list{ list-style:none; margin:0; padding:0; display:grid; gap:7px; }
+.ck-item{ display:flex; gap:9px; align-items:flex-start; padding:11px 11px; border-radius:13px; background:var(--paper); border:1px solid var(--line2); }
+.ck-item .em{ flex:0 0 auto; font-size:19px; line-height:1.3; }
+.ck-item .tx{ min-width:0; flex:1 1 auto; display:grid; gap:1px; }
+.ck-item b{ font-size:15.5px; font-weight:800; line-height:1.42; color:var(--ink); word-break:keep-all; }
+.ck-item span{ font-size:13.5px; line-height:1.5; color:var(--ink2); word-break:keep-all; }
+.ck-talk{ display:flex; align-items:center; gap:11px; width:100%; margin-top:12px; padding:14px 15px; border-radius:16px; text-decoration:none; background:linear-gradient(135deg, var(--gold) 0%, #E9BC63 100%); color:#3A2A12; box-shadow:0 10px 22px -14px rgba(178,124,34,.9); }
+.ck-talk:active{ transform:scale(.985); }
+.ck-talk-ico{ font-size:22px; flex:0 0 auto; }
+.ck-talk-tx{ min-width:0; flex:1 1 auto; display:grid; gap:1px; }
+.ck-talk-tx b{ font-family:var(--font-title); font-weight:400; font-size:18px; }
+.ck-talk-tx i{ font-style:normal; font-size:12.5px; font-weight:700; opacity:.78; }
+.ck-talk-ar{ font-size:20px; font-weight:800; opacity:.7; }
+.ck-talk-note{ margin:8px 2px 0; font-size:12.5px; line-height:1.55; color:var(--ink3); }
+.ck-talk-alt{ display:inline-flex; align-items:center; min-height:40px; margin-top:4px; font-size:13.5px; font-weight:800; color:var(--gold-d); text-decoration:none; }
+
+/* 🧸 치부장방 */
+.cb-block{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 12px 12px; margin-bottom:11px; box-shadow:var(--shadow-sm); }
+.cb-head{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:9px; }
+.cb-h{ margin:0; font-family:var(--font-title); font-weight:400; font-size:18px; color:var(--ink); }
+.cb-sub{ font-size:12px; font-weight:700; color:var(--ink3); margin-left:auto; }
+.cb-up{ display:grid; gap:8px; }
+.cb-upc{ display:grid; gap:4px; padding:12px 12px; border-radius:14px; background:var(--paper); border:1px solid var(--line2); }
+.cb-upc-top{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.cb-date{ font-size:14px; font-weight:900; color:var(--gold-d); }
+.cb-chan{ font-size:11.5px; font-weight:800; color:var(--ink3); border:1px solid var(--line); border-radius:999px; padding:1px 7px; background:var(--card); }
+.cb-state{ font-size:11.5px; font-weight:800; border-radius:999px; padding:2px 9px; background:var(--waitbg); color:var(--wait); border:1px solid rgba(192,118,58,.4); line-height:1.35; white-space:nowrap; }
+.cb-state.ok{ background:var(--okbg); color:var(--ok); border-color:rgba(63,138,99,.4); }
+.cb-state.run{ background:var(--runbg); color:var(--run); border-color:rgba(70,112,158,.4); }
+.cb-state.mute{ background:var(--card2); color:var(--ink2); border-color:var(--line); }
+.cb-upc .cb-state{ margin-left:auto; }
+.cb-upc b.cb-t{ font-size:16px; font-weight:800; line-height:1.4; color:var(--ink); word-break:keep-all; }
+.cb-upc p{ margin:0; font-size:14px; line-height:1.58; color:var(--ink2); word-break:keep-all; }
+.cb-note{ margin:9px 2px 0; font-size:12.5px; line-height:1.55; color:var(--ink3); }
+
+/* 영업 메일 114곳 회신 현황 */
+.cb-mail-sum{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px; }
+.cb-mbox{ padding:11px 12px; border-radius:14px; border:1px solid var(--line2); background:var(--paper); display:grid; gap:2px; min-width:0; }
+.cb-mbox b{ font-family:var(--font-title); font-weight:400; font-size:27px; line-height:1.1; color:var(--ink); }
+.cb-mbox b em{ font-style:normal; font-size:13px; font-family:var(--font); font-weight:700; color:var(--ink3); margin-left:2px; }
+.cb-mbox span{ font-size:12.5px; font-weight:800; color:var(--ink2); }
+.cb-mbox i{ font-style:normal; font-size:12px; line-height:1.45; color:var(--ink3); word-break:keep-all; }
+.cb-mbox.sent b{ color:var(--run); }
+.cb-mbox.rep b{ color:var(--ok); }
+.cb-mbox.norep b{ color:var(--wait); }
+.cb-mbox.hold b{ color:var(--ink2); }
+.cb-mail-next{ margin:9px 0 0; padding:10px 12px; border-radius:12px; background:var(--goldwash); border:1px solid rgba(217,164,65,.4); font-size:14px; font-weight:700; line-height:1.5; color:var(--ink); word-break:keep-all; }
+.cb-steps{ list-style:none; margin:10px 0 0; padding:0; display:grid; gap:7px; }
+.cb-step{ display:flex; gap:10px; align-items:flex-start; padding:11px 12px; border-radius:13px; background:var(--paper); border:1px solid var(--line2); }
+.cb-step-b{ min-width:0; flex:1 1 auto; display:grid; gap:2px; }
+.cb-step-b b{ font-size:15px; font-weight:800; color:var(--ink); }
+.cb-step-b span{ font-size:13.5px; line-height:1.52; color:var(--ink2); word-break:keep-all; }
+.cb-step .cb-state{ flex:0 0 auto; align-self:flex-start; }
+.cb-extra{ margin:9px 2px 0; font-size:13px; line-height:1.55; color:var(--ink3); word-break:keep-all; }
+
+/* 바로 톡 안내 시트 (피클 앱이 안 열렸을 때) */
+.ck-sheet{ position:fixed; inset:0; z-index:96; background:rgba(60,40,20,.42); display:flex; align-items:flex-end; justify-content:center; padding:16px; }
+.ck-sheet-card{ background:var(--card); border-radius:18px; padding:16px; max-width:360px; width:100%; box-shadow:0 20px 50px rgba(60,40,20,.3); display:grid; gap:10px; }
+.ck-sheet-card h4{ margin:0; font-family:var(--font-title); font-weight:400; font-size:18px; color:var(--ink); }
+.ck-sheet-card p{ margin:0; font-size:14px; line-height:1.6; color:var(--ink2); word-break:keep-all; }
+.ck-sheet-card a.btn, .ck-sheet-card button.btn{ width:100%; min-height:46px; font-size:15px; }

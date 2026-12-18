@@ -178,7 +178,8 @@
       : ('-8 -8 ' + (window.OFFICE_SCENE.PLAN_W + 16) + ' ' + (window.OFFICE_SCENE.PLAN_H + 22)));
   }
   function buildLegend(){
-    var rooms = window.OFFICE_SCENE.ROOMS.filter(function(r){ return !r.deco; });
+    /* 2026-12-19 사옥 다이어트: 숨긴 방(hidden)은 메뉴에서도 뺀다 */
+    var rooms = window.OFFICE_SCENE.ROOMS.filter(function(r){ return !r.deco && !r.hidden; });
     rooms.sort(function(a, b){ return (a.no || '').localeCompare(b.no || ''); });
     $('#legend').innerHTML = rooms.map(function(r){
       return '<button class="chiproom" data-room="' + r.id + '">' +
@@ -261,6 +262,8 @@
     if (id === 'staff') renderStaff();
     if (id === 'studio') renderStudioPublish();
     if (id === 'ceo') renderCEO();
+    if (id === 'chiking') renderChikingRoom();
+    if (id === 'chibujang') renderChibujangRoom();
     buildPlan();
     updateLegend();
   }
@@ -345,7 +348,7 @@
   function renderStats(){
     $('#statEvents').textContent = todayEvents().length;
     $('#statDoing').textContent = doingItems().length;
-    $('#statDecide').textContent = decideItems().length;
+    $('#statDecide').textContent = ceoApprovalItems().length;
     $('#statDocs').textContent = S.docs.length;
     var t = D.today || todayISO();
     var wd = ['일','월','화','수','목','금','토'][new Date(t + 'T00:00:00').getDay()];
@@ -353,15 +356,141 @@
     if (D.as_of) $('#hint').textContent = '보고 ' + D.as_of;
   }
   function renderCEO(){
-    var doing = doingItems();
-    $('#ceoDoing').innerHTML = doing.length
-      ? doing.map(function(r){ return '<li><span class="who">' + esc(r.name) + '</span>' + esc(r.doing) + '</li>'; }).join('')
-      : '<li class="empty">진행 중인 일은 피클 앱에서 챙기고 있어요</li>';
-    var dec = decideItems();
-    $('#ceoDecide').innerHTML = dec.length
-      ? dec.map(function(r){ return '<li><span class="who">' + esc(r.name) + '</span>' + esc(r.decide) + '</li>'; }).join('')
-      : '<li class="empty">승인할 일은 피클 앱에서 여쭐게요</li>';
+    /* ① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고 (2026-12-19 개편) */
     renderCeoCal();
+    renderCeoApprovals();
+    renderCeoReport();
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     🏢 01 대표님실 — ① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고
+     · ① 은 기존 달력 연동 일정(api/load 의 events)을 오늘·다음 일정으로 펼친다
+     · ② ③ 은 사옥 state 키(ck_pending_approvals · ck_yesterday_report)를 먼저 읽고,
+       없으면 app.js 기본값을 그린다 (매일 동기화가 state 값을 새 값으로 덮어쓴다)
+     ══════════════════════════════════════════════════════════════ */
+  var CEO_APPROVAL_KEY = 'ck_pending_approvals';
+  var CEO_REPORT_KEY = 'ck_yesterday_report';
+
+  var CEO_APPROVALS_DEFAULT = {
+    as_of: '2026-12-19',
+    items: [
+      { tag: '금액', title: '신년회 3옵션 · 팀빌딩 체험 클래스 단가 4개 숫자',
+        detail: '치프로 제안서 문안은 완성 — A·B·C 옵션과 팀빌딩 체험 클래스 금액 4칸만 비어 있음', who: '치프로 · 치킹이' },
+      { tag: '일정', title: '12/20 19:00 공식 인스타 슬롯 순서',
+        detail: '크리스마스본 ↔ 프로응원단장 투표형 v3 — 어느 쪽을 먼저 올릴지', who: '치부장' },
+      { tag: '홈페이지', title: '새 홈페이지 남은 3가지',
+        detail: "김정석 두 명 구분 · '국내 최초' 표현 완화 · 회사소개서 버튼 문구", who: '치부장' },
+      { tag: '표기', title: "'SK나이츠 전담 주니어' 표기 범위",
+        detail: '게시 전 계약·표기 허용 범위를 어디까지로 쓸지', who: '치프로 · 치부장' },
+      { tag: '유튜브', title: '오늘(12/19) 19:00 공식 유튜브 긴 영상 슬롯',
+        detail: "'응원단장의 잠실 경기일' 3분 브이로그 — 잠실 촬영본으로 새 촬영 없이 올려도 될지", who: '치비서' },
+      { tag: '스토리', title: "'다시 시작' 스토리 배치일",
+        detail: '언제 올릴지 날짜 한 번만 정하면 됨', who: '치부장' }
+    ]
+  };
+
+  var CEO_YESTERDAY_DEFAULT = {
+    date: '2026-12-18',
+    weekday: '금',
+    lead: '어제 하루 동안 실제로 완성·확정된 결과물만 모았습니다.',
+    items: [
+      { icon: '🌐', title: '새 홈페이지 cheerkingkorea.com 개통',
+        points: ['cheerkingkorea.com · www 도메인 개통 (Cloudflare 네임서버 연결)',
+                 '옛 아이웹 주소 → 0초 리다이렉트로 새 홈페이지 연결',
+                 '이벤트 배너 클릭 → 본문 대신 모달 팝업으로 전환'],
+        link: 'https://cheerkingkorea.com/', linkLabel: 'cheerkingkorea.com 열기' },
+      { icon: '🎬', title: '잠실 경기 쇼츠·릴스 제작',
+        points: ['잠실 서울 삼성 vs 소노 경기 촬영본(영상 8·사진 3) + 퇴근 2컷 정리',
+                 '9:16 세로 쇼츠·릴스 완성품 제작·전달 — v2는 퇴근 2컷을 더한 판'],
+        metric: 'v1 25.8초 → v2 29.8초' },
+      { icon: '🏛️', title: '영문 거주자증명서 발급 · 애드센스 싱가포르 세금 최종 승인',
+        points: ['영문 거주자증명서 발급 → 애드센스 싱가포르 세금 정보에 제출',
+                 "15:03 '싱가포르 세금 정보가 승인되었습니다' 메일 확인"] },
+      { icon: '✂️', title: '아이웹 1GB 호스팅 자동결제 해지',
+        points: ['월 자동결제 → 기간별결제로 전환, 등록 카드 삭제 (2027-01-04 만료 · 위약금 없음)',
+                 '보안서버 인증서는 1회성 수동 결제 상품임을 확인'] },
+      { icon: '📱', title: '네이버 클립 · 쇼핑커넥트 개설 · 블로그 아카데미 리뉴얼',
+        points: ['네이버 클립 @cheerking_korea 개설 · 첫 영상 업로드',
+                 '쇼핑커넥트 승인 · 네이버 블로그를 치어킹아카데미 중심으로 리뉴얼'] },
+      { icon: '💸', title: '26년 11월 통합 정산 확정',
+        points: ['응원단장·고수·치어리더·아카데미 4개 부문 합산 → 고정비 차감',
+                 '최종 회사 순이익 확정 · 정산·수익실 화면에 반영'] }
+    ],
+    foot: '2026-12-18 기준 · 매일 동기화 때 어제 결과물로 새로 정리됩니다'
+  };
+
+  function ceoStateJson(key, fallback){
+    var raw = lsGet(key, '');
+    if (!raw) return fallback;
+    try {
+      var v = JSON.parse(raw);
+      if (v && typeof v === 'object') return v;
+    } catch(e){}
+    return fallback;
+  }
+  function ceoApprovalItems(){
+    var data = ceoStateJson(CEO_APPROVAL_KEY, CEO_APPROVALS_DEFAULT);
+    return ((data && data.items) || []).filter(function(it){ return it && (it.title || it.text); });
+  }
+  function renderCeoApprovals(){
+    var box = $('#ceoApprovals');
+    if (!box) return;
+    var items = ceoApprovalItems();
+    var n = $('#ceoApproveN');
+    if (n) n.textContent = items.length;
+    if (!items.length){
+      box.innerHTML = '<p class="ceo-empty">지금 대표님 결정을 기다리는 항목이 없어요</p>';
+      return;
+    }
+    box.innerHTML = items.map(function(it, i){
+      return '<article class="ceo-ap">' +
+        '<span class="ceo-ap-n" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<div class="ceo-ap-b">' +
+          (it.tag ? '<span class="ceo-ap-tag">' + esc(it.tag) + '</span>' : '') +
+          '<b class="ceo-ap-t">' + esc(it.title || it.text || '') + '</b>' +
+          (it.detail ? '<p class="ceo-ap-d">' + esc(it.detail) + '</p>' : '') +
+          (it.who ? '<span class="ceo-ap-w">물어본 곳 · ' + esc(it.who) + '</span>' : '') +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+  function renderCeoReport(){
+    var box = $('#ceoReportList');
+    if (!box) return;
+    var data = ceoStateJson(CEO_REPORT_KEY, CEO_YESTERDAY_DEFAULT);
+    var items = ((data && data.items) || []).filter(function(it){ return it && it.title; });
+    var wd = data.weekday || '';
+    if (!wd && data.date){
+      try { wd = CAL_WD[new Date(data.date + 'T00:00:00').getDay()]; } catch(e){}
+    }
+    var dt = $('#ceoRepDate');
+    if (dt) dt.textContent = data.date ? String(data.date).replace(/-/g, '.') + (wd ? ' (' + wd + ')' : '') : '';
+    var ld = $('#ceoRepLead');
+    if (ld) ld.textContent = data.lead || '';
+    if (!items.length){
+      box.innerHTML = '<li class="ceo-empty">어제 정리된 결과물이 아직 없어요</li>';
+      return;
+    }
+    box.innerHTML = items.map(function(it, i){
+      var pts = (it.points && it.points.length) ? it.points : (it.detail ? [it.detail] : []);
+      var link = '';
+      if (it.link && /^https?:\/\//i.test(String(it.link))){
+        var lab = it.linkLabel || String(it.link).replace(/^https?:\/\//i, '').replace(/\/$/, '');
+        link = '<a class="ceo-rep-link" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">' + esc(lab) + ' ↗</a>';
+      }
+      return '<li class="ceo-rep">' +
+        '<span class="ceo-rep-n" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<div class="ceo-rep-b">' +
+          '<div class="ceo-rep-h"><span class="ceo-rep-ico" aria-hidden="true">' + esc(it.icon || '✅') + '</span>' +
+            '<b class="ceo-rep-t">' + esc(it.title) + '</b></div>' +
+          (it.metric ? '<span class="ceo-rep-m">' + esc(it.metric) + '</span>' : '') +
+          (pts.length ? '<ul class="ceo-rep-pts">' + pts.map(function(p){ return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
+          link +
+        '</div>' +
+      '</li>';
+    }).join('');
+    var ft = $('#ceoRepFoot');
+    if (ft) ft.textContent = data.foot || '';
   }
   /* ══════════════════════════════════════════════════════════════
      📅 대표님 일정 — 01 대표님실 안에 바로 펼쳐지는 달력
@@ -438,40 +567,207 @@
         (evs.length ? evs.map(calEvHTML).join('')
           : '<p class="cal-empty">일정 원문은 피클 앱 치어킹사옥의 대표님실에서 보여요</p>');
     }
-    renderCeoWeek();
+    renderCeoAgenda();
   }
-  function calWeekHTML(){
+  /* ① 내 개인 스케줄 — 오늘 일정은 위에 크게, 다가오는 일정은 날짜별로 한눈에 */
+  function ceoDayAdd(iso, days){
+    var d = new Date(iso + 'T00:00:00');
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function renderCeoAgenda(){
     var t = calToday();
+    var tag = $('#calTodayDate');
+    if (tag) tag.textContent = calDayLabel(t);
+    var todayBox = $('#ceoSchedToday');
+    if (todayBox){
+      var evs = todayEvents();
+      todayBox.innerHTML = evs.length ? evs.map(calEvHTML).join('')
+        : '<p class="cal-empty">오늘은 등록된 일정이 없어요.</p>';
+    }
+    var host = $('#ceoSchedUpcoming');
+    if (!host) return;
+    var tomorrow = ceoDayAdd(t, 1);
     var order = [], byDate = {}, i, e, dt;
     for (i = 0; i < S.events.length; i++){
       e = S.events[i]; dt = e && e.date;
-      if (!dt) continue;
+      if (!dt || dt <= t) continue;
       if (!byDate[dt]){ byDate[dt] = []; order.push(dt); }
       byDate[dt].push(e);
     }
     order.sort();
-    if (!order.length) return { html: '', n: 0 };
-    var html = '', n = 0;
+    var total = 0, html = '';
     order.forEach(function(day){
-      var isToday = day === t;
       html += '<div class="day"><div class="day-h"><span class="d">' + esc(calDayLabel(day)) + '</span>' +
-        (isToday ? '<span class="t">오늘</span>' : '') + '</div>';
+        (day === tomorrow ? '<span class="t">내일</span>' : '') + '</div>';
       byDate[day].forEach(function(ev){
-        n++;
-        html += '<div class="ev"><span class="tm">' + esc(ev.allDay ? '종일' : ev.time) + '</span><span class="tx">' +
-          esc(ev.summary) + (ev.location ? '<span class="lc">' + esc(ev.location) + '</span>' : '') + '</span></div>';
+        total++;
+        html += '<div class="ev"><span class="tm">' + esc(ev.allDay ? '종일' : (ev.time || '–')) + '</span><span class="tx">' +
+          esc(ev.summary || '') + (ev.location ? '<span class="lc">📍 ' + esc(ev.location) + '</span>' : '') + '</span></div>';
       });
       html += '</div>';
     });
-    return { html: html, n: n };
+    host.innerHTML = html || '<p class="mini-1 empty">이번 주 일정 원문은 피클 앱 치어킹사옥에서 보여요</p>';
+    var n = $('#ceoUpN');
+    if (n) n.textContent = total ? total + '건' : '';
   }
-  function renderCeoWeek(){
-    var host = $('#ceoWeekList');
+
+  /* ══════════════════════════════════════════════════════════════
+     🌸 부대표 치킹이방 — ① 치킹이 자동 예약·루틴 현황 · ② 바로 톡하기
+     · 실제 scheduled-actions 목록을 정리한 기본값. ck_chiking_routines 로 덮어쓸 수 있다
+     ══════════════════════════════════════════════════════════════ */
+  var CK_ROUTINES_KEY = 'ck_chiking_routines';
+  var CK_ROUTINES_DEFAULT = {
+    as_of: '2026-12-19',
+    groups: [
+      { title: '매일 · 평일 정기 루틴', items: [
+        { icon: '✍️', title: '매일 10:30 블로그 포스팅 준비', note: '네이버·구글 블로그 초안과 자동 발행 준비' },
+        { icon: '📋', title: '04:30 · 12:10 · 22:10 치어킹회의실 브리핑', note: 'AI팀 보고 정리·회의실 문서 동기화' },
+        { icon: '🧹', title: '매일 08:30 Gmail 광고 메일 정리', note: '홍보·광고 메일 보관·라벨 정리 (삭제 안 함)' },
+        { icon: '📎', title: '매일 09:30 네이버 클립 크리에이터 모집 감시', note: '2027 상반기 모집 공고 새 글 확인' },
+        { icon: '📣', title: '평일 09:00 나라장터·지자체 공고 감시', note: '공연·치어리딩 공고 요약 + 제안 초안' },
+        { icon: '📈', title: '평일 15:40 고영·레몬헬스케어 장마감 브리핑', note: '보유 2종목 마감 흐름·대응 포인트' },
+        { icon: '👑', title: '2시간마다 임원진 회의방 연동', note: '새 글 확인 · 대표님 글 오면 바로 처리' },
+        { icon: '☀️', title: '매일 10:00 아침 브리핑', note: '오늘 일정·메일·시킨 일 한 번에' }
+      ]},
+      { title: '예정된 한 번짜리', items: [
+        { icon: '🧾', title: '12/20 10:00 에스컴(현대캐피탈·고수) 12월 전자세금계산서 발행', note: '12/21 10:00까지 전달 예정' },
+        { icon: '🧾', title: '12/29 10:00 월말 전자세금계산서', note: '12월 발행할 거래처 확인' },
+        { icon: '📸', title: '김포 센터 사진 보강·대관 공개 확인', note: '대기 — 사진·시간표 받으면 공개 전환' }
+      ]},
+      { title: '장래 일정', items: [
+        { icon: '🚗', title: '2027-01-16 · 01-27 자동차세 연납 신청', note: '연납 기간 두 번 알림' },
+        { icon: '💰', title: '2027-05-03 장려금 대상 확인', note: '근로·자녀장려금 정기신청 기간' },
+        { icon: '🔔', title: '2027-06-07 Google AI Pro 해지 확인', note: '무료 체험 종료 전 해지 점검' }
+      ]}
+    ]
+  };
+  function renderChikingRoom(){
+    var host = $('#ckRoutines');
     if (!host) return;
-    var w = calWeekHTML();
-    host.innerHTML = w.html || '<p class="mini-1 empty">이번 주 일정 원문은 피클 앱 치어킹사옥에서 보여요</p>';
-    var n = $('#ceoWeekN');
-    if (n) n.textContent = w.n ? w.n + '건' : '';
+    var data = ceoStateJson(CK_ROUTINES_KEY, CK_ROUTINES_DEFAULT);
+    var groups = (data && data.groups) || [];
+    var html = '';
+    groups.forEach(function(g){
+      if (!g || !g.items || !g.items.length) return;
+      html += '<div class="ck-gr-h">' + esc(g.title || '') + '</div><ul class="ck-list">';
+      g.items.forEach(function(it){
+        html += '<li class="ck-item"><span class="em" aria-hidden="true">' + esc(it.icon || '•') + '</span>' +
+          '<span class="tx"><b>' + esc(it.title || '') + '</b>' +
+          (it.note ? '<span>' + esc(it.note) + '</span>' : '') + '</span></li>';
+      });
+      html += '</ul>';
+    });
+    host.innerHTML = html || '<p class="ceo-empty">등록된 자동 예약·루틴이 아직 없어요</p>';
+  }
+  /* 바로 톡하기 — pickle:// 로 피클 앱(채팅) 열기. 앱이 안 열리면 안내 시트에 한 줄 남기기(prompt:) */
+  function ckTalkSheet(){
+    var old = $('#ckTalkSheet');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var d = document.createElement('div');
+    d.id = 'ckTalkSheet';
+    d.className = 'ck-sheet';
+    d.innerHTML = '<div class="ck-sheet-card" role="dialog" aria-modal="true" aria-labelledby="ckTalkTitle">' +
+      '<h4 id="ckTalkTitle">💬 치킹이에게 바로 톡하기</h4>' +
+      '<p>피클 앱이 아직 안 열렸어요. 피클 앱을 열고 <b>채팅 탭</b>에서 치킹이에게 말을 걸어 주세요. ' +
+      '아니면 아래 <b>한 줄 남기기</b>를 눌러 이 사옥 화면에서 바로 보내도 돼요.</p>' +
+      '<a class="btn gold" id="ckTalkPrompt" href="prompt:치어킹사옥 치킹이방에서 왔어 — 치킹이야, ">✍️ 치킹이에게 한 줄 남기기</a>' +
+      '<button class="btn ghost" type="button" id="ckTalkClose">닫기</button>' +
+    '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function(e){
+      if (e.target === d || (e.target && e.target.id === 'ckTalkClose')){
+        if (d.parentNode) d.parentNode.removeChild(d);
+      }
+    });
+  }
+  function bindCkTalk(){
+    var btn = $('#ckTalkBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      var t0 = Date.now();
+      tryScheme('pickle://');
+      setTimeout(function(){
+        var hidden = (document.visibilityState === 'hidden') || (Date.now() - t0 > 4000);
+        if (!hidden) ckTalkSheet();
+      }, 1500);
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     🧸 치부장방 — ① 공식 인스타·스레드 다음 업로드 예정 · ② 영업 메일 114곳 회신 현황
+     · ck_chibujang_uploads · ck_chibujang_mail 로 덮어쓸 수 있다
+     ══════════════════════════════════════════════════════════════ */
+  var CB_UPLOADS_KEY = 'ck_chibujang_uploads';
+  var CB_MAIL_KEY = 'ck_chibujang_mail';
+  var CB_UPLOADS_DEFAULT = {
+    note: '#치어킹코리아 중심 · 개인 전용 태그 제외 · 게시 전 대표님 승인 필수',
+    items: [
+      { date: '12/20 (일) 19:00', channel: '인스타 · 스레드', state: '결정 대기', tone: '',
+        title: '슬롯 순서 대표님 결정 대기',
+        detail: "크리스마스본 ↔ 프로응원단장 투표형 v3 — 정해 주시면 당일 15:30 재확인 후 게시 · 치프로 대본 '부산 원정 만두 편' 준비 완료" },
+      { date: '12/22 (화) 19:00', channel: '인스타 · 스레드', state: '대본 준비 완료', tone: 'ok',
+        title: '주니어 무대 하이라이트 릴스',
+        detail: '치프로 대본 준비 완료 — 아이들 얼굴은 공개 동의 확인된 컷만, 투표·순위 없이 전원 주인공' },
+      { date: '12/24 (목) 19:00', channel: '인스타 · 스레드', state: '대본 준비 완료', tone: 'ok',
+        title: '크리스마스 응원 선물 릴스',
+        detail: '치프로 대본 준비 완료 — 크리스마스본은 18:30 준비 후 19:00 게시' }
+    ]
+  };
+  var CB_MAIL_DEFAULT = {
+    as_of: '2026-12-19 기준',
+    boxes: [
+      { label: '회신 받음', value: 1, unit: '곳', tone: 'rep', note: '아티스트 등록 완료 회신 1곳' },
+      { label: '미회신', value: 4, unit: '곳', tone: 'norep', note: '12/14~15 제안 5곳 중 4곳 답장 없음' },
+      { label: '발송 완료', value: 10, unit: '곳', tone: 'sent', note: '12/18 첫 10곳 — 회신 대기 중' },
+      { label: '보류', value: 1, unit: '건', tone: 'hold', note: '1차 후속 — 114곳 전체 발송 뒤로 보류' }
+    ],
+    next: '오늘 10:00 다음 10곳(11~20번째) 초안 승인 후 발송 — 114곳 중 10곳 발송 완료, 하루 10곳씩 약 12일',
+    steps: [
+      { label: '1단계 · 순차 발송', state: '진행 중', tone: 'run', detail: '매일 10:00 다음 10곳 초안 보고 → 대표님 승인 후 발송 · ?utm=mail-N 링크로 유입 집계' },
+      { label: '2단계 · 후속 템플릿', state: '준비 중', tone: '', detail: '답장이 오면 30분 안에 보낼 3옵션 견적표 1장 + 사례 영상 1개 — 치프로가 답장 유형 3가지(관심·예산·일정) 템플릿 문서 작업 중' },
+      { label: '1차 후속 메일', state: '보류', tone: 'mute', detail: '114곳 전체 발송이 끝난 뒤 초안 보고 — 그 전에는 따로 여쭙지 않음' }
+    ],
+    extra: '참고 · 치비서가 따로 보낸 축제 제안 1건은 발송 완료 · 회신 대기 (12/22 10:30 확인 예정)'
+  };
+  function renderChibujangRoom(){
+    var up = $('#cbUploads');
+    if (up){
+      var ud = ceoStateJson(CB_UPLOADS_KEY, CB_UPLOADS_DEFAULT);
+      var items = (ud && ud.items) || [];
+      up.innerHTML = items.length ? items.map(function(it){
+        return '<article class="cb-upc">' +
+          '<div class="cb-upc-top">' +
+            '<span class="cb-date">' + esc(it.date || '') + '</span>' +
+            (it.channel ? '<span class="cb-chan">' + esc(it.channel) + '</span>' : '') +
+            (it.state ? '<span class="cb-state' + (it.tone ? ' ' + esc(it.tone) : '') + '">' + esc(it.state) + '</span>' : '') +
+          '</div>' +
+          '<b class="cb-t">' + esc(it.title || '') + '</b>' +
+          (it.detail ? '<p>' + esc(it.detail) + '</p>' : '') +
+        '</article>';
+      }).join('') : '<p class="ceo-empty">예정된 업로드가 아직 없어요</p>';
+      var un = $('#cbUploadNote');
+      if (un) un.textContent = (ud && ud.note) || '';
+    }
+    var sum = $('#cbMailSum');
+    if (sum){
+      var md = ceoStateJson(CB_MAIL_KEY, CB_MAIL_DEFAULT);
+      var asof = $('#cbMailAsOf'); if (asof) asof.textContent = (md && md.as_of) || '';
+      var bx = (md && md.boxes) || [];
+      sum.innerHTML = bx.map(function(b){
+        return '<div class="cb-mbox' + (b.tone ? ' ' + esc(b.tone) : '') + '"><b>' + esc(String(b.value)) +
+          '<em>' + esc(b.unit || '') + '</em></b><span>' + esc(b.label || '') + '</span>' +
+          (b.note ? '<i>' + esc(b.note) + '</i>' : '') + '</div>';
+      }).join('');
+      var nx = $('#cbMailNext'); if (nx) nx.textContent = (md && md.next) || '';
+      var st = $('#cbMailSteps');
+      if (st) st.innerHTML = ((md && md.steps) || []).map(function(s2){
+        return '<li class="cb-step"><span class="cb-state' + (s2.tone ? ' ' + esc(s2.tone) : '') + '">' + esc(s2.state || '') + '</span>' +
+          '<span class="cb-step-b"><b>' + esc(s2.label || '') + '</b>' + (s2.detail ? '<span>' + esc(s2.detail) + '</span>' : '') + '</span></li>';
+      }).join('');
+      var ex = $('#cbMailExtra'); if (ex) ex.textContent = (md && md.extra) || '';
+    }
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -2546,6 +2842,8 @@
     S.docs = D.docs || [];
     renderStats();
     renderCEO();
+    renderChikingRoom();
+    renderChibujangRoom();
     ['chiking', 'chibiseo', 'chibujang'].forEach(renderReport);
     renderOps();
     renderDocs();
@@ -2563,14 +2861,9 @@
       if (b) openRoom(b.getAttribute('data-room'));
     });
     $('#planLayer').addEventListener('click', function(e){
-      var cal = e.target.closest('.cal-hit');
-      if (cal){ openSchedule(); return; }
+      /* 2026-12-19: 대표님실 앞 달력 아이콘(.cal-hit)은 뺐다 — 평면도에서는 방만 연다 */
       var t = e.target.closest('.rm-hit');
       if (t) openRoom(t.getAttribute('data-room'));
-    });
-    $('#planLayer').addEventListener('keydown', function(e){
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      if (e.target && e.target.closest && e.target.closest('.cal-hit')){ e.preventDefault(); openSchedule(); }
     });
     $('#panelClose').addEventListener('click', closePanel);
     $('#scrim').addEventListener('click', closePanel);
@@ -2702,6 +2995,7 @@
       fetchMeeting(true);
     });
     var ceoSchedBtn = $('#ceoSchedBtn'); if (ceoSchedBtn) ceoSchedBtn.addEventListener('click', openSchedule);
+    bindCkTalk();   /* 부대표 치킹이방 — 바로 톡하기 버튼 */
     var calPrev = $('#calPrev'); if (calPrev) calPrev.addEventListener('click', function(){
       var y = parseInt(CAL.month.slice(0, 4), 10), m = parseInt(CAL.month.slice(5, 7), 10) - 1;
       if (m < 1){ m = 12; y -= 1; }
@@ -3858,6 +4152,8 @@
     renderStudioPublish();
     bindStudioTabs();
     renderOps();
+    renderChikingRoom();
+    renderChibujangRoom();
     renderChartHeader();
     if (D && D.reports) setData(D); else fetchData('api/load');
     fetchMeeting(false);

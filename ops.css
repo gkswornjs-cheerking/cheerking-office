@@ -298,6 +298,9 @@
     border-radius:15px; box-shadow:var(--shadow-sm);
     min-width:0;
   }
+  /* 2026-12-19 사옥 대다이어트: 탭이 🚀 실행요청 · 💡 아이디어 2개만 남아 2칸으로 꽉 채운다 */
+  .tabs.tabs-2{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .tabs.tabs-2 .tab{ grid-column:auto; font-size:14px; padding:13px 2px; }
   .tab{
     grid-column:span 2; min-width:0;
     display:inline-flex; align-items:center; justify-content:center; gap:2px;
