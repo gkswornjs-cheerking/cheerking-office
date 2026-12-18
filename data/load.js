@@ -1,38 +1,44 @@
 window.initialData = {
- "as_of": "2026-12-18 06:01",
+ "as_of": "2026-12-18 12:16",
  "today": "2026-12-18",
  "count": 3,
  "note": "공개 뷰어 모드 — 일정·보고 원문은 피클 앱 치어킹사옥에서 열립니다.",
  "events": [],
  "docs": [
   {
-   "kind": "file",
-   "name": "20261218_치어킹코리아홈페이지_소스_치부장.html",
-   "modified": "2026-12-18 06:15",
+   "kind": "doc",
+   "name": "치어킹회의치실장",
+   "modified": "2026-12-18 12:16",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
    "name": "치어킹회의치부장",
-   "modified": "2026-12-18 06:01",
+   "modified": "2026-12-18 12:16",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
    "name": "치어킹회의치비서",
-   "modified": "2026-12-18 06:00",
+   "modified": "2026-12-18 12:16",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
    "name": "치패밀리 회의방",
-   "modified": "2026-12-18 04:43",
+   "modified": "2026-12-18 12:16",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
    "name": "치어킹회의치킹이",
-   "modified": "2026-12-18 04:35",
+   "modified": "2026-12-18 12:15",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "file",
+   "name": "20261218_치어킹코리아홈페이지_소스_치부장.html",
+   "modified": "2026-12-18 12:06",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -60,12 +66,6 @@ window.initialData = {
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
-   "kind": "doc",
-   "name": "치어킹회의치실장",
-   "modified": "2026-12-16 07:33",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
    "kind": "sheet",
    "name": "제목없는 스프레드시트",
    "modified": "2026-12-15 18:21",
@@ -83,7 +83,7 @@ window.initialData = {
    "ai": "chiking",
    "name": "치킹이",
    "ok": true,
-   "modified": "2026-12-18 04:35",
+   "modified": "2026-12-18 12:15",
    "done": [],
    "doing": "",
    "decide": "",
@@ -94,7 +94,7 @@ window.initialData = {
    "ai": "chibiseo",
    "name": "치비서",
    "ok": true,
-   "modified": "2026-12-18 06:00",
+   "modified": "2026-12-18 12:16",
    "done": [],
    "doing": "",
    "decide": "",
@@ -105,7 +105,7 @@ window.initialData = {
    "ai": "chibujang",
    "name": "치부장",
    "ok": true,
-   "modified": "2026-12-18 06:01",
+   "modified": "2026-12-18 12:16",
    "done": [],
    "doing": "",
    "decide": "",
