@@ -1104,7 +1104,7 @@ a{ color:inherit; }
 /* 오른쪽 하단 '🏢 사무실로' 플로팅 알약 — 채팅 입력바 바로 위, 오른손 엄지가 바로 닿는 자리
    (2026-12-19 상단 헤더 오른쪽에서 하단으로 이동. bottom 은 JS(exPlaceFab)가 입력바 높이에 맞춰 --ex-fab-b 로 넣어 준다) */
 .ex-fab{
-  position:absolute; right:14px;
+  position:absolute; right:max(14px, calc(50% - 366px));
   bottom:var(--ex-fab-b, calc(66px + env(safe-area-inset-bottom)));
   z-index:5; display:inline-flex; align-items:center; justify-content:center; gap:5px;
   height:46px; padding:0 17px 0 14px; border-radius:999px; border:0;
