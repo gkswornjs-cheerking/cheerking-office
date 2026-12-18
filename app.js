@@ -2404,6 +2404,8 @@
   function tryScheme(url){
     var a = document.createElement('a');
     a.href = url;
+    /* PWA 뷰어(정적 페이지)에서도 pickle:// 시도를 막혀 "피클 앱에서만 열립니다" 안내가 뜨지 않게 */
+    if (/^pickle:\/\//i.test(url)) a.setAttribute('data-allow-pickle', '1');
     a.style.display = 'none';
     document.body.appendChild(a);
     a.click();

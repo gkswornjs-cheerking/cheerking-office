@@ -749,7 +749,7 @@
     });
     list.push({
       key:'chisiljang', kind:'chigwajang', room:'ops',
-      x: 262, y0: 240, minX: 224, maxX: 296, face: -1,
+      x: 268, y0: 240, minX: 244, maxX: 300, face: -1,
       scale: 1.75, head: 22.8, speed: 24,
       idleMin: 1.2, idleMax: 3.4, bd: -0.9,
       tag: { text:'치과장 과장', color:'#7C5CC4' }, bubble: true,
@@ -764,7 +764,7 @@
     });
     list.push({
       key:'chirongi', kind:'chirongi', room:'ops',
-      x: 262, y0: 240, minX: 224, maxX: 296, face: 1,
+      x: 214, y0: 240, minX: 196, maxX: 238, face: 1,
       scale: 1.7, head: 24.6, speed: 27,
       idleMin: 1.1, idleMax: 3.0, bd: -2.4,
       tag: { text:'치록이 신입', color:'#4141B0' }, bubble: true,
