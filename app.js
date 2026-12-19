@@ -938,6 +938,11 @@
     }
     return muCardState(id).pass ? 'pass' : '';
   }
+  /* 패스한 곡인지 — 취향 키가 'pass' 이거나 예전 카드 상태 pass:true 이면 패스.
+     🎚 전체 탭에서는 패스한 곡을 숨기고 👎 패스 탭에서만 되돌리기로 보여 준다. */
+  function muIsPassed(id){
+    return muTasteGet(id) === 'pass' || !!muCardState(id).pass;
+  }
   function muTasteAt(id){
     var v = lsJson(MU_TASTE + id, null);
     return (v && typeof v === 'object' && v.at) ? String(v.at) : '';
@@ -1368,13 +1373,14 @@
       { em:'🔊', nm:'음향 정액 정산', mt:'11월 정산 반영', badge:'정산', cls:'ok' }
     ] : MU_TRACKS;
 
-    var starN = 0, passN = 0, againN = 0, likeN = 0;
+    var starN = 0, passN = 0, againN = 0, likeN = 0, activeN = 0;
     MU_DRAFTS.forEach(function(d){
       var s = muCardState(d.id);
       if (s.save) starN++;
       if (s.again) againN++;
       var t0 = muTasteGet(d.id);
-      if (t0 === 'pass') passN++;
+      if (muIsPassed(d.id)) passN++;
+      else activeN++;
       if (t0 === 'like') likeN++;
     });
     var daily = muDaily();
@@ -1393,7 +1399,7 @@
 
     html += '<div class="mu-sec"><b>🎚 Suno 작업 카드</b><span>원작 이름표 · 💬 대표님 의견 ' + muNoteN() + '/' + MU_DRAFTS.length + '</span></div>';
     html += '<div class="mu-filter">' +
-      muChip('all', '🎚 전체', MU_DRAFTS.length) +
+      muChip('all', '🎚 전체', activeN) +
       muChip('like', '👍 취향저격', likeN) +
       muChip('star', '⭐ 저장', starN) +
       muChip('pass', '👎 패스', passN) +
@@ -1402,17 +1408,19 @@
     var shown = MU_DRAFTS.filter(function(d){
       var s = muCardState(d.id);
       var tv = muTasteGet(d.id);
-      if (view === 'like') return tv === 'like';
-      if (view === 'star') return !!s.save && tv !== 'pass';
-      if (view === 'pass') return tv === 'pass';
-      return true;   /* 전체 — 패스한 곡도 흐리게 달아 두어 토글로 되돌릴 수 있게 */
+      var passed = muIsPassed(d.id);
+      if (view === 'like') return tv === 'like' && !passed;
+      if (view === 'star') return !!s.save && !passed;
+      if (view === 'pass') return passed;
+      return !passed;   /* 🎚 전체 — 패스한 곡은 숨기고 활성 곡만 (패스 목록은 👎 패스 탭에서 되돌리기) */
     });
     if (!shown.length){
       html += '<p class="mu-empty">' + (view === 'like'
         ? '👍 취향저격한 곡이 아직 없어요 — 카드에서 👍 취향저격을 눌러 보세요.'
         : (view === 'star'
           ? '⭐ 저장한 곡이 아직 없어요 — 카드에서 ⭐ 저장을 눌러 모아 보세요.'
-          : (view === 'pass' ? '👎 패스한 곡이 없어요.' : '카드가 아직 없어요.'))) + '</p>';
+          : (view === 'pass' ? '👎 패스한 곡이 없어요.'
+            : (passN ? '🎚 전체에 볼 수 있는 곡이 없어요 — 👎 패스 탭에서 되돌릴 수 있어요.' : '카드가 아직 없어요.')))) + '</p>';
     }
     shown.forEach(function(d){
       var st = muCardState(d.id);
@@ -1470,7 +1478,7 @@
       '<button class="mu-save" type="button" id="muSave">＋ 새 곡 요청 저장</button>' +
       '</div>';
     html += '<div id="muReqList">' + muReqHTML() + '</div>';
-    html += '<p class="mu-note"><b>👍 취향저격</b> · <b>👎 패스</b>는 곡마다 <b>ck_mu_taste_(곡id)</b> 에 따로 저장되어 다음 응원가 제작의 취향 참고값이 됩니다(같은 버튼을 다시 누르면 풀림). <b>⭐ 저장</b>한 곡은 ⭐ 저장 탭에, <b>🔄 더 뽑아보기</b>는 재요청됨으로 남아 다음 회의·동기화 때 AI팀이 새 버전을 뽑습니다. <b>💬 대표님 의견</b>은 곡 카드마다 한 칸씩 적어 두면 그대로 저장되고, 다음 회의·브리핑 때 담당이 읽고 반영합니다. 프롬프트 복사가 막히면 글자를 길게 눌러 선택해 주세요.</p>';
+    html += '<p class="mu-note"><b>👍 취향저격</b> · <b>👎 패스</b>는 곡마다 <b>ck_mu_taste_(곡id)</b> 에 따로 저장되어 다음 응원가 제작의 취향 참고값이 됩니다(패스한 곡은 🎚 전체 탭에서 숨겨지고 👎 패스 탭의 되돌리기로 다시 올림). <b>⭐ 저장</b>한 곡은 ⭐ 저장 탭에, <b>🔄 더 뽑아보기</b>는 재요청됨으로 남아 다음 회의·동기화 때 AI팀이 새 버전을 뽑습니다. <b>💬 대표님 의견</b>은 곡 카드마다 한 칸씩 적어 두면 그대로 저장되고, 다음 회의·브리핑 때 담당이 읽고 반영합니다. 프롬프트 복사가 막히면 글자를 길게 눌러 선택해 주세요.</p>';
     host.innerHTML = html;
     muRestorePlayers();
     var sub = $('#musicSub');
@@ -3232,7 +3240,7 @@
         var nt = muTasteSet(tid, tv);
         var td0 = muDraft(tid);
         if (nt === 'like') toast('👍 취향저격 — ' + ((td0 && td0.title) || '이 곡') + '을 취향저격으로 남겼어요');
-        else if (nt === 'pass') toast('👎 패스로 남겼어요 — 다시 누르면 풀려요');
+        else if (nt === 'pass') toast('👎 패스로 남겼어요 — 👎 패스 탭에서 되돌릴 수 있어요');
         else toast('취향 선택을 풀었어요');
         renderMusic();
         return;
@@ -3250,7 +3258,7 @@
         } else if (act === 'pass'){
           lsSet(MU_TASTE + cid, JSON.stringify({ taste:'pass', at:muNow(), by:'대표님' }));
           muCardPatch(cid, { pass: true });
-          toast('👎 패스로 남겼어요 — 다시 누르면 풀려요');
+          toast('👎 패스로 남겼어요 — 👎 패스 탭에서 되돌릴 수 있어요');
         } else if (act === 'unpass'){
           var tv0 = muTasteGet(cid);
           if (tv0 === 'pass'){ try{ localStorage.removeItem(MU_TASTE + cid); }catch(e3){} }
