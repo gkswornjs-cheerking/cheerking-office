@@ -869,32 +869,37 @@
   var MU_NOTE = 'ck_mu_note_';
   var MU_NOTE_DR = 'ck_mu_draft_';
   var MU_TEAM = ['치킹이', '치부장', '치비서', '치프로', '치과장', '치록이'];
+  /* 대표님 취향(👍 취향저격 / 👎 패스) — 한 곡당 키 하나: ck_mu_taste_<곡id> = {"taste":"like"|"pass","at":"YYYYMMDDHHmm","by":"대표님"}
+     예전 ck_mu_card_<곡id>.pass 만 있고 taste 키가 없는 곡은 'pass'로 읽는다 — 기존 저장값은 그대로 보존 */
+  var MU_TASTE = 'ck_mu_taste_';
+  /* 미리듣기 플레이어 상태(듣던 곡·버전·위치) — 다시 그려도 이어 듣게 화면 메모리에만 둔다 */
+  var MU_PLAY = { id:'', idx:0, playing:false, time:0 };
   /* 공개 PWA(깃허브 페이지)에서는 거래처·금액을 싣지 않는다 — pwa-static.js 가 세우는 표시 */
   var VIEWER = !!window.__CFO_VIEWER__;
   var MU_DRAFTS = [
     {
-      id:'bears', who:'치부장', whoC:'#3F6FB5', title:'두산 베어스 2027 응원가',
+      id:'bears', who:'치부장', whoC:'#3F6FB5', title:'두산 베어스 2027 응원가', author:'치부장', creator:'치부장',
       temp:'가칭 「다시, 잠실」', mood:'웅장한 락 · 남성 떼창 · 128 BPM', state:'음원 A/B',
       audioUrls:[{label:'A', src:'bears_A.mp3', len:'0:53'}, {label:'B', src:'bears_B.mp3', len:'1:12'}],
       lyric:'[Verse]\n잠실의 밤이 붉게 물들면\n우리 가슴이 다시 뛴다\n지난겨울 눈물은 접어 두고\n오늘을 향해 달려 보자\n\n[Chorus]\n가자 가자 두산 가자\n마지막 아웃까지\n목이 터져라 외쳐 보자\n영원한 우리 베어스\n\n[Bridge]\n넘어져도 다시 일어나\n한 팀이 된 이 밤\n\n[Outro]\n두산! 두산! 두산!',
       prompt:'Korean baseball stadium anthem, [Genre: Rock] [Mood: Powerful] [Mood: Energetic], 128 BPM, male gang vocals chanting in unison, brass section, driving electric guitar riff, drum machine with stadium claps, big singalong chorus hook, crowd ambience, anthemic uplifting build, 90-second edit, clean broadcast mix'
     },
     {
-      id:'junior', who:'치비서', whoC:'#2E8B6F', title:'SK나이츠 주니어 응원곡',
+      id:'junior', who:'치비서', whoC:'#2E8B6F', title:'SK나이츠 주니어 응원곡', author:'치비서', creator:'치비서',
       temp:'가칭 「점프 업」', mood:'밝은 K-pop · 여성 보컬 · 118 BPM', state:'음원 A/B',
       audioUrls:[{label:'A', src:'junior_A.mp3', len:'0:35'}, {label:'B', src:'junior_B.mp3', len:'0:48'}],
       lyric:'[Verse]\n교복 대신 유니폼 입고\n오늘도 코트 위로 달려가\n떨리는 손끝 꼭 잡고서\n하나 둘 셋 하고 외쳐 봐\n\n[Chorus]\n점프 업 더 높이 점프 업\n우리 함께라면 두렵지 않아\n점프 업 다 같이 점프 업\n빛나는 오늘의 주인공\n\n[Bridge]\n넘어져도 웃으면서\n다시 뛰는 우리야\n\n[Outro]\n나이츠 주니어! 점프 업!',
       prompt:'Bright Korean K-pop cheer song for junior cheerleaders, [Genre: K-pop] [Mood: Uplifting] [Mood: Playful], 118 BPM, soft female vocals with kids gang chorus, synth bass, punchy 808 drums, hand claps, bright piano stabs, catchy two-line hook, cheerful and confident, radio-clean mix, 60-second edit'
     },
     {
-      id:'jingles', who:'치프로', whoC:'#C9652E', title:'치어킹받네 시그니처 징글',
+      id:'jingles', who:'치프로', whoC:'#C9652E', title:'치어킹받네 시그니처 징글', author:'치프로', creator:'치프로',
       temp:'쇼츠 오프닝 15초', mood:'펑키 EDM · 짧은 로고송', state:'음원 A/B',
       audioUrls:[{label:'A', src:'jingles_A.mp3', len:'0:14'}, {label:'B', src:'jingles_B.mp3', len:'0:15'}],
       lyric:'[Intro]\n치어킹! 받네!\n\n[Chorus]\n한 번 보면 웃음이 나\n두 번 보면 못 참겠지\n치어킹 받네 (받네!)\n오늘도 받아 버려\n\n[End]\n치어킹 받네!',
       prompt:'15-second K-pop jingle for a shorts intro, [Genre: EDM] [Mood: Playful], funky synth bass, 808 drums, bright female shout vocal, one-word chant hook, punchy drop at 0:08, quick logo sting ending, tight broadcast-clean mix'
     },
     {
-      id:'clap2', who:'치킹이', whoC:'#D8678C', title:'치어킹 오리지널 경기장 응원가 「두 번 박수」',
+      id:'clap2', who:'치킹이', whoC:'#D8678C', title:'치어킹 오리지널 경기장 응원가 「두 번 박수」', author:'치킹이', creator:'치킹이',
       temp:'어느 홈팀 경기장에서나 쓰는 응원가', mood:'스타디움 락 · 2박 박수 떼창 · 124 BPM', state:'음원 A/B',
       audioUrls:[{label:'A', src:'clap2_A.mp3', len:'1:31'}, {label:'B', src:'clap2_B.mp3', len:'1:32'}],
       lyric:'[Intro]\n짝짝! 짝짝! 두 번 박수!\n\n[Verse]\n우리 팀이 왔다 와!\n끝까지 간다 간다!\n목소리 높여 높여!\n다 같이 외친다 이야!\n\n[Chorus]\n짝짝! 짝짝! 박수 두 번!\n짝짝! 짝짝! 한 번 더!\n이기자 이기자 우리 팀!\n오늘도 함성으로 이긴다!\n\n[Bridge]\n지고 있어도 웃는다\n끝나는 순간까지\n너와 나 우리는 하나\n함성으로 이긴다!\n\n[Chorus]\n짝짝! 짝짝! 박수 두 번!\n짝짝! 짝짝! 한 번 더!\n이기자 이기자 우리 팀!\n오늘도 함성으로 이긴다!\n\n[Outro]\n짝짝! 짝짝! 두 번 박수!\n짝짝! 짝짝! 한 번 더!\n우리 팀! 최고!',
@@ -919,6 +924,141 @@
     for (var k in patch){ if (Object.prototype.hasOwnProperty.call(patch, k)) s[k] = patch[k]; }
     lsSet(MU_CARD + id, JSON.stringify(s));
     return s;
+  }
+  /* ── 대표님 취향(👍 취향저격 / 👎 패스) ─────────────────────────
+     ck_mu_taste_<곡id> 에 {"taste":"like"|"pass","at":"YYYYMMDDHHmm","by":"대표님"} 로 저장(미니앱 state 에도 남는다).
+     같은 버튼을 한 번 더 누르면 키를 지워 선택을 푼다. 'pass' 로 고르면 기존 ck_mu_card_<곡id>.pass 도 true 로 맞춰
+     예전 필터·통계와 그대로 호환된다. 예전에 pass:true 만 있던 곡은 taste 키가 없어도 'pass' 로 읽는다. */
+  function muTasteGet(id){
+    var v = lsJson(MU_TASTE + id, null);
+    if (v && typeof v === 'object'){
+      if (v.taste === 'like' || v.taste === 'pass') return v.taste;
+    } else if (v === 'like' || v === 'pass'){
+      return v;
+    }
+    return muCardState(id).pass ? 'pass' : '';
+  }
+  function muTasteAt(id){
+    var v = lsJson(MU_TASTE + id, null);
+    return (v && typeof v === 'object' && v.at) ? String(v.at) : '';
+  }
+  function muTasteSet(id, t){
+    if (t !== 'like' && t !== 'pass') return muTasteGet(id);
+    var cur = muTasteGet(id);
+    if (cur === t){
+      try{ localStorage.removeItem(MU_TASTE + id); }catch(e){}
+      muCardPatch(id, { pass: false });
+      return '';
+    }
+    lsSet(MU_TASTE + id, JSON.stringify({ taste:t, at:muNow(), by:'대표님' }));
+    muCardPatch(id, { pass: (t === 'pass') });
+    return t;
+  }
+  /* ── 원작자 이름표 배지 — 업무상황실·임원진 회의방과 같은 모양 ──
+     15px 굵은 AI별 컬러 배지 + 24px 원형 캐릭터 얼굴(OFFICE_SCENE.face).
+     새 곡 데이터에 author / lyricsBy / creator 같은 필드가 들어오면 자동으로 읽고,
+     없으면 기존 who(초안 작성자)를 원작으로 보여 준다. */
+  var MU_AI = {
+    '치킹이':'chiking', 'chiking':'chiking',
+    '치부장':'chibujang', 'chibujang':'chibujang',
+    '치비서':'chibiseo', 'chibiseo':'chibiseo',
+    '치프로':'chipro', 'chipro':'chipro',
+    '치과장':'chisiljang', '치실장':'chisiljang', 'chisiljang':'chisiljang',
+    '치록이':'chirongi', 'chirongi':'chirongi',
+    '대표님':'ceo', '한재권':'ceo', 'ceo':'ceo', 'me':'ceo'
+  };
+  var MU_EMO = { ceo:'👤', chiking:'🌸', chibujang:'🎬', chibiseo:'☁️', chipro:'🦊', chisiljang:'⭐', chirongi:'🐈‍⬛', other:'🎵' };
+  function muBadgeKey(name){
+    var s = String(name == null ? '' : name).trim();
+    if (!s) return 'other';
+    if (MU_AI[s]) return MU_AI[s];
+    for (var nm in MU_AI){
+      if (Object.prototype.hasOwnProperty.call(MU_AI, nm) && nm.length >= 2 && s.indexOf(nm) >= 0) return MU_AI[nm];
+    }
+    return 'other';
+  }
+  function muBadgeFace(key){
+    try{
+      if (key !== 'other' && window.OFFICE_SCENE && window.OFFICE_SCENE.face){
+        var f = window.OFFICE_SCENE.face(key);
+        if (f) return f;
+      }
+    }catch(e){}
+    return '<span class="mu-emo">' + (MU_EMO[key] || MU_EMO.other) + '</span>';
+  }
+  function muBadgeHTML(name, cls){
+    var key = muBadgeKey(name);
+    var label = String(name == null ? '' : name).trim() || '공동';
+    return '<span class="mu-nm mu-nm-' + key + (cls ? ' ' + cls : '') + '">' +
+      '<span class="mu-av mu-av-' + key + '" aria-hidden="true">' + muBadgeFace(key) + '</span>' +
+      esc(label) + '</span>';
+  }
+  /* author / lyricsBy / creator ... — 문자열("치부장", "치부장·치비서", "공동") · 배열 · 객체({name|who|id}) 모두 받는다 */
+  function muNameList(v){
+    var out = [];
+    if (v == null) return out;
+    if (Object.prototype.toString.call(v) === '[object Array]'){
+      for (var i = 0; i < v.length; i++) out = out.concat(muNameList(v[i]));
+      return out;
+    }
+    if (typeof v === 'object'){
+      return muNameList(v.name || v.who || v.by || v.id || '');
+    }
+    var s = String(v).replace(/\s+/g, ' ').trim();
+    if (!s) return out;
+    var parts = s.split(/\s*(?:[·,/&+×])\s*/);
+    for (var j = 0; j < parts.length; j++){
+      var p = parts[j].replace(/^공동\s*/, '').trim();
+      if (p && p !== '공동' && out.indexOf(p) < 0) out.push(p);
+    }
+    return out;
+  }
+  function muJointFlag(v){
+    if (v == null) return false;
+    if (Object.prototype.toString.call(v) === '[object Array]') return v.length > 1;
+    return String(v).indexOf('공동') >= 0 || /[·,&+×]/.test(String(v));
+  }
+  /* 원작(가사·아이디어 제안) · 제작(프롬프트·음원) — author/lyricsBy/ideaBy, creator/producer/madeBy */
+  function muOrigParts(d){
+    var aRaw = (d.author != null) ? d.author : (d.lyricsBy != null ? d.lyricsBy : (d.ideaBy != null ? d.ideaBy : (d.writer != null ? d.writer : d.lyricist)));
+    var cRaw = (d.creator != null) ? d.creator : (d.producer != null ? d.producer : (d.madeBy != null ? d.madeBy : d.composedBy));
+    var a = muNameList(aRaw), c = muNameList(cRaw);
+    var aJoint = muJointFlag(aRaw), cJoint = muJointFlag(cRaw);
+    var aGiven = (aRaw != null && String(aRaw).replace(/\s+/g, ' ').trim() !== '');
+    if (!a.length && !c.length){
+      if (!aGiven) a = muNameList(d.who);
+      if (!a.length) a = ['공동'];
+    }
+    return { a:a, c:c, aJoint:aJoint, cJoint:cJoint };
+  }
+  function muLeadAuthor(d){
+    var p = muOrigParts(d);
+    return (p.a[0]) || (p.c[0]) || '공동';
+  }
+  function muOrigHTML(d){
+    var p = muOrigParts(d), a = p.a, c = p.c;
+    var same = (a.length && c.length && a.join('|') === c.join('|'));
+    var rows = [];
+    if (a.length) rows.push({ k: same ? '원작·제작' : '원작', names:a, joint: (p.aJoint || (same && p.cJoint)) });
+    if (c.length && !same) rows.push({ k:'제작', names:c, joint: p.cJoint });
+    var html = '<div class="mu-orig">';
+    for (var i = 0; i < rows.length; i++){
+      var names = rows[i].names;
+      html += '<div class="mu-orig-row">' +
+        '<span class="mu-orig-k">' + rows[i].k + '</span>' +
+        names.map(function(n){ return muBadgeHTML(n); }).join('') +
+        ((rows[i].joint && !(names.length === 1 && names[0] === '공동')) ? '<span class="mu-joint">공동</span>' : '') +
+      '</div>';
+    }
+    return html + '</div>';
+  }
+  /* 곡 카드 아래 — 👍 취향저격 / 👎 패스 토글 */
+  function muTasteHTML(d){
+    var t = muTasteGet(d.id);
+    return '<div class="mu-taste" role="group" aria-label="대표님 취향 선택">' +
+      '<button class="mu-taste-btn like' + (t === 'like' ? ' on' : '') + '" type="button" data-taste="like" data-song="' + esc(d.id) + '" aria-pressed="' + (t === 'like' ? 'true' : 'false') + '">👍 취향저격</button>' +
+      '<button class="mu-taste-btn pass' + (t === 'pass' ? ' on' : '') + '" type="button" data-taste="pass" data-song="' + esc(d.id) + '" aria-pressed="' + (t === 'pass' ? 'true' : 'false') + '">👎 패스</button>' +
+    '</div>';
   }
   /* ── 대표님 의견(곡별 피드백 메모) ───────────────────────────── */
   function muNoteGet(id){
@@ -1006,7 +1146,7 @@
   function muView(){
     var v = '';
     try{ v = sessionStorage.getItem(MU_VIEW) || ''; }catch(e){}
-    return (v === 'star' || v === 'pass') ? v : 'all';
+    return (v === 'like' || v === 'star' || v === 'pass') ? v : 'all';
   }
   function muViewSet(v){
     try{ sessionStorage.setItem(MU_VIEW, v); }catch(e){}
@@ -1035,30 +1175,159 @@
     return '<button class="mu-chip' + (muView() === v ? ' on' : '') + '" type="button" data-view="' + v + '">' +
       label + ' <b>' + n + '</b></button>';
   }
-  /* 음원 카드 — Suno 1회 생성 = A·B 2버전. audioUrls 배열이 있으면 버전별 플레이어를 나란히 놓는다 */
-  function muAudioHTML(d){
+  /* 음원 카드 — Suno 1회 생성 = A·B 2버전. audioUrls 배열(또는 audioUrl/audio)을 그대로 읽어
+     카드 안에 큰 재생 버튼(58px) · 진행바 · 시간 · 버전 선택 버튼을 그린다.
+     소리는 여전히 <audio> 로 낸다(iPhone 앱에서도 재생되게) — 화면에는 숨기고 버튼으로 조작한다. */
+  function muAudioList(d){
     var list = [];
     if (Object.prototype.toString.call(d.audioUrls) === '[object Array]'){
       list = d.audioUrls.filter(function(x){ return x && x.src; });
     } else if (d.audioUrl || d.audio){
       list = [{ label:'', src:(d.audioUrl || d.audio) }];
     }
-    var head = '▶ 바로 듣기';
-    if (list.length > 1){
-      head += ' · ' + list.map(function(x){
-        return (x.label ? esc(x.label) + ' 버전' : '음원') + (x.len ? ' ' + esc(x.len) : '');
-      }).join(' / ');
+    return list;
+  }
+  function muFmt(sec){
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    sec = Math.floor(sec);
+    return Math.floor(sec / 60) + ':' + pad(sec % 60);
+  }
+  function muAudioHTML(d){
+    var list = muAudioList(d);
+    if (!list.length){
+      return '<div class="mu-audio"><span class="mu-audio-l">▶ 미리듣기</span>' +
+        '<p class="mu-aud-na">수노에서 음원 생성 후 연결하면 여기서 바로 들을 수 있어요.</p></div>';
     }
-    return '<div class="mu-audio' + (list.length ? ' on' : '') + '">' +
-      '<span class="mu-audio-l">' + head + '</span>' +
-      (list.length ? list.map(function(x){
-        return '<div class="mu-audrow">' +
-          '<span class="mu-audtag' + (x.label === 'B' ? ' b' : '') + '">' + esc(x.label || '♪') + '</span>' +
-          '<audio class="mu-aud" controls preload="metadata" src="' + esc(x.src) + '"></audio>' +
-        '</div>';
-      }).join('')
-        : '<p class="mu-aud-na">수노에서 음원 생성 후 연결하면 여기서 바로 들을 수 있어요.</p>') +
-    '</div>';
+    var cur = (MU_PLAY.id === d.id && MU_PLAY.idx >= 0 && MU_PLAY.idx < list.length) ? MU_PLAY.idx : 0;
+    var x = list[cur];
+    var playing = (MU_PLAY.id === d.id && MU_PLAY.playing);
+    var t0 = (MU_PLAY.id === d.id) ? (MU_PLAY.time || 0) : 0;
+    var html = '<div class="mu-audio on">' +
+      '<div class="mu-audio-h"><span class="mu-audio-l">▶ 미리듣기</span>' +
+        '<span class="mu-audio-meta">' + esc(x.label ? x.label + ' 버전' : '음원') + (x.len ? ' · ' + esc(x.len) : '') + '</span></div>';
+    if (list.length > 1){
+      html += '<div class="mu-ver" role="tablist" aria-label="버전 선택">' + list.map(function(v, i){
+        return '<button class="mu-ver-btn' + (i === cur ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (i === cur ? 'true' : 'false') + '" ' +
+          'data-ver="' + esc(d.id) + ':' + i + '">' +
+          (v.label ? esc(v.label) + ' 버전' : '음원 ' + (i + 1)) + (v.len ? ' <i>' + esc(v.len) + '</i>' : '') + '</button>';
+      }).join('') + '</div>';
+    }
+    var pct = 0;
+    if (t0 > 0 && x.len && /^\d+:\d+$/.test(x.len)){
+      var lp = x.len.split(':'); pct = Math.max(0, Math.min(100, t0 / (parseInt(lp[0], 10) * 60 + parseInt(lp[1], 10)) * 100));
+    }
+    html += '<div class="mu-player' + (playing ? ' playing' : '') + '" data-player="' + esc(d.id) + '" data-cur="' + cur + '">' +
+      '<button class="mu-play" type="button" data-play="' + esc(d.id) + '" aria-label="' + (playing ? '일시정지' : '재생') + '">' + (playing ? '⏸' : '▶') + '</button>' +
+      '<div class="mu-pl-main">' +
+        '<input class="mu-seek" type="range" min="0" max="1000" step="1" value="' + Math.round(pct * 10) + '" data-seek="' + esc(d.id) + '" aria-label="재생 위치" style="--p:' + pct.toFixed(1) + '%">' +
+        '<div class="mu-times"><b data-curtime="' + esc(d.id) + '">' + muFmt(t0) + '</b><span class="mu-sl">/</span><span data-durtime="' + esc(d.id) + '">' + esc(x.len || '0:00') + '</span></div>' +
+      '</div>' +
+      '<audio class="mu-aud" data-audio="' + esc(d.id) + '" preload="metadata" src="' + esc(x.src) + '"></audio>' +
+    '</div></div>';
+    return html;
+  }
+  function muAudioEl(id){
+    return document.querySelector('#musicBody audio[data-audio="' + id + '"]');
+  }
+  function muPaintPlayer(id){
+    var au = muAudioEl(id);
+    if (!au) return;
+    var wrap = au.parentNode;
+    var btn = wrap.querySelector('[data-play]');
+    var seek = wrap.querySelector('.mu-seek');
+    var ct = wrap.querySelector('[data-curtime]');
+    var dt = wrap.querySelector('[data-durtime]');
+    var on = (MU_PLAY.id === id) && !au.paused && !au.ended;
+    if (btn){ btn.textContent = on ? '⏸' : '▶'; btn.setAttribute('aria-label', on ? '일시정지' : '재생'); }
+    if (wrap.classList) wrap.classList.toggle('playing', on);
+    var dur = (isFinite(au.duration) && au.duration > 0) ? au.duration : 0;
+    var cur = au.currentTime || 0;
+    if (ct) ct.textContent = muFmt(cur);
+    if (dt && dur > 0) dt.textContent = muFmt(dur);
+    if (seek){
+      if (dur > 0){
+        var pct = Math.max(0, Math.min(100, cur / dur * 100));
+        if (document.activeElement !== seek) seek.value = Math.round(pct * 10);
+        seek.style.setProperty('--p', pct.toFixed(1) + '%');
+      }
+    }
+  }
+  function muBindAudio(au){
+    if (!au || au._muBound) return;
+    au._muBound = true;
+    var id = au.getAttribute('data-audio');
+    au.addEventListener('loadedmetadata', function(){ muPaintPlayer(id); });
+    au.addEventListener('timeupdate', function(){
+      if (MU_PLAY.id === id){ MU_PLAY.time = au.currentTime; muPaintPlayer(id); }
+    });
+    au.addEventListener('play', function(){ muPaintPlayer(id); });
+    au.addEventListener('pause', function(){
+      if (MU_PLAY.id === id && !au.ended) MU_PLAY.playing = false;
+      muPaintPlayer(id);
+    });
+    au.addEventListener('ended', function(){
+      if (MU_PLAY.id === id){ MU_PLAY.playing = false; MU_PLAY.time = 0; }
+      muPaintPlayer(id);
+    });
+    au.addEventListener('error', function(){
+      if (MU_PLAY.id === id) MU_PLAY.playing = false;
+      var wrap = au.parentNode;
+      if (wrap && !wrap.querySelector('.mu-err')){
+        var p = document.createElement('p');
+        p.className = 'mu-err';
+        p.textContent = '이 음원을 불러오지 못했어요.';
+        wrap.appendChild(p);
+      }
+    });
+  }
+  /* 다시 그린 뒤에도 듣던 곡·버전·위치 그대로 이어 듣게 */
+  function muRestorePlayers(){
+    var auds = document.querySelectorAll('#musicBody audio[data-audio]');
+    for (var i = 0; i < auds.length; i++) muBindAudio(auds[i]);
+    if (!MU_PLAY.id) return;
+    var au = muAudioEl(MU_PLAY.id);
+    if (!au){ MU_PLAY = { id:'', idx:0, playing:false, time:0 }; return; }
+    var t0 = MU_PLAY.time || 0;
+    if (t0 > 0){
+      var seekTo = function(){ try{ au.currentTime = t0; }catch(e){} };
+      if (au.readyState >= 1) seekTo();
+      else au.addEventListener('loadedmetadata', seekTo, { once:true });
+    }
+    if (MU_PLAY.playing){
+      var pr = null;
+      try{ pr = au.play(); }catch(e){}
+      if (pr && pr.catch) pr.catch(function(){ MU_PLAY.playing = false; muPaintPlayer(MU_PLAY.id); });
+    }
+    muPaintPlayer(MU_PLAY.id);
+  }
+  function muTogglePlay(id){
+    var au = muAudioEl(id);
+    if (!au) return;
+    var wrap = au.parentNode;
+    var auds = document.querySelectorAll('#musicBody audio[data-audio]');
+    if (MU_PLAY.id === id && !au.paused){
+      MU_PLAY.playing = false; MU_PLAY.time = au.currentTime;
+      au.pause();
+      muPaintPlayer(id);
+      return;
+    }
+    for (var i = 0; i < auds.length; i++){ if (auds[i] !== au){ try{ auds[i].pause(); }catch(e){} } }
+    var cur = parseInt(wrap.getAttribute('data-cur') || '0', 10) || 0;
+    if (MU_PLAY.id !== id) MU_PLAY = { id:id, idx:cur, playing:true, time:0 };
+    else { MU_PLAY.idx = cur; MU_PLAY.playing = true; }
+    var pr = null;
+    try{ pr = au.play(); }catch(e){}
+    if (pr && pr.catch) pr.catch(function(){ MU_PLAY.playing = false; muPaintPlayer(id); toast('소리를 재생하지 못했어요 — 폰 음량을 확인해 주세요', true); });
+    muPaintPlayer(id);
+  }
+  function muPickVersion(id, idx){
+    var d = muDraft(id);
+    if (!d) return;
+    var list = muAudioList(d);
+    if (!list.length) return;
+    idx = Math.max(0, Math.min(list.length - 1, idx));
+    MU_PLAY = { id:id, idx:idx, playing:true, time:0 };
+    renderMusic();   /* 다시 그린 뒤 muRestorePlayers 가 고른 버전을 바로 재생한다 */
   }
   function muReqs(){
     var out = [];
@@ -1099,65 +1368,75 @@
       { em:'🔊', nm:'음향 정액 정산', mt:'11월 정산 반영', badge:'정산', cls:'ok' }
     ] : MU_TRACKS;
 
-    var starN = 0, passN = 0, againN = 0;
+    var starN = 0, passN = 0, againN = 0, likeN = 0;
     MU_DRAFTS.forEach(function(d){
       var s = muCardState(d.id);
       if (s.save) starN++;
-      if (s.pass) passN++;
       if (s.again) againN++;
+      var t0 = muTasteGet(d.id);
+      if (t0 === 'pass') passN++;
+      if (t0 === 'like') likeN++;
     });
     var daily = muDaily();
 
     html += '<div class="mu-hero">' +
       '<h2>🎧 응원가 · 오프닝 제작 작업방</h2>' +
-      '<p>Suno에 붙여넣을 <b>영문 스타일 프롬프트</b>와 <b>가사</b>를 카드로 모아 둡니다. 끌리는 곡은 <b>⭐ 저장</b>, 다시 뽑을 곡은 <b>🔄 더 뽑아보기</b>, 고칠 점은 카드 아래 <b>💬 대표님 의견</b>에 적어 두면 팀이 읽고 반영합니다.</p>' +
+      '<p>곡 카드 맨 위 <b>큼지막한 이름표</b>가 그 곡의 <b>원작(가사·아이디어·제작)</b>입니다. 카드 안 <b>▶ 미리듣기</b>로 바로 듣고, <b>👍 취향저격</b> · <b>👎 패스</b>를 눌러 대표님 취향을 남겨 주세요. 끌리는 곡은 <b>⭐ 저장</b>, 다시 뽑을 곡은 <b>🔄 더 뽑아보기</b>, 고칠 점은 카드 아래 <b>💬 대표님 의견</b>에 적으면 팀이 읽고 반영합니다.</p>' +
       '<div class="mu-stats">' +
         '<div class="mu-s"><b>' + MU_DRAFTS.length + '</b><span>가사·프롬프트 초안</span></div>' +
-        '<div class="mu-s"><b>' + starN + '</b><span>⭐ 저장한 곡</span></div>' +
+        '<div class="mu-s"><b>' + likeN + '</b><span>👍 취향저격</span></div>' +
+        '<div class="mu-s"><b>' + starN + '</b><span>⭐ 저장</span></div>' +
         '<div class="mu-s"><b>' + againN + '</b><span>🔄 재요청</span></div>' +
       '</div>' +
       muDailyHTML(daily) +
     '</div>';
 
-    html += '<div class="mu-sec"><b>🎚 Suno 작업 카드</b><span>AI팀 초안 · 💬 대표님 의견 ' + muNoteN() + '/' + MU_DRAFTS.length + '</span></div>';
+    html += '<div class="mu-sec"><b>🎚 Suno 작업 카드</b><span>원작 이름표 · 💬 대표님 의견 ' + muNoteN() + '/' + MU_DRAFTS.length + '</span></div>';
     html += '<div class="mu-filter">' +
       muChip('all', '🎚 전체', MU_DRAFTS.length) +
+      muChip('like', '👍 취향저격', likeN) +
       muChip('star', '⭐ 저장', starN) +
-      muChip('pass', '✖️ 패스', passN) +
+      muChip('pass', '👎 패스', passN) +
     '</div>';
 
     var shown = MU_DRAFTS.filter(function(d){
       var s = muCardState(d.id);
-      if (view === 'star') return !!s.save && !s.pass;
-      if (view === 'pass') return !!s.pass;
-      return !s.pass;
+      var tv = muTasteGet(d.id);
+      if (view === 'like') return tv === 'like';
+      if (view === 'star') return !!s.save && tv !== 'pass';
+      if (view === 'pass') return tv === 'pass';
+      return true;   /* 전체 — 패스한 곡도 흐리게 달아 두어 토글로 되돌릴 수 있게 */
     });
     if (!shown.length){
-      html += '<p class="mu-empty">' + (view === 'star'
-        ? '⭐ 저장한 곡이 아직 없어요 — 카드에서 ⭐ 저장을 눌러 모아 보세요.'
-        : (view === 'pass' ? '패스한 곡이 없어요.' : '카드가 아직 없어요.')) + '</p>';
+      html += '<p class="mu-empty">' + (view === 'like'
+        ? '👍 취향저격한 곡이 아직 없어요 — 카드에서 👍 취향저격을 눌러 보세요.'
+        : (view === 'star'
+          ? '⭐ 저장한 곡이 아직 없어요 — 카드에서 ⭐ 저장을 눌러 모아 보세요.'
+          : (view === 'pass' ? '👎 패스한 곡이 없어요.' : '카드가 아직 없어요.'))) + '</p>';
     }
     shown.forEach(function(d){
       var st = muCardState(d.id);
+      var taste = muTasteGet(d.id);
       if (view === 'pass'){
         html += '<div class="mu-passed">' +
-          '<span class="tx"><b>' + esc(d.title) + '</b><i>' + esc(d.who) + ' · 패스함</i></span>' +
+          '<span class="tx"><b>' + esc(d.title) + '</b>' +
+          '<span class="mu-passed-by">' + muBadgeHTML(muLeadAuthor(d)) + '<i>패스함</i></span></span>' +
           '<button class="mu-btn sm" type="button" data-card="' + d.id + '" data-act="unpass">되돌리기</button>' +
         '</div>';
         return;
       }
-      html += '<article class="mu-card' + (st.save ? ' star' : '') + (st.again ? ' again' : '') + '">' +
-        '<div class="mu-card-h">' +
-          '<b>' + esc(d.title) + '</b>' +
-          '<span class="mu-who" style="color:' + d.whoC + '">' + esc(d.who) + '</span>' +
-          '<span class="mu-state">' + esc(d.state) + '</span>' +
-          '<span class="mu-mood">' + esc(d.temp) + ' · ' + esc(d.mood) + '</span>' +
-        '</div>' +
-        ((st.save || st.again || muNoteGet(d.id).text) ? '<div class="mu-flags">' +
+      html += '<article class="mu-card' + (st.save ? ' star' : '') + (st.again ? ' again' : '') + (taste === 'like' ? ' liked' : '') + (taste === 'pass' ? ' passed' : '') + '">' +
+        '<div class="mu-card-top">' + muOrigHTML(d) + '<span class="mu-state">' + esc(d.state) + '</span></div>' +
+        '<h3 class="mu-title">' + esc(d.title) + '</h3>' +
+        '<p class="mu-mood">' + esc(d.temp) + ' · ' + esc(d.mood) + '</p>' +
+        ((st.save || st.again || taste || muNoteGet(d.id).text) ? '<div class="mu-flags">' +
+          (taste === 'like' ? '<span class="mu-flag like">👍 취향저격</span>' : '') +
+          (taste === 'pass' ? '<span class="mu-flag pass">👎 패스</span>' : '') +
           (st.save ? '<span class="mu-flag star">⭐ 저장됨</span>' : '') +
           (st.again ? '<span class="mu-flag again">🔄 재요청됨</span>' : '') +
           (muNoteGet(d.id).text ? '<span class="mu-flag memo">💬 의견 있음</span>' : '') + '</div>' : '') +
         muAudioHTML(d) +
+        muTasteHTML(d) +
         '<p class="mu-lab">가사</p>' +
         '<pre class="mu-txt">' + esc(d.lyric) + '</pre>' +
         '<p class="mu-lab">Suno 스타일 프롬프트</p>' +
@@ -1167,7 +1446,6 @@
             (st.save ? '⭐ 저장됨' : '⭐ 저장') + '</button>' +
           '<button class="mu-btn again' + (st.again ? ' on' : '') + '" type="button" data-card="' + d.id + '" data-act="again">' +
             (st.again ? '🔄 재요청됨' : '🔄 더 뽑아보기') + '</button>' +
-          '<button class="mu-btn pass" type="button" data-card="' + d.id + '" data-act="pass">✖️ 패스</button>' +
         '</div>' +
         '<div class="mu-btns">' +
           '<button class="mu-btn" type="button" data-song="' + d.id + '" data-kind="prompt">📋 프롬프트 복사</button>' +
@@ -1192,10 +1470,11 @@
       '<button class="mu-save" type="button" id="muSave">＋ 새 곡 요청 저장</button>' +
       '</div>';
     html += '<div id="muReqList">' + muReqHTML() + '</div>';
-    html += '<p class="mu-note"><b>⭐ 저장</b>한 곡은 ⭐ 저장 탭에, <b>🔄 더 뽑아보기</b>는 재요청됨으로 남아 다음 회의·동기화 때 AI팀이 새 버전을 뽑습니다. <b>💬 대표님 의견</b>은 곡 카드마다 한 칸씩 적어 두면 그대로 저장되고, 다음 회의·브리핑 때 담당이 읽고 반영합니다. 프롬프트 복사가 막히면 글자를 길게 눌러 선택해 주세요.</p>';
+    html += '<p class="mu-note"><b>👍 취향저격</b> · <b>👎 패스</b>는 곡마다 <b>ck_mu_taste_(곡id)</b> 에 따로 저장되어 다음 응원가 제작의 취향 참고값이 됩니다(같은 버튼을 다시 누르면 풀림). <b>⭐ 저장</b>한 곡은 ⭐ 저장 탭에, <b>🔄 더 뽑아보기</b>는 재요청됨으로 남아 다음 회의·동기화 때 AI팀이 새 버전을 뽑습니다. <b>💬 대표님 의견</b>은 곡 카드마다 한 칸씩 적어 두면 그대로 저장되고, 다음 회의·브리핑 때 담당이 읽고 반영합니다. 프롬프트 복사가 막히면 글자를 길게 눌러 선택해 주세요.</p>';
     host.innerHTML = html;
+    muRestorePlayers();
     var sub = $('#musicSub');
-    if (sub) sub.textContent = '초안 ' + MU_DRAFTS.length + '곡 · ⭐ ' + starN + ' · 🔄 ' + againN + ' · 💬 ' + muNoteN();
+    if (sub) sub.textContent = '👍 ' + likeN + ' · ⭐ ' + starN + ' · 🔄 ' + againN;
   }
   function muSaveReq(){
     var t = $('#muTeam'), m = $('#muMemo');
@@ -2898,8 +3177,30 @@
       toast('음악 스튜디오를 다시 그렸어요');
     });
     var mBody = $('#musicBody');
-    /* 대표님 의견 — 아직 저장하지 않은 입력은 이 기기에만 들고 있는다(다른 버튼을 눌러도 날아가지 않게) */
+    /* 대표님 의견 — 아직 저장하지 않은 입력은 이 기기에만 들고 있는다(다른 버튼을 눌러도 날아가지 않게) · 미리듣기 진행바 끌기 */
     if (mBody) mBody.addEventListener('input', function(e){
+      var sk = e.target.closest ? e.target.closest('.mu-seek') : null;
+      if (sk){
+        var sid = sk.getAttribute('data-seek');
+        var sau = muAudioEl(sid);
+        if (sau && isFinite(sau.duration) && sau.duration > 0){
+          if (MU_PLAY.id !== sid){
+            var allA = document.querySelectorAll('#musicBody audio[data-audio]');
+            for (var ai = 0; ai < allA.length; ai++){ if (allA[ai] !== sau){ try{ allA[ai].pause(); }catch(e2){} } }
+            var w0 = sau.parentNode;
+            MU_PLAY.id = sid;
+            MU_PLAY.idx = parseInt(w0.getAttribute('data-cur') || '0', 10) || 0;
+            MU_PLAY.playing = false;
+          }
+          var v = parseInt(sk.value, 10) || 0;
+          sau.currentTime = (v / 1000) * sau.duration;
+          MU_PLAY.time = sau.currentTime;
+          sk.style.setProperty('--p', (v / 10).toFixed(1) + '%');
+          var ct0 = sk.parentNode.querySelector('[data-curtime]');
+          if (ct0) ct0.textContent = muFmt(sau.currentTime);
+        }
+        return;
+      }
       var ta = e.target.closest ? e.target.closest('[data-memo]') : null;
       if (!ta) return;
       var mid = ta.getAttribute('data-memo');
@@ -2915,20 +3216,44 @@
       if (mr){ muMemoToRoom(mr.getAttribute('data-memo-room')); return; }
       var fv = e.target.closest ? e.target.closest('[data-view]') : null;
       if (fv){ muViewSet(fv.getAttribute('data-view')); renderMusic(); return; }
+      /* ▶ 미리듣기 재생·일시정지 · 버전 고르기 */
+      var pb = e.target.closest ? e.target.closest('[data-play]') : null;
+      if (pb){ muTogglePlay(pb.getAttribute('data-play')); return; }
+      var vb = e.target.closest ? e.target.closest('[data-ver]') : null;
+      if (vb){
+        var vparts = String(vb.getAttribute('data-ver') || '').split(':');
+        if (vparts.length === 2) muPickVersion(vparts[0], parseInt(vparts[1], 10) || 0);
+        return;
+      }
+      /* 👍 취향저격 / 👎 패스 토글 */
+      var tb = e.target.closest ? e.target.closest('[data-taste]') : null;
+      if (tb){
+        var tid = tb.getAttribute('data-song'), tv = tb.getAttribute('data-taste');
+        var nt = muTasteSet(tid, tv);
+        var td0 = muDraft(tid);
+        if (nt === 'like') toast('👍 취향저격 — ' + ((td0 && td0.title) || '이 곡') + '을 취향저격으로 남겼어요');
+        else if (nt === 'pass') toast('👎 패스로 남겼어요 — 다시 누르면 풀려요');
+        else toast('취향 선택을 풀었어요');
+        renderMusic();
+        return;
+      }
       var cb = e.target.closest ? e.target.closest('[data-card][data-act]') : null;
       if (cb){
         var cid = cb.getAttribute('data-card'), act = cb.getAttribute('data-act');
         var prev = muCardState(cid), d0 = muDraft(cid);
         if (act === 'star'){
-          muCardPatch(cid, { save: !prev.save, pass: false, savedAt: prev.save ? '' : muNow() });
+          muCardPatch(cid, { save: !prev.save, pass: prev.save ? prev.pass : false, savedAt: prev.save ? '' : muNow() });
           toast(prev.save ? '⭐ 저장을 풀었어요' : '⭐ 저장했어요 — ⭐ 저장 탭에서 모아 볼 수 있어요');
         } else if (act === 'again'){
-          muCardPatch(cid, { again: !prev.again, pass: false, againAt: prev.again ? '' : muNow() });
+          muCardPatch(cid, { again: !prev.again, pass: prev.again ? prev.pass : false, againAt: prev.again ? '' : muNow() });
           toast(prev.again ? '🔄 재요청을 취소했어요' : '🔄 재요청됨으로 남겼어요 — 다음 회의·동기화 때 ' + ((d0 && d0.who) || 'AI팀') + ' 쪽이 새 버전을 뽑습니다');
         } else if (act === 'pass'){
+          lsSet(MU_TASTE + cid, JSON.stringify({ taste:'pass', at:muNow(), by:'대표님' }));
           muCardPatch(cid, { pass: true });
-          toast('✖️ 패스했어요 — ✖️ 패스 탭에서 되돌릴 수 있어요');
+          toast('👎 패스로 남겼어요 — 다시 누르면 풀려요');
         } else if (act === 'unpass'){
+          var tv0 = muTasteGet(cid);
+          if (tv0 === 'pass'){ try{ localStorage.removeItem(MU_TASTE + cid); }catch(e3){} }
           muCardPatch(cid, { pass: false });
           toast('다시 목록에 올렸어요');
         }
