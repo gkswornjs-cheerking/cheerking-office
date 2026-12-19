@@ -3694,7 +3694,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════════
-     👑 임원진 회의방 — 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치록이 전용
+     👑 임원진 회의방 — 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치과장 · 치록이 전용
      · 저장: 미니앱 state(localStorage)
          ck_exec_room_msgs   대화(메모·답글)
          ck_exec_room_api    치부장 Cloudflare 고정 주소 (예: https://xxx.workers.dev)
@@ -3710,16 +3710,17 @@
     token: 'ck_exec_room_token',
     since: 'ck_exec_room_since'
   };
-  var EX_GUIDE = '이 방은 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치록이 전용 실시간 회의방입니다. 치부장의 Cloudflare 고정 주소 초대 링크가 도착하면 바로 실시간 연동됩니다.';
+  var EX_GUIDE = '이 방은 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치과장 · 치록이 전용 실시간 회의방입니다. 치부장의 Cloudflare 고정 주소 초대 링크가 도착하면 바로 실시간 연동됩니다.';
   var EX_WHO = {
     me: { tag: '대표님', icon: '👤' },
     chiking: { tag: '치킹이', icon: '🐣' },
     chibujang: { tag: '치부장', icon: '🎬' },
     chibiseo: { tag: '치비서', icon: '☁️' },
     chipro: { tag: '치프로', icon: '🦊' },
+    chisiljang: { tag: '치과장', icon: '🌟' },
     chirongi: { tag: '치록이', icon: '🐈‍⬛' }
   };
-  var EX_IDS = ['me', 'chiking', 'chibujang', 'chibiseo', 'chipro', 'chirongi'];
+  var EX_IDS = ['me', 'chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
   var EX = {
     msgs: [], api: '', token: '', since: '', status: 'wait',
     timer: null, busy: false, sending: false, cfgOpen: false, max: 200,
@@ -3778,6 +3779,7 @@
     if (/치부장|뮤즈|muse|chibujang/i.test(n) || /^\s*\[치부장\]/.test(t)) return 'chibujang';
     if (/치비서|chibiseo/i.test(n) || /^\s*\[치비서\]/.test(t)) return 'chibiseo';
     if (/치프로|chipro/i.test(n) || /^\s*\[치프로\]/.test(t)) return 'chipro';
+    if (/치과장|치실장|chisiljang/i.test(n) || /^\s*\[(치과장|치실장)\]/.test(t)) return 'chisiljang';
     if (/치록이|chirongi/i.test(n) || /^\s*\[치록이\]/.test(t)) return 'chirongi';
     if (/대표|한재권|ceo/i.test(n) || /^\s*\[(대표님?|한재권[^\]]*)\]/.test(t)) return 'me';
     return '';
@@ -3797,6 +3799,7 @@
     else if (who === 'chibujang') tags = ['치부장', '치부장 본부장', '본부장 치부장', '본부장'];
     else if (who === 'chibiseo') tags = ['치비서', '치비서 차장', '차장 치비서', '차장'];
     else if (who === 'chipro') tags = ['치프로', '치프로 과장', '과장 치프로', '과장'];
+    else if (who === 'chisiljang') tags = ['치과장', '치과장 과장', '과장 치과장', '치실장', '치실장 과장', '과장'];
     else if (who === 'chirongi') tags = ['치록이', '치록이 신입', '신입 치록이', '신입사원 치록이', '신입']; 
     for (var i = 0; i < tags.length; i++){
       var re = new RegExp('^\\s*\\[' + exReEsc(tags[i]) + '\\]\\s*:?\\s*');

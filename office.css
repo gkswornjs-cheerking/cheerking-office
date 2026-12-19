@@ -1045,7 +1045,7 @@ a{ color:inherit; }
 
 
 /* ══════════════════════════════════════════════════════════════
-   👑 임원진 회의방 — 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치록이 전용
+   👑 임원진 회의방 — 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치과장 · 치록이 전용
    (도면 ⑧ 임원진 회의방을 누르면 열리는 카카오톡방 스타일 · 다크/라이트 대응)
    ══════════════════════════════════════════════════════════════ */
 /* 로비 상단 바로가기 알약 → 도면의 ⑧ 임원진 회의방으로 옮김 (2026-12-17) */
@@ -1198,6 +1198,7 @@ a{ color:inherit; }
 .ex-av-chibujang{ border-color:#C9952E; background:#F6D98A; }
 .ex-av-chibiseo{ border-color:#0E9A77; background:#C9F2E1; }
 .ex-av-chipro{ border-color:#DD6A2E; background:#FFD9C2; }
+.ex-av-chisiljang{ border-color:#8B5CF6; background:#EADFFF; }
 .ex-av-chirongi{ border-color:#2E7FD6; background:#D6E9FF; }
 .ex-av-other{ border-color:var(--ex-line); background:var(--ex-line); }
 .ex-col{ min-width:0; max-width:78%; display:flex; flex-direction:column; gap:3px; }
@@ -1216,6 +1217,7 @@ a{ color:inherit; }
 .ex-nm-chibujang{ color:#4A3003; background:#F6D98A; border-color:#D9A441; }
 .ex-nm-chibiseo{ color:#0A5E47; background:#C9F2E1; border-color:#6ED3B0; }
 .ex-nm-chipro{ color:#8A3410; background:#FFD9C2; border-color:#F5A878; }
+.ex-nm-chisiljang{ color:#4B2A86; background:#EADFFF; border-color:#B79AF5; }
 .ex-nm-chirongi{ color:#0B4A8A; background:linear-gradient(90deg,#D6E9FF 0%,#E9F8CF 100%); border-color:#7FB6F0; }
 .ex-nm-other{ color:var(--ex-ink2); background:var(--ex-line); }
 @media (prefers-color-scheme: dark){
@@ -1223,12 +1225,14 @@ a{ color:inherit; }
   .ex-av-chibujang{ border-color:#F2C765; background:#3A3020; }
   .ex-av-chibiseo{ border-color:#34D399; background:#19332A; }
   .ex-av-chipro{ border-color:#FB923C; background:#3A2820; }
+  .ex-av-chisiljang{ border-color:#A78BFA; background:#2E2445; }
   .ex-av-chirongi{ border-color:#38BDF8; background:#1E2E3A; }
   .ex-nm-me{ color:#FFE9B0; background:rgba(255,255,255,.16); border-color:rgba(242,199,101,.65); }
   .ex-nm-chiking{ color:#FFA8D2; background:rgba(244,114,182,.30); border-color:rgba(244,114,182,.65); }
   .ex-nm-chibujang{ color:#F8D27E; background:rgba(242,199,101,.28); border-color:rgba(242,199,101,.65); }
   .ex-nm-chibiseo{ color:#78EFC0; background:rgba(52,211,153,.28); border-color:rgba(52,211,153,.6); }
   .ex-nm-chipro{ color:#FFB680; background:rgba(251,146,60,.30); border-color:rgba(251,146,60,.65); }
+  .ex-nm-chisiljang{ color:#D9C8FF; background:rgba(167,139,250,.30); border-color:rgba(167,139,250,.65); }
   .ex-nm-chirongi{ color:#86DAFF; background:linear-gradient(90deg,rgba(56,189,248,.30) 0%,rgba(163,230,53,.22) 100%); border-color:rgba(56,189,248,.65); }
   .ex-nm-other{ color:var(--ex-ink2); background:rgba(255,255,255,.08); border-color:var(--ex-line); }
 }
