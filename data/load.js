@@ -1,20 +1,38 @@
 window.initialData = {
- "as_of": "2026-12-19 22:15",
- "today": "2026-12-19",
+ "as_of": "2026-12-20 00:02",
+ "today": "2026-12-20",
  "count": 3,
  "note": "공개 뷰어 모드 — 일정·보고 원문은 피클 앱 치어킹사옥에서 열립니다.",
  "events": [],
  "docs": [
   {
    "kind": "doc",
+   "name": "치프로_20261220_홈페이지검수_사전",
+   "modified": "2026-12-20 03:30",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "doc",
+   "name": "치프로_20261220_마스코트시리즈",
+   "modified": "2026-12-20 02:41",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "doc",
+   "name": "치프로_20261220_홍보방안",
+   "modified": "2026-12-20 02:40",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "doc",
    "name": "치어킹회의치비서",
-   "modified": "2026-12-19 22:15",
+   "modified": "2026-12-20 00:02",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
    "name": "치어킹회의치부장",
-   "modified": "2026-12-19 22:15",
+   "modified": "2026-12-20 00:01",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -58,24 +76,6 @@ window.initialData = {
    "name": "치어킹회의치실장",
    "modified": "2026-12-19 04:40",
    "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "file",
-   "name": "20261218_치어킹코리아홈페이지_소스_치부장.html",
-   "modified": "2026-12-18 22:25",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치프로_보고_20261218",
-   "modified": "2026-12-18 12:59",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치프로_20261218_릴스대본_치프로",
-   "modified": "2026-12-18 12:22",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
   }
  ],
  "reports": [
@@ -94,7 +94,7 @@ window.initialData = {
    "ai": "chibiseo",
    "name": "치비서",
    "ok": true,
-   "modified": "2026-12-19 22:15",
+   "modified": "2026-12-20 00:02",
    "done": [],
    "doing": "",
    "decide": "",
@@ -105,7 +105,7 @@ window.initialData = {
    "ai": "chibujang",
    "name": "치부장",
    "ok": true,
-   "modified": "2026-12-19 22:15",
+   "modified": "2026-12-20 00:01",
    "done": [],
    "doing": "",
    "decide": "",

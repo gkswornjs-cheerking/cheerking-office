@@ -3361,7 +3361,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════════
-     👑 임원진 회의방 — 대표님 · 부대표 치킹이 · 치부장 본부장 3인 전용
+     👑 임원진 회의방 — 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치록이 전용
      · 저장: 미니앱 state(localStorage)
          ck_exec_room_msgs   대화(메모·답글)
          ck_exec_room_api    치부장 Cloudflare 고정 주소 (예: https://xxx.workers.dev)
@@ -3377,12 +3377,16 @@
     token: 'ck_exec_room_token',
     since: 'ck_exec_room_since'
   };
-  var EX_GUIDE = '이 방은 대표님 · 부대표 치킹이 · 치부장 본부장 전용 실시간 회의방입니다. 치부장의 Cloudflare 고정 주소 초대 링크가 도착하면 바로 실시간 연동됩니다.';
+  var EX_GUIDE = '이 방은 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치록이 전용 실시간 회의방입니다. 치부장의 Cloudflare 고정 주소 초대 링크가 도착하면 바로 실시간 연동됩니다.';
   var EX_WHO = {
     me: { tag: '대표님', icon: '👤' },
     chiking: { tag: '치킹이', icon: '🐣' },
-    chibujang: { tag: '치부장', icon: '🎬' }
+    chibujang: { tag: '치부장', icon: '🎬' },
+    chibiseo: { tag: '치비서', icon: '☁️' },
+    chipro: { tag: '치프로', icon: '🦊' },
+    chirongi: { tag: '치록이', icon: '🐈‍⬛' }
   };
+  var EX_IDS = ['me', 'chiking', 'chibujang', 'chibiseo', 'chipro', 'chirongi'];
   var EX = {
     msgs: [], api: '', token: '', since: '', status: 'wait',
     timer: null, busy: false, sending: false, cfgOpen: false, max: 200,
@@ -3436,11 +3440,21 @@
   }
   function exWhoOf(name, text){
     var n = String(name || '');
-    var t = String(text || '').slice(0, 40);
+    var t = String(text || '').slice(0, 60);
     if (/치킹이|chiking/i.test(n) || /^\s*\[치킹이\]/.test(t)) return 'chiking';
     if (/치부장|뮤즈|muse|chibujang/i.test(n) || /^\s*\[치부장\]/.test(t)) return 'chibujang';
+    if (/치비서|chibiseo/i.test(n) || /^\s*\[치비서\]/.test(t)) return 'chibiseo';
+    if (/치프로|chipro/i.test(n) || /^\s*\[치프로\]/.test(t)) return 'chipro';
+    if (/치록이|chirongi/i.test(n) || /^\s*\[치록이\]/.test(t)) return 'chirongi';
     if (/대표|한재권|ceo/i.test(n) || /^\s*\[(대표님?|한재권[^\]]*)\]/.test(t)) return 'me';
     return '';
+  }
+  /* 저장 당시 'other'로 남아 있던 옛 메시지도 보낸 사람 이름·태그로 다시 찾는다 */
+  function exResolveWho(m){
+    var w = String((m && m.who) || '');
+    if (EX_IDS.indexOf(w) >= 0) return w;
+    var g = exWhoOf(m && m.name, m && m.text);
+    return g || 'other';
   }
   function exStripTag(who, text){
     var s = String(text == null ? '' : text);
@@ -3448,6 +3462,9 @@
     if (who === 'me') tags = ['대표님', '한재권 대표님', '한재권 대표', '한재권', '대표'];
     else if (who === 'chiking') tags = ['치킹이', '부대표 치킹이', '부대표'];
     else if (who === 'chibujang') tags = ['치부장', '치부장 본부장', '본부장 치부장', '본부장'];
+    else if (who === 'chibiseo') tags = ['치비서', '치비서 차장', '차장 치비서', '차장'];
+    else if (who === 'chipro') tags = ['치프로', '치프로 과장', '과장 치프로', '과장'];
+    else if (who === 'chirongi') tags = ['치록이', '치록이 신입', '신입 치록이', '신입사원 치록이', '신입']; 
     for (var i = 0; i < tags.length; i++){
       var re = new RegExp('^\\s*\\[' + exReEsc(tags[i]) + '\\]\\s*:?\\s*');
       if (re.test(s)){ s = s.replace(re, ''); break; }
@@ -3749,20 +3766,19 @@
   }
 
   function exMsgHTML(m){
-    var who = m.who;
-    if (who !== 'me' && who !== 'chiking' && who !== 'chibujang') who = 'other';
+    var who = exResolveWho(m);
     var isMe = (who === 'me');
     var raw = String(m.text == null ? '' : m.text);
     var txt = (who === 'other') ? raw : exStripTag(who, raw);
     var w = EX_WHO[who] || {};
-    var nm = isMe ? '' : (who === 'other' ? String(m.name || '메시지') : ('[' + w.tag + ']'));
-    var av = isMe ? '' : '<span class="ex-av">' + exFaceHTML(who) + '</span>';
+    var nm = (who === 'other') ? String(m.name || '메시지') : String(w.tag || '');
+    var av = isMe ? '' : '<span class="ex-av ex-av-' + who + '">' + exFaceHTML(who) + '</span>';
     var tags = '';
     if (isMe && m.sent === false) tags += '<span class="ex-pend-tag">⏳ 전송 대기</span>';
     if (isMe && m.err) tags += '<span class="ex-err-tag">⚠ ' + esc(m.err) + '</span>';
-    return '<div class="ex-msg' + (isMe ? ' me' : (who === 'other' ? ' other' : '')) + '" data-mid="' + esc(m.id || '') + '">' +
+    return '<div class="ex-msg' + (isMe ? ' me' : (who === 'other' ? ' other' : '')) + ' ex-from-' + who + '" data-mid="' + esc(m.id || '') + '">' +
       av +
-      '<div class="ex-col">' + (nm ? '<span class="ex-nm">' + esc(nm) + '</span>' : '') +
+      '<div class="ex-col">' + (nm ? '<span class="ex-nm ex-nm-' + who + '">' + esc(nm) + '</span>' : '') +
         '<div class="ex-bubble">' + linkify(txt) + exMediaHTML(m) + '</div>' +
       '</div>' +
       '<span class="ex-tm">' + esc(exTime(m.at)) + tags + '</span>' +
