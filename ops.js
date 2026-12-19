@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261220-0340';
+  link.href = 'ops.css?v=20261220-0355';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -221,6 +221,39 @@
     var mm = String(d.getMinutes()).padStart(2, '0');
     if(d.toDateString() === now.toDateString()) return '오늘 ' + hh + ':' + mm;
     return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hh + ':' + mm;
+  }
+
+  /* ---------- 담당자·제안자 이름 배지 ----------
+     👑 임원진 회의방(.ex-nm·.ex-av)과 같은 모양 — 큰 글씨(14px·800) + AI별 컬러 배지 + 그 AI 얼굴 아이콘.
+     얼굴은 scene.js 의 OFFICE_SCENE.face(치킹이 핑크·치부장 골드·치비서 구름·치프로 안경 여우·치과장 별·치록이 번개 고양이)를
+     그대로 쓰고, 없을 때만 이모지로 대신한다. */
+  var NAME_BADGE_ICON = {
+    ceo: '👤', chiking: '🌸', chibujang: '🎬', chibiseo: '☁️',
+    chipro: '🦊', chisiljang: '⭐', chirongi: '🐈‍⬛'
+  };
+  function badgeFace(id){
+    var key = (id === 'ceo') ? 'ceo' : id;
+    try{
+      if(window.OFFICE_SCENE && window.OFFICE_SCENE.face){
+        var f = window.OFFICE_SCENE.face(key);
+        if(f) return f;
+      }
+    }catch(e){}
+    return '<span class="ai-emo">' + (NAME_BADGE_ICON[id] || '💬') + '</span>';
+  }
+  function nameBadge(id, name){
+    var who = String(id || '');
+    if(who === 'me') who = 'ceo';
+    if(!NAME_BADGE_ICON[who]){
+      var nm = String(name || '');
+      for(var i = 0; i < PROPOSERS.length; i++){
+        if(nm && (PROPOSERS[i].name === nm || nm.indexOf(PROPOSERS[i].name) >= 0)){ who = PROPOSERS[i].id; break; }
+      }
+    }
+    var cls = NAME_BADGE_ICON[who] ? who : 'other';
+    return '<span class="ai-nm ai-nm-' + cls + '">' +
+      '<span class="ai-av ai-av-' + cls + '" aria-hidden="true">' + badgeFace(who) + '</span>' +
+      esc(name || '') + '</span>';
   }
 
   var toastTimer = null;
@@ -435,8 +468,7 @@
         : '<p class="empty">아직 올린 일이 없어요. 아래에서 추가해 보세요.</p>';
       blocks.push('<section class="grp" style="--c:' + m.color + '">' +
         '<div class="grp-h">' +
-          '<span class="grp-dot"></span>' +
-          '<h3>' + esc(m.name) + '</h3>' +
+          nameBadge(m.id, m.name) +
           '<span class="grp-role">' + esc(m.tool) + ' · ' + esc(m.part) + '</span>' +
           '<span class="grp-count">' + c['진행중'] + ' 진행 · ' + c['대기'] + ' 대기 · ' + c['완료'] + ' 완료</span>' +
         '</div>' +
@@ -715,8 +747,7 @@
 
     var html = '<article class="rcard" style="--c:' + color + '">' +
       '<div class="rcard-h">' +
-        '<span class="dot" aria-hidden="true"></span>' +
-        '<h3>' + esc(m ? m.name : (rep.name || '보고서')) + '</h3>' +
+        nameBadge(rep.ai, m ? m.name : (rep.name || '보고서')) +
         (rep.ok === false ? '<span class="warn">최근 저장본</span>' : '') +
         '<span class="when">' + esc(fmtKst(rep.modifiedTime || rep.modified || '')) + '</span>' +
       '</div>' +
@@ -1024,7 +1055,7 @@
 
   function whoOf(it){
     var p = ideaProposerOf(it);
-    return { name: p ? p.name : String(it.name || '회의실'), color: p ? p.color : 'var(--ink3)' };
+    return { id: p ? p.id : '', name: p ? p.name : String(it.name || '회의실'), color: p ? p.color : 'var(--ink3)' };
   }
 
   // 구글 문서 '아이디어' 칸에서 온 제안 (저장 전 기본 모습)
@@ -1125,20 +1156,20 @@
     var ran = isRunText(it.text);
     return '<article class="icard" data-id="' + esc(it.id) + '" style="--c:' + who.color + '">' +
       '<div class="icard-top">' +
-        '<span class="iwho"><span class="d"></span>' + esc(who.name) + '</span>' +
+        nameBadge(who.id, who.name) +
         '<button class="istar' + (on ? ' on' : '') + '" type="button" data-act="star" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? '찜 풀기' : '찜하기') + '">' + (on ? '⭐' : '☆') + '</button>' +
       '</div>' +
       '<p class="itxt">' + esc(it.text) + '</p>' +
       '<div class="icard-foot">' +
         '<button class="run-link' + (ran ? ' done' : '') + '" type="button" data-act="run">' + (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</button>' +
         '<a class="run-link" data-act="detail" href="prompt:치어킹 AI팀 회의실에서 방금 고른 아이디어 더 자세히 설명해 줘!">🔍 더 자세히 설명</a>' +
-        '<button class="run-link" type="button" data-act="ask-open">💬 질문하기</button>' +
+        '<button class="run-link" type="button" data-act="ask-open">✍️ 대표님의견</button>' +
         '<button class="run-link" type="button" data-act="hide">🗑️ 빼기</button>' +
       '</div>' +
       '<div class="iask-edit">' +
-        '<textarea rows="2" class="iask-input" placeholder="이 아이디어에 대해 궁금한 점을 적어 주세요"></textarea>' +
+        '<textarea rows="2" class="iask-input" placeholder="대표님 의견이나 지시를 남겨 주세요"></textarea>' +
         '<div class="row">' +
-          '<a class="btn tiny primary run-link" data-act="ask-send" href="prompt:치어킹 AI팀 회의실 아이디어에 대해 방금 적은 질문 답해 줘!">📨 질문 보내기</a>' +
+          '<a class="btn tiny primary run-link" data-act="ask-send" href="prompt:치어킹 AI팀 회의실 아이디어에 대해 방금 적은 대표님 의견 반영해 줘!">📨 의견 보내기</a>' +
           '<button class="btn tiny" type="button" data-act="ask-cancel">취소</button>' +
         '</div>' +
       '</div>' +
@@ -1311,14 +1342,14 @@
         var qval = rc ? ((rc.querySelector('.iask-input') || {}).value || '').trim() : '';
         if(!qval){
           e.preventDefault();
-          toast('질문을 먼저 적어 주세요');
+          toast('대표님 의견을 먼저 적어 주세요');
           var qi2 = rc ? rc.querySelector('.iask-input') : null;
           if(qi2) qi2.focus();
           return;
         }
         var ad = addDetailFromIdea(ri, 'ask', qval);
         if(!ad){ toast('옮기지 못했어요'); return; }
-        toast('📌 관심 아이디어 탭으로 옮기고 질문을 보냈어요!');
+        toast('📌 관심 아이디어 탭으로 옮기고 대표님 의견을 보냈어요!');
         // prompt: 링크 기본 동작(요청 시트)이 끝난 뒤에 목록에서 빼고 관심 아이디어 배지만 올린다
         // (보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다)
         setTimeout(function(){ renderIdeas(); renderDetails(); }, 0);
@@ -1367,9 +1398,10 @@
     toast(on ? '찜을 풀었어요' : '⭐ 찜했어요');
   });
 
-  /* ---------- 📌 관심 아이디어 (상세설명·질문 답변) ----------
-     💡 아이디어에서 '🔍 더 자세히 설명'이나 '💬 질문하기 → 📨 질문 보내기'를 누르면
+  /* ---------- 📌 관심 아이디어 (상세설명·대표님의견 답변) ----------
+     💡 아이디어에서 '🔍 더 자세히 설명'이나 '✍️ 대표님의견 → 📨 의견 보내기'를 누르면
      그 아이디어는 이 탭으로 옮겨 온다(아이디어 목록에서는 hidden 처리해 중복으로 남지 않는다).
+     (저장 구조·kind:'ask' 는 예전 '질문하기' 그대로 — 기존 ck_idea_details 데이터와 호환된다.)
      저장은 ck_idea_details 하나의 키에 JSON 배열로 한다.
      항목 모양: { id, by, byName, text, kind:'detail'|'ask', question,
                  status:'답변 대기'|'답변 완료', answer, requestedAt, answeredAt,
@@ -1425,8 +1457,8 @@
 
   function detailWho(d){
     var p = ideaProposerOf({ by: d.by, name: d.byName });
-    if(p) return { name: p.name, color: p.color };
-    return { name: d.byName || d.by || '회의실', color: 'var(--ink3)' };
+    if(p) return { id: p.id, name: p.name, color: p.color };
+    return { id: '', name: d.byName || d.by || '회의실', color: 'var(--ink3)' };
   }
 
   // "치비서가" / "치부장이" / "치프로가" — 이름 끝 글자의 받침에 맞춰 조사 '이/가'를 붙인다
@@ -1508,14 +1540,14 @@
     var when = fmtWhen(d.requestedAt);
     return '<article class="dcard ' + (done ? 'done' : 'pending') + '" data-did="' + esc(d.id) + '" style="--c:' + who.color + '">' +
       '<div class="dcard-top">' +
-        '<span class="iwho"><span class="d"></span>' + esc(who.name) + '</span>' +
-        '<span class="dkind">' + (d.kind === 'ask' ? '💬 질문' : '🔍 자세히 설명') + '</span>' +
+        nameBadge(who.id, who.name) +
+        '<span class="dkind">' + (d.kind === 'ask' ? '✍️ 대표님의견' : '🔍 자세히 설명') + '</span>' +
         '<span class="dstat ' + (done ? 'done' : 'wait') + '">' + (done ? '✅ 답변 완료' : '⏳ 답변 준비중') + '</span>' +
         (when ? '<span class="dwhen">' + esc(when) + ' 요청</span>' : '') +
       '</div>' +
       '<div class="didea-lab">아이디어 원문</div>' +
       '<p class="didea">' + esc(d.text) + '</p>' +
-      (d.question ? '<div class="dq"><span class="dq-k">💬 질문</span><p>' + esc(d.question) + '</p></div>' : '') +
+      (d.question ? '<div class="dq"><span class="dq-k">✍️ 대표님의견</span><p>' + esc(d.question) + '</p></div>' : '') +
       '<div class="dans">' +
         '<div class="dans-h">' + (done
           ? '✅ ' + esc(who.name) + ' 상세 답변' + (d.answeredAt ? ' · ' + esc(fmtWhen(d.answeredAt)) : '')
@@ -1543,11 +1575,11 @@
     var subEl = $('#detailSub');
     if(subEl) subEl.textContent = list.length
       ? ('⏳ 답변 준비중 ' + pending + ' · ✅ 답변 완료 ' + answered)
-      : '자세히 설명·질문 답변';
+      : '자세히 설명·대표님의견 답변';
     var host = $('#detailFeed');
     if(!host) return;
     if(!list.length){
-      host.innerHTML = '<div class="detail-empty">아이디어 탭에서 <b>🔍 더 자세히 설명</b>이나 <b>💬 질문하기</b>를 누르면 여기에 모여요.<br>담당 비서가 상세 답변을 채워 두면 사옥 안에서 바로 읽을 수 있어요.</div>';
+      host.innerHTML = '<div class="detail-empty">아이디어 탭에서 <b>🔍 더 자세히 설명</b>이나 <b>✍️ 대표님의견</b>을 누르면 여기에 모여요.<br>담당 비서가 상세 답변을 채워 두면 사옥 안에서 바로 읽을 수 있어요.</div>';
       return;
     }
     host.innerHTML = list.map(detailCard).join('') +
@@ -1738,8 +1770,8 @@
 
   function runWho(r){
     var p = ideaProposerOf({ by: r.by, name: r.byName });
-    if(p) return { name: p.name, color: p.color };
-    return { name: r.byName || r.by || '회의실', color: 'var(--ink3)' };
+    if(p) return { id: p.id, name: p.name, color: p.color };
+    return { id: '', name: r.byName || r.by || '회의실', color: 'var(--ink3)' };
   }
 
   function newRunId(){
@@ -1924,13 +1956,13 @@
     var cls = status === '완료' ? 'done' : (status === '진행중' ? 'prog' : (status === '보관' ? 'arch' : 'req'));
     var when = fmtWhen(r.requestedAt);
     var fromDetail = (r.fromKind === 'detail' || r.fromKind === 'ask');
-    var kindLabel = r.fromKind === 'ask' ? '💬 질문' : '🔍 자세히 설명';
+    var kindLabel = r.fromKind === 'ask' ? '✍️ 대표님의견' : '🔍 자세히 설명';
     var detailBlock = '';
     if(fromDetail && (r.question || r.answer)){
       detailBlock = '<details class="rq">' +
-        '<summary>📌 관심 아이디어에서 보던 내용' + (r.question ? ' · 💬 질문' : ' · 🔍 상세 답변') + '</summary>' +
+        '<summary>📌 관심 아이디어에서 보던 내용' + (r.question ? ' · ✍️ 대표님의견' : ' · 🔍 상세 답변') + '</summary>' +
         '<div class="rq-body">' +
-          (r.question ? '<div class="dq"><span class="dq-k">💬 질문</span><p>' + esc(r.question) + '</p></div>' : '') +
+          (r.question ? '<div class="dq"><span class="dq-k">✍️ 대표님의견</span><p>' + esc(r.question) + '</p></div>' : '') +
           (r.answer
             ? '<div class="dans"><div class="dans-h">✅ ' + esc(who.name) + ' 상세 답변</div><div class="dans-body">' + esc(r.answer) + '</div></div>'
             : '<p class="dans-wait">' + esc(nameWithGa(who.name)) + ' 준비한 상세 답변은 아직 없어요.</p>') +
@@ -1942,7 +1974,7 @@
       : '<p class="rnote-empty">' + esc(who.name) + '의 진행 상황이나 결과를 적어 두면 여기에 크게 보여요.</p>';
     return '<article class="dcard runcard ' + cls + '" data-rid="' + esc(r.id) + '" style="--c:' + who.color + '">' +
       '<div class="dcard-top">' +
-        '<span class="iwho"><span class="d"></span>' + esc(who.name) + '</span>' +
+        nameBadge(who.id, who.name) +
         '<span class="dstat ' + cls + '">' + esc(RUN_LABEL[status] || RUN_LABEL['실행 요청됨']) + '</span>' +
         (fromDetail ? '<span class="dkind">' + kindLabel + '</span>' : '') +
         (when ? '<span class="dwhen">' + esc(when) + ' 요청</span>' : '') +

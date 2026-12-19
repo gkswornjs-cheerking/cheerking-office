@@ -1517,13 +1517,13 @@
         '<button type="button" class="run-link' + (ran ? ' done' : '') + '" data-iact="run">' +
           (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</button>' +
         '<a class="run-link" data-iact="detail" href="prompt:CHEER FAMILY AI OFFICE 업무상황실에서 방금 고른 아이디어를 더 자세히 설명해 줘">🔍 더 자세히 설명</a>' +
-        '<button class="run-link" data-iact="ask">💬 질문하기</button>' +
+        '<button class="run-link" data-iact="ask">✍️ 대표님의견</button>' +
         '<button class="run-link" data-iact="hide">🗑️ 빼기</button>' +
       '</div>' +
       '<div class="iask-edit">' +
-        '<textarea class="iask-input" rows="2" placeholder="이 아이디어에 대해 궁금한 점을 적어 주세요"></textarea>' +
+        '<textarea class="iask-input" rows="2" placeholder="대표님 의견이나 지시를 남겨 주세요"></textarea>' +
         '<div class="row">' +
-          '<a class="run-link" data-iact="ask-send" href="prompt:CHEER FAMILY AI OFFICE 업무상황실 아이디어에 대해 방금 적은 질문에 답해 줘">📨 질문 보내기</a>' +
+          '<a class="run-link" data-iact="ask-send" href="prompt:CHEER FAMILY AI OFFICE 업무상황실 아이디어에 대해 방금 적은 대표님 의견을 반영해 줘">📨 의견 보내기</a>' +
           '<button class="btn ghost sm" data-iact="ask-cancel">취소</button>' +
         '</div>' +
       '</div></div>';
@@ -3273,7 +3273,7 @@
           by: p.name, text: it ? it.text : '', question: qv.trim(), ts: new Date().toISOString()
         }));
         card.classList.remove('asking');
-        toast('질문을 받아 뒀어요 · 보내기를 누르면 치킹이에게 전달돼요');
+        toast('대표님 의견을 받아 뒀어요 · 보내기를 누르면 치킹이에게 전달돼요');
         return;
       }
       if (kind === 'hide'){

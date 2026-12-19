@@ -658,6 +658,58 @@
   .icard-top{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:5px; }
   .iwho{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; color:var(--ink); line-height:1.2; }
   .iwho .d{ width:7px; height:7px; border-radius:50%; background:var(--c, var(--ink3)); flex:0 0 auto; }
+
+  /* ---------- 담당자·제안자 이름 배지 (2026-12-20) ----------
+     👑 임원진 회의방(.ex-nm·.ex-av)과 같은 모양 — 큰 글씨 14px · 굵기 800 · AI별 컬러 배지 + 얼굴 아이콘.
+     업무상황실의 모든 카드(할 일·업무보고·결정 필요·💡 아이디어·📌 관심 아이디어·🚀 실행요청)에 함께 쓴다. */
+  .ai-nm{
+    display:inline-flex; align-items:center; gap:5px; min-width:0; max-width:100%;
+    align-self:flex-start; vertical-align:middle; white-space:nowrap;
+    font-size:14px; font-weight:800; line-height:1.15; letter-spacing:-.02em;
+    padding:3px 11px 3px 4px; border-radius:999px; border:1px solid transparent;
+    color:var(--ink); background:var(--card);
+  }
+  .ai-av{
+    flex:0 0 auto; width:24px; height:24px; border-radius:50%; overflow:hidden;
+    display:grid; place-items:center; background:var(--line2); border:2px solid var(--line);
+  }
+  .ai-av svg, .ai-av img{ width:100%; height:100%; display:block; }
+  .ai-av .ai-emo{ font-size:14px; line-height:1; }
+  /* AI별 컬러 — 👑 임원진 회의방 ex-nm/ex-av 와 같은 색 (라이트 모드에서 대비 4.5:1 이상) */
+  .ai-nm-ceo{ color:#7A5208; background:#FFFDF5; border-color:#D9A441; }
+  .ai-nm-ceo .ai-av{ border-color:#D9A441; background:#FBF1DF; }
+  .ai-nm-chiking{ color:#9E1657; background:#FDE0EC; border-color:#F4A6C8; }
+  .ai-nm-chiking .ai-av{ border-color:#D63384; background:#FDE0EC; }
+  .ai-nm-chibujang{ color:#4A3003; background:#F6D98A; border-color:#D9A441; }
+  .ai-nm-chibujang .ai-av{ border-color:#C9952E; background:#F6D98A; }
+  .ai-nm-chibiseo{ color:#0A5E47; background:#C9F2E1; border-color:#6ED3B0; }
+  .ai-nm-chibiseo .ai-av{ border-color:#0E9A77; background:#C9F2E1; }
+  .ai-nm-chipro{ color:#8A3410; background:#FFD9C2; border-color:#F5A878; }
+  .ai-nm-chipro .ai-av{ border-color:#DD6A2E; background:#FFD9C2; }
+  .ai-nm-chisiljang{ color:#4B2A86; background:#EADFFF; border-color:#B79AF5; }
+  .ai-nm-chisiljang .ai-av{ border-color:#8B5CF6; background:#EADFFF; }
+  .ai-nm-chirongi{ color:#0B4A8A; background:linear-gradient(90deg,#D6E9FF 0%,#E9F8CF 100%); border-color:#7FB6F0; }
+  .ai-nm-chirongi .ai-av{ border-color:#2E7FD6; background:#D6E9FF; }
+  .ai-nm-other{ color:var(--ink2); background:var(--line2); border-color:var(--line); }
+  .ai-nm-other .ai-av{ border-color:var(--line); background:var(--line2); }
+  @media (prefers-color-scheme: dark){
+    .ai-nm-ceo{ color:#FFE9B0; background:rgba(255,255,255,.16); border-color:rgba(242,199,101,.65); }
+    .ai-nm-ceo .ai-av{ border-color:#D9A441; background:#3A2A20; }
+    .ai-nm-chiking{ color:#FFA8D2; background:rgba(244,114,182,.30); border-color:rgba(244,114,182,.65); }
+    .ai-nm-chiking .ai-av{ border-color:#F472B6; background:#3A2030; }
+    .ai-nm-chibujang{ color:#F8D27E; background:rgba(242,199,101,.28); border-color:rgba(242,199,101,.65); }
+    .ai-nm-chibujang .ai-av{ border-color:#F2C765; background:#3A3020; }
+    .ai-nm-chibiseo{ color:#78EFC0; background:rgba(52,211,153,.28); border-color:rgba(52,211,153,.6); }
+    .ai-nm-chibiseo .ai-av{ border-color:#34D399; background:#19332A; }
+    .ai-nm-chipro{ color:#FFB680; background:rgba(251,146,60,.30); border-color:rgba(251,146,60,.65); }
+    .ai-nm-chipro .ai-av{ border-color:#FB923C; background:#3A2820; }
+    .ai-nm-chisiljang{ color:#D9C8FF; background:rgba(167,139,250,.30); border-color:rgba(167,139,250,.65); }
+    .ai-nm-chisiljang .ai-av{ border-color:#A78BFA; background:#2E2445; }
+    .ai-nm-chirongi{ color:#86DAFF; background:linear-gradient(90deg,rgba(56,189,248,.30) 0%,rgba(163,230,53,.22) 100%); border-color:rgba(56,189,248,.65); }
+    .ai-nm-chirongi .ai-av{ border-color:#38BDF8; background:#1E2E3A; }
+    .ai-nm-other{ color:var(--ink2); background:rgba(255,255,255,.08); border-color:var(--line); }
+    .ai-nm-other .ai-av{ border-color:var(--line); background:rgba(255,255,255,.08); }
+  }
   .istar{
     margin-left:auto; padding:2px 3px; flex:0 0 auto;
     border:0; background:transparent; cursor:pointer;
@@ -696,6 +748,7 @@
   }
   .dcard-top{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:9px; }
   .dcard .iwho{ font-size:12.5px; }
+  .dcard .ai-nm{ font-size:15px; }
   .dkind{
     font-size:11.5px; font-weight:800; color:var(--ink2);
     background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:3px 9px;
