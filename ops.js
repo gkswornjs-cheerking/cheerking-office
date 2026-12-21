@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261221-1007';
+  link.href = 'ops.css?v=20261221-1118';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1150,6 +1150,46 @@
     return false;
   }
 
+  /* ---------- 🚀 실행 요청 → 치킹이에게 바로 보내는 prompt: 문구 (2026-12-21) ----------
+     '🚀 이거 실행'을 누르면 ck_idea_runs 에 '실행 요청됨'으로 저장한 뒤,
+     곧바로 prompt: 링크를 눌러 치킹이 채팅으로
+       "상황실 실행 요청: [제목] 바로 배정해서 시작해 줘"
+     가 전달되게 한다. (앱 규칙: prompt: 문구는 한 줄·120자 이하·'<' '>' 없이) */
+  var RUN_PROMPT_PRE = '상황실 실행 요청: ';
+  var RUN_PROMPT_POST = ' 바로 배정해서 시작해 줘';
+  function runPromptTitle(text){
+    var t = String(text || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim();
+    // 아이디어 본문이 "[분류] 제목 — 설명…" 꼴이면 '—' 앞까지가 제목이다
+    var cut = t.split(/\s+[—–\-]\s+/)[0];
+    if(cut && cut.length >= 4) t = cut;
+    var max = 120 - RUN_PROMPT_PRE.length - RUN_PROMPT_POST.length;   // 제목에 쓸 수 있는 글자 수 (95)
+    if(t.length > max){
+      t = t.slice(0, max - 1).replace(/\s+\S*$/, '');
+      t = t.replace(/[\s…]+$/, '') + '…';
+    }
+    return t || '실행 요청';
+  }
+  function runPromptText(text){
+    return RUN_PROMPT_PRE + runPromptTitle(text) + RUN_PROMPT_POST;
+  }
+  /* 버튼을 누른 그 제스처 안에서 동적 <a href="prompt:…"> 를 만들어 바로 누른다.
+     앱이 prompt: 요청 시트를 띄워 주면 대표님이 보내기만 누르면 된다.
+     (시트가 안 뜨는 기기·상황을 위해 실행요청 카드에도 같은 문구 링크를 함께 둔다 — runCard) */
+  function sendRunPrompt(text){
+    var msg = runPromptText(text);
+    try {
+      var a = document.createElement('a');
+      a.setAttribute('href', 'prompt:' + msg);
+      a.setAttribute('aria-hidden', 'true');
+      a.tabIndex = -1;
+      a.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 1200);
+    } catch(e){}
+    return msg;
+  }
+
   function ideaCard(it){
     var who = whoOf(it);
     var on = it.status !== IDEA_STATUS[0];
@@ -1161,7 +1201,7 @@
       '</div>' +
       '<p class="itxt">' + esc(it.text) + '</p>' +
       '<div class="icard-foot">' +
-        '<button class="run-link' + (ran ? ' done' : '') + '" type="button" data-act="run">' + (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</button>' +
+        '<button class="run-link' + (ran ? ' done' : '') + '" type="button" data-act="run" title="누르면 실행 요청됨으로 저장하고 치킹이에게 바로 보냅니다">' + (ran ? '✅ 실행 요청됨' : '🚀 이거 실행') + '</button>' +
         '<a class="run-link" data-act="detail" href="prompt:치어킹 AI팀 회의실에서 방금 고른 아이디어 더 자세히 설명해 줘!">🔍 더 자세히 설명</a>' +
         '<button class="run-link" type="button" data-act="ask-open">✍️ 대표님의견</button>' +
         '<button class="run-link" type="button" data-act="hide">🗑️ 빼기</button>' +
@@ -1371,7 +1411,8 @@
         setTimeout(function(){ renderIdeas(); renderDetails(); }, 0);
         return;
       }
-      // 🚀 이거 실행 — 사옥 밖(prompt: 채팅)으로 나가지 않고, 이 카드를 🚀 아이디어 실행요청 탭으로 옮긴다
+      // 🚀 이거 실행 — 카드를 🚀 아이디어 실행요청 탭으로 옮겨 '실행 요청됨'으로 저장하고,
+      // 곧바로 prompt: 링크를 눌러 치킹이 채팅으로 실행 요청 메시지를 띄운다 (2026-12-21)
       var runItem = addRunFromIdea(ri);
       if(!runItem){
         toast('옮기지 못했어요');
@@ -1381,8 +1422,9 @@
       if(rc && rc.parentNode) rc.parentNode.removeChild(rc);
       renderIdeas();
       renderRuns();           // 실행요청 카드 + 탭 배지 갱신
+      sendRunPrompt(runItem.text || ri.text);   // ⚡ 누르는 즉시 치킹이에게 prompt: 실행 요청
       // 보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다
-      toast('🚀 아이디어 실행요청 탭으로 옮겼어요 · ' + whoOf(ri).name + '에게 실행 요청');
+      toast('🚀 실행 요청됨 · 치킹이에게 보내는 시트가 떴어요');
       return;
     }
     var b = e.target.closest('[data-act="star"]');
@@ -1701,8 +1743,9 @@
         renderDetails();        // 📌 관심 아이디어에서 즉시 빠진다
         renderIdeas();
         renderRuns();           // 실행요청 카드 + 탭 배지 갱신
+        sendRunPrompt((runItem && runItem.text) || (hit && hit.text) || '');   // ⚡ 누르는 즉시 치킹이에게 prompt: 실행 요청
         // 보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다
-        toast('🚀 아이디어 실행요청 탭으로 옮겼어요 · ' + detailWho(hit).name + '에게 실행 요청');
+        toast('🚀 실행 요청됨 · 치킹이에게 보내는 시트가 떴어요');
         return;
       }
     });
@@ -1984,6 +2027,9 @@
       detailBlock +
       noteBlock +
       '<div class="dcard-foot">' +
+        (status === '실행 요청됨'
+          ? '<a class="run-link go" href="prompt:' + esc(runPromptText(r.text)) + '" title="치킹이에게 이 실행 요청을 보냅니다">📨 치킹이에게 실행 요청 보내기</a>'
+          : '') +
         (status === '보관'
           ? '<button class="run-link" type="button" data-act="r-unarchive">↩️ 다시 진행중으로</button>'
           : '<button class="run-link del" type="button" data-act="r-del">🗑️ 빼기</button>') +

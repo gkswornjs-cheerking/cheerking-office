@@ -781,6 +781,13 @@
     font-size:12px; padding:6px 11px; border-radius:8px;
     color:var(--miss); background:var(--miss-bg); border:1px solid transparent; cursor:pointer;
   }
+  /* 2026-12-21: 실행 요청됨 카드의 '📨 치킹이에게 실행 요청 보내기' — prompt: 링크 */
+  .dcard-foot .run-link.go{
+    position:static; width:auto; height:auto;
+    font-size:12px; padding:6px 11px; border-radius:8px;
+    color:#fff; background:var(--oak-d); border:1px solid transparent;
+  }
+  .run-link.go:active{ background:var(--oak); }
   .dfoot{ margin:4px 2px 0; font-size:11.5px; color:var(--ink3); text-align:center; line-height:1.5; }
 
   /* ---------- 🚀 아이디어 실행요청 ---------- */
