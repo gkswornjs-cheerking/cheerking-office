@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261221-1816">
-<link rel="stylesheet" href="pwa.css?v=20261221-1816">
+<link rel="stylesheet" href="office.css?v=20261221-1920">
+<link rel="stylesheet" href="pwa.css?v=20261221-1920">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261221-1816">
+<link rel="manifest" href="manifest.json?v=20261221-1920">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -1016,6 +1016,8 @@
           <span class="rpt-sub" id="runSub">아이디어 실행요청</span>
         </div>
       </div>
+      <!-- 2026-12-21: 상태 요약을 큼직한 상태별 필터 버튼으로 개편 — ops.js renderRunFilter 가 그리고 누르면 그 상태만 걸러 보인다 (담당자 필터와 함께 동작) -->
+      <div class="run-picks" id="runFilter" role="group" aria-label="실행요청 상태별로 보기"></div>
       <div class="detail-feed" id="runFeed" aria-live="polite"></div>
     </section>
 
@@ -1041,12 +1043,12 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261221-1816"></script>
-<script src="scene.js?v=20261221-1816"></script>
-<script src="ops.js?v=20261221-1816"></script>
-<script src="data/load.js?v=20261221-1816"></script>
-<script src="pwa-static.js?v=20261221-1816"></script>
-<script src="app.js?v=20261221-1816"></script>
+<script src="data/state.js?v=20261221-1920"></script>
+<script src="scene.js?v=20261221-1920"></script>
+<script src="ops.js?v=20261221-1920"></script>
+<script src="data/load.js?v=20261221-1920"></script>
+<script src="pwa-static.js?v=20261221-1920"></script>
+<script src="app.js?v=20261221-1920"></script>
 <!-- 2026-12-20 04:25 음악실 개편: 원작자 큰 이름표 배지(작가·제작) · 카드 안 미리듣기 플레이어 · 👍 취향저격/👎 패스 -->
 <!-- 2026-12-20 04:40 음악실 🎚 전체 탭: 패스한 곡 숨김 · 전체 배지 = 활성 곡 수(패스곡은 👎 패스 탭에서 되돌리기) -->
 <!-- 2026-12-21 18:20 음악실 1인 1곡: 치부장 「오늘도 구장은 우리 편」·치프로 「점프! 치어킹」·치비서 「우리의 첫 무대」 A/B 음원 카드 추가 -->

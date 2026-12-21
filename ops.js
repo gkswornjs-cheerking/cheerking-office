@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261221-1816';
+  link.href = 'ops.css?v=20261221-1920';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -199,6 +199,7 @@
   /* 2026-12-19 사옥 대다이어트: 상황실은 🚀 실행요청 · 💡 아이디어 2개 탭만 — 기본은 실행요청 */
   var activeTab = (storedTab === 'idea' || storedTab === 'run') ? storedTab : 'run';
   var filter = draft('ck_filter') || '';
+  var runFilter = draft('ck_run_filter') || '';   // 🚀 실행요청 상태 필터: '' 전체 | '실행 요청됨' | '진행중' | '완료' | '보관' (2026-12-21)
   var addAi = draft('ck_addai') || 'chiking';
 
   /* ---------- 유틸 ---------- */
@@ -552,6 +553,7 @@
     renderFilters();
     renderBubbles();
     renderBoard();
+    renderRuns();   /* 2026-12-21: 🚀 실행요청도 위 담당자 필터와 함께 걸린다 */
     /* 2026-12-19: '할 일' 탭이 숨겨져 필터를 눌러도 탭을 옮기지 않는다 */
   }
 
@@ -2150,36 +2152,109 @@
       '</article>';
   }
 
+  /* 🚀 실행요청 상태 필터 버튼 (2026-12-21 대표님 요청)
+     실행 요청됨·진행중·완료·보관이 한 목록에 섞여 완료 건을 찾기 어려워
+     상단의 글자 상태 요약을 큼직한 필터 버튼 4개(+전체)로 바꿨다.
+     하나를 누르면 그 상태의 카드만 걸러 보이고, 위 팀원별 보기(담당자) 필터와는 함께(AND) 걸린다. */
+  var RUN_FILTERS = [
+    { k:'',            cls:'all',  em:'',   lab:'전체' },
+    { k:'실행 요청됨', cls:'req',  em:'🚀', lab:'요청됨' },
+    { k:'진행중',      cls:'prog', em:'⚙️', lab:'진행중' },
+    { k:'완료',        cls:'done', em:'✅', lab:'완료' },
+    { k:'보관',        cls:'arch', em:'📦', lab:'보관' }
+  ];
+  var RUN_FILTER_COLOR = { all:'var(--oak)', req:'var(--oak-d)', prog:'var(--prog)', done:'var(--done)', arch:'var(--ink3)' };
+
+  function runFilterKey(){
+    var cur = runFilter || '';
+    for(var i = 0; i < RUN_FILTERS.length; i++){ if(RUN_FILTERS[i].k === cur) return cur; }
+    return '';
+  }
+
+  function renderRunFilter(list){
+    var host = $('#runFilter');
+    if(!host) return;
+    var counts = { '실행 요청됨':0, '진행중':0, '완료':0, '보관':0 };
+    list.forEach(function(r){ if(counts.hasOwnProperty(r.status)) counts[r.status]++; });
+    var cur = runFilterKey();
+    host.innerHTML = RUN_FILTERS.map(function(f){
+      var n = (f.k === '') ? list.length : counts[f.k];
+      var on = (cur === f.k);
+      return '<button class="rf ' + f.cls + '" type="button" data-rf="' + esc(f.k) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="--c:' + RUN_FILTER_COLOR[f.cls] + '">' +
+        (f.em ? '<span class="rf-em" aria-hidden="true">' + f.em + '</span>' : '') +
+        '<span class="rf-lab">' + f.lab + '</span>' +
+        '<span class="rf-n">' + n + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
   function renderRuns(){
-    var list = loadRuns();
-    // 보관(status:'보관')은 지우지 않고 접어만 둔다 — 탭 배지·요약·본문에는 진행중/완료만 보인다 (2026-12-19 대청소)
-    var active = [], archived = [];
-    list.forEach(function(r){ (r.status === '보관' ? archived : active).push(r); });
-    var c = { '실행 요청됨':0, '진행중':0, '완료':0 };
-    active.forEach(function(r){ c[r.status] = (c[r.status] || 0) + 1; });
+    var allList = loadRuns();
+    // 위 팀원별 보기(담당자) 필터가 켜져 있으면 실행요청도 그 담당자 것만 (2026-12-21)
+    var list = filter ? allList.filter(function(r){ return runWho(r).id === filter; }) : allList;
+
+    // 탭 배지는 그대로 — 보관을 뺀 전체 활성 건수(담당자 필터와 무관)
+    var activeAll = 0;
+    allList.forEach(function(r){ if(r.status !== '보관') activeAll++; });
     var nEl = $('#tabRunN');
     if(nEl){
-      nEl.textContent = String(active.length);
-      if(active.length) nEl.removeAttribute('hidden'); else nEl.setAttribute('hidden', '');
+      nEl.textContent = String(activeAll);
+      if(activeAll) nEl.removeAttribute('hidden'); else nEl.setAttribute('hidden', '');
     }
+
+    renderRunFilter(list);
+    var cur = runFilterKey();
+
     var subEl = $('#runSub');
-    if(subEl) subEl.textContent = active.length
-      ? ('🚀 실행 요청됨 ' + c['실행 요청됨'] + ' · ⚙️ 진행중 ' + c['진행중'] + ' · ✅ 실행 완료 ' + c['완료'] +
-         (archived.length ? ' · 📦 보관 ' + archived.length : ''))
-      : '아이디어 실행요청';
+    if(subEl){
+      var whoNm = filter ? member(filter).name : '';
+      var base = whoNm ? (whoNm + ' 담당') : '전체';
+      if(!allList.length) subEl.textContent = '아이디어 실행요청';
+      else if(!list.length) subEl.textContent = base + ' · 실행요청 없음';
+      else if(cur) subEl.textContent = base + ' · ' + (RUN_LABEL[cur] || cur) + ' ' + list.filter(function(r){ return r.status === cur; }).length + '건';
+      else {
+        var archN = list.filter(function(r){ return r.status === '보관'; }).length;
+        subEl.textContent = base + ' · ' + list.length + '건' + (archN ? ' (보관 ' + archN + '건)' : '');
+      }
+    }
+
     var host = $('#runFeed');
     if(!host) return;
-    if(!active.length && !archived.length){
+    if(!allList.length){
       host.innerHTML = '<div class="detail-empty">아이디어 탭이나 관심 아이디어 탭에서 🚀 이거 실행을 누르면 여기에 모여요.<br>지금 바로 실행 중인 아이디어들을 한눈에 볼 수 있어요.</div>';
       return;
     }
-    var html = active.map(runCard).join('');
-    if(archived.length){
-      html += '<details class="run-arch">' +
-        '<summary>📦 보관함 ' + archived.length + '건 — 필요할 때 펼쳐 보기</summary>' +
-        '<p class="run-arch-hint">2026-12-19 대표님 확정: 이번 주 핵심 5건에 집중하려고 나머지 실행요청은 지우지 않고 보관했습니다. 다시 꺼내려면 카드의 ↩️ 버튼을 누르세요.</p>' +
-        archived.map(runCard).join('') +
-      '</details>';
+    if(!list.length){
+      host.innerHTML = '<div class="detail-empty">' + esc(member(filter).name) + ' 담당의 실행요청은 아직 없어요.<br>위 <b>담당자 필터</b>에서 ‘전체’를 누르면 모든 담당자를 볼 수 있어요.</div>';
+      return;
+    }
+    var active = [], archived = [];
+    list.forEach(function(r){ (r.status === '보관' ? archived : active).push(r); });
+
+    var html = '';
+    if(cur === '보관'){
+      if(!archived.length){
+        host.innerHTML = '<div class="detail-empty">📦 보관 중인 실행요청은 없어요.</div>';
+        return;
+      }
+      html = '<p class="run-arch-hint">2026-12-19 대표님 확정: 이번 주 핵심 5건에 집중하려고 나머지 실행요청은 지우지 않고 보관했습니다. 다시 꺼내려면 카드의 ↩️ 버튼을 누르세요.</p>' +
+        archived.map(runCard).join('');
+    } else if(cur){
+      var picked = list.filter(function(r){ return r.status === cur; });
+      if(!picked.length){
+        host.innerHTML = '<div class="detail-empty">' + esc(RUN_LABEL[cur] || cur) + ' 상태의 실행요청은 아직 없어요.</div>';
+        return;
+      }
+      html = picked.map(runCard).join('');
+    } else {
+      html = active.map(runCard).join('');
+      if(archived.length){
+        html += '<details class="run-arch">' +
+          '<summary>📦 보관함 ' + archived.length + '건 — 필요할 때 펼쳐 보기</summary>' +
+          '<p class="run-arch-hint">2026-12-19 대표님 확정: 이번 주 핵심 5건에 집중하려고 나머지 실행요청은 지우지 않고 보관했습니다. 다시 꺼내려면 카드의 ↩️ 버튼을 누르세요.</p>' +
+          archived.map(runCard).join('') +
+        '</details>';
+      }
     }
     html += '<p class="dfoot">🗑️ 빼기를 누르면 그 아이디어는 💡 아이디어 탭으로 돌아가요.</p>';
     host.innerHTML = html;
@@ -2270,6 +2345,18 @@
     renderIdeas();
     toast(back ? '🗑️ 뺐어요 — 💡 아이디어 탭으로 되돌렸어요' : '🗑️ 아이디어 실행요청에서 뺐어요');
   }
+
+  (function(){
+    var rfp = $('#runFilter');
+    if(!rfp) return;
+    rfp.addEventListener('click', function(e){
+      var b = e.target.closest('.rf');
+      if(!b) return;
+      runFilter = b.dataset.rf || '';
+      draft('ck_run_filter', runFilter);
+      renderRuns();
+    });
+  })();
 
   (function(){
     var rf = $('#runFeed');
