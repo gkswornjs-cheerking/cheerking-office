@@ -2291,6 +2291,7 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
 .ait-badge.ok{ background:var(--okbg); color:var(--ok); border-color:rgba(63,138,99,.45); }
 .ait-badge.warn{ background:var(--waitbg); color:var(--wait); border-color:rgba(192,118,58,.45); }
 .ait-badge.bad{ background:var(--miss-bg); color:var(--miss); border-color:rgba(192,57,43,.45); }
+.ait-badge.idle{ background:var(--line2); color:var(--ink2); border-color:var(--line); }
 .ait-score-sub{ margin:0; font-size:13.5px; font-weight:600; line-height:1.5; color:var(--ink2); word-break:keep-all; }
 
 .ait-gauge{ height:16px; border-radius:999px; background:var(--line2); margin-top:12px; overflow:hidden; }
@@ -2300,6 +2301,7 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
 }
 .ait-gauge-fill.warn{ background:var(--wait); }
 .ait-gauge-fill.bad{ background:var(--miss); }
+.ait-gauge-fill.idle{ background:var(--ink3); }
 .ait-legend{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:6px; font-size:12px; font-weight:800; }
 .ait-legend .ok{ color:var(--ok); }
 .ait-legend .warn{ color:var(--wait); }

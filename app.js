@@ -4796,7 +4796,7 @@
   /* ══════════════════════════════════════════════════════════════
      🧪 AI 티 검사기 (2026-12-22)
      업무상황실 상단 툴바 → 풀스크린 뷰(#aiTickFull).
-     초안에서 AI 냄새 나는 표현을 찾아 0~100 점(낮을수록 자연스러움)을 매기고,
+     초안에서 AI 냄새 나는 표현을 찾아 '사람다움 점수'(100 - AI 티 점수 · 100점 만점, 높을수록 사람다움)를 매기고,
      카테고리별 걸린 표현·치어킹용 윤문 팁·AI 티 빼는 프롬프트를 만들어 준다.
      용도 칩: 전체 / 블로그·SNS / 영업 메일
      ══════════════════════════════════════════════════════════════ */
@@ -4958,13 +4958,14 @@
     }
     var cats = [];
     AITICK_CATS.forEach(function(c){ if (byCat[c.id]) cats.push(byCat[c.id]); });
-    var score = Math.max(0, Math.min(100, Math.round(raw)));
-    return { score: score, total: total, cats: cats, text: src };
+    var aiScore = Math.max(0, Math.min(100, Math.round(raw)));
+    var humanScore = 100 - aiScore;   /* 사람다움 점수 — 100점 만점, 높을수록 사람다운 글 */
+    return { score: humanScore, aiScore: aiScore, total: total, cats: cats, text: src };
   }
 
   function aiTickStatus(s){
-    if (s <= 24) return { cls:'ok', txt:'자연스러움' };
-    if (s <= 54) return { cls:'warn', txt:'살짝 AI 티' };
+    if (s >= 76) return { cls:'ok', txt:'사람다움 가득' };
+    if (s >= 46) return { cls:'warn', txt:'살짝 AI 티' };
     return { cls:'bad', txt:'AI 티 강함' };
   }
 
@@ -4972,20 +4973,21 @@
     var ta = $('#aiTickText');
     if (!ta) return;
     var text = ta.value || '';
+    var empty = !text.replace(/\s/g, '');
     var res = aiTickScan(text);
-    var st = aiTickStatus(res.score);
-    var sc = $('#aiTickScore'); if (sc) sc.textContent = String(res.score);
+    var st = empty ? { cls:'idle', txt:'검사 전' } : aiTickStatus(res.score);
+    var sc = $('#aiTickScore'); if (sc) sc.textContent = empty ? '–' : String(res.score);
     var bd = $('#aiTickBadge');
     if (bd){ bd.className = 'ait-badge ' + st.cls; bd.textContent = st.txt; }
     var gf = $('#aiTickGauge');
-    if (gf){ gf.className = 'ait-gauge-fill ' + st.cls; gf.style.width = res.score + '%'; }
+    if (gf){ gf.className = 'ait-gauge-fill ' + st.cls; gf.style.width = (empty ? 0 : res.score) + '%'; }
     var sm = $('#aiTickSummary');
     if (sm){
-      if (!text.replace(/\s/g, '')) sm.textContent = '초안을 붙여 넣으면 AI 티 점수를 매겨 드려요';
-      else if (!res.total) sm.textContent = '걸린 표현 0건 — 자연스러워요';
-      else if (res.score >= 55) sm.textContent = '걸린 표현 ' + res.total + '건 · AI 냄새가 꽤 나요 — 아래 팁대로 다듬어 보세요';
-      else if (res.score >= 25) sm.textContent = '걸린 표현 ' + res.total + '건 · 살짝 티가 나요 — 걸린 표현만 바꿔도 확 좋아져요';
-      else sm.textContent = '걸린 표현 ' + res.total + '건 · 자연스러워요';
+      if (empty) sm.textContent = '초안을 붙여 넣으면 사람다움 점수를 매겨 드려요';
+      else if (!res.total) sm.textContent = '걸린 표현 0건 · 사람다움 가득 — 이대로 보내도 좋아요';
+      else if (res.score <= 45) sm.textContent = '걸린 표현 ' + res.total + '건 · AI 티가 꽤 나요 — 아래 팁대로 다듬어 보세요';
+      else if (res.score <= 75) sm.textContent = '걸린 표현 ' + res.total + '건 · 살짝 티가 나요 — 걸린 표현만 바꿔도 확 좋아져요';
+      else sm.textContent = '걸린 표현 ' + res.total + '건 · 사람다움 가득 — 이대로 보내도 좋아요';
     }
     var tot = $('#aiTickTotal');
     if (tot) tot.textContent = !text.replace(/\s/g, '') ? '아직 검사 전' : ('총 ' + res.total + '건');
@@ -5036,6 +5038,7 @@
     var p = AITICK.purpose;
     var L = [];
     L.push('아래 글에서 AI 티가 나는 표현을 모두 걷어내고, 사람이 직접 쓴 것처럼 자연스러운 한국어로 다시 써 주세요.');
+    L.push('지금 이 글의 사람다움 점수는 ' + res.score + '점(100점 만점)이고, AI 티가 나는 걸린 표현은 ' + res.total + '건입니다.');
     L.push('');
     L.push('[꼭 지킬 것]');
     L.push('1. 글의 뜻과 사실(이름·날짜·숫자·장소)은 그대로 둡니다.');

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261222-0527">
-<link rel="stylesheet" href="pwa.css?v=20261222-0527">
+<link rel="stylesheet" href="office.css?v=20261222-0534">
+<link rel="stylesheet" href="pwa.css?v=20261222-0534">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261222-0527">
+<link rel="manifest" href="manifest.json?v=20261222-0534">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -550,7 +550,7 @@
   <div class="ait-toolbar">
     <button class="ait-open-btn" id="opsAiTickBtn" type="button" aria-haspopup="dialog" aria-controls="aiTickFull">
       <span class="ait-open-ico" aria-hidden="true">🧪</span>
-      <span class="ait-open-tx"><b>AI 티 검사기</b><span>초안을 붙여 넣고 AI 티 점수·윤문 프롬프트까지</span></span>
+      <span class="ait-open-tx"><b>AI 티 검사기</b><span>초안을 붙여 넣고 사람다움 점수·윤문 프롬프트까지</span></span>
       <span class="ait-open-go" aria-hidden="true">›</span>
     </button>
   </div>
@@ -558,7 +558,7 @@
   <button class="fs-fab-back" id="opsFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
 </div>
 
-<!-- 🧪 AI 티 검사기 — 풀스크린 뷰 (업무상황실 상단 버튼에서 열린다 · 0~100점, 낮을수록 자연스러움) -->
+<!-- 🧪 AI 티 검사기 — 풀스크린 뷰 (업무상황실 상단 버튼에서 열린다 · 사람다움 점수 100점 만점, 높을수록 사람다움) -->
 <div class="fs fs-aitick" id="aiTickFull" hidden role="dialog" aria-modal="true" aria-labelledby="aiTickTitle">
   <header class="fs-top">
     <button class="fs-back" id="aiTickBack" type="button">← 업무상황실로</button>
@@ -584,17 +584,18 @@
       </div>
     </section>
 
-    <section class="ait-card" aria-label="AI 티 점수">
+    <section class="ait-card" aria-label="사람다움 점수">
+      <div class="ait-h"><b>사람다움 점수</b><span>높을수록 자연스러워요 · 100점이면 사람 그 자체!</span></div>
       <div class="ait-score-top">
-        <div class="ait-score-n"><span id="aiTickScore">0</span><i>점</i></div>
+        <div class="ait-score-n"><span id="aiTickScore">–</span><i>점</i></div>
         <div class="ait-score-side">
-          <span class="ait-badge ok" id="aiTickBadge">자연스러움</span>
-          <p class="ait-score-sub" id="aiTickSummary">초안을 붙여 넣으면 AI 티 점수를 매겨 드려요</p>
+          <span class="ait-badge idle" id="aiTickBadge">검사 전</span>
+          <p class="ait-score-sub" id="aiTickSummary">초안을 붙여 넣으면 사람다움 점수를 매겨 드려요</p>
         </div>
       </div>
-      <div class="ait-gauge" role="img" aria-label="AI 티 점수 게이지 0~100점"><div class="ait-gauge-fill ok" id="aiTickGauge"></div></div>
+      <div class="ait-gauge" role="img" aria-label="사람다움 점수 게이지 0~100점"><div class="ait-gauge-fill idle" id="aiTickGauge"></div></div>
       <div class="ait-legend">
-        <span class="ok">0~24 자연스러움</span><span class="warn">25~54 살짝 AI 티</span><span class="bad">55+ AI 티 강함</span>
+        <span class="bad">0~45 AI 티 강함</span><span class="warn">46~75 살짝 AI 티</span><span class="ok">76~100 사람다움 가득</span>
       </div>
     </section>
 
@@ -1109,12 +1110,12 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261222-0527"></script>
-<script src="data/load.js?v=20261222-0527"></script>
-<script src="pwa-static.js?v=20261222-0527"></script>
-<script src="scene.js?v=20261222-0527"></script>
-<script src="ops.js?v=20261222-0527"></script>
-<script src="app.js?v=20261222-0527"></script>
+<script src="data/state.js?v=20261222-0534"></script>
+<script src="data/load.js?v=20261222-0534"></script>
+<script src="pwa-static.js?v=20261222-0534"></script>
+<script src="scene.js?v=20261222-0534"></script>
+<script src="ops.js?v=20261222-0534"></script>
+<script src="app.js?v=20261222-0534"></script>
 <!-- 2026-12-20 04:25 음악실 개편: 원작자 큰 이름표 배지(작가·제작) · 카드 안 미리듣기 플레이어 · 👍 취향저격/👎 패스 -->
 <!-- 2026-12-20 04:40 음악실 🎚 전체 탭: 패스한 곡 숨김 · 전체 배지 = 활성 곡 수(패스곡은 👎 패스 탭에서 되돌리기) -->
 <!-- 2026-12-21 18:20 음악실 1인 1곡: 치부장 「오늘도 구장은 우리 편」·치프로 「점프! 치어킹」·치비서 「우리의 첫 무대」 A/B 음원 카드 추가 -->
