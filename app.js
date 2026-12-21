@@ -178,12 +178,14 @@
       : ('-8 -8 ' + (window.OFFICE_SCENE.PLAN_W + 16) + ' ' + (window.OFFICE_SCENE.PLAN_H + 22)));
   }
   function buildLegend(){
-    /* 2026-12-19 사옥 다이어트: 숨긴 방(hidden)은 메뉴에서도 뺀다 */
+    /* 2026-12-21 2×2 4방 개편 — 숨긴 방(hidden)은 메뉴에서도 뺀다.
+       하단 큰 탭 4개: 01 대표님실 · 02 업무상황실 · 03 음악 스튜디오 · 04 정산·수익실 */
     var rooms = window.OFFICE_SCENE.ROOMS.filter(function(r){ return !r.deco && !r.hidden; });
     rooms.sort(function(a, b){ return (a.no || '').localeCompare(b.no || ''); });
     $('#legend').innerHTML = rooms.map(function(r){
-      return '<button class="chiproom" data-room="' + r.id + '">' +
-        '<span class="no">' + esc(r.no) + '</span>' + esc(r.name) +
+      return '<button class="chiproom" type="button" data-room="' + r.id + '">' +
+        '<span class="no">' + esc(r.no) + '</span>' +
+        '<span class="tabtx">' + esc(r.tab || r.name) + '</span>' +
         '<span class="dot"></span></button>';
     }).join('');
   }
@@ -235,9 +237,9 @@
   });
 
   function openRoom(id){
-    if (id === 'execroom'){ openExecRoom(); return; }
+    /* 2026-12-21 2×2 4방 개편: 평면도·하단 탭에 있는 4개 방만 연다 (숨긴 방은 무시) */
     var r = roomOf(id);
-    if (!r) return;
+    if (!r || r.hidden) return;
     pushRoomHistory(id);
     S.room = id;
     if (id === 'meeting' || id === 'ops' || id === 'music' || id === 'finance'){
@@ -252,7 +254,7 @@
     if (mf) mf.hidden = true;
     if (ff) ff.hidden = true;
     $('#panelNo').textContent = r.no;
-    $('#panelName').textContent = r.name;
+    $('#panelName').textContent = (r.emoji ? r.emoji + ' ' : '') + r.name;
     $('#panelEn').textContent = r.en;
     $$('.sec').forEach(function(s){ s.classList.toggle('on', s.getAttribute('data-room') === id); });
     $('#panel').classList.add('open');
@@ -356,10 +358,12 @@
     if (D.as_of) $('#hint').textContent = '보고 ' + D.as_of;
   }
   function renderCEO(){
-    /* ① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고 (2026-12-19 개편) */
+    /* ① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고 (2026-12-19 개편)
+       ④ 전 직원 회의 결과 보고 (2026-12-21 2×2 개편 — 임원진 회의방 보고·합의 통합) */
     renderCeoCal();
     renderCeoApprovals();
     renderCeoReport();
+    renderCeoMeetingReport();
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -492,6 +496,130 @@
     var ft = $('#ceoRepFoot');
     if (ft) ft.textContent = data.foot || '';
   }
+  /* ══════════════════════════════════════════════════════════════
+     🗣️ 대표님실 ④ 전 직원 회의 결과 보고 (2026-12-21 2×2 4방 개편)
+     · 2026-12-21: 방 타일·탭에서 뺀 👑 임원진 회의방의 보고·합의를 대표님실 안으로 통합했다
+       ① 오늘 회의 합의 3줄 요약 (M.summary · api/meeting)
+       ② 6인 AI 직원 일일 보고 (S.reports · 치어킹회의실 문서)
+       ③ 회의방 최근 보고·합의 (EX.msgs · ck_exec_room_msgs)
+     · 대외비(특정 인물 이름)가 든 줄은 화면에 내보내지 않는다
+     ══════════════════════════════════════════════════════════════ */
+  var CEO_MEET_HIDE = /박승건/;
+  function ceoMeetClean(t, n){
+    var v = String(t == null ? '' : t).replace(/\*\*|__/g, '').replace(/\s+/g, ' ').trim();
+    if (CEO_MEET_HIDE.test(v)) return '';
+    if (n && v.length > n) v = v.slice(0, n).replace(/\s+$/, '') + '…';
+    return v;
+  }
+  function ceoMeetWhen(iso){
+    var d = exDateOf(iso);
+    if (!d) return '';
+    var t = (D && D.today) || todayISO();
+    var dk = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (dk === t) return hm;
+    return (d.getMonth() + 1) + '.' + d.getDate() + ' ' + hm;
+  }
+  function ceoMeetMsgs(){
+    /* 회의방 대화(ck_exec_room_msgs)에서 최근 보고·합의만 추린다 (대외비 줄 제외) */
+    var out = [], seen = {};
+    var list = Array.isArray(EX.msgs) ? EX.msgs : [];
+    for (var i = list.length - 1; i >= 0 && out.length < 24; i--){
+      var m = list[i];
+      if (!m || typeof m !== 'object') continue;
+      var who = exResolveWho(m);
+      if (who === 'other') continue;
+      var raw = String(m.text == null ? '' : m.text);
+      var txt = ceoMeetClean(exStripTag(who, raw), 190);
+      if (!txt) continue;
+      var key = (exTime(m.at) || '') + '|' + txt.slice(0, 40);
+      if (seen[key]) continue;
+      seen[key] = 1;
+      out.push({ who: who, name: (EX_WHO[who] && EX_WHO[who].tag) || m.name || '', text: txt,
+                 at: m.at, when: ceoMeetWhen(m.at) });
+    }
+    return out;
+  }
+  function renderCeoMeetingReport(){
+    var teamBox = $('#ceoMeetTeam');
+    if (!teamBox) return;
+
+    /* ① 오늘 회의 합의 3줄 요약 */
+    var sumBox = $('#ceoMeetSummary');
+    if (sumBox){
+      var sm = M.summary;
+      var sd = sm ? ceoMeetClean(sm.decide || '', 220) : '';
+      var sa = sm ? ceoMeetClean(sm.assign || '', 220) : '';
+      var su = sm ? ceoMeetClean(sm.due || '', 220) : '';
+      if (sd || sa || su){
+        sumBox.innerHTML = '<div class="ceo-ms-sum">' +
+          '<div class="ceo-ms-sumh">📌 오늘 회의 합의</div>' +
+          (sd ? '<div class="ceo-ms-suml"><b>결정</b><span>' + esc(sd) + '</span></div>' : '') +
+          (sa ? '<div class="ceo-ms-suml"><b>담당</b><span>' + esc(sa) + '</span></div>' : '') +
+          (su ? '<div class="ceo-ms-suml"><b>마감</b><span>' + esc(su) + '</span></div>' : '') +
+          '</div>';
+      } else {
+        sumBox.innerHTML = '';
+      }
+    }
+
+    /* ② 전 직원 6인 일일 보고 (치어킹회의실 문서 → api/load reports) — 여섯 명을 빠짐없이 보여 준다 */
+    var viewer = !!window.__CFO_VIEWER__;
+    var order = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
+    var cards = [], asOf = '';
+    if (viewer){
+      teamBox.innerHTML = '<p class="ceo-empty">전 직원 회의 보고 원문은 피클 앱 치어킹사옥에서 보여요</p>';
+    } else {
+      order.forEach(function(ai){
+        var r = S.reports[ai] || {};
+        var st = staffOf(ai) || WHO[ai] || {};
+        var nm = st.name || r.name || ai;
+        var done = (r.done || []).filter(function(x){ return x; }).map(function(x){ return ceoMeetClean(x, 110); })
+          .filter(function(x){ return !!x; });
+        var doing = r.doing ? ceoMeetClean(r.doing, 90) : '';
+        if (r.modified && (!asOf || String(r.modified) > asOf)) asOf = String(r.modified);
+        var when = r.modified ? String(r.modified).slice(5, 16) : '';
+        cards.push('<article class="ceo-ms-card' + ((done.length || doing) ? '' : ' none') + '" data-ai="' + esc(ai) + '">' +
+          '<div class="ceo-ms-top">' +
+            '<span class="ceo-ms-face" aria-hidden="true">' + faceOf(ai) + '</span>' +
+            '<span class="ex-nm ex-nm-' + esc(ai) + '">' + esc(nm) + '</span>' +
+            '<span class="ceo-ms-when">' + esc(when) + '</span>' +
+          '</div>' +
+          (done.length ? '<ul class="ceo-ms-done">' + done.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+          (doing ? '<p class="ceo-ms-more"><b>🔄 진행</b> ' + esc(doing) + '</p>' : '') +
+          ((done.length || doing) ? '' : '<p class="ceo-ms-none">오늘 보고가 아직 올라오지 않았어요</p>') +
+        '</article>');
+      });
+      teamBox.innerHTML = cards.join('');
+    }
+
+    /* ③ 회의방 최근 보고·합의 (기존 👑 임원진 회의방 대화 — 방 화면 대신 여기에) */
+    var logBox = $('#ceoMeetLog');
+    if (logBox){
+      var msgs = ceoMeetMsgs();
+      if (!msgs.length){
+        logBox.innerHTML = '<li class="ceo-ms-empty">' + (viewer ? '회의방 최근 보고는 피클 앱 치어킹사옥에서 보여요' : '회의방에 아직 새 보고가 없어요') + '</li>';
+      } else {
+        var head = msgs.slice(0, 6), rest = msgs.slice(6);
+        var li = function(m){
+          return '<li class="ceo-ms-msg">' +
+            '<div class="ceo-ms-mh"><span class="ex-nm ex-nm-' + esc(m.who) + '">' + esc(m.name) + '</span>' +
+              '<span class="ceo-ms-when">' + esc(m.when) + '</span></div>' +
+            '<p class="ceo-ms-mt">' + esc(m.text) + '</p></li>';
+        };
+        logBox.innerHTML = head.map(li).join('') +
+          (rest.length
+            ? '<li class="ceo-ms-moreli"><details class="ceo-ms-details"><summary>회의방 보고 더 보기 — 최근 ' + msgs.length + '건</summary>' +
+              '<ol class="ceo-ms-morelist">' + rest.map(li).join('') + '</ol></details></li>'
+            : '');
+      }
+    }
+    var sub = $('#ceoMeetAsOf');
+    if (sub) sub.textContent = asOf ? '보고 ' + asOf.slice(5) : '';
+    var lead = $('#ceoMeetLead');
+    if (lead) lead.textContent = '전 직원이 모여 회의한 결과와 회의방 보고·합의를 한눈에 모았습니다.';
+  }
+
   /* ══════════════════════════════════════════════════════════════
      📅 대표님 일정 — 01 대표님실 안에 바로 펼쳐지는 달력
      · S.events(api/load 의 events: 오늘부터 7일)를 달력에 찍는다
@@ -2367,6 +2495,7 @@
     }
     renderChat();
     renderArchiveMedia();
+    renderCeoMeetingReport();
     buildPlan();
     updateLegend();
   }
@@ -4261,7 +4390,7 @@
           EX.since = String(j.last);
           lsSet(EXK.since, EX.since);
         }
-        if (changed){ exSaveMsgs(); exRender(); }
+        if (changed){ exSaveMsgs(); exRender(); renderCeoMeetingReport(); }
       } else {
         if (EX.status !== 'error'){ EX.status = 'error'; exUpdateBadge(); }
       }
@@ -4339,6 +4468,16 @@
   }
   function exStopPoll(){
     if (EX.timer){ clearInterval(EX.timer); EX.timer = null; }
+  }
+  /* 방 화면을 안 열어도 2분마다 조용히 회의방 새 글만 받아 둔다 (대표님실 '전 직원 회의 결과 보고' 최신 유지) */
+  var EX_BG_TIMER = null;
+  function startExecBgPoll(){
+    if (EX_BG_TIMER) clearInterval(EX_BG_TIMER);
+    EX_BG_TIMER = setInterval(function(){
+      if (document.visibilityState === 'hidden') return;
+      if (EX.busy || EX.sending || exIsOpen()) return;
+      exPoll();
+    }, 120000);
   }
   function openExec(){
     var el = document.getElementById('execFull');
@@ -4493,6 +4632,8 @@
     staffList();
     loadNotes();
     exLoad();
+    /* 2026-12-21 임원진 회의방 → 대표님실 통합: 방 화면이 없어도 회의방 최근 보고가 최신이게 조용히 한 번 받아 온다 */
+    if (exCfgOk() && !window.__CFO_VIEWER__){ exPoll(); startExecBgPoll(); }
     M.open = meetingIsOpen();
     M.decideOpen = lsGet(K.decideOpen, '0') === '1';
     var mirror = loadMeetingMirror();

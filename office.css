@@ -132,23 +132,23 @@ a{ color:inherit; }
   max-width:92%; overflow:hidden; text-overflow:ellipsis;
 }
 
-/* 방 목록 (가로 스크롤 한 줄) */
+/* 방 목록 — 2026-12-21 2×2 4방 개편: 01~04 큰 탭 2×2 (노안 배려, 방 배치와 같은 자리) */
 .roomstrip{
-  flex:0 0 auto; display:flex; gap:6px; overflow-x:auto; overflow-y:hidden;
-  padding:6px 10px calc(7px + env(safe-area-inset-bottom));
-  scrollbar-width:none; -ms-overflow-style:none;
+  flex:0 0 auto; display:grid; grid-template-columns:1fr 1fr; gap:8px;
+  padding:8px 10px calc(11px + env(safe-area-inset-bottom));
 }
-.roomstrip::-webkit-scrollbar{ display:none; }
 .chiproom{
-  flex:0 0 auto; display:flex; align-items:center; gap:5px; min-width:0;
-  background:var(--card); border:1px solid var(--line); border-radius:999px;
-  padding:6px 11px 6px 8px; cursor:pointer; box-shadow:var(--shadow-sm);
-  font-size:11.5px; font-weight:600; color:var(--ink); white-space:nowrap;
-  transition:.16s;
+  display:flex; align-items:center; gap:8px; min-width:0; min-height:56px;
+  background:var(--card); border:2px solid var(--line); border-radius:16px;
+  padding:9px 12px; cursor:pointer; box-shadow:var(--shadow-sm);
+  font-size:clamp(15px, 4.4vw, 19px); font-weight:800; color:var(--ink); letter-spacing:-.01em;
+  text-align:left; transition:.16s;
 }
-.chiproom .no{ font-size:9px; color:var(--gold-d); font-weight:700; letter-spacing:.02em; }
+.chiproom .no{ flex:0 0 auto; font-size:clamp(12px, 3.3vw, 14px); color:var(--gold-d); font-weight:900; letter-spacing:.02em; }
+.chiproom .tabtx{ flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .chiproom.on{ border-color:var(--gold); background:var(--goldwash); }
-.chiproom .dot{ width:5px; height:5px; border-radius:50%; background:var(--gold); opacity:0; }
+.chiproom:active{ transform:scale(.98); }
+.chiproom .dot{ flex:0 0 auto; width:9px; height:9px; border-radius:50%; background:var(--gold); opacity:0; }
 .chiproom.has .dot{ opacity:1; }
 
 /* ── SVG 방 ── */
@@ -157,6 +157,8 @@ a{ color:inherit; }
 .rm-sel{ fill:none; stroke:var(--gold); stroke-width:2.2; opacity:0; pointer-events:none; }
 .rm-sel.on{ opacity:1; }
 .rm-name{ font-family:var(--font-title); font-size:10.4px; fill:var(--ink); text-anchor:middle; }
+/* 2026-12-21 2×2 4방 개편 — 방 이름표 큰 글씨(글자 크기는 scene.js 가 방 폭에 맞춰 정하고 속성으로 넣는다) */
+.rm-name-big{ font-family:var(--font-title); font-weight:700; fill:var(--ink); text-anchor:middle; }
 .rm-en{ font-size:4.4px; fill:var(--ink3); text-anchor:middle; letter-spacing:.12em; }
 /* ⑧ 임원진 회의방 금장 명패 */
 .rm-plate-t{ font-family:var(--font-title); font-size:9.8px; fill:var(--butter); text-anchor:middle; letter-spacing:-.01em; }
@@ -545,7 +547,7 @@ a{ color:inherit; }
   .app{ flex-direction:row; align-items:stretch; gap:0; }
   .left{ flex:1 1 auto; }
   .plan-wrap{ padding:4px 14px 6px; }
-  .roomstrip{ flex-wrap:wrap; overflow:visible; justify-content:center; padding:8px 14px 12px; }
+  .roomstrip{ grid-template-columns:repeat(4, minmax(150px, 1fr)); width:100%; max-width:780px; margin:0 auto; padding:8px 14px 12px; }
   .panel{
     position:relative; left:auto; right:auto; bottom:auto; transform:none;
     width:min(430px, 40vw); flex:0 0 auto; max-height:100dvh; height:100dvh;
@@ -2001,9 +2003,9 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
   html{ overflow-y:auto; overflow-x:hidden; }
   body{ height:auto; min-height:100dvh; overflow-y:visible; }
   .app{ height:auto; min-height:100dvh; }
-  .left{ flex:0 0 auto; }
+  .left{ flex:0 0 auto; min-height:100dvh; }
   .topbar{ padding-left:8px; padding-right:8px; }
-  .plan-wrap{ flex:0 0 auto; padding:2px 2px 0; }
+  .plan-wrap{ flex:0 0 auto; padding:2px 2px 0; margin:auto 0; }
   #scene{ width:100%; height:auto; max-height:none; }   /* 도면을 폭에 맞춰 크게 (넘치는 만큼은 세로 스크롤) */
   .logo-bar{ width:100%; max-width:none; border-radius:9px; }
   .roomstrip{ padding-left:3px; padding-right:3px; }
@@ -2068,6 +2070,39 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
 .ceo-rep-link{ justify-self:start; display:inline-flex; align-items:center; min-height:34px; margin-top:2px; font-size:13.5px; font-weight:800; color:var(--gold-d); text-decoration:none; border:1px solid rgba(217,164,65,.55); border-radius:999px; padding:4px 12px; background:var(--card); }
 .ceo-rep-link:active{ transform:scale(.97); }
 .ceo-rep-foot{ margin:10px 2px 0; font-size:12.5px; line-height:1.55; color:var(--ink3); }
+
+/* 🗣️ 대표님실 ④ 전 직원 회의 결과 보고 (2026-12-21 임원진 회의방 통합) — 큰 글씨 */
+.ceo-meet-lead{ margin:0 2px 9px; font-size:13.5px; line-height:1.55; color:var(--ink2); word-break:keep-all; }
+.ceo-meet-sum:empty{ display:none; }
+.ceo-ms-sum{ margin:0 0 10px; padding:11px 12px; border-radius:14px; background:var(--goldwash); border:1px solid rgba(217,164,65,.45); display:grid; gap:5px; }
+.ceo-ms-sumh{ font-family:var(--font-title); font-size:15px; color:var(--gold-d); }
+.ceo-ms-suml{ display:flex; gap:7px; align-items:flex-start; font-size:14px; line-height:1.5; color:var(--ink); }
+.ceo-ms-suml b{ flex:0 0 auto; font-size:11.5px; color:var(--gold-d); background:var(--card); border:1px solid rgba(217,164,65,.5); border-radius:6px; padding:1px 6px; height:21px; line-height:1.5; }
+.ceo-ms-suml span{ flex:1 1 auto; min-width:0; word-break:break-word; }
+.ceo-meet-team{ display:grid; gap:8px; }
+.ceo-ms-card{ padding:10px 11px; border-radius:14px; background:var(--paper); border:1px solid var(--line2); }
+.ceo-ms-card.none{ background:var(--card2); border-style:dashed; }
+.ceo-ms-none{ margin:0; font-size:13px; line-height:1.5; color:var(--ink3); }
+.ceo-ms-top{ display:flex; align-items:center; gap:7px; margin-bottom:5px; }
+.ceo-ms-face{ flex:0 0 auto; width:30px; height:30px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:var(--card); border:1.5px solid var(--line); }
+.ceo-ms-face svg, .ceo-ms-face img{ width:100%; height:100%; display:block; }
+.ceo-ms-top .ex-nm{ font-size:15px; margin:0; }
+.ceo-ms-when{ margin-left:auto; font-size:12px; font-weight:700; color:var(--ink3); white-space:nowrap; }
+.ceo-ms-done{ list-style:none; margin:0; padding:0; display:grid; gap:3px; }
+.ceo-ms-done li{ position:relative; padding-left:17px; font-size:14px; line-height:1.52; color:var(--ink); word-break:keep-all; }
+.ceo-ms-done li::before{ content:'✅'; position:absolute; left:0; top:0; font-size:11.5px; line-height:1.9; }
+.ceo-ms-more{ margin:4px 0 0; font-size:13px; line-height:1.5; color:var(--ink2); word-break:keep-all; }
+.ceo-ms-more b{ color:var(--run); font-weight:800; margin-right:4px; }
+.ceo-ms-roomh{ margin:12px 2px 6px; font-size:14px; font-weight:800; color:var(--ink2); }
+.ceo-meet-log{ list-style:none; margin:0; padding:0; display:grid; gap:7px; }
+.ceo-ms-msg{ padding:9px 11px; border-radius:13px; background:var(--paper); border:1px solid var(--line2); }
+.ceo-ms-mh{ display:flex; align-items:center; gap:7px; margin-bottom:4px; }
+.ceo-ms-mh .ex-nm{ font-size:14px; margin:0; }
+.ceo-ms-mt{ margin:0; font-size:14px; line-height:1.55; color:var(--ink); word-break:break-word; }
+.ceo-ms-empty{ font-size:13px; color:var(--ink3); padding:8px 2px; }
+.ceo-ms-moreli{ list-style:none; }
+.ceo-ms-details summary{ cursor:pointer; font-size:13px; font-weight:800; color:var(--gold-d); padding:8px 4px; }
+.ceo-ms-morelist{ list-style:none; margin:6px 0 0; padding:0; display:grid; gap:7px; }
 
 /* 🌸 부대표 치킹이방 */
 .ck-block{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 12px 12px; margin-bottom:11px; box-shadow:var(--shadow-sm); }

@@ -2,58 +2,50 @@
 (function(){
   'use strict';
 
-  var CELL = 100, GAP = 6, ROWH = 122;
-  var COLS = 3, ROWS = 3;
-  var EXEC_H = 152;                                 /* 👑 임원진 회의방 — 대회의실은 한 줄 더 높다 */
-  var B1_GAP = 20;                                  /* 맨 아래 줄과 지하 1층 사이 흙 단면 띠 */
-  var B1_H = 118;                                   /* 지하 1층 — 음악 스튜디오 · 정산·수익실 */
-  /* 2026-12-19 사옥 대다이어트: 안 쓰는 방(전 직원 성과실·홍보·마케팅실·AI팀 실무실)을
-     숨기고 남은 7개 방이 3줄로 꽉 차게 층을 다시 잡았다.
-     0행 01~03 · 1행 04 업무상황실(3칸 폭) · 2행 05 임원진 회의방 · 3행(B1_ROW) 음악·정산 */
-  var ROW_Y = [0, ROWH + GAP, (ROWH + GAP) * 2,
-               (ROWH + GAP) * 2 + EXEC_H + B1_GAP];  /* 0 · 128 · 256 · 428 (지하 1층 행) */
-  var B1_ROW = 3;
-  var PLAN_W = COLS * CELL + (COLS - 1) * GAP;      /* 312 */
-  var PLAN_H = ROW_Y[B1_ROW] + B1_H;                /* 546 */
-  var HOME_PICK = null;                              /* 대표님 시작 층 — 화면을 열 때 한 번 정해 유지 */
-  /* 화면에 보여 줄 좌표창 — 지붕/배너는 도면 위 HTML 배너(.logo-banner)로 올린다.
-     아래는 안내문이 지하 1층을 가리지 않게 여백을 둔다 */
-  var VB = { x: -26, y: -8, w: PLAN_W + 52, h: (PLAN_H + 34) + 8 };
+  /* 2026-12-21 대표님 확정: 2×2 네모 반듯한 4개 방
+     0행 [01 대표님실] [02 업무상황실] · 1행 [03 음악 스튜디오] [04 정산·수익실]
+     방 크기·라벨·하단 탭을 노안에도 시원하게 키운다 */
+  var CELL = 156, GAP = 10, ROWH = 156;
+  var COLS = 2, ROWS = 2;
+  var ROW_Y = [0, ROWH + GAP];                      /* 0 · 166 */
+  var PLAN_W = COLS * CELL + (COLS - 1) * GAP;      /* 322 */
+  var PLAN_H = ROWS * ROWH + (ROWS - 1) * GAP;      /* 322 */
+  var HOME_PICK = null;
+  /* 화면에 보여 줄 좌표창 — 지붕/배너는 도면 위 HTML 배너(.logo-banner)로 올린다 */
+  var VB = { x: -22, y: -8, w: PLAN_W + 44, h: PLAN_H + 34 };
 
   /* ── 방 정의 ─────────────────────────────────────────── */
   var ROOMS = [
-    /* 1층 — 임원실 */
-    { id:'ceo', no:'01', name:'대표님실', short:'대표님실', en:'CEO OFFICE',
+    /* 2×2 — 이 네 방만 평면도·하단 탭에 그린다 */
+    { id:'ceo', no:'01', name:'대표님실', tab:'대표님실', short:'대표님실', emoji:'🪑', en:'CEO OFFICE',
       col:0, row:0, wu:1, wall:'var(--wall-butter)', floor:'var(--fl-ceo)' },
-    { id:'chiking', no:'02', name:'부대표 치킹이실', short:'부대표 치킹이', en:'DEPUTY CHIKING',
-      col:1, row:0, wu:1, wall:'var(--wall-rose)', floor:'var(--fl-chiking)' },
-    { id:'chibujang', no:'03', name:'치부장 본부장실', short:'치부장 본부장', en:'HQ DIRECTOR CHIBUJANG',
-      col:2, row:0, wu:1, wall:'var(--wall-sky)', floor:'var(--fl-chibujang)' },
-    /* 2층 — 핵심 공용공간 (2026-12-19: 옆 두 방은 숨김 — 업무상황실이 3칸 폭으로 넓어졌다) */
-    /* 2026-12-17: 중앙회의실 → 🏆 전 직원 성과실 (실시간 대화는 4층 👑 임원진 회의방이 맡는다).
-       2026-12-19 사옥 다이어트로 평면도·메뉴에서 숨김 — 코드·데이터는 그대로 보존(hidden). */
+    { id:'ops', no:'02', name:'업무상황실', tab:'업무상황실', short:'업무상황실', emoji:'📊', en:'OPERATIONS',
+      col:1, row:0, wu:1, wall:'var(--wall-ops)', floor:'var(--fl-ops)' },
+    { id:'music', no:'03', name:'음악 스튜디오', tab:'음악 스튜디오', short:'음악 스튜디오', emoji:'🎧', en:'MUSIC STUDIO',
+      col:0, row:1, wu:1, wall:'var(--wall-music)', floor:'var(--fl-music)' },
+    { id:'finance', no:'04', name:'정산·수익실', tab:'정산·수익실', short:'정산·수익실', emoji:'💸', en:'FINANCE & SETTLEMENT',
+      col:1, row:1, wu:1, wall:'var(--wall-fin)', floor:'var(--fl-fin)' },
+
+    /* ── 2026-12-21 2×2 개편으로 합친/숨긴 방 ──
+       부대표 치킹이실 · 치부장 본부장실 · 👑 임원진 회의방은 치운다(회의 결과 보고는 대표님실로 통합).
+       예전 사옥 다이어트로 숨긴 방(성과실·홍보실·실무실)과 함께 hidden:true — 코드·데이터는 보존. */
     { id:'meeting', no:'04', name:'🏆 전 직원 성과실', short:'전 직원 성과실', en:'ALL-STAFF SCOREBOARD',
-      col:0, row:1, wu:1, hidden:true, wall:'var(--wall-peach)', floor:'var(--fl-meeting)' },
-    { id:'ops', no:'04', name:'업무상황실', short:'업무상황실', en:'OPERATIONS',
-      col:0, row:1, wu:3, wall:'var(--wall-ops)', floor:'var(--fl-ops)' },
+      col:0, row:0, wu:1, hidden:true, wall:'var(--wall-peach)', floor:'var(--fl-meeting)' },
     { id:'studio', no:'06', name:'📢 홍보·마케팅실', short:'📢 홍보·마케팅실', en:'PR & MARKETING',
-      col:2, row:1, wu:1, hidden:true, wall:'var(--wall-lilac)', floor:'var(--fl-studio)' },
-    /* 3층 — 실무팀 통합 사무실 (2026-12-19 숨김 — 코드·데이터 보존) */
+      col:1, row:0, wu:1, hidden:true, wall:'var(--wall-lilac)', floor:'var(--fl-studio)' },
     { id:'staff', no:'07', name:'AI팀 실무실', short:'AI팀 실무실', en:'AI TEAM OFFICE',
-      col:0, row:2, wu:3, hidden:true, wall:'var(--wall-cream)', floor:'var(--fl-staff)' },
-    /* 4층 — 임원 전용 대회의실 (대표님 · 부대표 치킹이 · 치부장 본부장) */
+      col:0, row:1, wu:1, hidden:true, wall:'var(--wall-cream)', floor:'var(--fl-staff)' },
+    { id:'chiking', no:'02', name:'부대표 치킹이실', short:'부대표 치킹이', en:'DEPUTY CHIKING',
+      col:0, row:0, wu:1, hidden:true, wall:'var(--wall-rose)', floor:'var(--fl-chiking)' },
+    { id:'chibujang', no:'03', name:'치부장 본부장실', short:'치부장 본부장', en:'HQ DIRECTOR CHIBUJANG',
+      col:1, row:0, wu:1, hidden:true, wall:'var(--wall-sky)', floor:'var(--fl-chibujang)' },
     { id:'execroom', no:'05', name:'👑 임원진 회의방', short:'임원진 회의방', en:'EXECUTIVE BOARDROOM',
-      col:0, row:2, wu:3, h:EXEC_H, wall:'var(--wall-exec)', floor:'var(--fl-exec)' },
-    /* 지하 1층(B1) — 건물 아래 2칸 대칭 (wx·ww 로 폭을 직접 잡는다) */
-    { id:'music', no:'B1', name:'🎧 음악 스튜디오', short:'🎧 음악 스튜디오', en:'MUSIC STUDIO',
-      col:0, row:B1_ROW, wu:1, h:B1_H, wx:0, ww:153, wall:'var(--wall-music)', floor:'var(--fl-music)' },
-    { id:'finance', no:'B1', name:'💸 정산·수익실', short:'💸 정산·수익실', en:'FINANCE & SETTLEMENT',
-      col:2, row:B1_ROW, wu:1, h:B1_H, wx:159, ww:153, wall:'var(--wall-fin)', floor:'var(--fl-fin)' }
+      col:0, row:1, wu:1, hidden:true, wall:'var(--wall-exec)', floor:'var(--fl-exec)' }
   ];
 
-  /* 추가 직원이 앉을 자리 (방 안 좌표) — 실무실이 숨겨져 업무상황실 안에 둔다 */
+  /* 추가 직원이 앉을 자리 (방 안 좌표) — 업무상황실 안에 둔다 */
   var EXTRA_SEATS = [
-    { room:'ops', x:118, y:114 }, { room:'ops', x:176, y:114 }
+    { room:'ops', x:90, y:148 }, { room:'ops', x:114, y:148 }
   ];
 
   /* ── 작은 도구 ───────────────────────────────────────── */
@@ -517,10 +509,11 @@
 
   /* 캐릭터 이름표 — 캐릭터와 함께 움직이도록 몸통 그룹 안에 붙여 그린다 */
   function chTagMetrics(text){
+    /* 2026-12-21 2×2 개편 — 이름표 글씨를 노안에도 읽히게 크게 (예전 7.6 → 11 안팎) */
     var len = String(text || '').length;
-    var fs = len <= 4 ? 7.6 : (len <= 6 ? 6.9 : 6.3);
-    var h = fs + 3.4;
-    var w = Math.max(19, len * fs * 1.04 + 10);
+    var fs = len <= 3 ? 11.6 : (len <= 4 ? 11.0 : 10.2);
+    var h = fs + 4.8;
+    var w = Math.max(28, len * fs * 1.04 + 14);
     return { fs: fs, h: h, w: w };
   }
   function chTagSvg(text, color, bottomY){
@@ -639,6 +632,37 @@
     return g;
   }
 
+  /* ── 방 이름표 (벽면 사인) — 노안 배려 큰 글씨: 이모지 + 방 이름 ── */
+  function roomPlate(r, w){
+    var name = r.short || r.name || '';
+    function tw(t, size){
+      var sum = 0;
+      for (var i = 0; i < t.length; i++){
+        var c = t.charCodeAt(i);
+        sum += (c === 32 ? 0.42 : (c === 0xB7 ? 0.56 : 0.98)) * size;
+      }
+      return sum;
+    }
+    var fs = 16.5, padL = 10, padR = 12;
+    var em = r.emoji ? (fs * 1.02 + 4) : 0, gapE = r.emoji ? 4 : 0;
+    var nameW = tw(name, fs);
+    var total = padL + em + gapE + nameW + padR;
+    if (total > w - 8){
+      var k = (w - 8 - (padL + em + gapE + padR)) / nameW;
+      if (k > 0.55){ fs = fs * k; nameW = nameW * k; total = w - 8; }
+    }
+    var h = 27, y = 4, x = 5;
+    var s = RS(x, y, total, h, 'var(--card)', 'rgba(178,124,34,.85)', 1.2, 13.5);
+    s += RS(x + 1.1, y + 1.1, total - 2.2, h - 2.2, 'none', 'rgba(255,255,255,.55)', 0.5, 12.5);
+    var cx = x + padL;
+    if (r.emoji){
+      s += T(cx + em / 2, y + h * 0.70, fs * 1.02, 'var(--ink)', r.emoji, 'rm-emo', 'middle');
+      cx += em + gapE;
+    }
+    s += T(cx + nameW / 2, y + h * 0.70, fs, 'var(--ink)', name, 'rm-name-big', 'middle');
+    return s;
+  }
+
   /* ── 방 좌표계 도우미 ── */
   function roomGeom(id){
     for (var i = 0; i < ROOMS.length; i++){
@@ -657,124 +681,125 @@
      열 좌표: col0 x 0~100 · col1 x 106~206 · col2 x 212~312 */
   function buildCharSpecs(staffList, extras){
     var list = [];
-    /* 👑 임원진 회의방 — 임원 셋이 1층 자기 방 · 2층 공용방 · 4층 대회의실을 오간다.
-       1·2층이 비어 보이지 않도록 시작 위치도 층마다 나눠 둔다. */
-    var EXY = ROW_Y[2] + 112;   /* 임원진 회의방 안 발끝 위치 (2026-12-19: 2행으로 올라옴) */
-    if (!HOME_PICK) HOME_PICK = { ceo: (Math.random() < 0.5 ? 'ceo' : 'execroom') };
-    var ceoAtExec = HOME_PICK.ceo === 'execroom';
-    /* 대표님 인형 — 대표님실(1층) ↔ 👑 임원진 회의방(4층), 가끔 성과실(2층) */
+    /* 2026-12-21 2×2 4방: 캐릭터 7명(대표님 + AI 6인) 전원이 4개 방에 살아 움직인다.
+       · 01 대표님실      — 대표님 · 치킹이
+       · 02 업무상황실    — 치프로 · 치과장 · 치록이
+       · 03 음악 스튜디오 — 치비서
+       · 04 정산·수익실   — 치부장
+       방 좌표: 0행 y 0~156 (ceo x 0~156 · ops x 166~322)
+                1행 y 166~322 (music x 0~156 · finance x 166~322) */
+    var FEET0 = 148, FEET1 = ROW_Y[1] + 148;   /* 각 행 발끝 y */
+
+    /* 01 대표님실 — 대표님 인형 */
     list.push({
-      key:'ceo', kind:'ceo', room: ceoAtExec ? 'execroom' : 'ceo',
-      x: ceoAtExec ? 76 : 70, y0: ceoAtExec ? EXY : 112,
-      minX: ceoAtExec ? 50 : 58, maxX: ceoAtExec ? 102 : 78, face: 1,
-      scale: 1.55, head: 34, speed: 15,
+      key:'ceo', kind:'ceo', room:'ceo',
+      x: 56, y0: FEET0, minX: 30, maxX: 82, face: 1,
+      scale: 1.72, head: 34, speed: 15,
       idleMin: 2.0, idleMax: 4.8, bd: -0.5,
       tag: { text:'대표님', color:'var(--gold-d)' }, bubble: true,
-      visits: ceoAtExec ? [
-        { room:'ceo', minX: 26, maxX: 76, y0: 112, outAxis:'v', backAxis:'v',
-          lingerMin: 7.0, lingerMax: 11.0, everyMin: 55, everyMax: 90, weight: 2.2 },
-        { room:'meeting', minX: 22, maxX: 78, y0: 240, outAxis:'v', backAxis:'v',
-          lingerMin: 4.0, lingerMax: 7.0, everyMin: 95, everyMax: 145, weight: 1 }
-      ] : [
-        { room:'execroom', minX: 50, maxX: 102, y0: EXY, outAxis:'v', backAxis:'v',
-          lingerMin: 8.0, lingerMax: 12.0, everyMin: 55, everyMax: 95, weight: 2.2 },
-        { room:'meeting', minX: 22, maxX: 78, y0: 240, outAxis:'v', backAxis:'v',
-          lingerMin: 4.0, lingerMax: 7.0, everyMin: 90, everyMax: 135, weight: 1 }
+      visits: [
+        { room:'ops', minX: 188, maxX: 300, y0: FEET0, outAxis:'v', backAxis:'v',
+          lingerMin: 5.0, lingerMax: 8.0, everyMin: 45, everyMax: 80, weight: 2 },
+        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
+          lingerMin: 4.0, lingerMax: 7.0, everyMin: 85, everyMax: 130, weight: 1 },
+        { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'v', backAxis:'v',
+          lingerMin: 4.0, lingerMax: 7.0, everyMin: 85, everyMax: 130, weight: 1 }
       ]
     });
-    /* ② 부대표 치킹이 — 1층 자기 방 · 4층 대회의실 · 2층 업무상황실/성과실 */
+    /* 01 대표님실 — 치킹이 (대표님 곁) */
     list.push({
-      key:'chiking', kind:'chiking', room:'chiking',
-      x: 156, y0: 112, minX: 122, maxX: 190, face: -1,
-      scale: 1.62, head: 25.5, speed: 29,
+      key:'chiking', kind:'chiking', room:'ceo',
+      x: 112, y0: FEET0, minX: 92, maxX: 134, face: -1,
+      scale: 1.78, head: 25.5, speed: 26,
       idleMin: 1.1, idleMax: 3.2, bd: -1.1,
-      tag: { text:'부대표 치킹이', color:'var(--gold-d)' }, bubble: true,
+      tag: { text:'치킹이', color:'var(--gold-d)' }, bubble: true,
       visits: [
-        { room:'execroom', minX: 116, maxX: 196, y0: EXY, outAxis:'v', backAxis:'v',
-          lingerMin: 5.0, lingerMax: 8.0, everyMin: 40, everyMax: 70, weight: 2 },
-        { room:'ops', minX: 122, maxX: 190, y0: 240, outAxis:'v', backAxis:'v',
-          lingerMin: 4.0, lingerMax: 6.5, everyMin: 55, everyMax: 85, weight: 2 },
-        { room:'meeting', minX: 24, maxX: 80, y0: 240, outAxis:'v', backAxis:'v',
-          lingerMin: 3.5, lingerMax: 6.0, everyMin: 80, everyMax: 120, weight: 1 }
+        { room:'ops', minX: 188, maxX: 224, y0: FEET0, outAxis:'v', backAxis:'v',
+          lingerMin: 4.5, lingerMax: 7.0, everyMin: 28, everyMax: 50, weight: 2 },
+        { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'v', backAxis:'v',
+          lingerMin: 4.0, lingerMax: 6.5, everyMin: 40, everyMax: 70, weight: 2 },
+        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
+          lingerMin: 3.5, lingerMax: 6.0, everyMin: 55, everyMax: 90, weight: 1 }
       ]
     });
-    /* ③ 치부장 본부장 — 4층 대회의실 상주, 1층 자기 방 · 2층 업무상황실/콘텐츠 스튜디오로 마실 */
+    /* 04 정산·수익실 — 치부장 본부장 */
     list.push({
-      key:'chibujang', kind:'chibujang', room:'execroom',
-      x: 246, y0: EXY, minX: 212, maxX: 288, face: -1,
-      scale: 1.75, head: 24.2, speed: 28,
+      key:'chibujang', kind:'chibujang', room:'finance',
+      x: 256, y0: FEET1, minX: 220, maxX: 296, face: -1,
+      scale: 1.82, head: 24.2, speed: 26,
       idleMin: 1.2, idleMax: 3.4, bd: -2.8,
-      tag: { text:'치부장 본부장', color:'var(--run)' }, bubble: true,
+      tag: { text:'치부장', color:'var(--run)' }, bubble: true,
       visits: [
-        { room:'chibujang', minX: 226, maxX: 294, y0: 112, outAxis:'v', backAxis:'v',
-          lingerMin: 6.0, lingerMax: 9.5, everyMin: 45, everyMax: 75, weight: 2 },
-        { room:'ops', minX: 122, maxX: 190, y0: 240, outAxis:'v', backAxis:'v',
-          lingerMin: 4.5, lingerMax: 7.0, everyMin: 60, everyMax: 95, weight: 2 },
-        { room:'studio', minX: 228, maxX: 296, y0: 240, outAxis:'v', backAxis:'v',
-          lingerMin: 4.0, lingerMax: 6.5, everyMin: 80, everyMax: 120, weight: 1 }
+        { room:'ops', minX: 232, maxX: 300, y0: FEET0, outAxis:'v', backAxis:'v',
+          lingerMin: 4.5, lingerMax: 7.0, everyMin: 28, everyMax: 48, weight: 2 },
+        { room:'ceo', minX: 32, maxX: 136, y0: FEET0, outAxis:'v', backAxis:'v',
+          lingerMin: 4.0, lingerMax: 6.5, everyMin: 45, everyMax: 75, weight: 2 },
+        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'h', backAxis:'h',
+          lingerMin: 4.0, lingerMax: 6.5, everyMin: 55, everyMax: 90, weight: 1 }
       ]
     });
-    /* ⑦ AI팀 — 치비서 차장 · 치프로 과장 · 치과장 과장 · 치록이 신입 (4명)
-       2026-12-19 사옥 다이어트: 실무실·스튜디오가 숨겨져, 네 사람 모두
-       3칸 폭으로 넓어진 2층 업무상황실을 주 근무지로 삼고 임원진 회의방·대표님실을 마실 간다. */
+    /* 03 음악 스튜디오 — 치비서 차장 */
     list.push({
-      key:'chibiseo', kind:'chibiseo', room:'ops',
-      x: 56, y0: 240, minX: 24, maxX: 96, face: 1,
-      scale: 1.85, head: 22.5, speed: 24,
+      key:'chibiseo', kind:'chibiseo', room:'music',
+      x: 84, y0: FEET1, minX: 44, maxX: 124, face: 1,
+      scale: 1.82, head: 22.5, speed: 24,
       idleMin: 1.3, idleMax: 3.6, bd: -2.0,
-      tag: { text:'치비서 차장', color:'var(--ok)' }, bubble: true,
+      tag: { text:'치비서', color:'var(--ok)' }, bubble: true,
       visits: [
-        { room:'execroom', minX: 116, maxX: 196, y0: EXY, outAxis:'v', backAxis:'v',
-          lingerMin: 5.0, lingerMax: 8.0, everyMin: 13, everyMax: 24, weight: 3 },
-        { room:'ops', minX: 200, maxX: 280, y0: 240, outAxis:'v', backAxis:'v',
-          lingerMin: 4.5, lingerMax: 7.0, everyMin: 18, everyMax: 30, weight: 2 },
-        { room:'ceo', minX: 26, maxX: 76, y0: 112, outAxis:'v', backAxis:'v',
-          lingerMin: 4.0, lingerMax: 6.5, everyMin: 40, everyMax: 65, weight: 1 }
+        { room:'ops', minX: 188, maxX: 300, y0: FEET0, outAxis:'v', backAxis:'v',
+          lingerMin: 4.5, lingerMax: 7.0, everyMin: 24, everyMax: 42, weight: 2 },
+        { room:'ceo', minX: 32, maxX: 136, y0: FEET0, outAxis:'v', backAxis:'v',
+          lingerMin: 4.0, lingerMax: 6.5, everyMin: 42, everyMax: 70, weight: 2 },
+        { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'h', backAxis:'h',
+          lingerMin: 3.5, lingerMax: 6.0, everyMin: 55, everyMax: 90, weight: 1 }
       ]
     });
+    /* 02 업무상황실 — 치프로 과장 */
     list.push({
       key:'chipro', kind:'chipro', room:'ops',
-      x: 158, y0: 240, minX: 130, maxX: 190, face: 1,
-      scale: 1.7, head: 24.6, speed: 25,
+      x: 192, y0: FEET0, minX: 186, maxX: 200, face: 1,
+      scale: 1.64, head: 24.6, speed: 25,
       idleMin: 1.4, idleMax: 3.8, bd: -3.1,
-      tag: { text:'치프로 과장', color:'#C9652E' }, bubble: true,
+      tag: { text:'치프로', color:'#C9652E' }, bubble: true,
       visits: [
-        { room:'execroom', minX: 116, maxX: 196, y0: EXY, outAxis:'v', backAxis:'v',
-          lingerMin: 5.0, lingerMax: 8.0, everyMin: 15, everyMax: 26, weight: 2 },
-        { room:'ops', minX: 22, maxX: 96, y0: 240, outAxis:'v', backAxis:'v',
-          lingerMin: 4.0, lingerMax: 6.5, everyMin: 22, everyMax: 36, weight: 2 },
-        { room:'ceo', minX: 26, maxX: 76, y0: 112, outAxis:'v', backAxis:'v',
-          lingerMin: 3.5, lingerMax: 6.0, everyMin: 45, everyMax: 70, weight: 1 }
+        { room:'ceo', minX: 32, maxX: 136, y0: FEET0, outAxis:'v', backAxis:'v',
+          lingerMin: 4.0, lingerMax: 6.5, everyMin: 18, everyMax: 32, weight: 2 },
+        { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'v', backAxis:'v',
+          lingerMin: 3.5, lingerMax: 6.0, everyMin: 42, everyMax: 70, weight: 1 },
+        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
+          lingerMin: 3.5, lingerMax: 6.0, everyMin: 46, everyMax: 76, weight: 1 }
       ]
     });
+    /* 02 업무상황실 — 치과장 과장 */
     list.push({
       key:'chisiljang', kind:'chigwajang', room:'ops',
-      x: 268, y0: 240, minX: 244, maxX: 300, face: -1,
-      scale: 1.75, head: 22.8, speed: 24,
+      x: 244, y0: FEET0, minX: 239, maxX: 249, face: -1,
+      scale: 1.7, head: 22.8, speed: 24,
       idleMin: 1.2, idleMax: 3.4, bd: -0.9,
-      tag: { text:'치과장 과장', color:'#7C5CC4' }, bubble: true,
+      tag: { text:'치과장', color:'#7C5CC4' }, bubble: true,
       visits: [
-        { room:'execroom', minX: 116, maxX: 196, y0: EXY, outAxis:'v', backAxis:'v',
-          lingerMin: 5.0, lingerMax: 8.0, everyMin: 15, everyMax: 26, weight: 2 },
-        { room:'ops', minX: 130, maxX: 190, y0: 240, outAxis:'v', backAxis:'v',
-          lingerMin: 4.0, lingerMax: 6.5, everyMin: 22, everyMax: 36, weight: 2 },
-        { room:'chiking', minX: 122, maxX: 190, y0: 112, outAxis:'v', backAxis:'v',
-          lingerMin: 3.5, lingerMax: 6.0, everyMin: 45, everyMax: 70, weight: 1 }
+        { room:'ceo', minX: 32, maxX: 136, y0: FEET0, outAxis:'v', backAxis:'v',
+          lingerMin: 4.0, lingerMax: 6.5, everyMin: 20, everyMax: 34, weight: 2 },
+        { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'v', backAxis:'v',
+          lingerMin: 3.5, lingerMax: 6.0, everyMin: 46, everyMax: 76, weight: 1 },
+        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
+          lingerMin: 3.5, lingerMax: 6.0, everyMin: 50, everyMax: 82, weight: 1 }
       ]
     });
+    /* 02 업무상황실 — 치록이 신입 */
     list.push({
       key:'chirongi', kind:'chirongi', room:'ops',
-      x: 214, y0: 240, minX: 196, maxX: 238, face: 1,
-      scale: 1.7, head: 24.6, speed: 27,
+      x: 293, y0: FEET0, minX: 287, maxX: 298, face: 1,
+      scale: 1.64, head: 24.6, speed: 27,
       idleMin: 1.1, idleMax: 3.0, bd: -2.4,
-      tag: { text:'치록이 신입', color:'#4141B0' }, bubble: true,
+      tag: { text:'치록이', color:'#4141B0' }, bubble: true,
       visits: [
-        { room:'execroom', minX: 150, maxX: 230, y0: EXY, outAxis:'v', backAxis:'v',
-          lingerMin: 4.5, lingerMax: 7.5, everyMin: 12, everyMax: 22, weight: 3 },
-        { room:'ops', minX: 122, maxX: 190, y0: 240, outAxis:'v', backAxis:'v',
-          lingerMin: 4.0, lingerMax: 6.5, everyMin: 18, everyMax: 30, weight: 2 },
-        { room:'chiking', minX: 122, maxX: 190, y0: 112, outAxis:'v', backAxis:'v',
-          lingerMin: 3.5, lingerMax: 6.0, everyMin: 40, everyMax: 65, weight: 1 }
+        { room:'ceo', minX: 32, maxX: 136, y0: FEET0, outAxis:'v', backAxis:'v',
+          lingerMin: 3.5, lingerMax: 6.0, everyMin: 16, everyMax: 28, weight: 2 },
+        { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'v', backAxis:'v',
+          lingerMin: 3.5, lingerMax: 6.0, everyMin: 36, everyMax: 60, weight: 1 },
+        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
+          lingerMin: 3.5, lingerMax: 6.0, everyMin: 40, everyMax: 66, weight: 1 }
       ]
     });
     /* 사용자가 새로 추가한 직원 */
@@ -783,13 +808,13 @@
       var g = roomGeom(ex.room);
       if (!g) continue;
       var gx = g.x + ex.x, gy = g.y + ex.y;
-      var pad = 14;
+      var pad = 16;
       list.push({
         key: 'staff_' + (ex.id || i), kind:'person', opts: { color: ex.color || 'var(--slate)', hair: '#4A3A2E' },
         room: ex.room,
         x: gx, y0: gy,
         minX: Math.max(g.x + pad, gx - 16), maxX: Math.min(g.x + g.w - pad, gx + 16),
-        face: 1, scale: 1.4, head: 28.9, speed: 17,
+        face: 1, scale: 1.5, head: 28.9, speed: 17,
         idleMin: 1.8, idleMax: 4.5, bd: -(i * 0.7),
         tag: { text: ex.name || '직원', color: ex.color || 'var(--ink3)' }, bubble: false
       });
@@ -1247,7 +1272,7 @@
   function roomContent(r, staff, extras){
     var w = r.wu * CELL + (r.wu - 1) * GAP;
     var H = r.h || ROWH;
-    var wallH = 60;
+    var wallH = 74;
     var s = '';
 
     /* 👑 임원진 회의방은 대회의실 전용 그림으로 통째로 그린다 */
@@ -1268,15 +1293,17 @@
 
     /* ── 방별 소품 ── */
     if (r.id === 'ceo'){
-      s += P.window(w - 40, 8, 32, 26);
-      s += P.board(9, 22, 26, 17);
-      s += P.wallshelf(9, 45, 26);
-      s += P.plant(w - 12, 114, 1);
-      s += P.rug(50, 96, 78, 30, 'rgba(247,198,165,.62)');
-      s += P.cabinet(w - 22, 63, 14, 16);
-      s += P.desk(22, 106, 56, 19);
-      s += P.monitor(60, 87, 15);
-      s += P.cup(24, 87) + P.books(24, 91);
+      /* 01 대표님실 — 창·게시판·책상·모니터 (2026-12-21 2×2: 156×156 큰 방) */
+      s += P.window(104, 34, 44, 32);
+      s += P.board(10, 34, 32, 22);
+      s += P.wallshelf(10, 68, 32);
+      s += P.clock(92, 48);
+      s += P.cabinet(124, 100, 22, 26);
+      s += P.plant(w - 11, 152, 1.15);
+      s += P.rug(78, 126, 104, 32, 'rgba(247,198,165,.62)');
+      s += P.desk(22, 146, 88, 26);
+      s += P.monitor(86, 120, 22);
+      s += P.cup(30, 120) + P.books(30, 124);
       /* 2026-12-19: 책상 위 달력 아이콘은 대표님 요청으로 제거 — 일정은 방 안에서 본다 */
     } else if (r.id === 'meeting'){
       /* 🏆 전 직원 성과실 — 금장 성적표 판 · 트로피 진열대 · 둘러앉는 테이블 */
@@ -1315,51 +1342,25 @@
       s += P.camera(78, 112);
       s += P.ringlight(8, 114);
     } else if (r.id === 'ops'){
-      /* 업무상황실 — 다크 네이비 월 + 금장 미디어월 + 공식 C★K 사인
-         2026-12-19 사옥 다이어트: 2층 3칸 폭(312)으로 넓어졌다 */
+      /* 02 업무상황실 — 다크 네이비 월 + 금장 미디어월 + 공식 C★K 사인 + 비서 책상
+         2026-12-21 2×2: 156×156 칸으로 네모 반듯하게 */
       var mx;
       for (mx = 4; mx < w - 2; mx += 12){
-        s += R(mx, 2, 0.45, 54, 'rgba(226,190,120,.09)', 0);     /* 월 패널 이음새 */
+        s += R(mx, 2, 0.45, 69, 'rgba(226,190,120,.09)', 0);     /* 월 패널 이음새 */
       }
-      if (w > 150){
-        /* 넓어진 상황실 — 가운데 대형 미디어월·엠블럼, 왼쪽 비서 책상, 오른쪽 프린터·서류 */
-        s += opsMediaWall(w / 2 - 78, 14, 156, 34);
-        s += opsEmblem(w / 2 - 58, 52.4, 116, 10.4);
-        /* 금장 시계 (왼쪽 위) */
-        s += C(22, 30, 6, '#16233A') +
-             '<circle cx="22" cy="30" r="6" fill="none" stroke="var(--gold)" stroke-width="0.9"/>' +
-             '<line x1="22" y1="30" x2="22" y2="26.3" stroke="var(--ck-silver)" stroke-width="0.8" stroke-linecap="round"/>' +
-             '<line x1="22" y1="30" x2="24.6" y2="31" stroke="var(--ck-silver)" stroke-width="0.8" stroke-linecap="round"/>';
-        /* 왼쪽 — 치어리더 비서 (공식 레드 유니폼 + 실버 폼폼) */
-        s += cheerSecretary(18, 104, 1.02, { hair: '#5A3A22', uni: 'var(--ck-red)', pom: 'var(--ck-silver)', bd: -0.5 });
-        s += P.desk(12, 106, 44, 16);
-        s += P.books(40, 89) + P.cup(48, 89);
-        s += P.rug(36, 102, 62, 22, 'rgba(214,31,44,.10)');
-        s += P.cabinet(62, 79, 12, 15);
-        /* 오른쪽 — 프린터 · 캐비닛 · 박스 · 화분 */
-        s += P.printer(244, 106);
-        s += P.rug(266, 102, 52, 22, 'rgba(214,31,44,.10)');
-        s += P.cabinet(268, 79, 13, 15);
-        s += P.boxes(288, 114);
-        s += P.plant(w - 10, 114, 0.9);
-      } else {
-        s += opsMediaWall(5, 21, 90, 24);
-        s += opsEmblem(5, 47.6, 33, 9.6);
-        /* 금장 시계 */
-        s += C(89, 50, 5, '#16233A') +
-             '<circle cx="89" cy="50" r="5" fill="none" stroke="var(--gold)" stroke-width="0.9"/>' +
-             '<line x1="89" y1="50" x2="89" y2="46.9" stroke="var(--ck-silver)" stroke-width="0.8" stroke-linecap="round"/>' +
-             '<line x1="89" y1="50" x2="91.2" y2="50.8" stroke="var(--ck-silver)" stroke-width="0.8" stroke-linecap="round"/>';
-        s += P.plant(w - 11, 114, 0.9);
-        /* 치어리더 비서 — 공식 레드 유니폼 + 실버 폼폼 (책상이 무릎을 가린다) */
-        s += cheerSecretary(16, 104, 1.02, { hair: '#5A3A22', uni: 'var(--ck-red)', pom: 'var(--ck-silver)', bd: -0.5 });
-        s += P.desk(12, 106, 40, 16);
-        s += P.printer(66, 106);
-        s += P.books(38, 89) + P.cup(46, 89);
-        s += P.rug(50, 102, 76, 24, 'rgba(214,31,44,.10)');
-        s += P.cabinet(66, 64, 12, 15);
-        s += P.boxes(76, 114);
-      }
+      s += opsMediaWall(w / 2 - 64, 32, 128, 30);
+      s += opsEmblem(w / 2 - 46, 64, 92, 9.6);
+      /* 왼쪽 — 치어리더 비서 (공식 레드 유니폼 + 실버 폼폼) */
+      s += cheerSecretary(18, 140, 1.16, { hair: '#5A3A22', uni: 'var(--ck-red)', pom: 'var(--ck-silver)', bd: -0.5 });
+      s += P.desk(13, 144, 60, 19);
+      s += P.books(54, 125) + P.cup(63, 125);
+      s += P.rug(46, 138, 72, 24, 'rgba(214,31,44,.10)');
+      s += P.cabinet(77, 110, 13, 16);
+      /* 오른쪽 — 프린터 · 캐비닛 · 박스 · 화분 */
+      s += P.printer(141, 144);
+      s += P.cabinet(137, 100, 14, 16);
+      s += P.boxes(124, 152);
+      s += P.plant(w - 8, 152, 0.9);
     } else if (r.id === 'studio'){
       s += P.frame(8, 24, 16, 12, 'var(--rose)');
       s += P.wallshelf(28, 44, 20);
@@ -1395,96 +1396,90 @@
         s += P.chair(tm.cx, 116, 'var(--slate)');
       }
     } else if (r.id === 'music'){
-      /* 🎧 지하 1층 음악 스튜디오 — 어두운 녹음실 (방음판·콘솔·마이크·스피커) */
+      /* 03 음악 스튜디오 — 어두운 녹음실 (방음판·콘솔·마이크·스피커) · 2026-12-21 2×2 큰 방 */
       var fp, fq;
       for (fp = 0; fp < 4; fp++){
         for (fq = 0; fq < 2; fq++){
-          s += RS(9 + fp * 8.4, 25.5 + fq * 8.4, 7.2, 7.2, 'var(--foam)', 'rgba(255,255,255,.07)', 0.3, 1);
-          s += RS(112 + fp * 8.4, 25.5 + fq * 8.4, 7.2, 7.2, 'var(--foam)', 'rgba(255,255,255,.07)', 0.3, 1);
+          s += RS(8 + fp * 8.4, 34 + fq * 8.4, 7.2, 7.2, 'var(--foam)', 'rgba(255,255,255,.07)', 0.3, 1);
+          s += RS(115 + fp * 8.4, 34 + fq * 8.4, 7.2, 7.2, 'var(--foam)', 'rgba(255,255,255,.07)', 0.3, 1);
         }
       }
-      /* ON AIR 사인 — 명패 아래(왼쪽 폼패널과 오른쪽 폼패널 사이) */
-      s += RS(56, 21.4, 34, 10, '#2B1214', 'rgba(226,90,90,.55)', 0.6, 2.4);
-      s += C(61.6, 26.4, 1.4, 'var(--rec)');
-      s += T(78, 28.8, 4.8, '#FFC9C9', 'ON AIR', 'mu-onair');
+      /* ON AIR 사인 — 폼패널 사이 가운데 */
+      s += RS(58, 34, 40, 11, '#2B1214', 'rgba(226,90,90,.55)', 0.6, 2.4);
+      s += C(64, 39.5, 1.5, 'var(--rec)');
+      s += T(80, 42.2, 5.4, '#FFC9C9', 'ON AIR', 'mu-onair');
       /* 모니터 스피커 2대 */
-      s += RS(30, 45, 12, 11.6, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4) +
-           C(36, 48.2, 2.4, 'var(--slate-a)') + C(36, 53, 1.5, 'var(--slate-a)');
-      s += RS(111, 45, 12, 11.6, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4) +
-           C(117, 48.2, 2.4, 'var(--slate-a)') + C(117, 53, 1.5, 'var(--slate-a)');
+      s += RS(45, 48, 13, 12.6, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4) +
+           C(51.5, 51.6, 2.6, 'var(--slate-a)') + C(51.5, 56.8, 1.7, 'var(--slate-a)');
+      s += RS(98, 48, 13, 12.6, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4) +
+           C(104.5, 51.6, 2.6, 'var(--slate-a)') + C(104.5, 56.8, 1.7, 'var(--slate-a)');
       /* 콘솔 · 러그 */
-      s += E(76, 98, 40, 11, 'rgba(255,226,150,.09)');
-      s += P.rug(76, 101, 74, 22, 'rgba(217,164,65,.10)');
-      s += P.desk(20, 110, 112, 19);
+      s += E(78, 128, 54, 14, 'rgba(255,226,150,.09)');
+      s += P.rug(78, 130, 100, 28, 'rgba(217,164,65,.10)');
+      s += P.desk(18, 146, 120, 26);
       /* 믹싱 콘솔 — 페이더·노브 */
-      s += RS(30, 92.4, 46, 12.4, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4);
+      s += RS(28, 106, 54, 14, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4);
       for (fp = 0; fp < 6; fp++){
-        s += C(34.4 + fp * 6.4, 96.2, 1.5, 'var(--gold)');
-        s += R(33.2 + fp * 6.4, 99.6, 2.4, 3.4, 'var(--slate-a)', 0.4);
+        s += C(32.8 + fp * 7.6, 110.4, 1.7, 'var(--gold)');
+        s += R(31.6 + fp * 7.6, 113.8, 2.8, 4, 'var(--slate-a)', 0.4);
       }
-      s += P.laptop(82, 100, 16);
-      s += P.cup(24, 92);
+      s += P.laptop(94, 119, 18);
+      s += P.cup(24, 119);
       /* 마이크 (붐 스탠드) */
-      s += '<line x1="132" y1="106" x2="132" y2="86" stroke="var(--slate-a)" stroke-width="1"/>' +
-           '<line x1="132" y1="86" x2="126" y2="82" stroke="var(--slate-a)" stroke-width="1"/>';
-      s += RS(122.6, 78, 6.8, 5.4, 'var(--slate)', 'var(--slate-a)', 0.5, 2.4);
-      s += R(124.4, 78.6, 3.2, 1.2, 'rgba(255,255,255,.25)', 0.4);
+      s += '<line x1="132" y1="120" x2="132" y2="98" stroke="var(--slate-a)" stroke-width="1"/>' +
+           '<line x1="132" y1="98" x2="126" y2="94" stroke="var(--slate-a)" stroke-width="1"/>';
+      s += RS(122.6, 90, 7.2, 5.8, 'var(--slate)', 'var(--slate-a)', 0.5, 2.6);
+      s += R(124.4, 90.6, 3.6, 1.2, 'rgba(255,255,255,.25)', 0.4);
       /* 헤드폰 */
-      s += '<path d="M40 78 a6 6 0 0 1 12 0" fill="none" stroke="var(--gold-d)" stroke-width="1.3"/>' +
-           R(38.6, 77.4, 2.8, 5, 'var(--gold-d)', 1.2) + R(50.6, 77.4, 2.8, 5, 'var(--gold-d)', 1.2);
-      s += P.plant(w - 9, 116, 0.7);
+      s += '<path d="M56 104 a6.4 6.4 0 0 1 12.8 0" fill="none" stroke="var(--gold-d)" stroke-width="1.4"/>' +
+           R(54.4, 103.4, 3, 5.4, 'var(--gold-d)', 1.2) + R(67.4, 103.4, 3, 5.4, 'var(--gold-d)', 1.2);
+      s += P.plant(w - 8, 152, 0.85);
     } else if (r.id === 'finance'){
-      /* 💸 지하 1층 정산·수익실 — 금고·차트·계산대·화폐 느낌의 재무실 */
+      /* 04 정산·수익실 — 금고·차트·계산대·화폐 느낌의 재무실 · 2026-12-21 2×2 큰 방 */
       /* 금고 문 */
-      s += C(27, 36, 15.4, 'var(--vault)') +
-           '<circle cx="27" cy="36" r="15.4" fill="none" stroke="var(--gold)" stroke-width="1.1"/>' +
-           '<circle cx="27" cy="36" r="11.4" fill="none" stroke="rgba(226,190,120,.45)" stroke-width="0.5"/>' +
-           C(27, 36, 3.4, 'var(--gold)') + C(27, 36, 1.4, 'var(--vault)');
+      s += C(32, 53, 16.5, 'var(--vault)') +
+           '<circle cx="32" cy="53" r="16.5" fill="none" stroke="var(--gold)" stroke-width="1.2"/>' +
+           '<circle cx="32" cy="53" r="12.2" fill="none" stroke="rgba(226,190,120,.45)" stroke-width="0.5"/>' +
+           C(32, 53, 3.6, 'var(--gold)') + C(32, 53, 1.5, 'var(--vault)');
       for (var sp = 0; sp < 4; sp++){
         var ang = sp * Math.PI / 2 + 0.4;
-        s += R(26.4 + Math.cos(ang) * 7.4, 35.4 + Math.sin(ang) * 7.4, 1.2, 1.2, 'var(--gold)', 0.6);
+        s += R(31.4 + Math.cos(ang) * 8, 52.4 + Math.sin(ang) * 8, 1.3, 1.3, 'var(--gold)', 0.6);
       }
       /* 금고 서랍 (벽면 3×3) */
-      s += RS(52, 22, 30, 24, 'var(--vault)', 'rgba(226,190,120,.45)', 0.5, 1.6);
+      s += RS(58, 38, 38, 28, 'var(--vault)', 'rgba(226,190,120,.45)', 0.5, 1.6);
       for (var bx = 0; bx < 3; bx++){
         for (var by = 0; by < 3; by++){
-          s += RS(53.6 + bx * 9.6, 23.6 + by * 7.6, 8, 6, 'var(--vault-deep)', 'rgba(226,190,120,.22)', 0.3, 0.8);
-          s += R(56.4 + bx * 9.6, 26 + by * 7.6, 2.4, 0.8, 'var(--gold-d)', 0.4);
+          s += RS(60 + bx * 11.4, 40 + by * 8.4, 9.6, 6.6, 'var(--vault-deep)', 'rgba(226,190,120,.22)', 0.3, 0.8);
+          s += R(63.4 + bx * 11.4, 42.6 + by * 8.4, 2.8, 0.9, 'var(--gold-d)', 0.4);
         }
       }
       /* 금장 막대 차트 */
-      s += P.frame(92, 14, 50, 32, 'var(--fl-fin)');
-      var bars = [11, 17, 9, 22, 15, 26];
+      s += P.frame(106, 36, 42, 30, 'var(--fl-fin)');
+      var bars = [9, 14, 7, 18, 12, 21];
       for (var bi = 0; bi < bars.length; bi++){
-        s += R(96 + bi * 7.6, 42 - bars[bi], 5.2, bars[bi], bi === 5 ? 'var(--gold)' : 'rgba(217,164,65,.55)', 0.6);
+        s += R(110 + bi * 6.2, 63 - bars[bi], 4.4, bars[bi], bi === 5 ? 'var(--gold)' : 'rgba(217,164,65,.55)', 0.6);
       }
-      s += R(95, 42.4, 44, 0.8, 'rgba(226,190,120,.65)', 0.3);
+      s += R(109, 63.4, 36, 0.8, 'rgba(226,190,120,.65)', 0.3);
       /* 계산대 · 장부 · 동전 */
-      s += E(74, 98, 40, 11, 'rgba(255,226,150,.09)');
-      s += P.rug(74, 101, 76, 22, 'rgba(217,164,65,.10)');
-      s += P.desk(22, 110, 108, 19);
-      s += RS(30, 93, 26, 11.4, 'var(--slate)', 'var(--slate-a)', 0.5, 1.2);
-      s += R(32, 94.6, 22, 3.4, 'var(--screen)', 0.6);
-      for (var cb = 0; cb < 6; cb++) s += R(32 + cb * 3.6, 99.2, 2.6, 1.8, 'var(--slate-a)', 0.3);
-      for (var cb2 = 0; cb2 < 6; cb2++) s += R(32 + cb2 * 3.6, 101.6, 2.6, 1.8, 'var(--slate-a)', 0.3);
-      s += RS(72, 96, 30, 13, 'var(--card)', 'rgba(190,160,110,.65)', 0.5, 1);
-      s += R(75, 98.6, 24, 0.9, 'rgba(120,90,50,.30)', 0.3) + R(75, 101.4, 18, 0.9, 'rgba(120,90,50,.22)', 0.3) +
-           R(75, 104.2, 21, 0.9, 'rgba(120,90,50,.22)', 0.3);
+      s += E(78, 128, 54, 14, 'rgba(255,226,150,.09)');
+      s += P.rug(78, 130, 100, 28, 'rgba(217,164,65,.10)');
+      s += P.desk(20, 146, 118, 24);
+      s += RS(28, 109.6, 28, 12.4, 'var(--slate)', 'var(--slate-a)', 0.5, 1.2);
+      s += R(30, 111.2, 24, 3.6, 'var(--screen)', 0.6);
+      for (var cb = 0; cb < 6; cb++) s += R(30 + cb * 3.9, 115.8, 2.8, 1.9, 'var(--slate-a)', 0.3);
+      for (var cb2 = 0; cb2 < 6; cb2++) s += R(30 + cb2 * 3.9, 118.3, 2.8, 1.9, 'var(--slate-a)', 0.3);
+      s += RS(74, 108, 32, 14, 'var(--card)', 'rgba(190,160,110,.65)', 0.5, 1);
+      s += R(77, 110.6, 26, 0.9, 'rgba(120,90,50,.30)', 0.3) + R(77, 113.4, 19, 0.9, 'rgba(120,90,50,.22)', 0.3) +
+           R(77, 116.2, 22, 0.9, 'rgba(120,90,50,.22)', 0.3);
       for (var cn = 0; cn < 4; cn++){
-        s += E(112, 100.4 - cn * 2.2, 5.2, 1.9, 'var(--gold)');
+        s += E(116, 116 - cn * 2.2, 5.2, 1.9, 'var(--gold)');
       }
-      s += C(120, 87.6, 3.4, 'var(--gold)') + C(120, 87.6, 1.6, 'var(--gold-d)');
-      s += P.plant(w - 9, 116, 0.7);
+      s += C(130, 114, 3.6, 'var(--gold)') + C(130, 114, 1.7, 'var(--gold-d)');
+      s += P.plant(w - 8, 152, 0.85);
     }
 
-    /* 이름표 (벽면 사인) — 방 폭에 맞춰 글자 크기를 줄인다 */
-    var fs = 10.4;
-    var need = r.short.length * fs + 15;
-    if (need > w - 8) fs = Math.max(6.6, (w - 8 - 15) / r.short.length);
-    var lw = Math.max(r.short.length * fs + 15, 40);
-    s += RS(5, 3, lw, 16.4, 'var(--card)', 'rgba(178,124,34,.8)', 1, 8.4);
-    s += RS(5.8, 3.8, lw - 1.6, 14.8, 'none', 'rgba(255,255,255,.55)', 0.5, 7.6);
-    s += T(5 + lw / 2, 3 + 16.4 * 0.72, fs, 'var(--ink)', r.short, 'rm-name');
+    /* 이름표 (벽면 사인) — 노안 배려 큰 글씨 (이모지 + 방 이름) */
+    s += roomPlate(r, w);
     return s;
   }
 
@@ -1550,22 +1545,6 @@
 
 
 
-  /* ── 지하 1층 지표 띠 — 4층 아래에 지하층이 시작된다는 표시 ──
-     흙 단면 + 잔디 지표선 + 가운데 '지하 1층' 금장 표지. 도면 좌표계 그대로. */
-  function b1GroundSvg(){
-    var y = ROW_Y[B1_ROW] - B1_GAP;            /* 지하 1층 바로 위 */
-    var s = '';
-    s += R(-2, y, PLAN_W + 4, B1_GAP, 'var(--soil)', 0);
-    for (var i = 0; i < 30; i++){
-      var gx = 4 + ((i * 41) % (PLAN_W - 8));
-      s += C(gx, y + 4.4 + (i % 3) * 4.2, 1 + (i % 2) * 0.5, 'rgba(255,255,255,.07)');
-    }
-    s += R(-2, y, PLAN_W + 4, 2.6, 'var(--ground)', 0);   /* 잔디 지표선 */
-    s += RS(PLAN_W / 2 - 46, y + 4.4, 92, 11.4, 'var(--exec-plate)', 'rgba(217,164,65,.7)', 0.6, 5.7);
-    s += T(PLAN_W / 2, y + 12.3, 6.4, '#F7E8C8', '지하 1층 · B1', 'b1-lab');
-    return s;
-  }
-
   function build(staffList, badges, selectedId){
     var placed = layout();
     var extras = [];
@@ -1588,8 +1567,7 @@
     /* 건물 바탕 */
     s += RS(-6, -6, PLAN_W + 12, PLAN_H + 12, 'var(--card2)', 'var(--line)', 1, 14);
     s += RS(-2, -2, PLAN_W + 4, PLAN_H + 4, 'var(--paper2)', 'rgba(190,160,110,.25)', 0.8, 11);
-    /* ⛏ 지하 1층 지표 띠 — 4층 아래 */
-    s += b1GroundSvg();
+    /* 2026-12-21 2×2 개편: 층·지하 구분 없이 네 칸 한 층으로 그린다 */
 
     for (i = 0; i < placed.length; i++){
       var rm = placed[i], sp = rm.spec;
