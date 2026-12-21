@@ -340,6 +340,27 @@
   function doingItems(){ return reportList().filter(function(r){ return r.doing; }); }
   function decideItems(){ return reportList().filter(function(r){ return r.decide && r.decide !== '없음'; }); }
 
+  /* 업무상황실 🚀 실행요청(ck_idea_runs) 중 '진행중' 건수 — 2026-12-21
+     대표님실 '진행 중' 카운터가 AI 보고서(doing) 2건만 세던 것을 실제 실행요청 기준으로 맞춘다.
+     보관·완료·실행 요청됨은 빼고, ops.js normalizeRun 과 같은 규칙으로 상태 문자열을 분류한다. */
+  function ceoDoingRuns(){
+    var raw = lsGet('ck_idea_runs', '');
+    if (!raw) return 0;
+    try {
+      var arr = JSON.parse(raw);
+      if (!arr || !arr.length) return 0;
+      var n = 0;
+      for (var i = 0; i < arr.length; i++){
+        var o = arr[i];
+        var st = String((o && o.status) || '');
+        if (st === '보관' || /보관|보류|archive/i.test(st)) continue;
+        if (st === '완료' || /완료|done/i.test(st)) continue;
+        if (st === '진행중' || /진행|progress/i.test(st)) n++;
+      }
+      return n;
+    } catch(e){ return 0; }
+  }
+
   function bullet(el, items, who){
     if (!el) return;
     if (!items || !items.length){ el.innerHTML = '<li class="empty">표시할 내용이 없어요</li>'; return; }
@@ -349,21 +370,131 @@
   }
   function renderStats(){
     $('#statEvents').textContent = todayEvents().length;
-    $('#statDoing').textContent = doingItems().length;
+    $('#statDoing').textContent = ceoDoingRuns();
     $('#statDecide').textContent = ceoApprovalItems().length;
     $('#statDocs').textContent = S.docs.length;
     var t = D.today || todayISO();
     var wd = ['일','월','화','수','목','금','토'][new Date(t + 'T00:00:00').getDay()];
     $('#brandDate').textContent = t.slice(5).replace('-', '/') + ' (' + wd + ')';
     if (D.as_of) $('#hint').textContent = '보고 ' + D.as_of;
+    ceoUpdateTabCounts();
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     🪑 대표님실 큰 카테고리 버튼 4개 (2026-12-21 개편)
+     · 📅 내 일정 · ✍️ 결재 대기 · 📦 어제의 결과물 · 👑 회의 보고
+     · 처음 열면 '내 일정' 하나만 보이고, 누른 버튼의 섹션 하나만 펼친다
+     · 마지막으로 본 탭은 이 기기 세션(sessionStorage 'ck_ceo_tab')에만 기억한다
+       (localStorage 저장값은 건드리지 않는다 — 미니앱 state 그대로)
+     ══════════════════════════════════════════════════════════════ */
+  var CEO_TAB_KEY = 'ck_ceo_tab';
+  var CEO_TABS = ['sched', 'approve', 'report', 'meeting'];
+  var CEO_TAB_BTN = { sched:'ceoTabSched', approve:'ceoTabApprove', report:'ceoTabReport', meeting:'ceoTabMeeting' };
+  var CEO_TAB_PANE = { sched:'ceoBlockSched', approve:'ceoBlockApprove', report:'ceoBlockReport', meeting:'ceoBlockMeeting' };
+  var CEO_TAB_N = { sched:'ceoTabSchedN', approve:'ceoTabApproveN', report:'ceoTabReportN', meeting:'ceoTabMeetingN' };
+
+  function ceoTabGet(){
+    var v = '';
+    try{ v = sessionStorage.getItem(CEO_TAB_KEY) || ''; }catch(e){}
+    return CEO_TABS.indexOf(v) >= 0 ? v : 'sched';
+  }
+  function ceoTabApply(id, scrollTop){
+    if (CEO_TABS.indexOf(id) < 0) id = 'sched';
+    try{ sessionStorage.setItem(CEO_TAB_KEY, id); }catch(e){}
+    CEO_TABS.forEach(function(t){
+      var b = document.getElementById(CEO_TAB_BTN[t]);
+      var p = document.getElementById(CEO_TAB_PANE[t]);
+      var on = (t === id);
+      if (b){ b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; }
+      if (p) p.classList.toggle('on', on);
+    });
+    if (scrollTop){
+      var panel = $('#panel');
+      if (panel) panel.scrollTop = 0;
+    }
+  }
+  /* 카테고리 버튼 건수 배지 — 지금 화면 데이터에서 센다 */
+  function ceoEventCount(){
+    var t = D.today || todayISO();
+    var n = 0;
+    for (var i = 0; i < S.events.length; i++){
+      var e = S.events[i];
+      if (e && e.date && e.date >= t) n++;
+    }
+    return n;
+  }
+  function ceoReportItems(){
+    var data = ceoStateJson(CEO_REPORT_KEY, CEO_YESTERDAY_DEFAULT);
+    return ((data && data.items) || []).filter(function(it){ return it && it.title; });
+  }
+  function ceoMeetCount(){
+    if (window.__CFO_VIEWER__) return 0;
+    var order = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
+    var n = 0;
+    order.forEach(function(ai){
+      var r = S.reports[ai] || {};
+      var done = (r.done || []).filter(function(x){ return x; }).map(function(x){ return ceoMeetClean(x, 110); })
+        .filter(function(x){ return !!x; });
+      var doing = r.doing ? ceoMeetClean(r.doing, 90) : '';
+      if (done.length || doing) n++;
+    });
+    n += ceoMeetMsgs().length;
+    return n;
+  }
+  function ceoUpdateTabCounts(){
+    var c = {
+      sched: ceoEventCount(),
+      approve: ceoApprovalItems().length,
+      report: ceoReportItems().length,
+      meeting: ceoMeetCount()
+    };
+    CEO_TABS.forEach(function(t){
+      var el = document.getElementById(CEO_TAB_N[t]);
+      if (el) el.textContent = String(c[t]);
+      var b = document.getElementById(CEO_TAB_BTN[t]);
+      if (b){
+        var lab = b.querySelector('.ceo-tab-t');
+        b.setAttribute('aria-label', (lab ? lab.textContent : '') + ' ' + c[t] + '건');
+      }
+    });
+  }
+  function ceoTabBind(){
+    var host = document.getElementById('ceoTabs');
+    if (!host || host.__bound) return;
+    host.__bound = true;
+    host.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.ceo-tab') : null;
+      if (!b) return;
+      ceoTabApply(b.getAttribute('data-ceo-tab'), true);
+    });
+    host.addEventListener('keydown', function(e){
+      var b = e.target.closest ? e.target.closest('.ceo-tab') : null;
+      if (!b) return;
+      var i = CEO_TABS.indexOf(b.getAttribute('data-ceo-tab'));
+      var next = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % CEO_TABS.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i + CEO_TABS.length - 1) % CEO_TABS.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = CEO_TABS.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      var id = CEO_TABS[next];
+      ceoTabApply(id, true);
+      var nb = document.getElementById(CEO_TAB_BTN[id]);
+      if (nb) nb.focus();
+    });
   }
   function renderCEO(){
-    /* ① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고 (2026-12-19 개편)
-       ④ 전 직원 회의 결과 보고 (2026-12-21 2×2 개편 — 임원진 회의방 보고·합의 통합) */
+    /* ① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고 · ④ 전 직원 회의 결과 보고 (2026-12-21 2×2 개편)
+       + 큰 카테고리 버튼 4개(탭): 누른 것 하나만 펼쳐 보인다 */
+    renderStats();
+    ceoTabBind();
     renderCeoCal();
     renderCeoApprovals();
     renderCeoReport();
     renderCeoMeetingReport();
+    ceoTabApply(ceoTabGet(), false);
+    ceoUpdateTabCounts();
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -462,7 +593,7 @@
     var box = $('#ceoReportList');
     if (!box) return;
     var data = ceoStateJson(CEO_REPORT_KEY, CEO_YESTERDAY_DEFAULT);
-    var items = ((data && data.items) || []).filter(function(it){ return it && it.title; });
+    var items = ceoReportItems();
     var wd = data.weekday || '';
     if (!wd && data.date){
       try { wd = CAL_WD[new Date(data.date + 'T00:00:00').getDay()]; } catch(e){}
@@ -619,6 +750,7 @@
     if (sub) sub.textContent = asOf ? '보고 ' + asOf.slice(5) : '';
     var lead = $('#ceoMeetLead');
     if (lead) lead.textContent = '전 직원이 모여 회의한 결과와 회의방 보고·합의를 한눈에 모았습니다.';
+    ceoUpdateTabCounts();   /* 👑 회의 보고 버튼 건수 배지 갱신 */
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -3292,6 +3424,11 @@
     });
     $('#panelClose').addEventListener('click', closePanel);
     $('#scrim').addEventListener('click', closePanel);
+
+    /* 업무상황실 🚀 실행요청(ck_idea_runs)이 다른 창·기기에서 바뀌면 대표님실 '진행 중' 카운터를 다시 센다 */
+    window.addEventListener('storage', function(e){
+      if (e && e.key === 'ck_idea_runs') renderStats();
+    });
 
     /* 풀스크린 방 — 돌아가기 · ··· 메뉴 · 미디어 · ⓘ */
     var archEl = $('#chatArchive');

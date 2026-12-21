@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261221-1148">
-<link rel="stylesheet" href="pwa.css?v=20261221-1148">
+<link rel="stylesheet" href="office.css?v=20261221-1159">
+<link rel="stylesheet" href="pwa.css?v=20261221-1159">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261221-1148">
+<link rel="manifest" href="manifest.json?v=20261221-1159">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -59,11 +59,31 @@
 
     <div class="panel-body">
 
-      <!-- ① 대표님실 — ① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고 (2026-12-19 개편) -->
-      <section class="sec" data-room="ceo" aria-label="대표님실 — 내 개인 스케줄·결재 대기·어제의 결과물">
+      <!-- ① 대표님실 — 2026-12-21 개편: 2×2 큰 카테고리 버튼 4개 → 누른 카테고리 하나만 펼쳐 보인다 -->
+      <section class="sec" data-room="ceo" aria-label="대표님실 — 내 일정·결재 대기·어제의 결과물·회의 보고">
 
-        <!-- ① 내 개인 스케줄 -->
-        <div class="ceo-block" id="ceoBlockSched">
+        <!-- 🪑 대표님실 큰 카테고리 버튼 4개 (노안 배려: 높이 56px+ · 16px+ 굵은 글씨 · 건수 배지) -->
+        <nav class="ceo-tabs" id="ceoTabs" role="tablist" aria-label="대표님실 카테고리">
+          <button type="button" class="ceo-tab on" id="ceoTabSched" role="tab" data-ceo-tab="sched" aria-selected="true" aria-controls="ceoBlockSched">
+            <span class="ceo-tab-top"><span class="ceo-tab-ico" aria-hidden="true">📅</span><span class="ceo-tab-n" id="ceoTabSchedN">–</span></span>
+            <span class="ceo-tab-t">내 일정</span>
+          </button>
+          <button type="button" class="ceo-tab" id="ceoTabApprove" role="tab" data-ceo-tab="approve" aria-selected="false" aria-controls="ceoBlockApprove" tabindex="-1">
+            <span class="ceo-tab-top"><span class="ceo-tab-ico" aria-hidden="true">✍️</span><span class="ceo-tab-n" id="ceoTabApproveN">–</span></span>
+            <span class="ceo-tab-t">결재 대기</span>
+          </button>
+          <button type="button" class="ceo-tab" id="ceoTabReport" role="tab" data-ceo-tab="report" aria-selected="false" aria-controls="ceoBlockReport" tabindex="-1">
+            <span class="ceo-tab-top"><span class="ceo-tab-ico" aria-hidden="true">📦</span><span class="ceo-tab-n" id="ceoTabReportN">–</span></span>
+            <span class="ceo-tab-t">어제의 결과물</span>
+          </button>
+          <button type="button" class="ceo-tab" id="ceoTabMeeting" role="tab" data-ceo-tab="meeting" aria-selected="false" aria-controls="ceoBlockMeeting" tabindex="-1">
+            <span class="ceo-tab-top"><span class="ceo-tab-ico" aria-hidden="true">👑</span><span class="ceo-tab-n" id="ceoTabMeetingN">–</span></span>
+            <span class="ceo-tab-t">회의 보고</span>
+          </button>
+        </nav>
+
+        <!-- ① 내 일정 (내 개인 스케줄) -->
+        <div class="ceo-block ceo-pane on" id="ceoBlockSched" data-ceo-pane="sched" role="tabpanel" aria-labelledby="ceoTabSched">
           <div class="ceo-b-head">
             <span class="ceo-b-no" aria-hidden="true">1</span>
             <h3 class="ceo-b-t">📅 내 개인 스케줄</h3>
@@ -101,7 +121,7 @@
         </div>
 
         <!-- ② 결재 대기 항목 -->
-        <div class="ceo-block" id="ceoBlockApprove">
+        <div class="ceo-block ceo-pane" id="ceoBlockApprove" data-ceo-pane="approve" role="tabpanel" aria-labelledby="ceoTabApprove">
           <div class="ceo-b-head">
             <span class="ceo-b-no" aria-hidden="true">2</span>
             <h3 class="ceo-b-t">✍️ 결재 대기 항목</h3>
@@ -111,7 +131,7 @@
         </div>
 
         <!-- ③ 어제의 결과물 정리 보고 -->
-        <div class="ceo-block" id="ceoBlockReport">
+        <div class="ceo-block ceo-pane" id="ceoBlockReport" data-ceo-pane="report" role="tabpanel" aria-labelledby="ceoTabReport">
           <div class="ceo-b-head">
             <span class="ceo-b-no" aria-hidden="true">3</span>
             <h3 class="ceo-b-t">📋 어제의 결과물 정리 보고</h3>
@@ -123,7 +143,7 @@
         </div>
 
         <!-- ④ 전 직원 회의 결과 보고 — 2026-12-21 2×2 4방 개편: 👑 임원진 회의방 보고·합의를 대표님실로 통합 -->
-        <div class="ceo-block" id="ceoBlockMeeting">
+        <div class="ceo-block ceo-pane" id="ceoBlockMeeting" data-ceo-pane="meeting" role="tabpanel" aria-labelledby="ceoTabMeeting">
           <div class="ceo-b-head">
             <span class="ceo-b-no" aria-hidden="true">4</span>
             <h3 class="ceo-b-t">🗣️ 전 직원 회의 결과 보고</h3>
@@ -1021,12 +1041,12 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261221-1148"></script>
-<script src="scene.js?v=20261221-1148"></script>
-<script src="ops.js?v=20261221-1148"></script>
-<script src="data/load.js?v=20261221-1148"></script>
-<script src="pwa-static.js?v=20261221-1148"></script>
-<script src="app.js?v=20261221-1148"></script>
+<script src="data/state.js?v=20261221-1159"></script>
+<script src="scene.js?v=20261221-1159"></script>
+<script src="ops.js?v=20261221-1159"></script>
+<script src="data/load.js?v=20261221-1159"></script>
+<script src="pwa-static.js?v=20261221-1159"></script>
+<script src="app.js?v=20261221-1159"></script>
 <!-- 2026-12-20 04:25 음악실 개편: 원작자 큰 이름표 배지(작가·제작) · 카드 안 미리듣기 플레이어 · 👍 취향저격/👎 패스 -->
 <!-- 2026-12-20 04:40 음악실 🎚 전체 탭: 패스한 곡 숨김 · 전체 배지 = 활성 곡 수(패스곡은 👎 패스 탭에서 되돌리기) -->
 </body>

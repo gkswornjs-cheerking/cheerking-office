@@ -2017,6 +2017,35 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
    부대표 치킹이방 (자동 예약·루틴 현황 · 바로 톡하기) · 치부장방 (다음 업로드 예정 · 영업 메일 회신 현황)
    노안 배려: 큰 글씨 · 넉넉한 줄간격 · 카드형 보고서
    ══════════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════
+   🪑 2026-12-21 대표님실 큰 카테고리 버튼 4개 (2×2 · 노안 배려)
+   누른 버튼의 섹션 하나만 펼친다 — 긴 세로 스크롤을 없앤다
+   ══════════════════════════════════════════════════════════════ */
+.ceo-tabs{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; margin:0 0 11px; }
+.ceo-tab{
+  display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:5px;
+  width:100%; min-height:68px; padding:9px 12px 10px;
+  border:1.5px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink);
+  text-align:left; cursor:pointer; box-shadow:var(--shadow-sm); -webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.ceo-tab:active{ transform:scale(.975); }
+.ceo-tab:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+.ceo-tab.on{ background:var(--goldwash); border-color:var(--gold); box-shadow:0 10px 22px -16px rgba(178,124,34,.95); }
+.ceo-tab-top{ display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; }
+.ceo-tab-ico{ flex:0 0 auto; font-size:22px; line-height:1; }
+.ceo-tab-n{
+  flex:0 0 auto; min-width:30px; height:27px; padding:0 7px;
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:999px; background:var(--card2); border:1px solid var(--line);
+  color:var(--ink2); font-size:14px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums;
+}
+.ceo-tab.on .ceo-tab-n{ background:var(--gold); border-color:transparent; color:#3A2A12; }
+.ceo-tab-t{ font-size:clamp(16px, 4.5vw, 19px); font-weight:800; line-height:1.22; letter-spacing:-.01em; word-break:keep-all; }
+@media (min-width: 880px){ .ceo-tabs{ grid-template-columns:repeat(2, minmax(0,1fr)); } .ceo-tab{ min-height:72px; } }
+.ceo-pane{ display:none; }
+.ceo-pane.on{ display:block; }
+
 .ceo-block{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 12px 11px; margin-bottom:11px; box-shadow:var(--shadow-sm); }
 .ceo-b-head{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:0 0 9px; }
 .ceo-b-no{ flex:0 0 auto; width:24px; height:24px; display:grid; place-items:center; border-radius:50%; background:var(--gold); color:#3A2A12; font-weight:900; font-size:13px; line-height:1; }
