@@ -228,6 +228,8 @@
     if (skipNextPop){ skipNextPop = false; return; }
     var exf = document.getElementById('execFull');
     if (exf && !exf.hidden){ closeExec(true); return; }
+    var atf = document.getElementById('aiTickFull');
+    if (atf && !atf.hidden){ closeAiTick(true); return; }
     var sf = document.getElementById('schedFull');
     if (sf && !sf.hidden){ closeSchedule(true); return; }
     if (S.room){
@@ -3770,6 +3772,7 @@
     bindDecide();
     bindOps();
     bindExec();
+    bindAiTick();
     var paste = $('#chatLinkPaste');
     if (paste) paste.addEventListener('click', function(){
       var ta = $('#chatText');
@@ -4788,6 +4791,378 @@
         lightbox(img.getAttribute('data-zoom'));
       });
     }
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     🧪 AI 티 검사기 (2026-12-22)
+     업무상황실 상단 툴바 → 풀스크린 뷰(#aiTickFull).
+     초안에서 AI 냄새 나는 표현을 찾아 0~100 점(낮을수록 자연스러움)을 매기고,
+     카테고리별 걸린 표현·치어킹용 윤문 팁·AI 티 빼는 프롬프트를 만들어 준다.
+     용도 칩: 전체 / 블로그·SNS / 영업 메일
+     ══════════════════════════════════════════════════════════════ */
+  var AITICK = { purpose: 'all' };
+
+  /* 카테고리 — scope: common(늘 검사) · sns(블로그·SNS) · mail(영업 메일)
+     items 는 정규식 원문 문자열. 스캔할 때 긴 패턴을 먼저 물려 겹치는 표현은 긴 쪽 하나만 센다. */
+  var AITICK_CATS = [
+    { id:'open', emoji:'①', name:'흔한 AI 도입부·마무리', weight:16, scope:'common',
+      tip:'인사말·"오늘은 ~ 알아보겠습니다" 문장은 통째로 지우고, 어제 한 일·오늘 할 일부터 바로 쓰세요.',
+      items:[
+        '안녕하세요[,!\\s]*\\s*오늘은',
+        '에\\s*대해\\s*알아보겠',
+        '결론부터\\s*말씀드리면',
+        '중요한\\s*점은',
+        '여기서\\s*중요한\\s*것은',
+        '마무리하며',
+        '함께\\s*살펴보',
+        '도움이\\s*되셨길',
+        '살펴보겠습니다',
+        '알아보았습니다',
+        '지금부터\\s*알아보',
+        '정리해\\s*보겠습니다',
+        '정리하자면',
+        '앞서\\s*살펴본',
+        '위와\\s*같이',
+        '이상으로\\s*마치'
+      ] },
+    { id:'trans', emoji:'②', name:'번역투·어색한 연결어', weight:10, scope:'common',
+      tip:'"~을 통해·~에 대해·~것으로 보입니다"는 "~로·~ 얘기는·~ 같아요"처럼 짧게 바꿔 보세요.',
+      items:[
+        '을\\s*통해',
+        '를\\s*통해',
+        '하는\\s*것이\\s*가능',
+        '에\\s*대해',
+        '것으로\\s*보입니다',
+        '라고\\s*할\\s*수\\s*있',
+        '라고\\s*볼\\s*수\\s*있',
+        '에\\s*있어서',
+        '에\\s*관하여',
+        '다양한\\s*측면',
+        '에\\s*의해',
+        '이루어집니다'
+      ] },
+    { id:'abstract', emoji:'③', name:'과한 추상어·부사', weight:7, scope:'common',
+      tip:'"매우·혁신적·완벽한·핵심적" 같은 꾸밈말은 빼고, 날짜·이름·숫자로 보여 주세요.',
+      items:[
+        '혁신적',
+        '효율적',
+        '매우',
+        '정말\\s*큰',
+        '다양한\\s*방법',
+        '최고의',
+        '획기적',
+        '완벽한',
+        '압도적',
+        '핵심적',
+        '지속적',
+        '궁극적',
+        '차별화된',
+        '탁월한',
+        '뛰어난',
+        '막대한',
+        '놀라운'
+      ] },
+    { id:'sns', emoji:'④', name:'블로그·SNS 홍보 상투어', weight:12, scope:'sns',
+      tip:'캡션은 "놓치지 마세요·많은 관심 부탁" 대신, 현장에서 본 장면 한 줄로 시작하세요.',
+      items:[
+        '놓치지\\s*마세요',
+        '지금\\s*바로\\s*확인',
+        '많은\\s*관심\\s*부탁',
+        '함께해요',
+        '기대해\\s*주세요',
+        '유익하셨다면',
+        '구독과\\s*좋아요',
+        '알림\\s*설정까지',
+        '꿈과\\s*희망',
+        '특별한\\s*순간',
+        '완벽한\\s*하루',
+        '매력적인',
+        '많은\\s*사랑\\s*부탁',
+        '지금\\s*확인해\\s*보세요',
+        '함께\\s*즐겨요',
+        '도움이\\s*되셨다면'
+      ] },
+    { id:'mail', emoji:'⑤', name:'영업 메일 상투어', weight:12, scope:'mail',
+      tip:'메일 첫 줄은 "귀사의 무궁한 발전" 대신, 상대 업종·행사 상황을 콕 집어 쓰세요.',
+      items:[
+        '귀사의\\s*무궁한\\s*발전',
+        '안녕하십니까[,\\s]*\\s*다름이\\s*아니라',
+        '적극적으로\\s*검토',
+        '최상의\\s*퀄리티',
+        '합리적인\\s*가격으로',
+        '바쁘신\\s*와중에',
+        '제안드리고자\\s*연락',
+        '기대해\\s*주시기',
+        '바쁘신\\s*중에',
+        '많은\\s*관심\\s*부탁드립니다',
+        '검토\\s*부탁드립니다',
+        '회신\\s*부탁드립니다',
+        '최선을\\s*다해',
+        '기회를\\s*주시면',
+        '좋은\\s*인연\\s*되길'
+      ] }
+  ];
+
+  var AITICK_EX = {
+    all: '안녕하세요, 오늘은 치어킹코리아의 새로운 응원 문화에 대해 알아보겠습니다. 결론부터 말씀드리면, 우리의 목표는 팬들과 함께하는 혁신적인 무대를 만드는 것입니다. 중요한 점은 다양한 측면에서 접근하는 것이 필요하다는 것으로 보입니다. 우선 효율적으로 팀을 운영하기 위해 여러 방법을 함께 살펴보겠습니다. 특히 핵심적인 것은 지속적인 소통을 통해 신뢰를 쌓는 것이라고 할 수 있습니다. 마무리하며, 이 글이 도움이 되셨길 바랍니다.',
+    sns: '안녕하세요, 오늘은 신입 치어리더를 소개해 드릴게요! 꿈과 희망을 가득 담은 특별한 순간을 놓치지 마세요. 유익하셨다면 구독과 좋아요, 알림 설정까지 부탁드려요. 완벽한 하루가 될 수 있도록 매력적인 무대를 기대해 주세요. 많은 관심 부탁드립니다!',
+    mail: '안녕하십니까, 다름이 아니라 저희 치어킹코리아에서 공연 제안드리고자 연락드립니다. 귀사의 무궁한 발전을 기원하며, 바쁘신 와중에 연락드려 죄송합니다. 저희는 최상의 퀄리티의 무대를 합리적인 가격으로 제공해 드릴 수 있습니다. 적극적으로 검토해 주시기 바라며, 기대해 주시기 바랍니다. 많은 관심 부탁드립니다. 감사합니다.'
+  };
+
+  var AITICK_RX = {};
+
+  function aiTickActive(cat){
+    return cat.scope === 'common' || AITICK.purpose === 'all' || cat.scope === AITICK.purpose;
+  }
+  function aiTickRx(purpose){
+    if (AITICK_RX[purpose]) return AITICK_RX[purpose];
+    var list = [];
+    AITICK_CATS.forEach(function(cat){
+      if (!(cat.scope === 'common' || purpose === 'all' || cat.scope === purpose)) return;
+      cat.items.forEach(function(rxsrc){
+        list.push({ cat: cat, src: rxsrc, full: new RegExp('^(?:' + rxsrc + ')$') });
+      });
+    });
+    list.sort(function(a, b){ return b.src.length - a.src.length; });
+    var combined = new RegExp(list.map(function(x){ return '(?:' + x.src + ')'; }).join('|'), 'g');
+    AITICK_RX[purpose] = { list: list, combined: combined };
+    return AITICK_RX[purpose];
+  }
+
+  function aiTickScan(text){
+    var src = String(text || '').replace(/[\u200B\uFEFF]/g, '');
+    var rx = aiTickRx(AITICK.purpose);
+    var byCat = {};
+    AITICK_CATS.forEach(function(c){ if (aiTickActive(c)) byCat[c.id] = { cat: c, hits: [], count: 0 }; });
+    var raw = 0, total = 0, i;
+    if (src && src.replace(/\s/g, '')){
+      rx.combined.lastIndex = 0;
+      var m;
+      while ((m = rx.combined.exec(src)) !== null){
+        if (!m[0]){ rx.combined.lastIndex++; continue; }
+        var hit = null;
+        for (i = 0; i < rx.list.length; i++){
+          if (rx.list[i].full.test(m[0])){ hit = rx.list[i]; break; }
+        }
+        if (!hit) continue;
+        var word = m[0].replace(/\s+/g, ' ').replace(/^ | $/g, '');
+        var b = byCat[hit.cat.id];
+        var found = null;
+        for (i = 0; i < b.hits.length; i++){ if (b.hits[i].word === word){ found = b.hits[i]; break; } }
+        if (!found){ found = { word: word, n: 0 }; b.hits.push(found); }
+        found.n++;
+        b.count++;
+        total++;
+        raw += hit.cat.weight;
+      }
+    }
+    var cats = [];
+    AITICK_CATS.forEach(function(c){ if (byCat[c.id]) cats.push(byCat[c.id]); });
+    var score = Math.max(0, Math.min(100, Math.round(raw)));
+    return { score: score, total: total, cats: cats, text: src };
+  }
+
+  function aiTickStatus(s){
+    if (s <= 24) return { cls:'ok', txt:'자연스러움' };
+    if (s <= 54) return { cls:'warn', txt:'살짝 AI 티' };
+    return { cls:'bad', txt:'AI 티 강함' };
+  }
+
+  function renderAiTick(){
+    var ta = $('#aiTickText');
+    if (!ta) return;
+    var text = ta.value || '';
+    var res = aiTickScan(text);
+    var st = aiTickStatus(res.score);
+    var sc = $('#aiTickScore'); if (sc) sc.textContent = String(res.score);
+    var bd = $('#aiTickBadge');
+    if (bd){ bd.className = 'ait-badge ' + st.cls; bd.textContent = st.txt; }
+    var gf = $('#aiTickGauge');
+    if (gf){ gf.className = 'ait-gauge-fill ' + st.cls; gf.style.width = res.score + '%'; }
+    var sm = $('#aiTickSummary');
+    if (sm){
+      if (!text.replace(/\s/g, '')) sm.textContent = '초안을 붙여 넣으면 AI 티 점수를 매겨 드려요';
+      else if (!res.total) sm.textContent = '걸린 표현 0건 — 자연스러워요';
+      else if (res.score >= 55) sm.textContent = '걸린 표현 ' + res.total + '건 · AI 냄새가 꽤 나요 — 아래 팁대로 다듬어 보세요';
+      else if (res.score >= 25) sm.textContent = '걸린 표현 ' + res.total + '건 · 살짝 티가 나요 — 걸린 표현만 바꿔도 확 좋아져요';
+      else sm.textContent = '걸린 표현 ' + res.total + '건 · 자연스러워요';
+    }
+    var tot = $('#aiTickTotal');
+    if (tot) tot.textContent = !text.replace(/\s/g, '') ? '아직 검사 전' : ('총 ' + res.total + '건');
+
+    var box = $('#aiTickCats');
+    if (box){
+      if (!text.replace(/\s/g, '')){
+        box.innerHTML = '<p class="ait-empty">초안을 붙여 넣으면 위 카테고리에서 걸린 표현을 찾아 드려요.</p>';
+      } else {
+        var html = '';
+        res.cats.forEach(function(b){
+          var has = b.count > 0;
+          html += '<div class="ait-cat' + (has ? ' has' : '') + '" data-cat="' + esc(b.cat.id) + '">' +
+            '<div class="ait-cat-h"><b>' + esc(b.cat.emoji + ' ' + b.cat.name) + '</b>' +
+            '<span class="ait-cat-n">' + (has ? (b.count + '건') : '0건') + '</span></div>';
+          if (has){
+            html += '<div class="ait-cat-hits">' + b.hits.map(function(h){
+              return '<span class="ait-hit">' + esc(h.word) + ' <em>×' + h.n + '</em></span>';
+            }).join('') + '</div>';
+          } else {
+            html += '<p class="ait-cat-none">걸린 표현 없음 ✓</p>';
+          }
+          html += '</div>';
+        });
+        box.innerHTML = html;
+      }
+    }
+
+    var tips = $('#aiTickTips');
+    if (tips){
+      var li = [];
+      if (!text.replace(/\s/g, '')){
+        li.push('초안을 붙여 넣으면 걸린 카테고리에 맞춰 다듬는 방법을 알려 드려요.');
+      } else if (!res.total){
+        li.push('걸린 표현이 없어요 — 사람이 쓴 느낌 그대로예요. 날짜·장소·대화 한 줄을 넣으면 더 살아나요.');
+      } else {
+        res.cats.forEach(function(b){ if (b.count > 0) li.push(b.cat.tip); });
+      }
+      li.push('소리 내어 한 번 읽어 보고, 숨이 차는 문장은 둘로 끊으면 AI 티가 확 줄어요.');
+      tips.innerHTML = li.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
+    }
+  }
+
+  function aiTickPromptText(){
+    var ta = $('#aiTickText');
+    var text = ta ? (ta.value || '') : '';
+    var res = aiTickScan(text);
+    var p = AITICK.purpose;
+    var L = [];
+    L.push('아래 글에서 AI 티가 나는 표현을 모두 걷어내고, 사람이 직접 쓴 것처럼 자연스러운 한국어로 다시 써 주세요.');
+    L.push('');
+    L.push('[꼭 지킬 것]');
+    L.push('1. 글의 뜻과 사실(이름·날짜·숫자·장소)은 그대로 둡니다.');
+    L.push('2. 아래 "걸린 표현"은 다른 말로 바꾸거나 문장을 통째로 다시 씁니다.');
+    var hitLines = [];
+    res.cats.forEach(function(b){
+      if (!b.count) return;
+      hitLines.push('- ' + b.cat.name + ': ' + b.hits.map(function(h){ return '"' + h.word + '" ×' + h.n; }).join(', '));
+    });
+    if (hitLines.length) L.push(hitLines.join('\n'));
+    else L.push('- 검출된 표현은 없습니다. 아래 기본 금지 표현을 기준으로 다듬어 주세요.');
+    L.push('');
+    L.push('[치어킹코리아 문체 규칙]');
+    L.push('- 흔한 AI 도입부·마무리 금지: "안녕하세요, 오늘은", "결론부터 말씀드리면", "중요한 점은", "마무리하며", "도움이 되셨길", "함께 살펴보겠습니다" 같은 문장으로 시작하거나 끝내지 말고 바로 본론으로 씁니다.');
+    L.push('- 번역투 금지: "을 통해", "에 대해", "것으로 보입니다", "라고 할 수 있습니다", "에 있어서" 대신 짧고 쉬운 우리말로 씁니다.');
+    L.push('- 과한 추상어·부사 금지: "매우", "혁신적", "효율적", "완벽한", "핵심적", "지속적" 같은 꾸밈말은 빼고 구체적인 사실로 보여 줍니다.');
+    if (p === 'mail' || p === 'all') L.push('- 영업 메일일 경우: 첫 줄에 상대 업종·행사 상황을 콕 집어 시작하고, 정중하되 실제 담당자가 보낸 듯한 짧은 문장으로 씁니다.');
+    if (p === 'sns' || p === 'all') L.push('- 인스타·유튜브·스레드 캡션일 경우: 첫 줄은 15자 이내로 멈추게 하는 훅, 과한 이모지·해시태그 도배 금지, 현장 스태프가 직접 올린 듯한 말투로 씁니다.');
+    L.push('- 존댓말 기본, 문장은 짧게. 과장·미사여구 없이. 결과는 윤문한 글만 쓰고 설명은 붙이지 않습니다.');
+    L.push('');
+    L.push('[원문]');
+    L.push(text.replace(/\s+$/, '') ? text.replace(/\s+$/, '') : '(여기에 초안을 붙여 넣으세요)');
+    return L.join('\n');
+  }
+
+  function aiTickPaste(){
+    var ta = $('#aiTickText');
+    if (!ta) return;
+    var put = function(t){
+      if (!t || !String(t).trim()){ toast('클립보드에 글이 없어요', true); return; }
+      ta.value = String(t);
+      try { sessionStorage.setItem('cfo_aitick_draft', ta.value); } catch(e){}
+      ta.focus();
+      renderAiTick();
+      toast('초안을 붙여넣었어요');
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText){
+        navigator.clipboard.readText().then(put, function(){
+          toast('클립보드를 못 읽었어요 — 초안 칸을 길게 눌러 붙여넣어 주세요', true);
+        });
+        return;
+      }
+    } catch(e){}
+    toast('초안 칸을 길게 눌러 붙여넣어 주세요', true);
+    ta.focus();
+  }
+
+  function openAiTick(){
+    var el = $('#aiTickFull');
+    if (!el) return;
+    el.hidden = false;
+    renderAiTick();
+    var body = $('#aiTickBody');
+    if (body) body.scrollTop = 0;
+    try { window.history.pushState({ cfoAiTick: 1 }, ''); } catch (e) {}
+  }
+  function closeAiTick(fromPop){
+    var el = $('#aiTickFull');
+    if (!el || el.hidden) return;
+    el.hidden = true;
+    if (!fromPop){
+      try {
+        if (window.history.state && window.history.state.cfoAiTick){
+          skipNextPop = true;
+          window.history.back();
+        }
+      } catch (e) {}
+    }
+  }
+
+  function bindAiTick(){
+    var openBtn = $('#opsAiTickBtn');
+    if (openBtn) openBtn.addEventListener('click', openAiTick);
+    var back = $('#aiTickBack');
+    if (back) back.addEventListener('click', function(){ closeAiTick(); });
+    var fab = $('#aiTickFabBack');
+    if (fab) fab.addEventListener('click', function(){ closeAiTick(); closeFull(); });
+    var ta = $('#aiTickText');
+    if (ta){
+      ta.addEventListener('input', function(){
+        try { sessionStorage.setItem('cfo_aitick_draft', ta.value); } catch(e){}
+        renderAiTick();
+      });
+    }
+    var pbox = $('#aiTickPurpose');
+    if (pbox) pbox.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('.ait-chip') : null;
+      if (!b) return;
+      AITICK.purpose = b.getAttribute('data-purpose') || 'all';
+      $$('.ait-chip', pbox).forEach(function(c){
+        var on = (c === b);
+        c.classList.toggle('on', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderAiTick();
+    });
+    var paste = $('#aiTickPaste');
+    if (paste) paste.addEventListener('click', aiTickPaste);
+    var ex = $('#aiTickExample');
+    if (ex) ex.addEventListener('click', function(){
+      var t = AITICK_EX[AITICK.purpose] || AITICK_EX.all;
+      if (ta){
+        ta.value = t;
+        try { sessionStorage.setItem('cfo_aitick_draft', t); } catch(e){}
+        ta.focus();
+      }
+      renderAiTick();
+      toast('예시 초안을 넣었어요 — 점수와 걸린 표현을 확인해 보세요');
+    });
+    var clr = $('#aiTickClear');
+    if (clr) clr.addEventListener('click', function(){
+      if (ta){
+        ta.value = '';
+        try { sessionStorage.removeItem('cfo_aitick_draft'); } catch(e){}
+        ta.focus();
+      }
+      renderAiTick();
+    });
+    var pr = $('#aiTickPrompt');
+    if (pr) pr.addEventListener('click', function(){
+      copyClip(aiTickPromptText(), '✨ AI 티 빼는 프롬프트를 복사했어요 — AI에 붙여넣기만 하세요');
+    });
+    var draft = '';
+    try { draft = sessionStorage.getItem('cfo_aitick_draft') || ''; } catch(e){}
+    if (ta && draft) ta.value = draft;
+    renderAiTick();
   }
 
   /* ───────────── 시작 ───────────── */

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261222-0439">
-<link rel="stylesheet" href="pwa.css?v=20261222-0439">
+<link rel="stylesheet" href="office.css?v=20261222-0524">
+<link rel="stylesheet" href="pwa.css?v=20261222-0524">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261222-0439">
+<link rel="manifest" href="manifest.json?v=20261222-0524">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -546,8 +546,74 @@
     <button class="fs-back" id="opsBack">← 사무실로</button>
     <div class="fs-tt"><b>업무상황실</b><span>치어킹상황실</span></div>
   </header>
+  <!-- 🧪 AI 티 검사기 — 업무상황실 상단 툴바 버튼 (2026-12-22) · 누르면 아래 #aiTickFull 풀스크린 뷰가 열린다 -->
+  <div class="ait-toolbar">
+    <button class="ait-open-btn" id="opsAiTickBtn" type="button" aria-haspopup="dialog" aria-controls="aiTickFull">
+      <span class="ait-open-ico" aria-hidden="true">🧪</span>
+      <span class="ait-open-tx"><b>AI 티 검사기</b><span>초안을 붙여 넣고 AI 티 점수·윤문 프롬프트까지</span></span>
+      <span class="ait-open-go" aria-hidden="true">›</span>
+    </button>
+  </div>
   <div class="fs-body" id="opsHost"><p class="ops-fallback">이 기기에서는 업무상황실 화면을 바로 그리지 못했어요.<br>미니앱 <b>치어킹 AI팀 회의실</b>을 열어 보세요.</p></div>
   <button class="fs-fab-back" id="opsFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
+</div>
+
+<!-- 🧪 AI 티 검사기 — 풀스크린 뷰 (업무상황실 상단 버튼에서 열린다 · 0~100점, 낮을수록 자연스러움) -->
+<div class="fs fs-aitick" id="aiTickFull" hidden role="dialog" aria-modal="true" aria-labelledby="aiTickTitle">
+  <header class="fs-top">
+    <button class="fs-back" id="aiTickBack" type="button">← 업무상황실로</button>
+    <div class="fs-tt"><b id="aiTickTitle">🧪 AI 티 검사기</b><span>초안을 붙여 넣으면 바로 검사</span></div>
+  </header>
+  <div class="fs-body ait-body" id="aiTickBody">
+    <section class="ait-card" aria-label="용도 선택">
+      <div class="ait-h"><b>용도</b><span>고르면 그 용도의 패턴까지 같이 검사해요</span></div>
+      <div class="ait-chips" id="aiTickPurpose" role="group" aria-label="용도 선택">
+        <button class="ait-chip on" type="button" data-purpose="all" aria-pressed="true">전체</button>
+        <button class="ait-chip" type="button" data-purpose="sns" aria-pressed="false">블로그·SNS</button>
+        <button class="ait-chip" type="button" data-purpose="mail" aria-pressed="false">영업 메일</button>
+      </div>
+    </section>
+
+    <section class="ait-card" aria-label="초안 입력">
+      <label class="ait-h" for="aiTickText"><b>✍️ 초안</b><span>붙여 넣거나 직접 쳐 보세요 — 바로 점수가 바뀝니다</span></label>
+      <textarea class="ait-ta" id="aiTickText" rows="8" spellcheck="false" placeholder="검사할 초안을 여기에 붙여 넣으세요"></textarea>
+      <div class="ait-row">
+        <button class="ait-btn primary" id="aiTickPaste" type="button">📋 초안 붙여넣기</button>
+        <button class="ait-btn" id="aiTickExample" type="button">예시 넣기</button>
+        <button class="ait-btn" id="aiTickClear" type="button">비우기</button>
+      </div>
+    </section>
+
+    <section class="ait-card" aria-label="AI 티 점수">
+      <div class="ait-score-top">
+        <div class="ait-score-n"><span id="aiTickScore">0</span><i>점</i></div>
+        <div class="ait-score-side">
+          <span class="ait-badge ok" id="aiTickBadge">자연스러움</span>
+          <p class="ait-score-sub" id="aiTickSummary">초안을 붙여 넣으면 AI 티 점수를 매겨 드려요</p>
+        </div>
+      </div>
+      <div class="ait-gauge" role="img" aria-label="AI 티 점수 게이지 0~100점"><div class="ait-gauge-fill ok" id="aiTickGauge"></div></div>
+      <div class="ait-legend">
+        <span class="ok">0~24 자연스러움</span><span class="warn">25~54 살짝 AI 티</span><span class="bad">55+ AI 티 강함</span>
+      </div>
+    </section>
+
+    <section class="ait-card" aria-label="카테고리별 검출 결과">
+      <div class="ait-h"><b>🔎 걸린 표현</b><span id="aiTickTotal">아직 검사 전</span></div>
+      <div id="aiTickCats"></div>
+    </section>
+
+    <section class="ait-card" aria-label="치어킹용 자동 윤문 팁">
+      <div class="ait-h"><b>💡 치어킹용 자동 윤문 팁</b></div>
+      <ul class="ait-tips-list" id="aiTickTips"></ul>
+    </section>
+
+    <div class="ait-prompt">
+      <button class="ait-btn gold big" id="aiTickPrompt" type="button">✨ AI 티 빼는 프롬프트 복사</button>
+      <p class="ait-prompt-note">지금 걸린 표현과 용도별 지침(영업 메일·SNS)을 담아, 치킹이·치부장·치비서·치프로에 그대로 붙여넣을 수 있어요.</p>
+    </div>
+  </div>
+  <button class="fs-fab-back" id="aiTickFabBack" type="button" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
 </div>
 
 <!-- 👑 임원진 회의방 — 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치과장 · 치록이 전용 실시간 회의방 -->
@@ -1043,12 +1109,12 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261222-0439"></script>
-<script src="scene.js?v=20261222-0439"></script>
-<script src="ops.js?v=20261222-0439"></script>
-<script src="data/load.js?v=20261222-0439"></script>
-<script src="pwa-static.js?v=20261222-0439"></script>
-<script src="app.js?v=20261222-0439"></script>
+<script src="data/state.js?v=20261222-0524"></script>
+<script src="scene.js?v=20261222-0524"></script>
+<script src="ops.js?v=20261222-0524"></script>
+<script src="data/load.js?v=20261222-0524"></script>
+<script src="pwa-static.js?v=20261222-0524"></script>
+<script src="app.js?v=20261222-0524"></script>
 <!-- 2026-12-20 04:25 음악실 개편: 원작자 큰 이름표 배지(작가·제작) · 카드 안 미리듣기 플레이어 · 👍 취향저격/👎 패스 -->
 <!-- 2026-12-20 04:40 음악실 🎚 전체 탭: 패스한 곡 숨김 · 전체 배지 = 활성 곡 수(패스곡은 👎 패스 탭에서 되돌리기) -->
 <!-- 2026-12-21 18:20 음악실 1인 1곡: 치부장 「오늘도 구장은 우리 편」·치프로 「점프! 치어킹」·치비서 「우리의 첫 무대」 A/B 음원 카드 추가 -->
