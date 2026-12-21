@@ -105,7 +105,8 @@
   .app{
     max-width:640px;
     margin:0 auto;
-    padding:14px 14px calc(20px + env(safe-area-inset-bottom));
+    /* 아래 여백은 고정 '🏢 사옥으로' 버튼(오른쪽 아래)이 마지막 카드의 '🗑️ 빼기'를 가리지 않도록 */
+    padding:14px 14px calc(84px + env(safe-area-inset-bottom));
   }
 
   /* ---------- header ---------- */
@@ -517,6 +518,9 @@
   .rpt-bar .btn{ flex:0 0 auto; }
   .rpt-picks{ display:flex; gap:6px; overflow-x:auto; padding:1px 2px 10px; min-width:0; scrollbar-width:none; }
   .rpt-picks::-webkit-scrollbar{ display:none; }
+  /* 2026-12-21: 대표님 큰 손가락 맞춤 — 상황실 필터 칩·헤더 작은 버튼도 44px 터치 영역 */
+  .rpt-picks .chip{ min-height:44px; font-size:13.5px; padding:10px 14px; }
+  .rpt-bar .btn.tiny{ min-height:44px; font-size:13.5px; padding:10px 13px; border-radius:10px; }
 
   .paper{
     position:relative; min-width:0; margin:0 0 11px; padding:12px 13px;
@@ -720,14 +724,68 @@
     margin:0; font-size:12.5px; font-weight:600; line-height:1.55; color:var(--ink);
     white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere;
   }
-  .icard-foot{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:7px; }
+  /* 2026-12-21: 대표님 노안·큰 손가락 맞춤 — 아이디어 카드 버튼을 큼직하게(48px) 키우고
+     '🚀 이거 실행'(왼쪽 위)과 '🗑️ 빼기'(오른쪽 아래)를 대각선 반대편으로 멀리 배치했다.
+     윗줄: [🚀 이거 실행] [🔍 더 자세히 설명] / 아랫줄: [✍️ 대표님의견] …… [🗑️ 빼기] */
+  .icard-foot{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:10px;
+    align-items:stretch;
+    margin-top:12px;
+  }
   .run-link{
-    display:inline-flex; align-items:center; gap:4px;
-    font-size:10.5px; font-weight:800; color:var(--ink2); text-decoration:none;
-    padding:4px 9px; border-radius:8px;
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    min-height:44px;
+    font-size:14px; font-weight:800; color:var(--ink2); text-decoration:none;
+    padding:9px 13px; border-radius:12px; line-height:1.25;
     background:var(--bg); border:1px solid var(--line);
+    cursor:pointer; font-family:inherit;
   }
   .run-link:active{ background:var(--line2); }
+  .icard-foot .run-link{ min-height:48px; font-size:14.5px; padding:10px 14px; }
+  .icard-foot .run-link[data-act="run"]{
+    grid-column:1; grid-row:1;
+    background:var(--oak-d);
+    border-color:var(--oak-d); color:#fff; box-shadow:var(--shadow-sm);
+  }
+  @media (prefers-color-scheme: dark){
+    /* 다크에서는 밝은 갈색→진한 갈색 그라데이션 (흰 글씨 대비 5.4:1 이상) */
+    .icard-foot .run-link[data-act="run"]{ background:linear-gradient(180deg, var(--oak), var(--oak-d)); }
+  }
+  .icard-foot .run-link[data-act="run"]:active{ background:var(--oak); }
+  @media (prefers-color-scheme: dark){
+    .icard-foot .run-link[data-act="run"]:active{ background:var(--oak-d); }
+  }
+  .icard-foot .run-link[data-act="detail"]{ grid-column:2; grid-row:1; }
+  .icard-foot .run-link[data-act="ask-open"]{ grid-column:1; grid-row:2; justify-self:start; }
+  .icard-foot .run-link[data-act="hide"]{
+    grid-column:2; grid-row:2; justify-self:end;
+    color:var(--miss); background:var(--miss-bg); border-color:transparent;
+  }
+  .run-link.armed{ box-shadow:0 0 0 3px var(--oak-l), var(--shadow-sm); }
+
+  /* ---------- 🗑️ 빼기 한 번 더 확인판 (2026-12-21) ---------- */
+  .iconfirm{
+    margin-top:12px; padding:12px 13px 13px;
+    border:2px solid var(--oak); border-radius:14px;
+    background:var(--card); box-shadow:var(--shadow-sm);
+    display:grid; gap:10px;
+  }
+  .iconfirm-q{ display:grid; gap:3px; margin:0; font-size:15px; line-height:1.45; color:var(--ink); word-break:keep-all; }
+  .iconfirm-q b{ font-weight:900; }
+  .iconfirm-q span{ font-size:13.5px; font-weight:600; color:var(--ink2); line-height:1.5; }
+  .iconfirm-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .iconfirm-yes, .iconfirm-no{
+    min-height:48px; padding:10px 12px; border-radius:12px;
+    font-size:15px; font-weight:800; cursor:pointer; font-family:inherit;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .iconfirm-yes{ background:var(--oak-d); color:#fff; border:1px solid var(--oak-d); }
+  .iconfirm-yes.danger{ background:#C0392B; border-color:#C0392B; color:#fff; }
+  .iconfirm-no{ background:var(--bg); color:var(--ink); border:1px solid var(--line); }
+  .iconfirm-yes:active{ filter:brightness(.92); }
+  .iconfirm-no:active{ background:var(--line2); }
 
   /* ---------- 📌 관심 아이디어 (상세설명·질문 답변) ---------- */
   .detail-feed{ display:grid; gap:10px; min-width:0; }
@@ -772,19 +830,23 @@
   .dcard.pending .dans-h{ color:var(--prog); }
   .dans-body{ font-size:16.5px; line-height:1.78; font-weight:500; color:var(--ink); white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; }
   .dans-wait{ margin:0; font-size:14px; line-height:1.6; color:var(--prog); font-weight:700; word-break:keep-all; }
-  .dcard-foot{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:10px; }
-  .dcard-foot .run-link{ font-size:12px; padding:6px 11px; }
+  .dcard-foot{ display:flex; align-items:center; gap:12px 14px; flex-wrap:wrap; margin-top:12px; }
+  .dcard-foot .run-link{ min-height:48px; font-size:14.5px; padding:10px 14px; border-radius:12px; }
+  .dcard-foot .run-link.del{ margin-left:auto; }
   /* .del 은 할 일 카드의 모서리 × 버튼 규칙(position:absolute·22px)이라,
      카드 하단의 '🗑️ 빼기' 버튼에서는 그 규칙을 덮어쓴다 */
   .run-link.del{
     position:static; width:auto; height:auto;
-    font-size:12px; padding:6px 11px; border-radius:8px;
+    min-height:48px;
+    font-size:14px; font-weight:800; padding:10px 14px; border-radius:12px;
     color:var(--miss); background:var(--miss-bg); border:1px solid transparent; cursor:pointer;
   }
-  /* 2026-12-21: 실행 요청됨 카드의 '📨 치킹이에게 실행 요청 보내기' — prompt: 링크 */
+  /* 2026-12-21: 실행 요청됨 카드의 '📨 치킹이에게 실행 요청 보내기' — prompt: 링크.
+     이 링크가 한 줄을 다 채우고, '🗑️ 빼기'는 아랫줄 오른쪽 끝으로 내려가 서로 멀어진다. */
   .dcard-foot .run-link.go{
     position:static; width:auto; height:auto;
-    font-size:12px; padding:6px 11px; border-radius:8px;
+    flex:1 0 100%;
+    font-size:14.5px; padding:10px 14px; border-radius:12px;
     color:#fff; background:var(--oak-d); border:1px solid transparent;
   }
   .run-link.go:active{ background:var(--oak); }
@@ -843,8 +905,9 @@
   .t-memo-edit .row{ display:flex; gap:6px; }
   .icard .iask-edit{ display:none; margin-top:8px; }
   .icard.asking .iask-edit{ display:block; }
+  .icard .iask-edit .btn{ min-height:44px; font-size:13.5px; padding:10px 14px; border-radius:10px; }
   .iask-input{ width:100%; font-size:12px; padding:7px 9px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); margin-bottom:6px; font-family:inherit; }
-  .iask-edit .row{ display:flex; gap:6px; flex-wrap:wrap; }
+  .iask-edit .row{ display:flex; gap:8px; flex-wrap:wrap; }
 
   /* ---------- 역할 탭 상단 조직도 ---------- */
   .orgline{ display:flex; flex-direction:column; gap:6px; margin:0 0 14px; padding:12px 13px;

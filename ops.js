@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261221-1220';
+  link.href = 'ops.css?v=20261221-1425';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -1190,6 +1190,88 @@
     return msg;
   }
 
+  /* ---------- 🗑️ 빼기 두 번 확인 (2026-12-21) ----------
+     대표님이 버튼이 작고 '🚀 이거 실행' 바로 밑에 '🗑️ 빼기'가 붙어 있어 손가락이 크면 잘못 눌릴 수 있다고 하셨다.
+     그래서 1) 버튼을 큼직하게(48px) 키워 서로 맞은편으로 멀리 배치하고(ops.css),
+            2) 🗑️ 빼기는 누르면 카드 안에 확인판(.iconfirm)이 떠서 '한 번 더' 확인을 눌러야 삭제되게 한다.
+     대표님 지시로 '🚀 이거 실행'은 확인 없이 1번 터치로 즉시 실행한다.
+     (prompt: 전송(sendRunPrompt)·저장(ck_idea_runs) 동작은 예전 그대로다.) */
+  var CONFIRM_Q = {
+    'hide':  ['🗑️ 이 아이디어를 목록에서 뺄까요?', '확인을 누르면 💡 아이디어 목록에서 사라져요.', '🗑️ 빼기', true],
+    'd-del': ['🗑️ 관심 아이디어에서 뺄까요?', '확인을 누르면 💡 아이디어 목록으로 돌아가요.', '🗑️ 빼기', true],
+    'r-del': ['🗑️ 실행요청에서 뺄까요?', '확인을 누르면 💡 아이디어 목록으로 돌아가요.', '🗑️ 빼기', true]
+  };
+  var CONFIRM_YES_ACT = { 'hide':'hide-yes', 'd-del':'d-del-yes', 'r-del':'r-del-yes' };
+  var CONFIRM_BTN_SEL = { 'hide':'[data-act="hide"]', 'd-del':'[data-act="d-del"]', 'r-del':'[data-act="r-del"]' };
+
+  function disarmConfirm(card){
+    if(!card) return;
+    if(card.__confirmTimer){ clearTimeout(card.__confirmTimer); card.__confirmTimer = 0; }
+    var box = card.querySelector('.iconfirm');
+    if(box && box.parentNode) box.parentNode.removeChild(box);
+    var armed = card.querySelectorAll('.armed');
+    for(var i = 0; i < armed.length; i++) armed[i].classList.remove('armed');
+    delete card.dataset.armed;
+  }
+
+  function armConfirm(card, action){
+    if(!card || !CONFIRM_Q[action]) return;
+    var host = card.closest('.idea-feed, .detail-feed') || card.parentNode;
+    if(host){
+      var others = host.querySelectorAll('.icard[data-armed], .dcard[data-armed]');
+      for(var i = 0; i < others.length; i++){ if(others[i] !== card) disarmConfirm(others[i]); }
+    }
+    // 같은 버튼을 빠르게 두 번 누르면 확인이 취소된다 — 두 번 눌러도 실행·삭제되지 않게
+    if(card.dataset.armed === action){ disarmConfirm(card); return; }
+    disarmConfirm(card);
+    card.dataset.armed = action;
+    var orig = card.querySelector(CONFIRM_BTN_SEL[action]);
+    if(orig) orig.classList.add('armed');
+    var q = CONFIRM_Q[action];
+    var box = document.createElement('div');
+    box.className = 'iconfirm';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', q[0]);
+    box.innerHTML =
+      '<p class="iconfirm-q"><b>' + q[0] + '</b><span>' + q[1] + '</span></p>' +
+      '<div class="iconfirm-row">' +
+        '<button class="iconfirm-yes' + (q[3] ? ' danger' : '') + '" type="button" data-act="' + CONFIRM_YES_ACT[action] + '">' + q[2] + '</button>' +
+        '<button class="iconfirm-no" type="button" data-act="confirm-cancel">취소</button>' +
+      '</div>';
+    var foot = card.querySelector('.icard-foot, .dcard-foot');
+    if(foot && foot.parentNode){
+      foot.parentNode.insertBefore(box, foot.nextSibling);
+    } else {
+      card.appendChild(box);
+    }
+    card.__confirmTimer = setTimeout(function(){ disarmConfirm(card); }, 8000);
+    try { if(box.scrollIntoView) box.scrollIntoView({ block:'nearest', behavior:'smooth' }); } catch(e){}
+  }
+
+  function doIdeaRun(rc, ri){
+    // 🚀 이거 실행 — 카드를 🚀 아이디어 실행요청 탭으로 옮겨 '실행 요청됨'으로 저장하고,
+    // 곧바로 prompt: 링크를 눌러 치킹이 채팅으로 실행 요청 메시지를 띄운다 (2026-12-21)
+    var runItem = addRunFromIdea(ri);
+    if(!runItem){
+      toast('옮기지 못했어요');
+      return;
+    }
+    // 💡 아이디어 목록에서 즉시 빠진다 (카드 돔도 바로 치우고, ck_idea_runs 에 오른 아이디어는 renderIdeas 가 다시 그리지 않는다)
+    if(rc && rc.parentNode) rc.parentNode.removeChild(rc);
+    renderIdeas();
+    renderRuns();           // 실행요청 카드 + 탭 배지 갱신
+    sendRunPrompt(runItem.text || (ri && ri.text) || '');   // ⚡ 확인을 누른 그 제스처 안에서 치킹이에게 prompt: 실행 요청
+    // 보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다
+    toast('🚀 실행 요청됨 · 치킹이에게 보내는 시트가 떴어요');
+  }
+
+  function doIdeaHide(rc, ri){
+    if(!ri) return;
+    if(!ideaTouch(ri, { hidden: true })){ toast('빼지 못했어요'); return; }
+    renderIdeas();
+    toast('🗑️ 목록에서 뺐어요');
+  }
+
   function ideaCard(it){
     var who = whoOf(it);
     var on = it.status !== IDEA_STATUS[0];
@@ -1358,12 +1440,28 @@
 
   $('#ideaSave').addEventListener('click', saveNewIdea);
 
-  // 카드는 어느 출처든 똑같이 동작한다: 별 하나로 찜하기/풀기, 🚀 이거 실행으로 바로 실행
+  // 카드는 어느 출처든 똑같이 동작한다: 별 하나로 찜하기/풀기,
+  // 🚀 이거 실행은 1번 터치로 즉시 실행, 🗑️ 빼기는 카드 안 확인판(.iconfirm)에서 한 번 더 확인한 뒤 삭제한다 (2026-12-21)
   $('#ideaFeed').addEventListener('click', function(e){
     var cancelBtn = e.target.closest('[data-act="ask-cancel"]');
     if(cancelBtn){
       var ac = cancelBtn.closest('.icard');
       if(ac) ac.classList.remove('asking');
+      return;
+    }
+    // 확인판 — 취소 / 확인
+    if(e.target.closest('[data-act="confirm-cancel"]')){
+      disarmConfirm(e.target.closest('.icard'));
+      return;
+    }
+    var yesBtn = e.target.closest('.iconfirm-yes');
+    if(yesBtn){
+      var yc = yesBtn.closest('.icard');
+      var yi = yc ? ideaById[yc.dataset.id] : null;
+      var yact = yesBtn.dataset.act || '';
+      if(yact === 'hide-yes'){
+        if(yc && yi){ disarmConfirm(yc); doIdeaHide(yc, yi); }
+      }
       return;
     }
     var run = e.target.closest('.run-link');
@@ -1373,12 +1471,14 @@
       var ri = rc ? ideaById[rc.dataset.id] : null;
       if(act === 'ask-open'){
         if(!rc) return;
+        disarmConfirm(rc);
         rc.classList.add('asking');
         var qi = rc.querySelector('.iask-input');
         if(qi) qi.focus();
         return;
       }
       if(act === 'ask-send'){
+        disarmConfirm(rc);
         var qval = rc ? ((rc.querySelector('.iask-input') || {}).value || '').trim() : '';
         if(!qval){
           e.preventDefault();
@@ -1397,12 +1497,11 @@
       }
       if(act === 'hide'){
         if(!ri) return;
-        if(!ideaTouch(ri, { hidden: true })){ toast('빼지 못했어요'); return; }
-        renderIdeas();
-        toast('🗑️ 목록에서 뺐어요');
+        armConfirm(rc, 'hide');          // 한 번 더 확인
         return;
       }
       if(act === 'detail'){
+        disarmConfirm(rc);
         var dd = addDetailFromIdea(ri, 'detail', '');
         if(!dd){ toast('옮기지 못했어요'); return; }
         toast('📌 관심 아이디어 탭으로 옮기고 ' + whoOf(ri).name + '한테 자세한 설명 요청했어요!');
@@ -1411,26 +1510,20 @@
         setTimeout(function(){ renderIdeas(); renderDetails(); }, 0);
         return;
       }
-      // 🚀 이거 실행 — 카드를 🚀 아이디어 실행요청 탭으로 옮겨 '실행 요청됨'으로 저장하고,
-      // 곧바로 prompt: 링크를 눌러 치킹이 채팅으로 실행 요청 메시지를 띄운다 (2026-12-21)
-      var runItem = addRunFromIdea(ri);
-      if(!runItem){
-        toast('옮기지 못했어요');
+      if(act === 'run'){
+        if(!ri) return;
+        disarmConfirm(rc);
+        // 대표님 지시(2026-12-21): 🚀 이거 실행은 확인창 없이 1번 터치로 즉시 실행한다
+        doIdeaRun(rc, ri);
         return;
       }
-      // 💡 아이디어 목록에서 즉시 빠진다 (카드 돔도 바로 치우고, ck_idea_runs 에 오른 아이디어는 renderIdeas 가 다시 그리지 않는다)
-      if(rc && rc.parentNode) rc.parentNode.removeChild(rc);
-      renderIdeas();
-      renderRuns();           // 실행요청 카드 + 탭 배지 갱신
-      sendRunPrompt(runItem.text || ri.text);   // ⚡ 누르는 즉시 치킹이에게 prompt: 실행 요청
-      // 보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다
-      toast('🚀 실행 요청됨 · 치킹이에게 보내는 시트가 떴어요');
       return;
     }
     var b = e.target.closest('[data-act="star"]');
     if(!b) return;
     var card = e.target.closest('.icard');
     if(!card) return;
+    disarmConfirm(card);
     var it = ideaById[card.dataset.id];
     if(!it) return;
     var on = it.status !== IDEA_STATUS[0];
@@ -1706,46 +1799,66 @@
     saveRawDetails(list);
   }
 
+  function doDetailDel(card){
+    var did = card ? card.dataset.did : '';
+    var list = loadDetails();
+    var found = null, i;
+    for(i = 0; i < list.length; i++){ if(list[i].id === did) found = list[i]; }
+    var raw = rawDetails(), out = [];
+    raw.forEach(function(o, idx){
+      var n = normalizeDetail(o, idx);
+      if(!n || n.id !== did) out.push(o);
+    });
+    saveRawDetails(out);
+    var back = restoreIdeaOfDetail(found);
+    renderDetails();
+    renderIdeas();
+    toast(back ? '🗑️ 뺐어요 — 💡 아이디어 탭으로 되돌렸어요' : '🗑️ 관심 아이디어에서 뺐어요');
+  }
+
+  function doDetailRun(card){
+    // 🚀 이거 실행 — 관심 아이디어 카드에서도 사옥 밖으로 나가지 않고 실행요청 탭으로 옮긴다
+    var dl = loadDetails();
+    var hit = null;
+    for(var j = 0; j < dl.length; j++){
+      if(dl[j].id === (card && card.dataset.did)){ hit = dl[j]; break; }
+    }
+    var runItem = addRunFromDetail(hit);
+    if(!runItem){ toast('옮기지 못했어요'); return; }
+    renderDetails();        // 📌 관심 아이디어에서 즉시 빠진다
+    renderIdeas();
+    renderRuns();           // 실행요청 카드 + 탭 배지 갱신
+    sendRunPrompt((runItem && runItem.text) || (hit && hit.text) || '');   // ⚡ 누르는 즉시 치킹이에게 prompt: 실행 요청
+    // 보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다
+    toast('🚀 실행 요청됨 · 치킹이에게 보내는 시트가 떴어요');
+  }
+
   (function(){
     var df = $('#detailFeed');
     if(!df) return;
     df.addEventListener('click', function(e){
+      // 확인판(.iconfirm) — 취소 / 삭제 확인 (🗑️ 빼기에만 적용·2026-12-21)
+      if(e.target.closest('[data-act="confirm-cancel"]')){
+        disarmConfirm(e.target.closest('.dcard'));
+        return;
+      }
+      var yesBtn = e.target.closest('.iconfirm-yes');
+      if(yesBtn){
+        var yc = yesBtn.closest('.dcard');
+        if(yesBtn.dataset.act === 'd-del-yes' && yc){ disarmConfirm(yc); doDetailDel(yc); }
+        return;
+      }
       var del = e.target.closest('[data-act="d-del"]');
       if(del){
-        var card = del.closest('.dcard');
-        var did = card ? card.dataset.did : '';
-        var list = loadDetails();
-        var found = null, i;
-        for(i = 0; i < list.length; i++){ if(list[i].id === did) found = list[i]; }
-        var raw = rawDetails(), out = [];
-        raw.forEach(function(o, idx){
-          var n = normalizeDetail(o, idx);
-          if(!n || n.id !== did) out.push(o);
-        });
-        saveRawDetails(out);
-        var back = restoreIdeaOfDetail(found);
-        renderDetails();
-        renderIdeas();
-        toast(back ? '🗑️ 뺐어요 — 💡 아이디어 탭으로 되돌렸어요' : '🗑️ 관심 아이디어에서 뺐어요');
+        armConfirm(del.closest('.dcard'), 'd-del');   // 🗑️ 빼기는 한 번 더 확인
         return;
       }
       var run = e.target.closest('[data-act="d-run"]');
       if(run){
-        // 🚀 이거 실행 — 관심 아이디어 카드에서도 사옥 밖으로 나가지 않고 실행요청 탭으로 옮긴다
         var rc = run.closest('.dcard');
-        var dl = loadDetails();
-        var hit = null;
-        for(var j = 0; j < dl.length; j++){
-          if(dl[j].id === (rc && rc.dataset.did)){ hit = dl[j]; break; }
-        }
-        var runItem = addRunFromDetail(hit);
-        if(!runItem){ toast('옮기지 못했어요'); return; }
-        renderDetails();        // 📌 관심 아이디어에서 즉시 빠진다
-        renderIdeas();
-        renderRuns();           // 실행요청 카드 + 탭 배지 갱신
-        sendRunPrompt((runItem && runItem.text) || (hit && hit.text) || '');   // ⚡ 누르는 즉시 치킹이에게 prompt: 실행 요청
-        // 보던 탭은 그대로 — 자동으로 탭을 바꾸지 않는다
-        toast('🚀 실행 요청됨 · 치킹이에게 보내는 시트가 떴어요');
+        disarmConfirm(rc);
+        // 대표님 지시(2026-12-21): 🚀 이거 실행은 확인창 없이 1번 터치로 즉시 실행한다
+        doDetailRun(rc);
         return;
       }
     });
@@ -2133,14 +2246,51 @@
     saveRawRuns(list);
   }
 
+  function doRunDel(card){
+    var rid = card ? card.dataset.rid : '';
+    var list = loadRuns();
+    var found = null, i;
+    for(i = 0; i < list.length; i++){ if(list[i].id === rid) found = list[i]; }
+    var raw = rawRuns(), out = [];
+    raw.forEach(function(o, idx){
+      var n = normalizeRun(o, idx);
+      if(!n || n.id !== rid) out.push(o);
+    });
+    saveRawRuns(out);
+    var back = restoreIdeaOfRun(found);
+    // 단건 키도 정리한다 — 마지막 실행 요청이 이 항목이었으면 남은 실행 요청으로 바꾼다
+    if(found && lastRunText() === String(found.text || '')){
+      var rest = loadRuns();
+      try {
+        if(rest.length) sset('ck_idea_run', JSON.stringify({ by: rest[0].byName || rest[0].by, text: rest[0].text, ts: rest[0].requestedAt || new Date().toISOString() }));
+        else sdel('ck_idea_run');
+      } catch(err){}
+    }
+    renderRuns();
+    renderIdeas();
+    toast(back ? '🗑️ 뺐어요 — 💡 아이디어 탭으로 되돌렸어요' : '🗑️ 아이디어 실행요청에서 뺐어요');
+  }
+
   (function(){
     var rf = $('#runFeed');
     if(!rf) return;
     rf.addEventListener('click', function(e){
+      // 확인판(.iconfirm) — 취소 / 삭제 확인 (🗑️ 빼기에만 적용·2026-12-21)
+      if(e.target.closest('[data-act="confirm-cancel"]')){
+        disarmConfirm(e.target.closest('.runcard'));
+        return;
+      }
+      var yesBtn = e.target.closest('.iconfirm-yes');
+      if(yesBtn){
+        var yc = yesBtn.closest('.runcard');
+        if(yesBtn.dataset.act === 'r-del-yes' && yc){ disarmConfirm(yc); doRunDel(yc); }
+        return;
+      }
       // 📦 보관함에서 꺼내기 — status 를 다시 '진행중'으로 (원래 메모·요청시각 그대로)
       var un = e.target.closest('[data-act="r-unarchive"]');
       if(un){
         var ucard = un.closest('.runcard');
+        disarmConfirm(ucard);
         var urid = ucard ? ucard.dataset.rid : '';
         var uraw = rawRuns(), hit = false;
         uraw.forEach(function(o, idx){
@@ -2156,29 +2306,7 @@
       }
       var del = e.target.closest('[data-act="r-del"]');
       if(!del) return;
-      var card = del.closest('.runcard');
-      var rid = card ? card.dataset.rid : '';
-      var list = loadRuns();
-      var found = null, i;
-      for(i = 0; i < list.length; i++){ if(list[i].id === rid) found = list[i]; }
-      var raw = rawRuns(), out = [];
-      raw.forEach(function(o, idx){
-        var n = normalizeRun(o, idx);
-        if(!n || n.id !== rid) out.push(o);
-      });
-      saveRawRuns(out);
-      var back = restoreIdeaOfRun(found);
-      // 단건 키도 정리한다 — 마지막 실행 요청이 이 항목이었으면 남은 실행 요청으로 바꾼다
-      if(found && lastRunText() === String(found.text || '')){
-        var rest = loadRuns();
-        try {
-          if(rest.length) sset('ck_idea_run', JSON.stringify({ by: rest[0].byName || rest[0].by, text: rest[0].text, ts: rest[0].requestedAt || new Date().toISOString() }));
-          else sdel('ck_idea_run');
-        } catch(err){}
-      }
-      renderRuns();
-      renderIdeas();
-      toast(back ? '🗑️ 뺐어요 — 💡 아이디어 탭으로 되돌렸어요' : '🗑️ 아이디어 실행요청에서 뺐어요');
+      armConfirm(del.closest('.runcard'), 'r-del');   // 🗑️ 빼기는 한 번 더 확인
     });
   })();
 
