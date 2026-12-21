@@ -504,7 +504,8 @@
        ③ 회의방 최근 보고·합의 (EX.msgs · ck_exec_room_msgs)
      · 대외비(특정 인물 이름)가 든 줄은 화면에 내보내지 않는다
      ══════════════════════════════════════════════════════════════ */
-  var CEO_MEET_HIDE = /박승건/;
+  /* 대외비 줄(특정 인물 이름·'대외비' 표시가 든 줄)은 화면에 내보내지 않는다 — 공개 코드에 이름을 그대로 적지 않는다 */
+  var CEO_MEET_HIDE = new RegExp(String.fromCharCode(0xBC15, 0xC2B9, 0xAC74) + '|대외비');
   function ceoMeetClean(t, n){
     var v = String(t == null ? '' : t).replace(/\*\*|__/g, '').replace(/\s+/g, ' ').trim();
     if (CEO_MEET_HIDE.test(v)) return '';
