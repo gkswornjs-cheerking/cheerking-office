@@ -1165,6 +1165,27 @@
       audioUrls:[{label:'A', src:'clap2_A.mp3', len:'1:31'}, {label:'B', src:'clap2_B.mp3', len:'1:32'}],
       lyric:'[Intro]\n짝짝! 짝짝! 두 번 박수!\n\n[Verse]\n우리 팀이 왔다 와!\n끝까지 간다 간다!\n목소리 높여 높여!\n다 같이 외친다 이야!\n\n[Chorus]\n짝짝! 짝짝! 박수 두 번!\n짝짝! 짝짝! 한 번 더!\n이기자 이기자 우리 팀!\n오늘도 함성으로 이긴다!\n\n[Bridge]\n지고 있어도 웃는다\n끝나는 순간까지\n너와 나 우리는 하나\n함성으로 이긴다!\n\n[Chorus]\n짝짝! 짝짝! 박수 두 번!\n짝짝! 짝짝! 한 번 더!\n이기자 이기자 우리 팀!\n오늘도 함성으로 이긴다!\n\n[Outro]\n짝짝! 짝짝! 두 번 박수!\n짝짝! 짝짝! 한 번 더!\n우리 팀! 최고!',
       prompt:'Korean stadium cheer chant (응원가), [Genre: Stadium Rock + Brass Band] [Mood: Energetic, Powerful, Celebratory], 124 BPM, male group gang vocals shouting in unison, call-and-response chants, constant 2-beat clap pattern (clap-clap!), stomping feet, brass stabs, big arena drums, crowd ambience and whistles, short repeated singalong chorus hook, 90-second edit, clean loud stadium mix'
+    },
+    {
+      id:"oneuldo", who:"치부장", whoC:"#3F6FB5", title:"구장 응원가 「오늘도 구장은 우리 편」", author:"치부장", creator:"치부장",
+      temp:"구장 현장 · 록/팝펑크 스타디움 앤섬", mood:"스타디움 록 · 140 BPM · 남성 리드+관중 떼창", state:"음원 A/B",
+      audioUrls:[{label:"A", src:"oneuldo_A.mp3", len:"2:00"}, {label:"B", src:"oneuldo_B.mp3", len:"3:00"}],
+      lyric:"[Intro, drum hits, crowd chant]\n오늘도! 구장은! 우리 편!\n일어나! 소리 질러! 치어킹!\n\n[Verse, male vocal]\n불이 켜진 구장에 모인 사람들\n오늘 하루 기다린 이 순간\n손에 든 응원봉, 가슴은 두근\n우리 목소리로 채워 가자\n\n[Pre-Chorus, building]\n북소리가 울리면 자리에서 일어나\n옆 사람 손잡고 하나가 돼\n망설이지 마, 지금이 시작이야\n목소리 높여 외쳐 봐\n\n[Chorus, crowd singalong]\n오늘도 구장은 우리 편\n우리 함성이 승리를 부른다\n일어나 소리 질러 치어킹\n끝까지 함께 달려가자\n오늘도 구장은 우리 편\n우리 응원이 힘이 된다\n손을 들어 박자 맞춰\n하나 돼서 외쳐 보자\n\n[Post-Chorus Chant, call and response]\n오늘도! 오늘도!\n구장은! 구장은!\n우리 편! 우리 편!\n치어킹! 치어킹! 치어킹!\n\n[Verse]\n힘든 순간 와도 고개 숙이지 마\n우리 뒤엔 응원이 있어\n한 번 더 외치면 흐름이 바뀐다\n이 구장의 주인공은 우리\n\n[Pre-Chorus, building]\n북소리가 울리면 자리에서 일어나\n옆 사람 손잡고 하나가 돼\n망설이지 마, 지금이 시작이야\n목소리 높여 외쳐 봐\n\n[Chorus, crowd singalong]\n오늘도 구장은 우리 편\n우리 함성이 승리를 부른다\n일어나 소리 질러 치어킹\n끝까지 함께 달려가자\n오늘도 구장은 우리 편\n우리 응원이 힘이 된다\n손을 들어 박자 맞춰\n하나 돼서 외쳐 보자\n\n[Bridge, call and response]\n누가 이긴다? 우리가 이긴다!\n누가 외친다? 우리가 외친다!\n마지막까지? 끝까지 간다!\n치어킹! 치어킹! 승리하자!\n\n[Final Chorus, bigger crowd]\n오늘도 구장은 우리 편\n우리 함성이 승리를 부른다\n일어나 소리 질러 치어킹\n끝까지 함께 달려가자\n오늘도 구장은 우리 편\n우리 응원이 힘이 된다\n손을 들어 박자 맞춰\n하나 돼서 외쳐 보자\n\n[Outro, drums and claps, chant]\n오늘도! 구장은! 우리 편!\n일어나! 소리 질러! 치어킹!\n오늘도! 구장은! 우리 편!\n치어킹! 승리하자!",
+      prompt:"Korean stadium rock anthem, pop-punk, 140 BPM, short 4-second drum intro, powerful male lead vocal in comfortable mid range, massive crowd chanting in Korean, call and response between cheer leader and crowd, driving drums, punchy electric guitars, hand claps on the chant, drum hits before every chant cue, simple repetitive singalong chorus, energetic and uplifting, no trot, no excessive screaming, no high falsetto, Korean lyrics only"
+    },
+    {
+      id:"jumpck", who:"치프로", whoC:"#C9652E", title:"아카데미 홍보송 「점프! 치어킹」", author:"치프로", creator:"치프로",
+      temp:"치어킹 아카데미(마포·김포) · 주니어 홍보송", mood:"밝은 K-pop 키즈 응원가 · 128 BPM · 여성 리드+아이들 코러스", state:"음원 A/B",
+      audioUrls:[{label:"A", src:"jumpck_A.mp3", len:"1:30"}, {label:"B", src:"jumpck_B.mp3", len:"1:29"}],
+      lyric:"[Intro · 함성]\n하나! 둘! 셋! 치어킹!\n\n[Verse]\n운동화 끈 꽉 묶고\n거울 앞에 쫙 서면\n떨리던 내 마음도\n박수 한 번에 쿵쿵쿵\n\n[Pre-Chorus]\n손은 머리 위로 (짝! 짝!)\n발은 힘껏 굴러 (쿵! 쿵!)\n\n[Chorus]\n점프! 점프! 높이 높이\n오늘은 내가 주인공\n점프! 점프! 같이 같이\n치어킹에서 반짝반짝\n\n[Bridge · 코치와 아이들 주고받기]\n(코치) 할 수 있니? (아이들) 할 수 있어!\n(코치) 같이 갈래? (아이들) 같이 가자!\n(코치) 소리 질러! (아이들) 와아아!\n\n[Chorus]\n점프! 점프! 높이 높이\n오늘은 내가 주인공\n점프! 점프! 같이 같이\n치어킹에서 반짝반짝\n\n[Outro · 함성]\n마포에서 김포까지\n치어킹! 점프! (와아!)",
+      prompt:"90-second edit, bright K-pop kids cheer anthem, 128 BPM, major key, punchy pop drums, handclaps on 2 and 4, brass stabs, bouncy synth bass, energetic female lead vocal with kids group chorus, call-and-response chant in the bridge, crowd shouts and cheers, Korean lyrics, short shout intro, big final chorus, clean ending"
+    },
+    {
+      id:"firststage", who:"치비서", whoC:"#2E8B6F", title:"주니어 응원가 「우리의 첫 무대」", author:"치비서", creator:"치비서",
+      temp:"치어킹 아카데미 주니어 · 첫 무대", mood:"밝은 스카록·팝펑크 · 144 BPM · 남성 리드+단체 떼창", state:"음원 A/B",
+      audioUrls:[{label:"A", src:"firststage_A.mp3", len:"1:28"}, {label:"B", src:"firststage_B.mp3", len:"1:28"}],
+      lyric:"[Intro – 드럼 4박, 박수 2회]\n하나! 둘!\n함께 가자!\n\n[Verse]\n처음 내딛는 작은 한 걸음\n두근두근 떨려도 괜찮아\n옆에 있는 너의 손을 잡고\n우리 함께 크게 외쳐 봐\n\n[Chorus]\n손을 높이! 짝짝!\n웃어 봐! 짝짝!\n우리의 첫 무대 빛나는 순간\n하나 되는 우리, 함께 뛰어 봐\n치어킹! 치어킹! 파이팅!\n\n[Call & Response]\n리드: 준비됐나요?\n모두: 준비됐어요!\n리드: 누가 최고?\n모두: 우리가 최고!\n짝짝! 짝짝! 파이팅!\n\n[Final Chorus]\n손을 높이! 짝짝!\n웃어 봐! 짝짝!\n우리의 첫 무대 빛나는 순간\n오늘의 우리, 더 크게 빛나\n치어킹! 치어킹! 파이팅!\n\n[Outro]\n하나, 둘! 치어킹!",
+      prompt:"90-second Korean junior cheerleading arena anthem, bright ska-rock and pop-punk, 144 BPM in a comfortable mid-range key, 4-second count-in with a punchy live drum fill and two handclaps, clear warm energetic adult male lead vocal, simple group call-and-response with cheerful crowd chants, bouncy offbeat electric guitars, melodic bass, crisp snare, short brass accents, big sing-along chorus, choreography-friendly four-count rhythm, strong clean final hit. No screaming, no trot, no excessive distortion, no long solos, no fade-out. Lyrics must remain entirely in Korean, with clear pronunciation and room between chant responses."
     }
   ];
   var MU_TRACKS = [];
