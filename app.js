@@ -1190,6 +1190,104 @@
       prompt:"90-second Korean junior cheerleading arena anthem, bright ska-rock and pop-punk, 144 BPM in a comfortable mid-range key, 4-second count-in with a punchy live drum fill and two handclaps, clear warm energetic adult male lead vocal, simple group call-and-response with cheerful crowd chants, bouncy offbeat electric guitars, melodic bass, crisp snare, short brass accents, big sing-along chorus, choreography-friendly four-count rhythm, strong clean final hit. No screaming, no trot, no excessive distortion, no long solos, no fade-out. Lyrics must remain entirely in Korean, with clear pronunciation and room between chant responses."
     }
   ];
+  /* ── 🎶 치어킹 마스코트 11곡(0~10번, 22트랙) — Suno 공개 공유 링크(/s/…)만 걸어 두는 카드 ──
+     2026-12-22: 대표님 "음악실에 링크만 걸어주고 · A 누르면 A링크 · B 누르면 B링크 · 공개링크로"(다운로드 0회 유지).
+     · ▶ A / ▶ B 버튼 = share_url(https://suno.com/s/…) 공개 링크를 새 창으로 연다. 다운로드는 하지 않는다.
+     · 확정 표시는 곡당 키 하나: ck_mu_pick_<id> = {"pick":"A"|"B"|"again","at":"YYYYMMDDHHmm","by":"대표님"}
+       (🎯 A 확정 · 🎯 B 확정 · 🔄 다시 — 같은 버튼을 다시 누르면 해제). 확정된 곡만 나중에 Suno 에서 1회 다운로드.
+     · 한 줄 메모는 기존 곡과 같은 ck_mu_note_<id> 키를 쓴다(대표님 의견 규칙 그대로).
+     · 원본: work/suno-11/report.json (치어킹 마스코트 11곡 일괄 생성 보고, 2026-12-22) */
+  var MU_PICK = 'ck_mu_pick_';
+  var MU_MASCOT = [
+    { id:"mask0", idx:0, emoji:"🎶", name:"공통 주제곡", title:"0. 치어킹! 다 같이 점프!", who:"치킹이", mood:"공통 주제곡 · 150 BPM 팝록·스카 · 남성 리드 + 아이들 코러스", A:{"url": "https://suno.com/s/btW5ifNtnPEePMpT", "len": "0:43"}, B:{"url": "https://suno.com/s/CNa0gvasswE5A9v5", "len": "0:44"}, lyric:"[Intro]\n하나 둘 셋 넷!\n치어킹! 출동!\n[Chorus]\n치어 치어 치어킹!\n치어 치어 치어킹!\n손뼉 짝짝 발은 쿵쿵\n다 같이 점프 점프!\n[Verse]\n열 마리 친구들 모여라\n웃고 뛰고 소리 질러!\n오늘도 내일도 신나게\n우리가 너를 응원해!\n[Final Hook]\n치어 치어 치어킹!\n치어 치어 치어킹!\n손뼉 짝짝 발은 쿵쿵\n다 같이 점프 점프!\n치어킹!", prompt:"30-second original Korean mascot team theme song for a fun cheer animation series, 150 BPM bright pop-rock and ska, instant 4-beat cheer count-in, catchy repeated four-note melody, playful charismatic male lead with joyful mixed children's group chorus, driving stadium drums, punchy brass, bright electric guitars, bouncing bass, handclaps, short whistle. Easy clap-clap, stomp-stomp, jump-jump dance hook, joyful energetic sing-along for all ages. Clear Korean words and pronunciation, Korean lyrics only. Target 30 seconds with a loud clean final chant, no long intro or fade-out." },
+    { id:"mask1", idx:1, emoji:"🐥", name:"치둥이", title:"1. 치둥이 - 삐삐! 치둥이 대장", who:"치킹이", mood:"치둥이 · 148 BPM 스카록 스타디움 챈트 · 남성 리드 + 아이들 에코", A:{"url": "https://suno.com/s/liwzwiOLezuSQHDl", "len": "0:35"}, B:{"url": "https://suno.com/s/oo6fH9M8jAs2E2o3", "len": "0:30"}, lyric:"[Intro]\n삐삐삐! 치둥이!\n[Chorus]\n치둥 치둥 치둥이!\n우리들의 치둥이!\n삐삐 삐삐 모여라\n짝짝 쿵쿵 다 같이!\n[Hook]\n앞으로 한 발! 뒤로 한 발!\n두 손 높이 치둥이!\n치둥 치둥 치둥이!\n치둥이 대장 최고야!", prompt:"148 BPM bright ska-rock stadium mascot chant, warm confident playful male lead, children’s group echo, gold whistle motif, punchy brass, crunchy upbeat guitars, marching drums and claps. Strong repeatable four-note hook, one forward step, one backward step. Original 30-second Korean mascot dance jingle for kids, instantly memorable and easy to imitate. Begin the vocal hook within 1 second, simple four-bar melody and repeated hook, crisp pronunciation of the mascot name, Korean lyrics only. Cute but not babyish, upbeat real stadium cheer vibe. 30-second target, short intro, clean final hit, no long instrumental breaks or fade-out." },
+    { id:"mask2", idx:2, emoji:"🐰", name:"몽카", title:"2. 몽카 - 몽몽 몽카 폼폼", who:"치킹이", mood:"몽카 · 142 BPM 버블검 팝 · 여성 리드 + 아이들 에코", A:{"url": "https://suno.com/s/sxtlo4KR4aqOrFHe", "len": "0:30"}, B:{"url": "https://suno.com/s/j7lxhicohjN3VEUZ", "len": "0:30"}, lyric:"[Intro]\n몽몽! 몽카!\n[Chorus]\n몽몽 몽몽 몽카야\n왼쪽 샤샤 오른쪽 샤샤\n몽몽 몽몽 몽카야\n빙글빙글 하트 뿅!\n[Hook]\n웃어 봐요 방긋방긋\n두 손 들어 샤샤샤\n몽몽 몽몽 몽카야\n우리 모두 하트 뿅!", prompt:"142 BPM sparkling bubblegum pop, light brass, glockenspiel, bouncy bass, cheerful sweet female lead and kids’ group echo, shining pom-pom swishes. Bright gentle uplifting melody, easy left-right dance and heart gesture. Original 30-second Korean mascot dance jingle for kids, instantly memorable and easy to imitate. Begin the vocal hook within 1 second, simple four-bar melody and repeated hook, crisp pronunciation of the mascot name, Korean lyrics only. Cute but not babyish, upbeat real stadium cheer vibe. 30-second target, short intro, clean final hit, no long instrumental breaks or fade-out." },
+    { id:"mask3", idx:3, emoji:"🐱", name:"다토리", title:"3. 다토리 - 다토리 폴짝!", who:"치킹이", mood:"다토리 · 156 BPM 점프업 팝펑크·스카 · 여성 리드 + 아이들 챈트", A:{"url": "https://suno.com/s/1z8vp2Qn82dz4f3A", "len": "0:25"}, B:{"url": "https://suno.com/s/U4bfTCMzzWsIg9Vx", "len": "0:28"}, lyric:"[Intro]\n톡톡! 다토리!\n[Chorus]\n다다 다다 다토리!\n톡톡 톡톡 두 손 높이\n다다 다다 다토리!\n폴짝 폴짝 점프 점프!\n[Hook]\n왼쪽 톡! 오른쪽 톡!\n하늘까지 쭉쭉쭉!\n다다 다다 다토리!\n폴짝 폴짝 한 번 더!", prompt:"156 BPM energetic jump-up pop punk and playful ska, bright female lead, children’s chants, springy bass, drum rolls, inflatable cheer-stick taps, crisp claps. Short rising melody that cues safe small jumps. Original 30-second Korean mascot dance jingle for kids, instantly memorable and easy to imitate. Begin the vocal hook within 1 second, simple four-bar melody and repeated hook, crisp pronunciation of the mascot name, Korean lyrics only. Cute but not babyish, upbeat real stadium cheer vibe. 30-second target, short intro, clean final hit, no long instrumental breaks or fade-out." },
+    { id:"mask4", idx:4, emoji:"🦁", name:"표로스", title:"4. 표로스 - 표로스 와! 와!", who:"치킹이", mood:"표로스 · 138 BPM 펑크록 힙합 스타디움 챈트 · 남성 리드 + 아이들 응답", A:{"url": "https://suno.com/s/UGf6nTD8YK3VQk5Z", "len": "0:21"}, B:{"url": "https://suno.com/s/0HJNZaO079Eba9Fy", "len": "0:20"}, lyric:"[Intro]\n쉿! 표로스!\n[Chorus]\n표로 표로 표로스!\n두 손 모아 와! 와!\n표로 표로 표로스!\n멋지게 척! 와! 와!\n[Hook]\n조용조용 쉿쉿쉿\n지금부터 소리 질러!\n표로 표로 표로스!\n와! 와! 표로스!", prompt:"138 BPM cool hip-hop funk-rock stadium chant, charismatic deep male lead, playful kids’ crowd responses, tight bass riff, clean electric guitar, golden brass megaphone motif, punchy claps. Cool quiet-to-loud contrast, bold clean rhythmic hook. Original 30-second Korean mascot dance jingle for kids, instantly memorable and easy to imitate. Begin the vocal hook within 1 second, simple four-bar melody and repeated hook, crisp pronunciation of the mascot name, Korean lyrics only. Cute but not babyish, upbeat real stadium cheer vibe. 30-second target, short intro, clean final hit, no long instrumental breaks or fade-out." },
+    { id:"mask5", idx:5, emoji:"🦖", name:"디쿵", title:"5. 디쿵 - 디쿵디쿵 웃어봐", who:"치킹이", mood:"디쿵 · 145 BPM 카툰 팝록 · 남성 리드 + 아이들 코러스", A:{"url": "https://suno.com/s/pLr8Tg0jwVZCFXLF", "len": "0:30"}, B:{"url": "https://suno.com/s/w2lHlTIR57GyFsPu", "len": "0:30"}, lyric:"[Intro]\n쿵! 디쿵!\n[Chorus]\n디쿵 디쿵 디쿵이!\n쿵쿵 쿵쿵 웃어 봐\n디쿵 디쿵 디쿵이!\n피켓 번쩍 엄지 척!\n[Hook]\n작은 공룡 큰 응원\n활짝 웃고 한 번 더\n디쿵 디쿵 디쿵이!\n쿵쿵 쿵쿵 엄지 척!", prompt:"145 BPM cheerful cartoon pop-rock with funky brass, rounded playful male vocal, kids’ backing chorus, bouncy tom drums and cartoon stomp effects, bright guitar. Sunny positive dinosaur dance, strong stomp-stomp-thumb-up rhythm. Original 30-second Korean mascot dance jingle for kids, instantly memorable and easy to imitate. Begin the vocal hook within 1 second, simple four-bar melody and repeated hook, crisp pronunciation of the mascot name, Korean lyrics only. Cute but not babyish, upbeat real stadium cheer vibe. 30-second target, short intro, clean final hit, no long instrumental breaks or fade-out." },
+    { id:"mask6", idx:6, emoji:"🧸", name:"빵쿤이", title:"6. 빵쿤이 - 빵쿤이 빙글빙글", who:"치킹이", mood:"빵쿤이 · 144 BPM 스카펑크 · 남성 리드 + 그룹 챈트", A:{"url": "https://suno.com/s/UZVFjvifIIYgigFH", "len": "0:24"}, B:{"url": "https://suno.com/s/R4TbEgw4VNpPyOi2", "len": "0:32"}, lyric:"[Intro]\n빵빵! 빵쿤이!\n[Chorus]\n빵쿤 빵쿤 빵쿤이!\n빙글빙글 돌려 봐\n빵쿤 빵쿤 빵쿤이!\n왼쪽 오른쪽 흔들어!\n[Hook]\n타월 들고 신나게\n우하하하 웃어 봐!\n빵쿤 빵쿤 빵쿤이!\n빙글빙글 한 번 더!", prompt:"144 BPM mischievous bounce ska-funk, smiling cheeky male lead, group chants, syncopated guitar, slap bass, brass, playful towel-whoosh accents and handclaps. Groovy circular dance hook. Original 30-second Korean mascot dance jingle for kids, instantly memorable and easy to imitate. Begin the vocal hook within 1 second, simple four-bar melody and repeated hook, crisp pronunciation of the mascot name, Korean lyrics only. Cute but not babyish, upbeat real stadium cheer vibe. 30-second target, short intro, clean final hit, no long instrumental breaks or fade-out." },
+    { id:"mask7", idx:7, emoji:"🦆", name:"꽥덕이", title:"7. 꽥덕이 - 꽥꽥 빵빵", who:"치킹이", mood:"꽥덕이 · 148 BPM 힙합 바운스·스카팝 · 남성 토크싱잉 + 아이들 응답", A:{"url": "https://suno.com/s/AP8JCTayGv6saMTe", "len": "0:16"}, B:{"url": "https://suno.com/s/vE7Wo35l7NXdti1D", "len": "0:30"}, lyric:"[Intro]\n꽥꽥! 빵빵!\n[Chorus]\n꽥덕 꽥덕 꽥덕이!\n꽥꽥 빵빵 신난다!\n꽥덕 꽥덕 꽥덕이!\n어깨 들썩 빵빵빵!\n[Hook]\n왼쪽 꽥! 오른쪽 꽥!\n모두 함께 꽥꽥꽥!\n꽥덕 꽥덕 꽥덕이!\n꽥꽥 빵빵 야호!", prompt:"148 BPM playful hip-hop bounce and ska-pop crossover, rhythmic cheeky male talk-singing, children's answer chants, funky bass, snare claps, clean short toy air-horn and duck quack motifs. Super catchy shoulder dance. Original 30-second Korean mascot dance jingle for kids, instantly memorable and easy to imitate. Begin the vocal hook within 1 second, simple four-bar melody and repeated hook, crisp pronunciation of the mascot name, Korean lyrics only. Cute but not babyish, upbeat real stadium cheer vibe. 30-second target, short intro, clean final hit, no long instrumental breaks or fade-out." },
+    { id:"mask8", idx:8, emoji:"🐻", name:"토리나", title:"8. 토리나 - 토리나 뿅뿅", who:"치킹이", mood:"토리나 · 150 BPM 댄스팝 응원가 · 여성 리드 + 아이들 에코", A:{"url": "https://suno.com/s/CjVR7byswDXeAGA1", "len": "0:30"}, B:{"url": "https://suno.com/s/98ELMtD7jv58BG7D", "len": "0:29"}, lyric:"[Intro]\n하나 둘! 토리나!\n[Chorus]\n토리 토리 토리나!\n손가락 하늘로 뿅!\n토리 토리 토리나!\n왼쪽 오른쪽 뿅뿅!\n[Hook]\n살랑살랑 흔들고\n두 손 높이 반짝반짝!\n토리 토리 토리나!\n뿅뿅뿅! 토리나!", prompt:"150 BPM cheerful dance-pop cheerleader anthem, cute confident female lead, children's echoes, sparkling synths, bright brass, claps, bouncing bass, pop-rock drums and playful sparkle effects. Simple side-to-side dance and pointing up. Original 30-second Korean mascot dance jingle for kids, instantly memorable and easy to imitate. Begin the vocal hook within 1 second, simple four-bar melody and repeated hook, crisp pronunciation of the mascot name, Korean lyrics only. Cute but not babyish, upbeat real stadium cheer vibe. 30-second target, short intro, clean final hit, no long instrumental breaks or fade-out." },
+    { id:"mask9", idx:9, emoji:"🥁", name:"둥탁이", title:"9. 둥탁이 - 둥탁둥탁 둥탁이", who:"치킹이", mood:"둥탁이 · 140 BPM 드럼라인·마칭 · 남성 리드 + 아이들 주고받기", A:{"url": "https://suno.com/s/ndopGqX0ZOLCIqGs", "len": "0:34"}, B:{"url": "https://suno.com/s/HkP4WmFDHJNVq60G", "len": "0:20"}, lyric:"[Intro]\n둥! 탁! 둥탁이!\n[Chorus]\n둥탁 둥탁 둥탁이!\n둥둥 탁탁 북을 쳐\n둥탁 둥탁 둥탁이!\n무릎 둥둥 손뼉 탁!\n[Hook]\n둥 둥 탁! 둥 둥 탁!\n모두 따라 둥 둥 탁!\n둥탁 둥탁 둥탁이!\n둥 둥 탁! 야호!", prompt:"140 BPM upbeat stadium drumline and marching percussion, endearing mellow male lead, kids’ call-and-response, warm tuba-like bass, bright brass, playful snare and bass drum. Drum motif is the main hook: boom boom clap, boom boom clap. Strong percussion dance. Original 30-second Korean mascot dance jingle for kids, instantly memorable and easy to imitate. Begin the vocal hook within 1 second, simple four-bar melody and repeated hook, crisp pronunciation of the mascot name, Korean lyrics only. Cute but not babyish, upbeat real stadium cheer vibe. 30-second target, short intro, clean final hit, no long instrumental breaks or fade-out." },
+    { id:"mask10", idx:10, emoji:"🚩", name:"여루비", title:"10. 여루비 - 여루비 펄럭펄럭", who:"치킹이", mood:"여루비 · 150 BPM 팝스카 마칭 앤섬 · 여성 리드 + 아이들 에코", A:{"url": "https://suno.com/s/hM5scVuJjpm8d5H9", "len": "0:30"}, B:{"url": "https://suno.com/s/5NSkLdqNkTyUSuYl", "len": "0:30"}, lyric:"[Intro]\n펄럭! 여루비!\n[Chorus]\n여루 여루 여루비!\n깃발 높이 펄럭펄럭\n여루 여루 여루비!\n앞으로 씩씩하게!\n[Hook]\n왼쪽 펄럭 오른쪽 펄럭\n함께 가자 하나 둘!\n여루 여루 여루비!\n펄럭펄럭 출발!", prompt:"150 BPM adventurous pop-ska marching anthem, bright brave female lead, children’s group echo, heroic playful brass fanfare, brisk marching drums, bouncing guitars and flag-whoosh effects. Uplifting easy flag-waving dance. Original 30-second Korean mascot dance jingle for kids, instantly memorable and easy to imitate. Begin the vocal hook within 1 second, simple four-bar melody and repeated hook, crisp pronunciation of the mascot name, Korean lyrics only. Cute but not babyish, upbeat real stadium cheer vibe. 30-second target, short intro, clean final hit, no long instrumental breaks or fade-out." }
+  ];
+  function muMascot(id){
+    for (var i = 0; i < MU_MASCOT.length; i++){ if (MU_MASCOT[i].id === id) return MU_MASCOT[i]; }
+    return null;
+  }
+  /* 확정 표시 — ck_mu_pick_<id> = {"pick":"A"|"B"|"again","at":"YYYYMMDDHHmm","by":"대표님"} (곡당 키 하나) */
+  function muPickGet(id){
+    var v = lsJson(MU_PICK + id, null);
+    if (v && typeof v === 'object' && (v.pick === 'A' || v.pick === 'B' || v.pick === 'again')) return { pick:v.pick, at:String(v.at || '') };
+    if (v === 'A' || v === 'B' || v === 'again') return { pick:v, at:'' };
+    return { pick:'', at:'' };
+  }
+  function muPickSet(id, v){
+    if (v !== 'A' && v !== 'B' && v !== 'again') return '';
+    var cur = muPickGet(id).pick;
+    if (cur === v){ try{ localStorage.removeItem(MU_PICK + id); }catch(e){} return ''; }
+    lsSet(MU_PICK + id, JSON.stringify({ pick:v, at:muNow(), by:'대표님' }));
+    return v;
+  }
+  function muMascotMemoHTML(m){
+    var n = muNoteGet(m.id);
+    var draft = muNoteDraft(m.id);
+    var val = (draft == null) ? n.text : draft;
+    var dirty = (draft != null) && (draft !== n.text);
+    return '<div class="mu-mmemo' + (n.text ? ' on' : '') + '">' +
+      '<input class="mu-mmi" id="muMemo-' + esc(m.id) + '" data-memo="' + esc(m.id) + '" type="text" value="' + esc(val) + '" ' +
+        'placeholder="한 줄 메모 · 예) A 확정, 가사 수정" autocomplete="off">' +
+      '<button class="mu-mms' + (dirty ? ' dirty' : '') + '" type="button" data-memo-save="' + esc(m.id) + '">💬 저장</button>' +
+      (n.text ? '<button class="mu-mmd" type="button" data-memo-del="' + esc(m.id) + '" aria-label="메모 지우기">✕</button>' : '') +
+    '</div>' +
+    (n.text ? '<p class="mu-mmn">📌 ' + esc(muNoteWhen(n.at)) + ' 저장' + (dirty ? ' · 고친 내용 저장 전' : '') + '</p>' : '');
+  }
+  function muMascotHTML(){
+    var nA = 0, nB = 0, nAgain = 0;
+    MU_MASCOT.forEach(function(m){
+      var pk = muPickGet(m.id).pick;
+      if (pk === 'A') nA++; else if (pk === 'B') nB++; else if (pk === 'again') nAgain++;
+    });
+    var html = '<div class="mu-sec" id="muMascotSec"><b>🎶 치어킹 마스코트 11곡</b><span>Suno 공개 공유 링크 · A 누르면 A · B 누르면 B</span></div>' +
+      '<p class="mu-mlead">듣고 싶은 곡의 <b>▶ A</b> · <b>▶ B</b> 를 누르면 <b>Suno 공개 링크</b>가 새 창으로 열려요. 맘에 드는 버전은 <b>🎯 A 확정</b> · <b>🎯 B 확정</b>을 눌러 두면 그 버전만 나중에 받습니다. 마음에 안 들면 <b>🔄 다시</b>.</p>' +
+      '<div class="mu-mstat">' +
+        '<span>🎯 A 확정 <b>' + nA + '</b></span>' +
+        '<span>🎯 B 확정 <b>' + nB + '</b></span>' +
+        '<span>🔄 다시 <b>' + nAgain + '</b></span>' +
+        '<span>🎧 미정 <b>' + (MU_MASCOT.length - nA - nB - nAgain) + '</b></span>' +
+      '</div>';
+    MU_MASCOT.forEach(function(m){
+      var p = muPickGet(m.id), pick = p.pick;
+      var flag = pick === 'A' ? '🎯 A 확정' : (pick === 'B' ? '🎯 B 확정' : (pick === 'again' ? '🔄 다시' : ''));
+      html += '<article class="mu-mcard' + (pick === 'A' ? ' pa' : '') + (pick === 'B' ? ' pb' : '') + (pick === 'again' ? ' pr' : '') + '" data-mascot="' + esc(m.id) + '">' +
+        '<div class="mu-mtop">' +
+          '<span class="mu-memoji" aria-hidden="true">' + m.emoji + '</span>' +
+          '<div class="mu-mtt">' +
+            '<h3 class="mu-mtitle">' + esc(m.title) + '</h3>' +
+            '<p class="mu-mmood">' + esc(m.mood) + '</p>' +
+          '</div>' +
+          (flag ? '<span class="mu-mflag ' + pick.toLowerCase() + '">' + flag + '</span>' : '') +
+        '</div>' +
+        '<div class="mu-mab">' +
+          '<a class="mu-mbtn a' + (pick === 'A' ? ' on' : '') + '" href="' + esc(m.A.url) + '" target="_blank" rel="noopener noreferrer" data-murl="' + esc(m.id) + ':A" aria-label="' + esc(m.title + ' A 버전 듣기 ' + m.A.len) + '">' +
+            '<span class="mu-mk">▶ A</span><span class="mu-mt">듣기</span><i>' + esc(m.A.len) + '</i></a>' +
+          '<a class="mu-mbtn b' + (pick === 'B' ? ' on' : '') + '" href="' + esc(m.B.url) + '" target="_blank" rel="noopener noreferrer" data-murl="' + esc(m.id) + ':B" aria-label="' + esc(m.title + ' B 버전 듣기 ' + m.B.len) + '">' +
+            '<span class="mu-mk">▶ B</span><span class="mu-mt">듣기</span><i>' + esc(m.B.len) + '</i></a>' +
+        '</div>' +
+        '<div class="mu-mpick" role="group" aria-label="확정 선택">' +
+          '<button class="mu-mp a' + (pick === 'A' ? ' on' : '') + '" type="button" data-mpick="' + esc(m.id) + '" data-val="A" aria-pressed="' + (pick === 'A' ? 'true' : 'false') + '">🎯 A 확정</button>' +
+          '<button class="mu-mp b' + (pick === 'B' ? ' on' : '') + '" type="button" data-mpick="' + esc(m.id) + '" data-val="B" aria-pressed="' + (pick === 'B' ? 'true' : 'false') + '">🎯 B 확정</button>' +
+          '<button class="mu-mp r' + (pick === 'again' ? ' on' : '') + '" type="button" data-mpick="' + esc(m.id) + '" data-val="again" aria-pressed="' + (pick === 'again' ? 'true' : 'false') + '">🔄 다시</button>' +
+        '</div>' +
+        muMascotMemoHTML(m) +
+        '<details class="mu-mly"><summary>📝 가사 · 스타일 보기</summary>' +
+          '<pre class="mu-txt">' + esc(m.lyric) + '</pre>' +
+          '<button class="mu-btn mu-mcopy" type="button" data-song="' + esc(m.id) + '" data-kind="lyric">📋 가사 복사</button>' +
+        '</details>' +
+      '</article>';
+    });
+    return html;
+  }
   var MU_TRACKS = [];
   function muDraft(id){
     for (var i = 0; i < MU_DRAFTS.length; i++){ if (MU_DRAFTS[i].id === id) return MU_DRAFTS[i]; }
@@ -1397,7 +1495,7 @@
     '</div>';
   }
   function muMemoSave(id){
-    var d = muDraft(id);
+    var d = muDraft(id) || muMascot(id);
     var ta = document.getElementById('muMemo-' + id);
     if (!d || !ta) return;
     var text = String(ta.value || '').replace(/\s+$/, '');
@@ -1671,7 +1769,7 @@
 
     html += '<div class="mu-hero">' +
       '<h2>🎧 응원가 · 오프닝 제작 작업방</h2>' +
-      '<p>곡 카드 맨 위 <b>큼지막한 이름표</b>가 그 곡의 <b>원작(가사·아이디어·제작)</b>입니다. 카드 안 <b>▶ 미리듣기</b>로 바로 듣고, <b>👍 취향저격</b> · <b>👎 패스</b>를 눌러 대표님 취향을 남겨 주세요. 끌리는 곡은 <b>⭐ 저장</b>, 다시 뽑을 곡은 <b>🔄 더 뽑아보기</b>, 고칠 점은 카드 아래 <b>💬 대표님 의견</b>에 적으면 팀이 읽고 반영합니다.</p>' +
+      '<p>맨 위 <b>🎶 치어킹 마스코트 11곡</b>은 <b>▶ A</b> · <b>▶ B</b> 버튼을 누르면 Suno 공개 공유 링크가 새 창으로 바로 열립니다(다운로드 0회 — 링크만 연결). 아래 카드는 맨 위 <b>큼지막한 이름표</b>가 그 곡의 <b>원작(가사·아이디어·제작)</b>입니다. 카드 안 <b>▶ 미리듣기</b>로 바로 듣고, <b>👍 취향저격</b> · <b>👎 패스</b>를 눌러 대표님 취향을 남겨 주세요. 끌리는 곡은 <b>⭐ 저장</b>, 다시 뽑을 곡은 <b>🔄 더 뽑아보기</b>, 고칠 점은 카드 아래 <b>💬 대표님 의견</b>에 적으면 팀이 읽고 반영합니다.</p>' +
       '<div class="mu-stats">' +
         '<div class="mu-s"><b>' + MU_DRAFTS.length + '</b><span>가사·프롬프트 초안</span></div>' +
         '<div class="mu-s"><b>' + likeN + '</b><span>👍 취향저격</span></div>' +
@@ -1681,6 +1779,7 @@
       muDailyHTML(daily) +
     '</div>';
 
+    html += muMascotHTML();
     html += '<div class="mu-sec"><b>🎚 Suno 작업 카드</b><span>원작 이름표 · 💬 대표님 의견 ' + muNoteN() + '/' + MU_DRAFTS.length + '</span></div>';
     html += '<div class="mu-filter">' +
       muChip('all', '🎚 전체', activeN) +
@@ -3530,6 +3629,20 @@
         if (vparts.length === 2) muPickVersion(vparts[0], parseInt(vparts[1], 10) || 0);
         return;
       }
+      /* 🎶 마스코트 11곡 — 🎯 A 확정 / 🎯 B 확정 / 🔄 다시 (같은 버튼 다시 누르면 해제) */
+      var mpk = e.target.closest ? e.target.closest('[data-mpick]') : null;
+      if (mpk){
+        var mkid = mpk.getAttribute('data-mpick'), mkval = mpk.getAttribute('data-val');
+        var npk = muPickSet(mkid, mkval);
+        var mk0 = muMascot(mkid);
+        var mnm = (mk0 && mk0.title) || '이 곡';
+        if (npk === 'A') toast('🎯 A 확정 — ' + mnm + ' A 버전');
+        else if (npk === 'B') toast('🎯 B 확정 — ' + mnm + ' B 버전');
+        else if (npk === 'again') toast('🔄 다시 — ' + mnm + ' 새로 뽑을 곡으로 남겼어요');
+        else toast('확정 표시를 풀었어요');
+        renderMusic();
+        return;
+      }
       /* 👍 취향저격 / 👎 패스 토글 */
       var tb = e.target.closest ? e.target.closest('[data-taste]') : null;
       if (tb){
@@ -3567,7 +3680,7 @@
       }
       var song = e.target.closest ? e.target.closest('[data-song]') : null;
       if (song){
-        var d = muDraft(song.getAttribute('data-song'));
+        var d = muDraft(song.getAttribute('data-song')) || muMascot(song.getAttribute('data-song'));
         if (!d) return;
         var isPr = song.getAttribute('data-kind') === 'prompt';
         copyClip(isPr ? d.prompt : d.lyric, isPr ? 'Suno 스타일 프롬프트를 복사했어요 — Suno에 붙여넣기만 하세요'
