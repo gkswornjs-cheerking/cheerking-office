@@ -2464,9 +2464,9 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
   font-size:11.5px; font-weight:800; color:var(--sn-ink2); text-align:left;
   padding:0 4px 5px; border-bottom:1px solid rgba(255,210,74,.18); white-space:nowrap;
 }
-.sn-table thead th:nth-child(1){ width:27%; }
+.sn-table thead th:nth-child(1){ width:30%; }
 .sn-table thead th:nth-child(2){ width:29%; }
-.sn-table thead th:nth-child(3){ width:32%; }
+.sn-table thead th:nth-child(3){ width:29%; }
 .sn-table thead th:nth-child(4){ width:12%; text-align:center; }
 .sn-table tbody th{
   text-align:left; vertical-align:top; padding:9px 4px; font-weight:800;
@@ -2484,7 +2484,17 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
 .sn-plat.ig{ background:#E8649A; color:#fff; }
 .sn-plat.th{ background:#9B85F0; color:#0B1220; }
 .sn-plat.tt{ background:#59E0D0; color:#062018; }
-.sn-hd{ display:block; margin-top:3px; font-size:10px; font-weight:700; color:var(--sn-ink2); line-height:1.25; word-break:break-all; letter-spacing:-.01em; }
+.sn-plat.nv{ background:#03C75A; color:#04210F; }
+/* 핸들은 390px 폰에서도 한 줄에 (2026-12-24: @cheerking_batne 가 두 줄로 끊기던 것 수정) */
+.sn-hd{ display:block; margin-top:3px; font-size:clamp(8.5px, 2.45vw, 10px); font-weight:700; color:var(--sn-ink2); line-height:1.25; white-space:nowrap; letter-spacing:-.02em; }
+/* 채널 그룹 머리줄 — 공식 치어킹코리아 / 치어킹받네 */
+.sn-table tbody .sn-grp th{
+  padding:8px 8px 6px; font-size:12px; font-weight:900; letter-spacing:-.01em;
+  border-bottom:1px solid rgba(255,210,74,.26);
+}
+.sn-grp.official th{ background:rgba(255,210,74,.08); color:#FFD24A; }
+.sn-grp.batne th{ background:rgba(232,100,154,.12); color:#FFA6C8; border-bottom-color:rgba(232,100,154,.30); }
+.sn-grp th em{ font-style:normal; margin-left:6px; font-size:10.5px; font-weight:700; color:var(--sn-ink2); }
 
 .sn-main b{ font-size:15.5px; font-weight:900; color:#FFF3C9; }
 .sn-latest{ margin-top:2px; font-size:12px; font-weight:700; color:var(--sn-ink2); }
@@ -2501,7 +2511,9 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
   padding:2px 7px; border-radius:999px; white-space:nowrap;
 }
 .sn-badge.amber{ background:#FFD24A; color:#3B2A04; }
+.sn-badge.hold{ background:#44557A; color:#F1F6FF; }
 .sn-dup{ text-align:center; font-size:19px; font-weight:900; color:var(--sn-green); }
+.sn-dup.off{ font-size:15px; font-weight:800; color:#6F7F99; }
 .sn-warnrow td{
   background:rgba(255,210,74,.16); color:#FFD24A; font-size:12px; font-weight:800;
   padding:6px 8px; border-bottom:1px solid rgba(255,255,255,.08); word-break:keep-all;

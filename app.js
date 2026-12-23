@@ -1126,26 +1126,53 @@
 
   /* ══════════════════════════════════════════════════════════════
      📺 SNS 예약·전광판실 — 2026-12-24 음악 스튜디오 자리 교체
-     · 맨 위: 치어킹받네 4채널 예약·중복 현황 표 (2026-12-24 06:02 실측 스냅샷)
+     · 맨 위: 전 채널 한눈에 — 공식 치어킹코리아 5채널 + 치어킹받네 4채널 예약·중복 현황
+       (치어킹받네 = 2026-12-24 06:51 실측 스냅샷 · 공식 치어킹코리아 = 흥행 전광판 ck_board_* 실측값 그대로)
      · 바로 아래: 예약 교체·시간 변경 3단계 안전 규칙 한 줄 배너
      · 그 아래: 🏟️ 흥행 전광판(ck_board_*) 한눈에 수치 + 크게 보기 버튼
      · 표 숫자는 고정 스냅샷(SNS_ROWS) — 바뀌면 그 한 줄만 고치면 된다.
      ══════════════════════════════════════════════════════════════ */
-  var SNS_ASOF = '2026-12-24 06:02';
+  var SNS_ASOF = '2026-12-24 06:51';
+  var SNS_GROUPS = {
+    official: { label:'🏢 공식 치어킹코리아', note:'흥행 전광판 실측값 · 12-15~12-23' },
+    batne:    { label:'🎬 치어킹받네', note:'4채널 · 12-24 06:51 실측' }
+  };
   var SNS_ROWS = [
-    { id:'yt', plat:'유튜브', cls:'yt', handle:'@치어킹받네',
+    /* ── 공식 치어킹코리아 — ck_board_* 실측값 그대로 (예약·중복은 아직 실측 전 = 미확인) ── */
+    { grp:'official', id:'yt_ck', plat:'유튜브', cls:'yt', handle:'@치어킹코리아',
+      main:'구독자 <b>6,180</b>', latest:'최근 쇼츠 회식 B 1,247회',
+      reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
+      dup:'–', dupOff:true, warn:'' },
+    { grp:'official', id:'ig_ck', plat:'인스타', cls:'ig', handle:'@cheerking_korea',
+      main:'팔로워 <b>3,625</b>', latest:'하이라이트 5개',
+      reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
+      dup:'–', dupOff:true, warn:'' },
+    { grp:'official', id:'th_ck', plat:'스레드', cls:'th', handle:'@cheerking_korea',
+      main:'팔로워 <b>779</b>', latest:'인스타 연동',
+      reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
+      dup:'–', dupOff:true, warn:'' },
+    { grp:'official', id:'clip_ck', plat:'네이버 클립', cls:'nv', handle:'@cheerking_korea',
+      main:'팔로워 <span class="sn-unk">미확인</span>', latest:'공개 클립 1개',
+      reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
+      dup:'–', dupOff:true, warn:'' },
+    { grp:'official', id:'blog_ck', plat:'네이버 블로그', cls:'nv', handle:'단체아이디',
+      main:'<span class="sn-unk">개설 대기</span>', latest:'첫 글 준비 중',
+      reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
+      dup:'–', dupOff:true, warn:'' },
+    /* ── 치어킹받네 4채널 — 2026-12-24 06:51 실측 (09:00 v4.mp4 예약 → 비공개 보류로 예약 0건) ── */
+    { grp:'batne', id:'yt', plat:'유튜브', cls:'yt', handle:'@치어킹받네',
       main:'구독자 <b>14</b><br>공개 <b>3</b>', latest:'',
-      reserve:'<b>12/24 09:00</b> v4.mp4', badge:'교체 검토 중', badgeCls:'amber',
+      reserve:'<b>예약 0건</b>', badge:'v4 비공개 보류', badgeCls:'hold',
       dup:'0', warn:'' },
-    { id:'ig', plat:'인스타', cls:'ig', handle:'@cheerking_batne',
+    { grp:'batne', id:'ig', plat:'인스타', cls:'ig', handle:'@cheerking_batne',
       main:'팔로워 <b>158</b>', latest:'1화 엘리베이터 <span class="sn-like">좋아요 9</span>',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'0', warn:'' },
-    { id:'th', plat:'스레드', cls:'th', handle:'@cheerking_batne',
+    { grp:'batne', id:'th', plat:'스레드', cls:'th', handle:'@cheerking_batne',
       main:'팔로워 <b>3</b>', latest:'1화 엘리베이터',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'0', warn:'' },
-    { id:'tt', plat:'틱톡', cls:'tt', handle:'@.cheerking',
+    { grp:'batne', id:'tt', plat:'틱톡', cls:'tt', handle:'@.cheerking',
       main:'영상 <b>2</b>', latest:'1화 엘리베이터',
       reserve:'<span class="sn-none">없음</span>', badge:'', badgeCls:'',
       dup:'0', warn:'⚠️ 소개글 ‘매주 공개’ 수정 필요' }
@@ -1170,12 +1197,21 @@
     var host = $('#snsBody'); if (!host) return;
     var h = '<div class="sn-wrap">';
 
-    /* ① 4채널 한눈에 예약·중복 현황 표 */
-    h += '<section class="sn-sec sn-top" aria-label="치어킹받네 4채널 예약·중복 현황">' +
-         '<div class="sn-sec-h"><h3>📱 4채널 한눈에</h3><span class="sn-asof">실측 ' + esc(SNS_ASOF) + '</span></div>' +
+    /* ① 전 채널 한눈에 — 공식 치어킹코리아 + 치어킹받네 예약·중복 현황 표 */
+    h += '<section class="sn-sec sn-top" aria-label="공식 치어킹코리아·치어킹받네 전 채널 예약·중복 현황">' +
+         '<div class="sn-sec-h"><h3>📱 전 채널 한눈에</h3><span class="sn-asof">실측 ' + esc(SNS_ASOF) + '</span></div>' +
          '<table class="sn-table">' +
-         '<thead><tr><th>채널</th><th>핵심 수치 · 최신</th><th>다음 예약</th><th>중복</th></tr></thead><tbody>';
+         '<thead><tr><th>채널</th><th>핵심 수치 · 최신</th><th>다음 예약</th><th>중복</th></tr></thead>';
+    var curGrp = '';
     SNS_ROWS.forEach(function(r){
+      if (r.grp !== curGrp){
+        if (curGrp) h += '</tbody>';
+        curGrp = r.grp;
+        var g = SNS_GROUPS[curGrp] || { label: curGrp, note: '' };
+        h += '<tbody class="sn-gbody ' + esc(curGrp) + '">' +
+             '<tr class="sn-grp ' + esc(curGrp) + '"><th colspan="4" scope="colgroup">' + esc(g.label) +
+               (g.note ? ' <em>' + esc(g.note) + '</em>' : '') + '</th></tr>';
+      }
       h += '<tr class="sn-row ' + r.cls + '">' +
            '<th scope="row"><span class="sn-plat ' + r.cls + '">' + esc(r.plat) + '</span>' +
              '<span class="sn-hd">' + esc(r.handle) + '</span></th>' +
@@ -1183,11 +1219,12 @@
              (r.latest ? '<div class="sn-latest">' + r.latest + '</div>' : '') + '</td>' +
            '<td><div class="sn-res">' + r.reserve + '</div>' +
              (r.badge ? '<span class="sn-badge ' + r.badgeCls + '">' + esc(r.badge) + '</span>' : '') + '</td>' +
-           '<td class="sn-dup">' + esc(r.dup) + '</td></tr>';
+           '<td class="sn-dup' + (r.dupOff ? ' off' : '') + '">' + esc(r.dup) + '</td></tr>';
       if (r.warn) h += '<tr class="sn-warnrow"><td colspan="4">' + esc(r.warn) + '</td></tr>';
     });
-    h += '</tbody></table>' +
-         '<p class="sn-foot">중복 사고 잔존물 0건 · 유튜브 예약 1건</p>' +
+    if (curGrp) h += '</tbody>';
+    h += '</table>' +
+         '<p class="sn-foot">중복 사고 잔존물 0건 · 유튜브 예약 0건</p>' +
          '</section>';
 
     /* ② 예약 교체·시간 변경 3단계 안전 규칙 — 한 줄 배너 */
