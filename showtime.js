@@ -1,5 +1,5 @@
 /* 🏟️ 흥행 전광판 · 🎬 AI 영화감독실 (4칸 주문서) — 2026-12-23 신설
-   - 기존 2×2 4방(대표님실·업무상황실·음악 스튜디오·정산·수익실)은 건드리지 않는다.
+   - 기존 2×2 4방(대표님실·업무상황실·SNS 예약·전광판실·정산·수익실)은 건드리지 않는다.
    - 메인 바로가기 버튼(#btnShowtime · #btnDirector) → 풀스크린(#showtimeFull · #directorFull)
    - 전광판 데이터   : localStorage 개별 키 ck_board_*  (없으면 아래 DEFAULT, 상태값은 언제든 교체 가능)
    - 영화감독실 주문 : localStorage 개별 키 ck_film_who · ck_film_where · ck_film_what · ck_film_len · ck_film_audio · ck_film_saved
@@ -851,6 +851,9 @@
     renderFilmGallery();
     renderShowtime();
   }
+
+  /* 📺 SNS 예약·전광판실(2026-12-24)에서 ck_board_* 읽기·전광판 열기를 그대로 재사용한다 */
+  window.OFFICE_SHOWTIME = { open: openShowtime, board: boardData, order: BOARD_ORDER };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initShowtime);
   else initShowtime();

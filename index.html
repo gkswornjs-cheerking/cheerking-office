@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261224-0512">
-<link rel="stylesheet" href="pwa.css?v=20261224-0512">
+<link rel="stylesheet" href="office.css?v=20261224-0620">
+<link rel="stylesheet" href="pwa.css?v=20261224-0620">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,10 +14,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261224-0512">
+<link rel="manifest" href="manifest.json?v=20261224-0620">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="showtime.css?v=20261224-0512">
+<link rel="stylesheet" href="showtime.css?v=20261224-0620">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
         <img class="logo-banner" src="logo-cheerking-2026.jpg" alt="치어킹코리아 공식 로고">
         <span class="logo-tag" aria-hidden="true"><i>공식 홈페이지</i><b>↗</b></span>
       </a>
-      <svg id="scene" viewBox="-22 -8 366 356" preserveAspectRatio="xMidYMid meet" role="img" aria-label="치어킹코리아 AI 사무실 평면도 — 2×2 네 칸: 01 대표님실 · 02 업무상황실 · 03 음악 스튜디오 · 04 정산·수익실">
+      <svg id="scene" viewBox="-22 -8 366 356" preserveAspectRatio="xMidYMid meet" role="img" aria-label="치어킹코리아 AI 사무실 평면도 — 2×2 네 칸: 01 대표님실 · 02 업무상황실 · 03 SNS 예약·전광판실 · 04 정산·수익실">
         <g id="planLayer"></g>
       </svg>
       <div class="plan-hint" id="hint">방을 눌러 업무를 열어 보세요</div>
@@ -526,24 +526,21 @@
   <button class="fs-fab-back" id="perfFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
 </div>
 
-<!-- 🎧 지하 1층 음악 스튜디오 — 구단 응원가·오프닝 제작 작업방 (가사·Suno 프롬프트 복사) -->
-<div class="fs fs-mu" id="musicFull" hidden>
+<!-- ══════════════════════════════════════════════════════════
+     📺 SNS 예약·전광판실 — 2026-12-24 음악 스튜디오 자리 교체 (대표님 "음악실 없애자")
+     · 맨 위 4채널 예약·중복 현황 표  · 3단계 안전 규칙 배너  · 흥행 전광판(ck_board_*) 연결
+     · 표 수치는 2026-12-24 06:02 실측 스냅샷 (app.js SNS_ROWS) — 바뀌면 여기 1줄만 고치면 된다
+     ══════════════════════════════════════════════════════════ -->
+<div class="fs fs-sns" id="snsFull" hidden role="dialog" aria-modal="true" aria-labelledby="snsTitle">
   <header class="fs-top">
-    <button class="fs-back" id="musicBack">← 사무실로</button>
-    <div class="fs-tt"><b>🎧 음악 스튜디오</b><span id="musicSub">구단 응원가 · Suno 작업방</span></div>
-    <button class="icon-btn" id="musicRefresh" aria-label="새로고침" title="새로고침">↻</button>
+    <button class="fs-back" id="snsBack" type="button">← 사무실로</button>
+    <div class="fs-tt"><b id="snsTitle">📺 SNS 예약·전광판실</b><span id="snsSub">4채널</span></div>
+    <button class="icon-btn" id="snsRefresh" type="button" aria-label="새로고침" title="새로고침">↻</button>
   </header>
-  <div class="mu-top">
-    <a class="mu-suno" href="https://suno.com" target="_blank" rel="noopener noreferrer"
-       aria-label="Suno 열기 (새 창)" title="suno.com ↗">
-      <span class="n" aria-hidden="true">🎧</span><b>Suno 바로가기</b><span class="go" aria-hidden="true">↗</span>
-    </a>
-    <a class="mu-ask" href="prompt:음악 스튜디오에서 🔄 더 뽑아보기로 재요청한 곡들, 새 버전이나 변주 프롬프트로 다시 뽑아 줘"
-       title="재요청한 곡을 치킹이에게 전달합니다">🔄 치킹이에게</a>
-  </div>
-  <div class="fs-body mu-body" id="musicBody"></div>
-  <button class="fs-fab-back" id="musicFabBack" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
+  <div class="fs-body sn-body" id="snsBody"></div>
+  <button class="fs-fab-back" id="snsFabBack" type="button" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
 </div>
+
 
 <!-- 💸 지하 1층 정산·수익실 — 26년 11월 통합 정산(고정비 차감 최종 순이익) + 개인 수익 파이프라인 -->
 <div class="fs fs-fi" id="financeFull" hidden>
@@ -1238,16 +1235,14 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261224-0512"></script>
-<script src="data/load.js?v=20261224-0512"></script>
-<script src="pwa-static.js?v=20261224-0512"></script>
-<script src="scene.js?v=20261224-0512"></script>
-<script src="ops.js?v=20261224-0512"></script>
-<script src="app.js?v=20261224-0512"></script>
-<script src="showtime.js?v=20261224-0512"></script>
-<!-- 2026-12-20 04:25 음악실 개편: 원작자 큰 이름표 배지(작가·제작) · 카드 안 미리듣기 플레이어 · 👍 취향저격/👎 패스 -->
-<!-- 2026-12-20 04:40 음악실 🎚 전체 탭: 패스한 곡 숨김 · 전체 배지 = 활성 곡 수(패스곡은 👎 패스 탭에서 되돌리기) -->
-<!-- 2026-12-21 18:20 음악실 1인 1곡: 치부장 「오늘도 구장은 우리 편」·치프로 「점프! 치어킹」·치비서 「우리의 첫 무대」 A/B 음원 카드 추가 -->
+<script src="data/state.js?v=20261224-0620"></script>
+<script src="data/load.js?v=20261224-0620"></script>
+<script src="pwa-static.js?v=20261224-0620"></script>
+<script src="scene.js?v=20261224-0620"></script>
+<script src="ops.js?v=20261224-0620"></script>
+<script src="app.js?v=20261224-0620"></script>
+<script src="showtime.js?v=20261224-0620"></script>
+<!-- 2026-12-24 음악 스튜디오 철거 → 📺 SNS 예약·전광판실 (저장값 ck_mu_* 는 DB에 보존, 화면·진입점만 제거) -->
 </body>
 </html>
 

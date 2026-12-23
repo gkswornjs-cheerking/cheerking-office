@@ -29,6 +29,8 @@
   --soil:#6E5643; --ground:#7DA267;
   --wall-music:#2F3844; --fl-music:#525966; --foam:#5F6875; --rec:#E2574C;
   --wall-fin:#243A30; --fl-fin:#44564B; --vault:#2C3A34; --vault-deep:#1D2A25;
+  /* 📺 SNS 예약·전광판실 (2026-12-24 음악 스튜디오 자리 교체) — 밝은 하늘빛 관제실 */
+  --wall-sns:#DCE7F7; --fl-sns:#E4EDF8;
 
   /* 가구 */
   --wood:#E3C69C; --wood-a:#CFAE7E; --wood-b:#B8925F;
@@ -66,6 +68,7 @@
     --soil:#33291F; --ground:#3D523C;
     --wall-music:#1F262F; --fl-music:#2C323B; --foam:#3B444F; --rec:#E4574C;
     --wall-fin:#162520; --fl-fin:#24322B; --vault:#1B2722; --vault-deep:#111A16;
+    --wall-sns:#202C40; --fl-sns:#2A3648;
 
     --wood:#7A6444; --wood-a:#665237; --wood-b:#523F29;
     --cream:#38312A; --cream-a:#2E2822; --cream-b:#25201B;
@@ -2410,3 +2413,128 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
   .ait-btn{ font-size:14px; padding:0 10px; }
   .ait-score-n{ font-size:46px; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════
+   📺 SNS 예약·전광판실 — 2026-12-24 음악 스튜디오 자리 교체
+   · 맨 위 4채널 예약·중복 현황 표 · 3단계 안전 규칙 · 흥행 전광판 직통
+   · 흥행 전광판(#showtimeFull)과 같은 짙은 네이비 LED 느낌
+   ══════════════════════════════════════════════════════════════ */
+/* 도면 SVG 전광판 글자 */
+.sn-svg-plat{ font-family:var(--font); font-weight:700; fill:#DCE6F5; }
+.sn-svg-num{ font-family:var(--font); font-weight:800; }
+
+/* 하단 방 탭 — 긴 이름 "SNS 예약·전광판실"이 390px 두 칸 안에 들어오게 살짝 조임 */
+.chiproom[data-room="sns"]{ gap:5px; padding:9px 9px; font-size:clamp(13px, 3.7vw, 18px); }
+
+.fs-sns{
+  --sn-bg:#050A14; --sn-panel:#0C1426; --sn-panel2:#101B34;
+  --sn-gold:#FFD24A; --sn-ink:#EEF3FF; --sn-ink2:#B7C6DF;
+  --sn-line:rgba(255,210,74,.24); --sn-green:#63E6A4;
+  color:#EEF3FF;
+}
+.fs-sns .fs-top{ background:#080D1A; border-bottom:1px solid rgba(255,210,74,.24); }
+.fs-sns .fs-back{ background:#101A33; border-color:rgba(255,210,74,.38); color:#FFD86B; }
+.fs-sns .fs-tt b{ color:#FFD24A; }
+.fs-sns .fs-tt span{ color:#AFC0DD; }
+.fs-sns .icon-btn{ background:#101A33; border-color:rgba(255,210,74,.38); color:#FFD86B; }
+
+.sn-body{
+  background:radial-gradient(120% 60% at 50% 0%, #12203E 0%, var(--sn-bg) 62%), var(--sn-bg);
+  padding:12px 12px calc(92px + env(safe-area-inset-bottom));
+}
+.sn-wrap{ max-width:900px; margin:0 auto; display:flex; flex-direction:column; gap:11px; }
+
+.sn-sec{
+  border:1px solid var(--sn-line); border-radius:18px; padding:12px 12px 12px;
+  background:linear-gradient(180deg,#0E1A36 0%,#0A1226 100%);
+  box-shadow:inset 0 0 44px rgba(255,210,74,.05);
+}
+.sn-sec-h{ display:flex; align-items:baseline; gap:8px; margin:0 2px 9px; flex-wrap:wrap; }
+.sn-sec-h h3{ margin:0; font-family:var(--font-title); font-weight:400; font-size:21px; line-height:1.2; color:#FFF3C9; }
+.sn-asof{
+  font-size:12.5px; font-weight:800; color:#FFD24A; white-space:nowrap;
+  background:rgba(255,210,74,.10); border:1px solid rgba(255,210,74,.40);
+  border-radius:999px; padding:3px 10px;
+}
+
+/* ① 4채널 예약·중복 현황 표 */
+.sn-table{ width:100%; border-collapse:collapse; table-layout:fixed; }
+.sn-table thead th{
+  font-size:11.5px; font-weight:800; color:var(--sn-ink2); text-align:left;
+  padding:0 4px 5px; border-bottom:1px solid rgba(255,210,74,.18); white-space:nowrap;
+}
+.sn-table thead th:nth-child(1){ width:27%; }
+.sn-table thead th:nth-child(2){ width:29%; }
+.sn-table thead th:nth-child(3){ width:32%; }
+.sn-table thead th:nth-child(4){ width:12%; text-align:center; }
+.sn-table tbody th{
+  text-align:left; vertical-align:top; padding:9px 4px; font-weight:800;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.sn-table tbody td{
+  vertical-align:top; padding:9px 4px; font-size:13px; font-weight:700; color:var(--sn-ink);
+  line-height:1.4; border-bottom:1px solid rgba(255,255,255,.08); word-break:keep-all;
+}
+.sn-plat{
+  display:inline-block; font-size:11.5px; font-weight:900; line-height:1.25;
+  padding:2px 7px; border-radius:999px; white-space:nowrap; color:#08101F;
+}
+.sn-plat.yt{ background:#FF5A52; color:#fff; }
+.sn-plat.ig{ background:#E8649A; color:#fff; }
+.sn-plat.th{ background:#9B85F0; color:#0B1220; }
+.sn-plat.tt{ background:#59E0D0; color:#062018; }
+.sn-hd{ display:block; margin-top:3px; font-size:10px; font-weight:700; color:var(--sn-ink2); line-height:1.25; word-break:break-all; letter-spacing:-.01em; }
+
+.sn-main b{ font-size:15.5px; font-weight:900; color:#FFF3C9; }
+.sn-latest{ margin-top:2px; font-size:12px; font-weight:700; color:var(--sn-ink2); }
+.sn-like{
+  display:inline-block; font-size:10.5px; font-weight:800; color:var(--sn-green);
+  background:rgba(99,230,164,.12); border-radius:999px; padding:1px 6px; margin-left:2px; white-space:nowrap;
+}
+.sn-res{ font-size:12.5px; font-weight:800; color:var(--sn-ink); }
+.sn-res b{ font-size:13.5px; font-weight:900; color:#FFD24A; }
+.sn-unk{ font-size:12px; font-weight:800; color:#9FB0CB; }
+.sn-none{ font-size:12px; font-weight:800; color:#9FB0CB; }
+.sn-badge{
+  display:inline-block; margin-top:3px; font-size:10.5px; font-weight:900;
+  padding:2px 7px; border-radius:999px; white-space:nowrap;
+}
+.sn-badge.amber{ background:#FFD24A; color:#3B2A04; }
+.sn-dup{ text-align:center; font-size:19px; font-weight:900; color:var(--sn-green); }
+.sn-warnrow td{
+  background:rgba(255,210,74,.16); color:#FFD24A; font-size:12px; font-weight:800;
+  padding:6px 8px; border-bottom:1px solid rgba(255,255,255,.08); word-break:keep-all;
+  box-shadow:inset 3px 0 0 #FFD24A;
+}
+.sn-foot{ margin:8px 2px 0; font-size:11.5px; font-weight:700; color:var(--sn-ink2); }
+
+/* ② 예약 교체·시간 변경 3단계 안전 규칙 — 한 줄 배너 */
+.sn-rule{
+  display:flex; flex-direction:column; gap:3px;
+  border:1px solid rgba(255,210,74,.50); border-radius:14px; padding:9px 12px;
+  background:linear-gradient(160deg, rgba(255,210,74,.15), rgba(255,210,74,.05));
+}
+.sn-rule b{ font-size:13px; font-weight:900; color:#FFD24A; }
+.sn-rule span{ font-size:13px; font-weight:800; color:#FFF3C9; line-height:1.45; word-break:keep-all; }
+
+/* ③ 흥행 전광판 — 한눈에 수치 + 크게 보기 */
+.sn-nums{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px; }
+@media (min-width:600px){ .sn-nums{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+.sn-numc{
+  display:flex; flex-direction:column; gap:1px; min-width:0;
+  padding:8px 10px; border-radius:12px; background:#0A1429; border:1px solid rgba(255,210,74,.18);
+}
+.sn-numc i{ font-style:normal; font-size:10.5px; font-weight:800; color:#FFD24A; letter-spacing:.02em; }
+.sn-numc b{ font-size:12px; font-weight:800; color:var(--sn-ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sn-numc em{ font-style:normal; font-size:19px; font-weight:900; color:#FFF3C9; line-height:1.2; }
+.sn-numc em.dim{ font-size:14px; color:#9FB0CB; }
+.sn-open{
+  width:100%; min-height:52px; margin-top:9px; border-radius:14px;
+  border:1.5px solid #C9A227; background:linear-gradient(160deg,#101B38,#0A1022);
+  color:#FFD86B; font:900 17px/1.2 inherit; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  -webkit-tap-highlight-color:transparent;
+}
+.sn-open span{ font-size:22px; line-height:1; }
+.sn-open:active{ transform:scale(.985); }

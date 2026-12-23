@@ -184,7 +184,8 @@
   }
   function buildLegend(){
     /* 2026-12-21 2×2 4방 개편 — 숨긴 방(hidden)은 메뉴에서도 뺀다.
-       하단 큰 탭 4개: 01 대표님실 · 02 업무상황실 · 03 음악 스튜디오 · 04 정산·수익실 */
+       하단 큰 탭 4개: 01 대표님실 · 02 업무상황실 · 03 SNS 예약·전광판실 · 04 정산·수익실
+       (2026-12-24: 03 음악 스튜디오 → SNS 예약·전광판실) */
     var rooms = window.OFFICE_SCENE.ROOMS.filter(function(r){ return !r.deco && !r.hidden; });
     rooms.sort(function(a, b){ return (a.no || '').localeCompare(b.no || ''); });
     $('#legend').innerHTML = rooms.map(function(r){
@@ -238,6 +239,9 @@
     var sf = document.getElementById('schedFull');
     if (sf && !sf.hidden){ closeSchedule(true); return; }
     if (S.room){
+      /* 🏟️ 흥행 전광판·🎬 AI 영화감독실을 방 위에 열었다 닫을 때 돌아오는 popstate 는 방을 닫지 않는다
+         (닫힐 때 history.state 가 지금 방 상태 그대로 돌아온다) */
+      if (window.history && window.history.state && window.history.state.cfoRoom === S.room) return;
       closeFull(true);
       closePanel(true);
     }
@@ -249,16 +253,16 @@
     if (!r || r.hidden) return;
     pushRoomHistory(id);
     S.room = id;
-    if (id === 'meeting' || id === 'ops' || id === 'music' || id === 'finance'){
+    if (id === 'meeting' || id === 'ops' || id === 'sns' || id === 'finance'){
       buildPlan();
       updateLegend();
       openFull(id);
       return;
     }
-    var cf = $('#chatFull'), of = $('#opsFull'), mf = $('#musicFull'), ff = $('#financeFull');
+    var cf = $('#chatFull'), of = $('#opsFull'), snf = $('#snsFull'), ff = $('#financeFull');
     if (cf) cf.hidden = true;
     if (of) of.hidden = true;
-    if (mf) mf.hidden = true;
+    if (snf) snf.hidden = true;
     if (ff) ff.hidden = true;
     $('#panelNo').textContent = r.no;
     $('#panelName').textContent = (r.emoji ? r.emoji + ' ' : '') + r.name;
@@ -277,7 +281,7 @@
     updateLegend();
   }
 
-  /* 🏆 전 직원 성과실 · ⑥ 업무상황실 · B1 음악 스튜디오 · B1 정산·수익실은
+  /* 🏆 전 직원 성과실 · ⑥ 업무상황실 · 📺 SNS 예약·전광판실 · B1 정산·수익실은
      반쪽 시트가 아니라 화면 전체를 채우는 방으로 연다 */
   function openFull(which){
     closePanel(true);
@@ -285,11 +289,11 @@
     buildPlan();
     updateLegend();
     var chat = $('#chatFull'), ops = $('#opsFull'), perf = $('#perfFull'),
-        mu = $('#musicFull'), fin = $('#financeFull');
+        sns = $('#snsFull'), fin = $('#financeFull');
     if (chat) chat.hidden = true;              /* 2층 대화형 회의실은 폐기 — 대화는 4층 👑 임원진 회의방 */
     if (ops) ops.hidden = (which !== 'ops');
     if (perf) perf.hidden = (which !== 'meeting');
-    if (mu) mu.hidden = (which !== 'music');
+    if (sns) sns.hidden = (which !== 'sns');
     if (fin) fin.hidden = (which !== 'finance');
     if (which === 'meeting'){
       renderPerf();
@@ -297,10 +301,10 @@
       if (pb) pb.scrollTop = 0;
     } else if (which === 'ops'){
       if (window.__opsBoot) window.__opsBoot(D);
-    } else if (which === 'music'){
-      renderMusic();
-      var mb = $('#musicBody');
-      if (mb) mb.scrollTop = 0;
+    } else if (which === 'sns'){
+      renderSns();
+      var sb = $('#snsBody');
+      if (sb) sb.scrollTop = 0;
     } else if (which === 'finance'){
       renderFinance();
       var fb = $('#financeBody');
@@ -309,11 +313,11 @@
   }
   function closeFull(fromPop){
     var chat = $('#chatFull'), ops = $('#opsFull'), perf = $('#perfFull'),
-        mu = $('#musicFull'), fin = $('#financeFull');
+        sns = $('#snsFull'), fin = $('#financeFull');
     if (chat) chat.hidden = true;
     if (ops) ops.hidden = true;
     if (perf) perf.hidden = true;
-    if (mu) mu.hidden = true;
+    if (sns) sns.hidden = true;
     if (fin) fin.hidden = true;
     var menu = $('#chatMenu'); if (menu) menu.hidden = true;
     S.room = null;
@@ -1118,6 +1122,98 @@
         '</div>' +
         (perf ? '' : '<p class="pf-note warn">집계를 아직 불러오지 못했어요 — 새로고침을 눌러 주세요.</p>');
     }
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     📺 SNS 예약·전광판실 — 2026-12-24 음악 스튜디오 자리 교체
+     · 맨 위: 치어킹받네 4채널 예약·중복 현황 표 (2026-12-24 06:02 실측 스냅샷)
+     · 바로 아래: 예약 교체·시간 변경 3단계 안전 규칙 한 줄 배너
+     · 그 아래: 🏟️ 흥행 전광판(ck_board_*) 한눈에 수치 + 크게 보기 버튼
+     · 표 숫자는 고정 스냅샷(SNS_ROWS) — 바뀌면 그 한 줄만 고치면 된다.
+     ══════════════════════════════════════════════════════════════ */
+  var SNS_ASOF = '2026-12-24 06:02';
+  var SNS_ROWS = [
+    { id:'yt', plat:'유튜브', cls:'yt', handle:'@치어킹받네',
+      main:'구독자 <b>14</b><br>공개 <b>3</b>', latest:'',
+      reserve:'<b>12/24 09:00</b> v4.mp4', badge:'교체 검토 중', badgeCls:'amber',
+      dup:'0', warn:'' },
+    { id:'ig', plat:'인스타', cls:'ig', handle:'@cheerking_batne',
+      main:'팔로워 <b>158</b>', latest:'1화 엘리베이터 <span class="sn-like">좋아요 9</span>',
+      reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
+      dup:'0', warn:'' },
+    { id:'th', plat:'스레드', cls:'th', handle:'@cheerking_batne',
+      main:'팔로워 <b>3</b>', latest:'1화 엘리베이터',
+      reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
+      dup:'0', warn:'' },
+    { id:'tt', plat:'틱톡', cls:'tt', handle:'@.cheerking',
+      main:'영상 <b>2</b>', latest:'1화 엘리베이터',
+      reserve:'<span class="sn-none">없음</span>', badge:'', badgeCls:'',
+      dup:'0', warn:'⚠️ 소개글 ‘매주 공개’ 수정 필요' }
+  ];
+  var SNS_RULE = '① 기존 예약 확인 → ② 기존 예약 수정/취소 먼저 → ③ _구버전 격리 + 여기 1줄 갱신';
+
+  /* 🏟️ 흥행 전광판 수치 — showtime.js 의 ck_board_* 읽기를 그대로 빌려 쓴다 */
+  function snsBoardNums(){
+    var out = [];
+    var S = window.OFFICE_SHOWTIME;
+    if (!S || !S.board) return out;
+    var B = S.board(), order = S.order || [];
+    for (var i = 0; i < order.length; i++){
+      var c = B[order[i]] || {};
+      out.push({ key:order[i], plat:c.platform || '', name:c.name || '',
+                 primary:c.primary, unit:c.primaryUnit || '', status:c.status || 'pending' });
+    }
+    return out;
+  }
+
+  function renderSns(){
+    var host = $('#snsBody'); if (!host) return;
+    var h = '<div class="sn-wrap">';
+
+    /* ① 4채널 한눈에 예약·중복 현황 표 */
+    h += '<section class="sn-sec sn-top" aria-label="치어킹받네 4채널 예약·중복 현황">' +
+         '<div class="sn-sec-h"><h3>📱 4채널 한눈에</h3><span class="sn-asof">실측 ' + esc(SNS_ASOF) + '</span></div>' +
+         '<table class="sn-table">' +
+         '<thead><tr><th>채널</th><th>핵심 수치 · 최신</th><th>다음 예약</th><th>중복</th></tr></thead><tbody>';
+    SNS_ROWS.forEach(function(r){
+      h += '<tr class="sn-row ' + r.cls + '">' +
+           '<th scope="row"><span class="sn-plat ' + r.cls + '">' + esc(r.plat) + '</span>' +
+             '<span class="sn-hd">' + esc(r.handle) + '</span></th>' +
+           '<td><div class="sn-main">' + r.main + '</div>' +
+             (r.latest ? '<div class="sn-latest">' + r.latest + '</div>' : '') + '</td>' +
+           '<td><div class="sn-res">' + r.reserve + '</div>' +
+             (r.badge ? '<span class="sn-badge ' + r.badgeCls + '">' + esc(r.badge) + '</span>' : '') + '</td>' +
+           '<td class="sn-dup">' + esc(r.dup) + '</td></tr>';
+      if (r.warn) h += '<tr class="sn-warnrow"><td colspan="4">' + esc(r.warn) + '</td></tr>';
+    });
+    h += '</tbody></table>' +
+         '<p class="sn-foot">중복 사고 잔존물 0건 · 유튜브 예약 1건</p>' +
+         '</section>';
+
+    /* ② 예약 교체·시간 변경 3단계 안전 규칙 — 한 줄 배너 */
+    h += '<section class="sn-rule" aria-label="예약 교체·시간 변경 3단계 안전 규칙">' +
+         '<b>🛡️ 예약 교체·시간 변경 3단계 안전 규칙</b>' +
+         '<span>' + esc(SNS_RULE) + '</span>' +
+         '</section>';
+
+    /* ③ 🏟️ 흥행 전광판 — 한눈에 수치 + 크게 보기 */
+    var nums = snsBoardNums();
+    h += '<section class="sn-sec sn-board" aria-label="흥행 전광판">' +
+         '<div class="sn-sec-h"><h3>🏟️ 흥행 전광판</h3><span class="sn-asof">공식 채널 ' + (nums.length || 6) + '곳 · 실측만</span></div>';
+    if (nums.length){
+      h += '<div class="sn-nums">';
+      nums.forEach(function(c){
+        var dim = (c.primary == null || c.primary === '');
+        h += '<span class="sn-numc"><i>' + esc(c.plat) + '</i><b>' + esc(c.name) + '</b>' +
+             '<em' + (dim ? ' class="dim"' : '') + '>' + esc(dim ? '미확인' : (c.primary + c.unit)) + '</em></span>';
+      });
+      h += '</div>';
+    }
+    h += '<button type="button" class="sn-open" id="snsOpenBoard">🏟️ 흥행 전광판 크게 보기 <span aria-hidden="true">›</span></button>' +
+         '</section>';
+
+    h += '</div>';
+    host.innerHTML = h;
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -3586,7 +3682,21 @@
     var oFab = $('#opsFabBack'); if (oFab) oFab.addEventListener('click', function(){ closeFull(); });
     var pBack = $('#perfBack'); if (pBack) pBack.addEventListener('click', function(){ closeFull(); });
     var pFab = $('#perfFabBack'); if (pFab) pFab.addEventListener('click', function(){ closeFull(); });
-    /* B1 음악 스튜디오 · 정산·수익실 */
+    /* 📺 SNS 예약·전광판실 */
+    var snBack = $('#snsBack'); if (snBack) snBack.addEventListener('click', function(){ closeFull(); });
+    var snFab = $('#snsFabBack'); if (snFab) snFab.addEventListener('click', function(){ closeFull(); });
+    var snRef = $('#snsRefresh'); if (snRef) snRef.addEventListener('click', function(){
+      renderSns();
+      toast('SNS 예약·전광판실을 다시 그렸어요');
+    });
+    var snBody = $('#snsBody');
+    if (snBody) snBody.addEventListener('click', function(e){
+      var b = (e.target && e.target.closest) ? e.target.closest('#snsOpenBoard') : null;
+      if (!b) return;
+      if (window.OFFICE_SHOWTIME && window.OFFICE_SHOWTIME.open) window.OFFICE_SHOWTIME.open();
+      else { var bs = $('#btnShowtime'); if (bs) bs.click(); }
+    });
+    /* 🎧 음악 스튜디오 — 2026-12-24 철거(진입점 제거) · 코드는 보존, 저장값 ck_mu_* 도 그대로 */
     var mBack = $('#musicBack'); if (mBack) mBack.addEventListener('click', function(){ closeFull(); });
     var mFab = $('#musicFabBack'); if (mFab) mFab.addEventListener('click', function(){ closeFull(); });
     var fBack = $('#finBack'); if (fBack) fBack.addEventListener('click', function(){ closeFull(); });

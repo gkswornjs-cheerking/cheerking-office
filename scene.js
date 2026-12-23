@@ -3,7 +3,8 @@
   'use strict';
 
   /* 2026-12-21 대표님 확정: 2×2 네모 반듯한 4개 방
-     0행 [01 대표님실] [02 업무상황실] · 1행 [03 음악 스튜디오] [04 정산·수익실]
+     0행 [01 대표님실] [02 업무상황실] · 1행 [03 SNS 예약·전광판실] [04 정산·수익실]
+     (2026-12-24: 대표님 "음악실 없애자" → 03 음악 스튜디오 자리를 SNS 예약·전광판실로 교체)
      방 크기·라벨·하단 탭을 노안에도 시원하게 키운다 */
   var CELL = 156, GAP = 10, ROWH = 156;
   var COLS = 2, ROWS = 2;
@@ -21,8 +22,8 @@
       col:0, row:0, wu:1, wall:'var(--wall-butter)', floor:'var(--fl-ceo)' },
     { id:'ops', no:'02', name:'업무상황실', tab:'업무상황실', short:'업무상황실', emoji:'📊', en:'OPERATIONS',
       col:1, row:0, wu:1, wall:'var(--wall-ops)', floor:'var(--fl-ops)' },
-    { id:'music', no:'03', name:'음악 스튜디오', tab:'음악 스튜디오', short:'음악 스튜디오', emoji:'🎧', en:'MUSIC STUDIO',
-      col:0, row:1, wu:1, wall:'var(--wall-music)', floor:'var(--fl-music)' },
+    { id:'sns', no:'03', name:'SNS 예약·전광판실', tab:'SNS 예약·전광판실', short:'SNS 예약실', emoji:'📺', en:'SNS QUEUE & BOARD',
+      col:0, row:1, wu:1, wall:'var(--wall-sns)', floor:'var(--fl-sns)' },
     { id:'finance', no:'04', name:'정산·수익실', tab:'정산·수익실', short:'정산·수익실', emoji:'💸', en:'FINANCE & SETTLEMENT',
       col:1, row:1, wu:1, wall:'var(--wall-fin)', floor:'var(--fl-fin)' },
 
@@ -705,12 +706,12 @@
   function buildCharSpecs(staffList, extras){
     var list = [];
     /* 2026-12-21 2×2 4방: 캐릭터 7명(대표님 + AI 6인) 전원이 4개 방에 살아 움직인다.
-       · 01 대표님실      — 대표님 · 치킹이
-       · 02 업무상황실    — 치프로 · 치과장 · 치클이
-       · 03 음악 스튜디오 — 치비서
-       · 04 정산·수익실   — 치부장
+       · 01 대표님실         — 대표님 · 치킹이
+       · 02 업무상황실       — 치프로 · 치과장 · 치클이
+       · 03 SNS 예약·전광판실 — 치비서
+       · 04 정산·수익실      — 치부장
        방 좌표: 0행 y 0~156 (ceo x 0~156 · ops x 166~322)
-                1행 y 166~322 (music x 0~156 · finance x 166~322) */
+                1행 y 166~322 (sns x 0~156 · finance x 166~322) */
     var FEET0 = 148, FEET1 = ROW_Y[1] + 148;   /* 각 행 발끝 y */
 
     /* 01 대표님실 — 대표님 인형 */
@@ -723,7 +724,7 @@
       visits: [
         { room:'ops', minX: 188, maxX: 300, y0: FEET0, outAxis:'v', backAxis:'v',
           lingerMin: 5.0, lingerMax: 8.0, everyMin: 45, everyMax: 80, weight: 2 },
-        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
+        { room:'sns', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
           lingerMin: 4.0, lingerMax: 7.0, everyMin: 85, everyMax: 130, weight: 1 },
         { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'v', backAxis:'v',
           lingerMin: 4.0, lingerMax: 7.0, everyMin: 85, everyMax: 130, weight: 1 }
@@ -741,7 +742,7 @@
           lingerMin: 4.5, lingerMax: 7.0, everyMin: 28, everyMax: 50, weight: 2 },
         { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'v', backAxis:'v',
           lingerMin: 4.0, lingerMax: 6.5, everyMin: 40, everyMax: 70, weight: 2 },
-        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
+        { room:'sns', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 55, everyMax: 90, weight: 1 }
       ]
     });
@@ -757,13 +758,13 @@
           lingerMin: 4.5, lingerMax: 7.0, everyMin: 28, everyMax: 48, weight: 2 },
         { room:'ceo', minX: 32, maxX: 136, y0: FEET0, outAxis:'v', backAxis:'v',
           lingerMin: 4.0, lingerMax: 6.5, everyMin: 45, everyMax: 75, weight: 2 },
-        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'h', backAxis:'h',
+        { room:'sns', minX: 44, maxX: 122, y0: FEET1, outAxis:'h', backAxis:'h',
           lingerMin: 4.0, lingerMax: 6.5, everyMin: 55, everyMax: 90, weight: 1 }
       ]
     });
-    /* 03 음악 스튜디오 — 치비서 차장 */
+    /* 03 SNS 예약·전광판실 — 치비서 차장 */
     list.push({
-      key:'chibiseo', kind:'chibiseo', room:'music',
+      key:'chibiseo', kind:'chibiseo', room:'sns',
       x: 84, y0: FEET1, minX: 44, maxX: 124, face: 1,
       scale: 1.82, head: 22.5, speed: 24,
       idleMin: 1.3, idleMax: 3.6, bd: -2.0,
@@ -789,7 +790,7 @@
           lingerMin: 4.0, lingerMax: 6.5, everyMin: 18, everyMax: 32, weight: 2 },
         { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'v', backAxis:'v',
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 42, everyMax: 70, weight: 1 },
-        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
+        { room:'sns', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 46, everyMax: 76, weight: 1 }
       ]
     });
@@ -805,7 +806,7 @@
           lingerMin: 4.0, lingerMax: 6.5, everyMin: 20, everyMax: 34, weight: 2 },
         { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'v', backAxis:'v',
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 46, everyMax: 76, weight: 1 },
-        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
+        { room:'sns', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 50, everyMax: 82, weight: 1 }
       ]
     });
@@ -821,7 +822,7 @@
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 16, everyMax: 28, weight: 2 },
         { room:'finance', minX: 220, maxX: 294, y0: FEET1, outAxis:'v', backAxis:'v',
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 36, everyMax: 60, weight: 1 },
-        { room:'music', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
+        { room:'sns', minX: 44, maxX: 122, y0: FEET1, outAxis:'v', backAxis:'v',
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 40, everyMax: 66, weight: 1 }
       ]
     });
@@ -1418,44 +1419,32 @@
         s += P.cup(tm.cx + 20, 88);
         s += P.chair(tm.cx, 116, 'var(--slate)');
       }
-    } else if (r.id === 'music'){
-      /* 03 음악 스튜디오 — 어두운 녹음실 (방음판·콘솔·마이크·스피커) · 2026-12-21 2×2 큰 방 */
-      var fp, fq;
-      for (fp = 0; fp < 4; fp++){
-        for (fq = 0; fq < 2; fq++){
-          s += RS(8 + fp * 8.4, 34 + fq * 8.4, 7.2, 7.2, 'var(--foam)', 'rgba(255,255,255,.07)', 0.3, 1);
-          s += RS(115 + fp * 8.4, 34 + fq * 8.4, 7.2, 7.2, 'var(--foam)', 'rgba(255,255,255,.07)', 0.3, 1);
-        }
+    } else if (r.id === 'sns'){
+      /* 03 SNS 예약·전광판실 — 2026-12-24 음악 스튜디오 자리 교체.
+         4채널(유튜브·인스타·스레드·틱톡) 예약 현황 벽 전광판 + 관제 데스크 · 2×2 큰 방 */
+      /* 벽 전광판 — 4채널 4줄 (플랫폼 점 · 이름 바 · 예약 바 · 중복 0) */
+      s += RS(13, 36, 130, 31, '#0F1726', 'rgba(226,190,120,.65)', 0.9, 3.2);
+      s += RS(15.4, 38.4, 125.2, 26.2, 'none', 'rgba(255,255,255,.10)', 0.4, 2.4);
+      var snCols = ['#FF5A52', '#E8649A', '#8C6FE0', '#4FD8C8'];
+      var snNames = ['유튜브', '인스타', '스레드', '틱톡'];
+      for (var snr = 0; snr < 4; snr++){
+        var sny = 43.4 + snr * 5.7;
+        s += C(21.4, sny, 1.7, snCols[snr]);
+        s += T(25.2, sny + 1.5, 4.1, '#DCE6F5', snNames[snr], 'sn-svg-plat', 'start');
+        s += R(46, sny - 1.0, 32, 1.9, 'rgba(220,232,248,.32)', 0.8);
+        s += R(82, sny - 1.0, 24, 1.9, snr === 0 ? '#FFD24A' : 'rgba(220,232,248,.14)', 0.8);
+        s += T(139, sny + 1.5, 3.7, snr === 0 ? '#FFD24A' : '#8FE3B0', snr === 0 ? '예약 1' : (snr === 3 ? '없음' : '미확인'), 'sn-svg-num', 'end');
       }
-      /* ON AIR 사인 — 폼패널 사이 가운데 */
-      s += RS(58, 34, 40, 11, '#2B1214', 'rgba(226,90,90,.55)', 0.6, 2.4);
-      s += C(64, 39.5, 1.5, 'var(--rec)');
-      s += T(80, 42.2, 5.4, '#FFC9C9', 'ON AIR', 'mu-onair');
-      /* 모니터 스피커 2대 */
-      s += RS(45, 48, 13, 12.6, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4) +
-           C(51.5, 51.6, 2.6, 'var(--slate-a)') + C(51.5, 56.8, 1.7, 'var(--slate-a)');
-      s += RS(98, 48, 13, 12.6, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4) +
-           C(104.5, 51.6, 2.6, 'var(--slate-a)') + C(104.5, 56.8, 1.7, 'var(--slate-a)');
-      /* 콘솔 · 러그 */
-      s += E(78, 128, 54, 14, 'rgba(255,226,150,.09)');
-      s += P.rug(78, 130, 100, 28, 'rgba(217,164,65,.10)');
-      s += P.desk(18, 146, 120, 26);
-      /* 믹싱 콘솔 — 페이더·노브 */
-      s += RS(28, 106, 54, 14, 'var(--slate)', 'var(--slate-a)', 0.6, 1.4);
-      for (fp = 0; fp < 6; fp++){
-        s += C(32.8 + fp * 7.6, 110.4, 1.7, 'var(--gold)');
-        s += R(31.6 + fp * 7.6, 113.8, 2.8, 4, 'var(--slate-a)', 0.4);
-      }
-      s += P.laptop(94, 119, 18);
-      s += P.cup(24, 119);
-      /* 마이크 (붐 스탠드) */
-      s += '<line x1="132" y1="120" x2="132" y2="98" stroke="var(--slate-a)" stroke-width="1"/>' +
-           '<line x1="132" y1="98" x2="126" y2="94" stroke="var(--slate-a)" stroke-width="1"/>';
-      s += RS(122.6, 90, 7.2, 5.8, 'var(--slate)', 'var(--slate-a)', 0.5, 2.6);
-      s += R(124.4, 90.6, 3.6, 1.2, 'rgba(255,255,255,.25)', 0.4);
-      /* 헤드폰 */
-      s += '<path d="M56 104 a6.4 6.4 0 0 1 12.8 0" fill="none" stroke="var(--gold-d)" stroke-width="1.4"/>' +
-           R(54.4, 103.4, 3, 5.4, 'var(--gold-d)', 1.2) + R(67.4, 103.4, 3, 5.4, 'var(--gold-d)', 1.2);
+      /* 전광판 아래 작은 스피커 · 케이블 */
+      s += RS(126, 69, 9, 3.6, 'var(--slate)', 'var(--slate-a)', 0.4, 1.2);
+      s += RS(16, 69, 9, 3.6, 'var(--slate)', 'var(--slate-a)', 0.4, 1.2);
+      /* 관제 데스크 · 모니터 · 노트북 · 의자 · 화분 */
+      s += E(78, 128, 54, 14, 'rgba(110,150,220,.10)');
+      s += P.rug(78, 130, 100, 28, 'rgba(110,150,220,.16)');
+      s += P.desk(18, 146, 120, 24);
+      s += P.monitor(26, 122, 20);
+      s += P.laptop(96, 120, 18);
+      s += P.cup(112, 120);
       s += P.plant(w - 8, 152, 0.85);
     } else if (r.id === 'finance'){
       /* 04 정산·수익실 — 금고·차트·계산대·화폐 느낌의 재무실 · 2026-12-21 2×2 큰 방 */
