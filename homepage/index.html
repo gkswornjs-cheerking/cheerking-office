@@ -1,8 +1,10 @@
 <!doctype html>
 <!-- 치어킹코리아 홈페이지 최신 완성본 공개 갱신 2026-12-18 · KR/EN 토글 병합 2026-12-23 -->
-<html lang="ko">
+<!-- 2026-12-23: 안드로이드 크롬 자동번역이 EN 페이지를 도로 한국어로 번역해 버리는 문제 차단 (meta google notranslate + html translate=no) -->
+<html lang="ko" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8" />
+<meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
@@ -1615,7 +1617,7 @@ html[lang="en"] .cap-main .cap-name{font-size:.95rem;padding:.55rem .2rem}
     <a href="#contact">문의</a>
   </nav>
   <a class="cta-kakao" href="https://pf.kakao.com/_LwtfX/chat" target="_blank" rel="noopener">카카오톡 상담</a>
-  <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / 언어">
+  <div class="lang-switch notranslate" id="langSwitch" role="group" aria-label="Language / 언어" translate="no">
     <button type="button" data-lang="ko" aria-pressed="true">KR</button>
     <span class="sep" aria-hidden="true"></span>
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -3179,9 +3181,27 @@ html[lang="en"] .cap-main .cap-name{font-size:.95rem;padding:.55rem .2rem}
   var lang = 'ko';
   var has = Object.prototype.hasOwnProperty;
 
+  /* 영문→한글 역사전: 크롬 자동번역이 텍스트 노드를 <font>로 감싸 갈아 끼워 WeakMap 원본이 사라져도 한국어로 되돌릴 수 있게 */
+  var REV = {};
+  (function(){
+    var k, v;
+    for (k in DICT) if (has.call(DICT, k)) {
+      v = norm(DICT[k]);
+      if (!v) continue; /* 빈 번역('를'→'') 같은 것로 공백 노드를 건드리지 않게 */
+      REV[v] = has.call(REV, v) ? null : k; /* 같은 영문이 여러 한국어에 대응하면 복원 포기(오역 방지) */
+    }
+  })();
   function norm(s){ return s.replace(/\s+/g,' ').trim(); }
   function enText(k){ return has.call(DICT, k) ? DICT[k] : null; }
   function enAttr(name, k){ var d = ATTR[name]; return d && has.call(d, k) ? d[k] : null; }
+  function koFromEn(s){
+    var k = norm(s);
+    if (!k) return null;
+    if (has.call(REV, k) && REV[k]) return REV[k];
+    var k2 = k.replace(/\u2011/g, '-');
+    if (k2 !== k && has.call(REV, k2) && REV[k2]) return REV[k2];
+    return null;
+  }
   function keepWs(orig, en){
     var lead = (orig.match(/^\s+/) || [''])[0];
     var trail = (orig.match(/\s+$/) || [''])[0];
@@ -3233,7 +3253,14 @@ html[lang="en"] .cap-main .cap-name{font-size:.95rem;padding:.55rem .2rem}
   }
   function restoreTree(root){
     if (root.nodeType !== 1) return;
-    eachText(root, function(n){ if (origText.has(n)) n.nodeValue = origText.get(n); });
+    eachText(root, function(n){
+      if (origText.has(n)) { if (n.nodeValue !== origText.get(n)) n.nodeValue = origText.get(n); return; }
+      /* WeakMap 원본이 없는 노드: 브라우저 번역이 <font>로 감싸 갈아 끼운 노드만 영문 사전 값에서 한국어 원문으로 복원
+         (<font> 밖의 원래 영문 텍스트 — 'CHEERKING KOREA' 등 — 는 건드리지 않는다) */
+      if (!n.parentNode || n.parentNode.nodeName !== 'FONT') return;
+      var ko = koFromEn(n.nodeValue);
+      if (ko !== null) { var back = keepWs(n.nodeValue, ko); if (n.nodeValue !== back) n.nodeValue = back; }
+    });
     var all = [root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
     for (var i = 0; i < all.length; i++) {
       var st = origAttr.get(all[i]);
@@ -3258,6 +3285,17 @@ html[lang="en"] .cap-main .cap-name{font-size:.95rem;padding:.55rem .2rem}
   function setLang(next, fromUser){
     next = (next === 'en') ? 'en' : 'ko';
     lang = next;
+    /* KR↔EN을 오가도 브라우저 자동번역(안드로이드 크롬 '영어→한국어' 되번역)이 끼어들지 못하게 항상 notranslate 유지 */
+    var root = document.documentElement;
+    if (root) {
+      if (root.getAttribute('translate') !== 'no') root.setAttribute('translate', 'no');
+      if (root.classList && !root.classList.contains('notranslate')) root.classList.add('notranslate');
+    }
+    var swEl = document.getElementById('langSwitch');
+    if (swEl) {
+      if (swEl.getAttribute('translate') !== 'no') swEl.setAttribute('translate', 'no');
+      if (swEl.classList && !swEl.classList.contains('notranslate')) swEl.classList.add('notranslate');
+    }
     if (next === 'en') {
       document.documentElement.lang = 'en';
       document.title = DOC_TITLE_EN;
