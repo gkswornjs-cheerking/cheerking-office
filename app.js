@@ -30,14 +30,14 @@
     ['cmdMeeting', 'cf_meeting_call', 'savedMeeting'],
     ['cmdStudio', 'cf_content_req', 'savedStudio']
   ];
-  /* 2026-12-17 확정 7인 조직도 — 대표(한재권) → 부대표(치킹이) → 본부장(치부장) → 차장(치비서) → 과장(치프로·치과장) → 신입사원(치록이) */
+  /* 2026-12-23 치클이 입사 — 대표(한재권) → 부대표(치킹이) → 본부장(치부장) → 차장(치비서) → 과장(치프로·치과장) → 막내(치클이) */
   var DEFAULT_STAFF = [
     { id:'chiking', name:'치킹이', role:'부대표', duty:'AI 피클 · 총괄 조율 · 블로그 전담 · 일정·예매·세무·공고·사옥', engine:'Pickle', color:'#D8678C', icon:'🐣', url:'' },
     { id:'chibujang', name:'치부장', role:'본부장', duty:'Muse · 공식 인스타·스레드 전담 · 영상·이미지 제작 · 영업', engine:'Muse', color:'#3F6FB5', icon:'🎬', url:'' },
     { id:'chibiseo', name:'치비서', role:'차장', duty:'GPT(Codex 겸임) · 유튜브(치어킹코리아·치어킹받네) 전담 · 카피·BGM', engine:'GPT', color:'#2E8B6F', icon:'🧠', url:'https://chatgpt.com/dots' },
     { id:'chipro', name:'치프로', role:'과장', duty:'클로드 · 전사 회의 전면 참여 · 입찰·대형 제안서·법률·랜딩페이지 기획', engine:'Claude', color:'#C9652E', icon:'🦊', url:'' },
     { id:'chisiljang', name:'치과장', role:'과장', duty:'제미나이(구 치실장) · 영상 콘티 · B2B · 드라이브 자료 선별', engine:'Gemini', color:'#7C5CC4', icon:'🌟', url:'' },
-    { id:'chirongi', name:'치록이', role:'신입사원', duty:'그록 · X 실시간 트렌드 · 치어킹받네 B급 밈·대본 (특수임무)', engine:'Grok', color:'#4141B0', icon:'🐈‍⬛', url:'' }
+    { id:'chikeuli', name:'치클이', role:'막내', duty:'Claude Duet · 영업 메일 회신 체크 · 기획안·제안서(영문 포함) 초안 · 회의실 요약 · 사전 질문지', engine:'Claude Duet', color:'#E87A5D', icon:'🎶', url:'' }
   ];
   var COLORS = ['#D8678C','#2E8B6F','#3F6FB5','#7C5CC4','#D9A441','#C0763A','#3E8E9E','#5A5F6B'];
   var WHO = {
@@ -47,7 +47,8 @@
     chibujang:{ name:'치부장', color:'#3F6FB5', icon:'🎬' },
     chipro:{ name:'치프로', color:'#C9652E', icon:'🦊' },
     chisiljang:{ name:'치과장', color:'#7C5CC4', icon:'🌟' },
-    chirongi:{ name:'치록이', color:'#4141B0', icon:'🐈‍⬛' },
+    chikeuli:{ name:'치클이', color:'#E87A5D', icon:'🎶' },
+    chirongi:{ name:'치록이', color:'#4141B0', icon:'🐈‍⬛' },   /* 2026-12-23 퇴사 — 옛 기록 표시용 */
     doc:{ name:'회의록', color:'#A8977F', icon:'📄' }
   };
 
@@ -82,7 +83,11 @@
     { id:'chibujang', name:'치부장', color:'#3F6FB5' },
     { id:'chipro', name:'치프로', color:'#C9652E' },
     { id:'chisiljang', name:'치과장', color:'#7C5CC4' },
-    { id:'chirongi', name:'치록이', color:'#4141B0' }
+    { id:'chikeuli', name:'치클이', color:'#E87A5D' }
+  ];
+  /* 2026-12-23 퇴사한 치록이 — 옛 아이디어·기록의 제안자 표시용(새 제안자 목록에는 넣지 않는다) */
+  var LEGACY_PROPOSERS = [
+    { id:'chirongi', name:'치록이', color:'#5B5BD6' }
   ];
 
   function todayISO(){
@@ -335,7 +340,7 @@
     return out;
   }
   function reportList(){
-    var order = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'], out = [], i, r;
+    var order = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chikeuli'], out = [], i, r;
     for (i = 0; i < order.length; i++){ r = S.reports[order[i]]; if (r) out.push(r); }
     return out;
   }
@@ -431,7 +436,7 @@
   }
   function ceoMeetCount(){
     if (window.__CFO_VIEWER__) return 0;
-    var order = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
+    var order = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chikeuli'];
     var n = 0;
     order.forEach(function(ai){
       var r = S.reports[ai] || {};
@@ -699,7 +704,7 @@
 
     /* ② 전 직원 6인 일일 보고 (치어킹회의실 문서 → api/load reports) — 여섯 명을 빠짐없이 보여 준다 */
     var viewer = !!window.__CFO_VIEWER__;
-    var order = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
+    var order = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chikeuli'];
     var cards = [], asOf = '';
     if (viewer){
       teamBox.innerHTML = '<p class="ceo-empty">전 직원 회의 보고 원문은 피클 앱 치어킹사옥에서 보여요</p>';
@@ -1131,7 +1136,7 @@
      아직 저장하지 않은 입력은 이 기기만: sessionStorage ck_mu_draft_<곡id> */
   var MU_NOTE = 'ck_mu_note_';
   var MU_NOTE_DR = 'ck_mu_draft_';
-  var MU_TEAM = ['치킹이', '치부장', '치비서', '치프로', '치과장', '치록이'];
+  var MU_TEAM = ['치킹이', '치부장', '치비서', '치프로', '치과장', '치클이'];
   /* 대표님 취향(👍 취향저격 / 👎 패스) — 한 곡당 키 하나: ck_mu_taste_<곡id> = {"taste":"like"|"pass","at":"YYYYMMDDHHmm","by":"대표님"}
      예전 ck_mu_card_<곡id>.pass 만 있고 taste 키가 없는 곡은 'pass'로 읽는다 — 기존 저장값은 그대로 보존 */
   var MU_TASTE = 'ck_mu_taste_';
@@ -1351,10 +1356,11 @@
     '치비서':'chibiseo', 'chibiseo':'chibiseo',
     '치프로':'chipro', 'chipro':'chipro',
     '치과장':'chisiljang', '치실장':'chisiljang', 'chisiljang':'chisiljang',
+    '치클이':'chikeuli', 'chikeuli':'chikeuli',
     '치록이':'chirongi', 'chirongi':'chirongi',
     '대표님':'ceo', '한재권':'ceo', 'ceo':'ceo', 'me':'ceo'
   };
-  var MU_EMO = { ceo:'👤', chiking:'🌸', chibujang:'🎬', chibiseo:'☁️', chipro:'🦊', chisiljang:'⭐', chirongi:'🐈‍⬛', other:'🎵' };
+  var MU_EMO = { ceo:'👤', chiking:'🌸', chibujang:'🎬', chibiseo:'☁️', chipro:'🦊', chisiljang:'⭐', chikeuli:'🎶', chirongi:'🐈‍⬛', other:'🎵' };
   function muBadgeKey(name){
     var s = String(name == null ? '' : name).trim();
     if (!s) return 'other';
@@ -2049,7 +2055,7 @@
   }
 
   /* ───────────── ⑥ 업무상황실 (치어킹 AI팀 회의실 통합) ───────────── */
-  var RPT_ORDER = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
+  var RPT_ORDER = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chikeuli'];
 
   function rptFullHTML(t){
     var lines = String(t || '').split('\n');
@@ -2128,11 +2134,13 @@
   }
   function proposerOfId(id){
     for (var i = 0; i < PROPOSERS.length; i++){ if (PROPOSERS[i].id === id) return PROPOSERS[i]; }
+    for (var j = 0; j < LEGACY_PROPOSERS.length; j++){ if (LEGACY_PROPOSERS[j].id === id) return LEGACY_PROPOSERS[j]; }
     return null;
   }
   function proposerOfName(name){
     var nm = String(name || '');
     for (var i = 0; i < PROPOSERS.length; i++){ if (nm.indexOf(PROPOSERS[i].name) >= 0) return PROPOSERS[i]; }
+    for (var j = 0; j < LEGACY_PROPOSERS.length; j++){ if (nm.indexOf(LEGACY_PROPOSERS[j].name) >= 0) return LEGACY_PROPOSERS[j]; }
     return null;
   }
   function ideaRecs(){
@@ -2422,7 +2430,7 @@
     return '<span class="av2-emo">' + esc((w && w.icon) || '') + '</span>';
   }
   function facesHTML(){
-    var ids = ['me', 'chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
+    var ids = ['me', 'chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chikeuli'];
     return ids.map(function(id){
       var w = WHO[id];
       return '<span class="kf" title="' + esc(w.name) + '">' +
@@ -4112,7 +4120,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════════
-     👑 임원진 회의방 — 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치과장 · 치록이 전용
+     👑 임원진 회의방 — 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치과장 · 치클이 전용
      · 저장: 미니앱 state(localStorage)
          ck_exec_room_msgs   대화(메모·답글)
          ck_exec_room_api    치부장 Cloudflare 고정 주소 (예: https://xxx.workers.dev)
@@ -4128,7 +4136,7 @@
     token: 'ck_exec_room_token',
     since: 'ck_exec_room_since'
   };
-  var EX_GUIDE = '이 방은 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치과장 · 치록이 전용 실시간 회의방입니다. 치부장의 Cloudflare 고정 주소 초대 링크가 도착하면 바로 실시간 연동됩니다.';
+  var EX_GUIDE = '이 방은 대표님 · 치킹이 · 치부장 · 치비서 · 치프로 · 치과장 · 치클이 전용 실시간 회의방입니다. 치부장의 Cloudflare 고정 주소 초대 링크가 도착하면 바로 실시간 연동됩니다.';
   var EX_WHO = {
     me: { tag: '대표님', icon: '👤' },
     chiking: { tag: '치킹이', icon: '🐣' },
@@ -4136,9 +4144,10 @@
     chibiseo: { tag: '치비서', icon: '☁️' },
     chipro: { tag: '치프로', icon: '🦊' },
     chisiljang: { tag: '치과장', icon: '🌟' },
-    chirongi: { tag: '치록이', icon: '🐈‍⬛' }
+    chikeuli: { tag: '치클이', icon: '🎶' },
+    chirongi: { tag: '치록이', icon: '🐈‍⬛' }   /* 2026-12-23 퇴사 — 옛 대화 표시용 */
   };
-  var EX_IDS = ['me', 'chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
+  var EX_IDS = ['me', 'chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chikeuli', 'chirongi'];
   var EX = {
     msgs: [], api: '', token: '', since: '', status: 'wait',
     timer: null, busy: false, sending: false, cfgOpen: false, max: 200,
@@ -4198,6 +4207,7 @@
     if (/치비서|chibiseo/i.test(n) || /^\s*\[치비서\]/.test(t)) return 'chibiseo';
     if (/치프로|chipro/i.test(n) || /^\s*\[치프로\]/.test(t)) return 'chipro';
     if (/치과장|치실장|chisiljang/i.test(n) || /^\s*\[(치과장|치실장)\]/.test(t)) return 'chisiljang';
+    if (/치클이|chikeuli/i.test(n) || /^\s*\[치클이\]/.test(t)) return 'chikeuli';
     if (/치록이|chirongi/i.test(n) || /^\s*\[치록이\]/.test(t)) return 'chirongi';
     if (/대표|한재권|ceo/i.test(n) || /^\s*\[(대표님?|한재권[^\]]*)\]/.test(t)) return 'me';
     return '';
@@ -4218,7 +4228,8 @@
     else if (who === 'chibiseo') tags = ['치비서', '치비서 차장', '차장 치비서', '차장'];
     else if (who === 'chipro') tags = ['치프로', '치프로 과장', '과장 치프로', '과장'];
     else if (who === 'chisiljang') tags = ['치과장', '치과장 과장', '과장 치과장', '치실장', '치실장 과장', '과장'];
-    else if (who === 'chirongi') tags = ['치록이', '치록이 신입', '신입 치록이', '신입사원 치록이', '신입']; 
+    else if (who === 'chikeuli') tags = ['치클이', '치클이 막내', '막내 치클이', '막내'];
+    else if (who === 'chirongi') tags = ['치록이', '치록이 신입', '신입 치록이', '신입사원 치록이', '신입'];
     for (var i = 0; i < tags.length; i++){
       var re = new RegExp('^\\s*\\[' + exReEsc(tags[i]) + '\\]\\s*:?\\s*');
       if (re.test(s)){ s = s.replace(re, ''); break; }

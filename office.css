@@ -1202,6 +1202,7 @@ a{ color:inherit; }
 .ex-av-chipro{ border-color:#DD6A2E; background:#FFD9C2; }
 .ex-av-chisiljang{ border-color:#8B5CF6; background:#EADFFF; }
 .ex-av-chirongi{ border-color:#2E7FD6; background:#D6E9FF; }
+.ex-av-chikeuli{ border-color:#E87A5D; background:#FFE2D6; }
 .ex-av-other{ border-color:var(--ex-line); background:var(--ex-line); }
 .ex-col{ min-width:0; max-width:78%; display:flex; flex-direction:column; gap:3px; }
 .ex-msg.me .ex-col{ align-items:flex-end; max-width:80%; }
@@ -1221,6 +1222,7 @@ a{ color:inherit; }
 .ex-nm-chipro{ color:#8A3410; background:#FFD9C2; border-color:#F5A878; }
 .ex-nm-chisiljang{ color:#4B2A86; background:#EADFFF; border-color:#B79AF5; }
 .ex-nm-chirongi{ color:#0B4A8A; background:linear-gradient(90deg,#D6E9FF 0%,#E9F8CF 100%); border-color:#7FB6F0; }
+.ex-nm-chikeuli{ color:#8A3418; background:#FFE2D6; border-color:#F3A98F; }
 .ex-nm-other{ color:var(--ex-ink2); background:var(--ex-line); }
 @media (prefers-color-scheme: dark){
   .ex-av-chiking{ border-color:#F472B6; background:#3A2030; }
@@ -1229,6 +1231,7 @@ a{ color:inherit; }
   .ex-av-chipro{ border-color:#FB923C; background:#3A2820; }
   .ex-av-chisiljang{ border-color:#A78BFA; background:#2E2445; }
   .ex-av-chirongi{ border-color:#38BDF8; background:#1E2E3A; }
+  .ex-av-chikeuli{ border-color:#F09076; background:#3A231C; }
   .ex-nm-me{ color:#FFE9B0; background:rgba(255,255,255,.16); border-color:rgba(242,199,101,.65); }
   .ex-nm-chiking{ color:#FFA8D2; background:rgba(244,114,182,.30); border-color:rgba(244,114,182,.65); }
   .ex-nm-chibujang{ color:#F8D27E; background:rgba(242,199,101,.28); border-color:rgba(242,199,101,.65); }
@@ -1236,6 +1239,7 @@ a{ color:inherit; }
   .ex-nm-chipro{ color:#FFB680; background:rgba(251,146,60,.30); border-color:rgba(251,146,60,.65); }
   .ex-nm-chisiljang{ color:#D9C8FF; background:rgba(167,139,250,.30); border-color:rgba(167,139,250,.65); }
   .ex-nm-chirongi{ color:#86DAFF; background:linear-gradient(90deg,rgba(56,189,248,.30) 0%,rgba(163,230,53,.22) 100%); border-color:rgba(56,189,248,.65); }
+  .ex-nm-chikeuli{ color:#FFC3AD; background:rgba(232,122,93,.30); border-color:rgba(232,122,93,.65); }
   .ex-nm-other{ color:var(--ex-ink2); background:rgba(255,255,255,.08); border-color:var(--ex-line); }
 }
 .ex-bubble{
@@ -1661,6 +1665,8 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
 .mu-nm-chisiljang .mu-av{ border-color:#A78BFA; background:#2E2445; }
 .mu-nm-chirongi{ color:#86DAFF; background:linear-gradient(90deg,rgba(56,189,248,.30) 0%,rgba(163,230,53,.22) 100%); border-color:rgba(56,189,248,.65); }
 .mu-nm-chirongi .mu-av{ border-color:#38BDF8; background:#1E2E3A; }
+.mu-nm-chikeuli{ color:#FFC3AD; background:rgba(232,122,93,.30); border-color:rgba(232,122,93,.65); }
+.mu-nm-chikeuli .mu-av{ border-color:#F09076; background:#3A231C; }
 .mu-nm-other{ color:#C4D0DD; background:rgba(255,255,255,.08); border-color:#3A4655; }
 .mu-nm-other .mu-av{ border-color:#3A4655; background:#2A3440; }
 .mu-joint{

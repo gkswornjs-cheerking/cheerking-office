@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261223-1217';
+  link.href = 'ops.css?v=20261223-1931';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -84,16 +84,16 @@
       memo:'확정 단가·업무 스타일 기준은 여기서 관리. (2026-12-17 치실장 → 치과장으로 이름 변경)'
     },
     {
-      id:'chirongi', name:'치록이', tool:'그록 (Grok)', color:'#5B5BD6',
-      part:'신입사원 · X·밈·대본',
-      role:'신입사원 — X 실시간 트렌드 · 치어킹받네 밈·대본',
-      line:'인디고 고양이에 번개 배지 — X(트위터)의 실시간 흐름을 제일 빠르게 읽는 신입',
+      id:'chikeuli', name:'치클이', tool:'Claude Duet', color:'#E87A5D',
+      part:'막내 · 기획·영업회신',
+      role:'막내 — 영업 메일 회신 체크 · 기획안·제안서(영문 포함) 초안',
+      line:'코랄빛 막내 — 두 음표 배지, 영업 메일 회신과 기획안·제안서 초안을 차분히 챙기는 쪽',
       strong:[
-        'X(트위터) 실시간 스포츠·연예 트렌드',
-        '치어킹받네 B급 밈·바이럴 숏폼 대본 기획',
-        '필요할 때 부르는 특수임무'
+        '영업 메일 회신 체크 · 반송·미응답 정리',
+        '기획안·영업 제안서(외국계·국제학교 영문 포함) 초안',
+        '치어킹회의실 문서 요약 · 정산/미수금 표 · 사전 질문지 준비'
       ],
-      memo:'바이럴·밈·대본이 필요할 때 치록이를 불러. 정기 회의 상시 호출은 아냐.'
+      memo:'결과물은 치어킹회의실 > 기획안_제안서 폴더에 치클이_YYYYMMDD_제목으로 저장. 메일 발송·SNS·결제는 하지 않아.'
     }
   ];
 
@@ -153,9 +153,9 @@
     { id:'chipro-1', ai:'chipro', status:'진행중', short:'입찰·제안서 검토',
       title:'전사 회의 전면 참여 — 입찰·대형 제안서·계약·법률 검토',
       memo:'진행중 · 치어킹회의실에 치프로_* 파일로 의견 제출' },
-    { id:'chirongi-1', ai:'chirongi', status:'진행중', short:'X 트렌드·밈 대본',
-      title:'X(트위터) 실시간 스포츠·연예 트렌드 → 치어킹받네 B급 밈·숏폼 대본',
-      memo:'진행중 · 필요할 때 부르는 특수임무 (정기 회의 상시 호출 아님)' }
+    { id:'chikeuli-1', ai:'chikeuli', status:'진행중', short:'영업 메일·제안서 초안',
+      title:'영업 메일 회신 체크 · 기획안·제안서(영문 포함) 초안 · 사전 질문지',
+      memo:'진행중 · 치어킹회의실 > 기획안_제안서에 치클이_YYYYMMDD_제목으로 저장' }
   ];
 
   var STATUS_FLOW = ['진행중', '완료', '대기'];
@@ -226,11 +226,11 @@
 
   /* ---------- 담당자·제안자 이름 배지 ----------
      👑 임원진 회의방(.ex-nm·.ex-av)과 같은 모양 — 큰 글씨(14px·800) + AI별 컬러 배지 + 그 AI 얼굴 아이콘.
-     얼굴은 scene.js 의 OFFICE_SCENE.face(치킹이 핑크·치부장 골드·치비서 구름·치프로 안경 여우·치과장 별·치록이 번개 고양이)를
+     얼굴은 scene.js 의 OFFICE_SCENE.face(치킹이 핑크·치부장 골드·치비서 구름·치프로 안경 여우·치과장 별·치클이 두 음표 고양이·옛 치록이 번개 고양이)를
      그대로 쓰고, 없을 때만 이모지로 대신한다. */
   var NAME_BADGE_ICON = {
     ceo: '👤', chiking: '🌸', chibujang: '🎬', chibiseo: '☁️',
-    chipro: '🦊', chisiljang: '⭐', chirongi: '🐈‍⬛'
+    chipro: '🦊', chisiljang: '⭐', chikeuli: '🎶', chirongi: '🐈‍⬛'
   };
   function badgeFace(id){
     var key = (id === 'ceo') ? 'ceo' : id;
@@ -906,6 +906,10 @@
     { id:'chibiseo', name:'치비서', color:'#10B981' },
     { id:'chipro', name:'치프로', color:'#D97706' },
     { id:'chisiljang', name:'치과장', color:'#8B5CF6' },
+    { id:'chikeuli', name:'치클이', color:'#E87A5D' }
+  ];
+  /* 2026-12-23 퇴사한 치록이 — 옛 아이디어·기록의 제안자 표시용(새 제안자 목록에는 넣지 않는다) */
+  var LEGACY_PROPOSERS = [
     { id:'chirongi', name:'치록이', color:'#5B5BD6' }
   ];
   /* 이름이 바뀐 옛 이름 — 저장된 문서·데이터의 '치실장' 은 치과장으로 보여준다 */
@@ -1043,10 +1047,16 @@
       for(var j = 0; j < PROPOSERS.length; j++){
         if(PROPOSERS[j].id === k || PROPOSERS[j].name === k) return PROPOSERS[j];
       }
+      for(var jl = 0; jl < LEGACY_PROPOSERS.length; jl++){
+        if(LEGACY_PROPOSERS[jl].id === k || LEGACY_PROPOSERS[jl].name === k) return LEGACY_PROPOSERS[jl];
+      }
     }
     var nm = String(obj.name || obj.title || '');
     for(var m = 0; m < PROPOSERS.length; m++){
       if(nm.indexOf(PROPOSERS[m].name) >= 0) return PROPOSERS[m];
+    }
+    for(var ml = 0; ml < LEGACY_PROPOSERS.length; ml++){
+      if(nm.indexOf(LEGACY_PROPOSERS[ml].name) >= 0) return LEGACY_PROPOSERS[ml];
     }
     for(var a = 0; a < PROPOSERS.length; a++){
       var al = PROPOSER_ALIAS[PROPOSERS[a].id];
@@ -2403,7 +2413,7 @@
     if(e && e.key === RUN_KEY){ renderRuns(); renderIdeas(); }
   });
 
-  /* ---------- 회의실 캐릭터 산책 (치킹이·치부장·치비서·치프로·치과장·치록이 6명) ----------
+  /* ---------- 회의실 캐릭터 산책 (치킹이·치부장·치비서·치프로·치과장·치클이 6명) ----------
      회의실 전경(440x330)의 오크 테이블 둘레를 도는 한 붉은 트랙을 따라
      네 캐릭터가 각자 방향·속도를 가지고 아장아장 걷는다.
      - 트랙: 뒤쪽 직선 -> 오른쪽 반원 -> 앞쪽 직선 -> 왼쪽 반원 (시계 방향)
@@ -2443,7 +2453,7 @@
       { id:'chisiljang', scale:1.12, head:80, speed:27, s:210, wait:1.4 },
       { id:'chibujang',  scale:1.20, head:78, speed:31, s:330, wait:3.0 },
       { id:'chipro',     scale:1.14, head:76, speed:28, s:440, wait:1.8 },
-      { id:'chirongi',   scale:1.10, head:76, speed:30, s:650, wait:2.6 }
+      { id:'chikeuli',   scale:1.10, head:76, speed:30, s:650, wait:2.6 }
     ];
     var walkers = [];
     SPEC.forEach(function(sp){
@@ -2840,7 +2850,7 @@
   }
   window.__opsPerf = function(){
     try {
-      var ids = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chirongi'];
+      var ids = ['chiking', 'chibujang', 'chibiseo', 'chipro', 'chisiljang', 'chikeuli'];
       return {
         staff: ids.map(perfOfAi),
         tasks: getTasks().length,

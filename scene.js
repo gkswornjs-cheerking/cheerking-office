@@ -461,6 +461,28 @@
     return s;
   }
 
+  /* 치클이 — 코랄 고양이 + 두 음표(듀엣) 배지 · 막내 (2026-12-23 입사) */
+  function charChikeuli(x, y){
+    var co = '#E87A5D', dk = '#C2603F', lt = '#FFE7DC';
+    var s = shadow(x, y, 6.4, 1.8);
+    s += '<path d="M' + n(x + 6) + ' ' + n(y - 3) + ' q7,-1 6.4,-8 q-3,2.6 -6.4,1.4 z" fill="' + dk + '"/>';
+    s += '<path d="M' + n(x - 6.8) + ' ' + n(y - 17.6) + ' l-1.2,-7 l5.8,3.6 z" fill="' + co + '" stroke="' + dk + '" stroke-width="0.8" stroke-linejoin="round"/>' +
+      '<path d="M' + n(x + 6.8) + ' ' + n(y - 17.6) + ' l1.2,-7 l-5.8,3.6 z" fill="' + co + '" stroke="' + dk + '" stroke-width="0.8" stroke-linejoin="round"/>';
+    s += C(x, y - 11.6, 8.8, co) + '<circle cx="' + n(x) + '" cy="' + n(y - 11.6) + '" r="8.8" fill="none" stroke="' + dk + '" stroke-width="0.8"/>';
+    s += E(x, y - 8.2, 4.2, 3.4, lt);
+    s += eyeE(x - 3, y - 13.4, 1.15, 1.7, '#4A2318') + eyeE(x + 3, y - 13.4, 1.15, 1.7, '#4A2318');
+    s += C(x - 2.6, y - 14.1, 0.45, '#FFFFFF') + C(x + 3.4, y - 14.1, 0.45, '#FFFFFF');
+    s += '<path d="M' + n(x - 1.5) + ' ' + n(y - 10.9) + ' q1.5,1.3 3,0" fill="none" stroke="' + dk + '" stroke-width="0.7" stroke-linecap="round"/>';
+    s += '<line x1="' + n(x - 6.4) + '" y1="' + n(y - 10.4) + '" x2="' + n(x - 9) + '" y2="' + n(y - 10.8) + '" stroke="' + dk + '" stroke-width="0.5" stroke-linecap="round"/>' +
+      '<line x1="' + n(x + 6.4) + '" y1="' + n(y - 10.4) + '" x2="' + n(x + 9) + '" y2="' + n(y - 10.8) + '" stroke="' + dk + '" stroke-width="0.5" stroke-linecap="round"/>';
+    /* 두 음표(듀엣) 배지 — 머리 오른쪽 위 */
+    s += '<g transform="translate(' + n(x + 5.2) + ',' + n(y - 21.6) + ') scale(0.55)">' +
+      '<circle cx="-3" cy="4" r="2.3" fill="var(--gold)"/><rect x="-1.2" y="-6" width="1.3" height="10" fill="var(--gold)"/>' +
+      '<circle cx="5" cy="2.4" r="2.3" fill="var(--gold)"/><rect x="6.8" y="-7.6" width="1.3" height="10" fill="var(--gold)"/>' +
+      '<path d="M-1.2 -6 L8.1 -7.6 L8.1 -5 L-1.2 -3.4 Z" fill="var(--gold)"/></g>';
+    return s;
+  }
+
   function person(x, y, o){
     o = o || {};
     var skin = o.skin || '#F8DCC2';
@@ -532,6 +554,7 @@
       case 'chibujang': return charChibujang(0, 0);
       case 'chipro': return charChipro(0, 0);
       case 'chigwajang': return charChigwajang(0, 0);
+      case 'chikeuli': return charChikeuli(0, 0);
       case 'chirongi': return charChirongi(0, 0);
       default: return person(0, 0, sp.opts || {});
     }
@@ -683,7 +706,7 @@
     var list = [];
     /* 2026-12-21 2×2 4방: 캐릭터 7명(대표님 + AI 6인) 전원이 4개 방에 살아 움직인다.
        · 01 대표님실      — 대표님 · 치킹이
-       · 02 업무상황실    — 치프로 · 치과장 · 치록이
+       · 02 업무상황실    — 치프로 · 치과장 · 치클이
        · 03 음악 스튜디오 — 치비서
        · 04 정산·수익실   — 치부장
        방 좌표: 0행 y 0~156 (ceo x 0~156 · ops x 166~322)
@@ -786,13 +809,13 @@
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 50, everyMax: 82, weight: 1 }
       ]
     });
-    /* 02 업무상황실 — 치록이 신입 */
+    /* 02 업무상황실 — 치클이 막내 (2026-12-23 치록이 자리에 입사) */
     list.push({
-      key:'chirongi', kind:'chirongi', room:'ops',
+      key:'chikeuli', kind:'chikeuli', room:'ops',
       x: 293, y0: FEET0, minX: 287, maxX: 298, face: 1,
       scale: 1.64, head: 24.6, speed: 27,
       idleMin: 1.1, idleMax: 3.0, bd: -2.4,
-      tag: { text:'치록이', color:'#4141B0' }, bubble: true,
+      tag: { text:'치클이', color:'#C2603F' }, bubble: true,
       visits: [
         { room:'ceo', minX: 32, maxX: 136, y0: FEET0, outAxis:'v', backAxis:'v',
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 16, everyMax: 28, weight: 2 },
@@ -1374,7 +1397,7 @@
       s += P.desk(56, 106, 34, 17);
       s += P.monitor(57, 88, 12);
     } else if (r.id === 'staff'){
-      /* ⑦ AI팀 실무실 — 4명의 책상 (치비서 차장 · 치프로 과장 · 치과장 과장 · 치록이 신입) */
+      /* ⑦ AI팀 실무실 — 4명의 책상 (치비서 차장 · 치프로 과장 · 치과장 과장 · 치클이 막내) */
       s += P.window(140, 8, 44, 24);
       s += P.board(196, 11, 24, 16, 'var(--cream)');
       s += P.clock(292, 18);
@@ -1385,7 +1408,7 @@
         { cx: 43, name: '치비서 차장', c: 'var(--ok)' },
         { cx: 117, name: '치프로 과장', c: '#C9652E' },
         { cx: 191, name: '치과장 과장', c: '#7C5CC4' },
-        { cx: 265, name: '치록이 신입', c: '#4141B0' }
+        { cx: 265, name: '치클이 막내', c: '#E87A5D' }
       ];
       for (var ti = 0; ti < team.length; ti++){
         var tm = team[ti];
@@ -1548,7 +1571,7 @@
   function build(staffList, badges, selectedId){
     var placed = layout();
     var extras = [];
-    var known = ['chiking', 'chibiseo', 'chibujang', 'chipro', 'chisiljang', 'chirongi'];
+    var known = ['chiking', 'chibiseo', 'chibujang', 'chipro', 'chisiljang', 'chikeuli', 'chirongi'];
     var list = staffList || [];
     var idx = 0;
     for (var i = 0; i < list.length; i++){
@@ -1606,6 +1629,7 @@
     chibujang:{ draw: charChibujang, box: 24 },
     chipro:   { draw: charChipro,    box: 24 },
     chisiljang:{ draw: charChigwajang, box: 22 },
+    chikeuli: { draw: charChikeuli,  box: 24 },
     chirongi: { draw: charChirongi,  box: 24 }
   };
   /* 얼굴이 화면 가운데 오도록 자르는 정사각 창 (x, y, 크기) */
@@ -1616,6 +1640,7 @@
     chibujang:[-12, -26, 24],
     chipro:   [-12, -25, 22],
     chisiljang:[-11, -23, 22],
+    chikeuli: [-13, -25, 24],
     chirongi: [-13, -25, 24]
   };
   function faceSvg(id, cls){
