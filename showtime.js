@@ -232,19 +232,59 @@
     { id:'yeorubi',  name:'여루비', call:'여루비', emoji:'🦊', el:'사막여우', desc:'CHEERKING 깃발', prop:'CHEERKING 깃발' },
     { id:'hank_old', name:'한재권 단장님', call:'한재권 단장님', emoji:'🧸', el:'한재권 단장님', desc:'구 Element · 인형판 대표님', prop:'인형판 마이크' }
   ];
-  /* ⚠️ 미등록 응원단장님 9명 — 고르면 0cr 키프레임 선검수 경고 */
+  /* ⚠️ Element 미등록 응원단장님 10명 (2026-12-23 저녁 · 40% 클린 마스터 완료 12명 중 Element 미등록 10명)
+     — 고르면 0cr 키프레임 선검수 경고.
+     ※ 07 김상헌은 40% 마스터 '사진 대기' 상태라 이 목록에 없다 (CAPTAINS 참고). */
   var UNREG_RAW = [
-    { id:'u03', no:'03', real:'김제현' }, { id:'u07', no:'07', real:'김상헌' },
-    { id:'u08', no:'08', real:'이창호' }, { id:'u09', no:'09', real:'이윤승' },
-    { id:'u10', no:'10', real:'박승건' }, { id:'u12', no:'12', real:'박민수' },
+    { id:'u03', no:'03', real:'김제현' }, { id:'u08', no:'08', real:'이창호' },
+    { id:'u09', no:'09', real:'이윤승' }, { id:'u10', no:'10', real:'서한국' },
+    { id:'u11', no:'11', real:'박승건' }, { id:'u12', no:'12', real:'박민수' },
     { id:'u13', no:'13', real:'작은김정석' }, { id:'u14', no:'14', real:'송종민' },
-    { id:'u16', no:'16', real:'최동환' }
+    { id:'u16', no:'16', real:'최동환' }, { id:'u18', no:'18', real:'최문석' }
   ];
   var UNREGS = UNREG_RAW.map(function(u, i){
     var label = VIEWER ? ('미등록 단장 ' + (i + 1)) : (u.no + ' ' + u.real);
     return { id: u.id, name: label, orig: u.no + ' ' + u.real, call: label,
-             emoji: '⚠️', el: null, desc: '미등록 · 0cr 선검수 필요', prop: '응원 소품', unreg: true };
+             emoji: '⚠️', el: null, desc: '40% 마스터 완료 · Element 미등록 · 0cr 선검수', prop: '응원 소품', unreg: true };
   });
+
+  /* 🎨 2026-12-23 저녁: 응원단장 12인 40% 클린 마스터 현황 (work/master_cards/CK_FINAL_MASTER · 최종 확정)
+     - master:'done' = 40% 클린 스튜디오 마스터 완성 12명 (01·02·03·08·09·10·11·12·13·14·16·18)
+     - master:'wait' = 07 김상헌 — 40% 마스터 사진 대기 (아직 초상 없음)
+     - element:true = Kling Element 등록 완료 — 01 한재권(한재권_실물CK) · 02 김주일(김주일_실물CK) 2명뿐
+     ※ '40% 마스터 완료'와 'Kling Element 등록 여부'는 별개다 — 섞어 쓰지 않는다. */
+  var CAPTAINS = [
+    { no:'01', name:'한재권', master:'done', element:true },
+    { no:'02', name:'김주일', master:'done', element:true },
+    { no:'03', name:'김제현', master:'done', element:false },
+    { no:'08', name:'이창호', master:'done', element:false },
+    { no:'09', name:'이윤승', master:'done', element:false },
+    { no:'10', name:'서한국', master:'done', element:false },
+    { no:'11', name:'박승건', master:'done', element:false },
+    { no:'12', name:'박민수', master:'done', element:false },
+    { no:'13', name:'작은김정석', master:'done', element:false },
+    { no:'14', name:'송종민', master:'done', element:false },
+    { no:'16', name:'최동환', master:'done', element:false },
+    { no:'18', name:'최문석', master:'done', element:false },
+    { no:'07', name:'김상헌', master:'wait', element:false }
+  ];
+
+  /* 🖼️ 최신 예시 갤러리 — 2026-12-23 자산을 압축 WebP 썸네일로 (assets/director/) */
+  var GALLERY = [
+    { id:'captains12', src:'assets/director/example_captains12.webp', wide:true,
+      title:'응원단장 12인 · 40% 클린 마스터',
+      sub:'2026-12-23 최종 확정 · 12명 완료 · 07 김상헌 사진 대기' },
+    { id:'mascot3', src:'assets/director/example_mascot3.webp',
+      title:'마스코트 3인방 최신 의상 3각도',
+      sub:'① 치둥이 A · ② 몽카 B · ⑨ 둥탁이 B · 정면/옆면/뒷면' },
+    { id:'mv10', src:'assets/director/example_mv10.webp',
+      title:'공식 주제곡 10컷 극장판 키프레임',
+      sub:'C1~C10 · 0cr 키프레임 시트 · 16:9' },
+    { id:'hero3', src:'assets/director/example_hero3.webp', wide:true, strip:true,
+      title:'히어로 3컷 하이라이트',
+      sub:'C4 TOP 5 히어로 단장 출격 · C7 감성 브리지 · C9 그랜드 피날레' }
+  ];
+  function galleryById(id){ for (var i = 0; i < GALLERY.length; i++){ if (GALLERY[i].id === id) return GALLERY[i]; } return null; }
   var ALL_CHARS = CHARS.concat(UNREGS);
   var CHAR_BY_ID = {};
   ALL_CHARS.forEach(function(c){ CHAR_BY_ID[c.id] = c; });
@@ -516,6 +556,69 @@
       + '<span class="fl-chip-tx"><b>' + esc(c.name) + '</b><i>' + esc(sub) + '</i></span>'
       + '<span class="fl-chip-chk" aria-hidden="true">✓</span></button>';
   }
+  function renderFilmMaster(){
+    var sums = $('#filmMasterSums'); var host = $('#filmMasterGrid');
+    if (!sums || !host) return;
+    var done = CAPTAINS.filter(function(c){ return c.master === 'done'; });
+    var wait = CAPTAINS.filter(function(c){ return c.master === 'wait'; });
+    var elDone = done.filter(function(c){ return c.element; });
+    var noEl = done.filter(function(c){ return !c.element; });
+    sums.innerHTML =
+      '<span class="fl-msb ok">✅ 40% 마스터 완료 <b>' + done.length + '</b>명</span>'
+      + wait.map(function(c){ return '<span class="fl-msb wait">🕒 ' + esc(c.no + ' ' + c.name) + ' 사진 대기</span>'; }).join('')
+      + '<span class="fl-msb el">🔗 Kling Element 등록 <b>' + elDone.length + '</b>명</span>'
+      + '<span class="fl-msb no">⚠️ Element 미등록 <b>' + noEl.length + '</b>명</span>';
+    function chips(list, cls){
+      return list.map(function(c){
+        return '<span class="fl-mn' + (cls ? ' ' + cls : '') + '"><b>' + esc(c.no) + '</b>' + esc(c.name) + '</span>';
+      }).join('');
+    }
+    var h = '';
+    h += '<div class="fl-mgroup">'
+       + '<div class="fl-mgh el"><b>🔗 Kling Element 등록 완료</b><span>바로 Kling 투입 가능 · ' + elDone.length + '명</span></div>'
+       + '<div class="fl-mnames">' + chips(elDone, 'el') + '</div></div>';
+    h += '<div class="fl-mgroup">'
+       + '<div class="fl-mgh no"><b>⚠️ Element 미등록 · 40% 마스터 완료</b><span>주문 시 0cr 키프레임 선검수 · ' + noEl.length + '명</span></div>'
+       + '<div class="fl-mnames">' + chips(noEl, '') + '</div></div>';
+    h += '<div class="fl-mgroup">'
+       + '<div class="fl-mgh wait"><b>🕒 ' + wait.map(function(c){ return esc(c.no + ' ' + c.name); }).join(' · ') + '</b><span>40% 마스터 사진 대기 · ' + wait.length + '명</span></div></div>';
+    host.innerHTML = h;
+  }
+
+  function renderFilmGallery(){
+    var host = $('#filmGallery'); if (!host) return;
+    host.innerHTML = GALLERY.map(function(g){
+      var cls = 'fl-gal-btn' + (g.wide ? ' wide' : '') + (g.strip ? ' strip' : '');
+      return '<button type="button" class="' + cls + '" data-gal="' + esc(g.id) + '" aria-label="' + esc(g.title) + ' 크게 보기">'
+        + '<span class="fl-gal-im"><img src="' + esc(g.src) + '" alt="' + esc(g.title) + '" loading="lazy"></span>'
+        + '<span class="fl-gal-cap"><span class="fl-gal-line"><b>' + esc(g.title) + '</b><em class="fl-gal-zoom" aria-hidden="true">⤢ 크게</em></span>'
+        + '<i>' + esc(g.sub) + '</i></span>'
+        + '</button>';
+    }).join('');
+  }
+
+  /* ── 🖼️ 예시 갤러리 라이트박스 (탭 → 전체 화면 · 그림 탭 → 2.6배 확대) ── */
+  var LB = { open:false, id:null };
+  function openLightbox(id){
+    var g = galleryById(id); if (!g) return;
+    var lb = $('#filmLightbox'), im = $('#filmLbImg'), cap = $('#filmLbCap'), sc = $('#filmLbScroll');
+    if (!lb || !im) return;
+    im.src = g.src; im.alt = g.title;
+    im.classList.remove('zoom');
+    if (cap) cap.textContent = g.title;
+    if (sc) sc.scrollTop = 0;
+    lb.hidden = false;
+    LB.open = true; LB.id = id;
+    try { window.history.pushState({ cfoFilmLb: 1 }, ''); } catch(e){}
+  }
+  function closeLightbox(fromPop){
+    var lb = $('#filmLightbox'); if (!lb || lb.hidden) return;
+    lb.hidden = true; LB.open = false; LB.id = null;
+    if (!fromPop){
+      try { if (window.history.state && window.history.state.cfoFilmLb){ skipPop = true; window.history.back(); } } catch(e){}
+    }
+  }
+
   function renderFilmOptions(){
     var el;
     el = $('#filmWhoEl'); if (el) el.innerHTML = CHARS.map(whoChip).join('');
@@ -657,13 +760,19 @@
   function openDirector(){
     var el = $('#directorFull'); if (!el) return;
     el.hidden = false;
+    var lb = $('#filmLightbox'); if (lb) lb.hidden = true;
+    LB.open = false; LB.id = null;
     renderFilmUI();
+    renderFilmMaster();
+    renderFilmGallery();
     var b = $('#filmBody'); if (b) b.scrollTop = 0;
     FILM.open = true;
     try { window.history.pushState({ cfoDirector: 1 }, ''); } catch(e){}
   }
   function closeDirector(fromPop){
     var el = $('#directorFull'); if (!el || el.hidden) return;
+    var lb = $('#filmLightbox'); if (lb && !lb.hidden) lb.hidden = true;
+    LB.open = false; LB.id = null;
     el.hidden = true; FILM.open = false;
     if (!fromPop){
       try { if (window.history.state && window.history.state.cfoDirector){ skipPop = true; window.history.back(); } } catch(e){}
@@ -671,6 +780,7 @@
   }
   window.addEventListener('popstate', function(){
     if (skipPop){ skipPop = false; return; }
+    if (LB.open){ closeLightbox(true); return; }
     if (FILM.open){ closeDirector(true); return; }
     if (SHOW.open){ closeShowtime(true); return; }
   });
@@ -689,9 +799,25 @@
       var p = $('#filmPreview'); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
+    /* 🖼️ 예시 갤러리 → 라이트박스 (※ el 재사용 주의: 핸들러 안에서는 각자 변수 사용) */
+    var lbClose = $('#filmLbClose'); if (lbClose) lbClose.addEventListener('click', function(){ closeLightbox(); });
+    var lbImg = $('#filmLbImg');
+    if (lbImg) lbImg.addEventListener('click', function(e){
+      e.stopPropagation();
+      lbImg.classList.toggle('zoom');
+      var hint = $('#filmLbHint');
+      if (hint) hint.textContent = lbImg.classList.contains('zoom') ? '그림을 다시 탭하면 원래 크기로 돌아와요' : '그림을 탭하면 크게 확대 · 다시 탭하면 원래 크기';
+    });
+    var lbSc = $('#filmLbScroll'); if (lbSc) lbSc.addEventListener('click', function(e){ if (e.target === lbSc) closeLightbox(); });
+    document.addEventListener('keydown', function(e){
+      if (e && (e.key === 'Escape' || e.key === 'Esc') && LB.open) closeLightbox();
+    });
+
     var body = $('#filmBody');
     if (body) body.addEventListener('click', function(e){
       var t = e.target;
+      var gb = (t && t.closest) ? t.closest('.fl-gal-btn') : null;
+      if (gb){ openLightbox(gb.getAttribute('data-gal')); return; }
       var b = (t && t.closest) ? t.closest('.fl-chip, #filmCopyPrompt') : null;
       if (!b) return;
       if (b.id === 'filmCopyPrompt'){ copyText(filmPromptAll(), 'KLING 프롬프트 초안을 복사했어요'); return; }
@@ -712,6 +838,8 @@
     renderFilmOptions();
     bindShowtime();
     renderFilmUI();
+    renderFilmMaster();
+    renderFilmGallery();
     renderShowtime();
   }
 
