@@ -278,11 +278,12 @@
       title:'마스코트 3인방 최신 의상 3각도',
       sub:'① 치둥이 A · ② 몽카 B · ⑨ 둥탁이 B · 정면/옆면/뒷면' },
     { id:'mv10', src:'assets/director/example_mv10.webp',
-      title:'공식 주제곡 10컷 극장판 키프레임',
-      sub:'C1~C10 · 0cr 키프레임 시트 · 16:9' },
+      title:'공식 주제곡 10컷 극장판 키프레임 완전판',
+      sub: VIEWER ? '3단 변신 · 13인 + 10마스코트 = 23캐릭터 완전판'
+                  : '3단 변신 · 13인 + 10마스코트 = 23캐릭터 완전판 (07 김상헌 합류)' },
     { id:'hero3', src:'assets/director/example_hero3.webp', wide:true, strip:true,
-      title:'히어로 3컷 하이라이트',
-      sub:'C4 TOP 5 히어로 단장 출격 · C7 감성 브리지 · C9 그랜드 피날레' }
+      title:'10컷 극장판 MV · 3단 변신 의상 비교',
+      sub:'C1~C4 CK 바시티 → C5·C6 무대 제복 v2 → C9 광택 블랙 정장 · 0cr' }
   ];
   function galleryById(id){ for (var i = 0; i < GALLERY.length; i++){ if (GALLERY[i].id === id) return GALLERY[i]; } return null; }
   var ALL_CHARS = CHARS.concat(UNREGS);
