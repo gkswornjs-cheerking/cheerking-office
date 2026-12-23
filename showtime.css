@@ -410,10 +410,10 @@
 .fl-gal-btn:focus-visible{ outline:3px solid var(--fl-gold); outline-offset:2px; }
 .fl-gal-btn.wide{ grid-column:1 / -1; }
 .fl-gal-im{ position:relative; display:block; width:100%; height:168px; overflow:hidden; background:#0F0C16; }
-.fl-gal-btn.wide .fl-gal-im{ height:190px; }
+.fl-gal-btn.wide .fl-gal-im{ height:230px; }
 .fl-gal-btn.strip .fl-gal-im{ height:96px; }
 .fl-gal-im img{ display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
-.fl-gal-btn[data-gal="captains12"] .fl-gal-im img{ object-position:center 44%; }
+.fl-gal-btn[data-gal="captains13"] .fl-gal-im img{ object-position:center 50%; }
 .fl-gal-btn[data-gal="mascot3"] .fl-gal-im img{ object-position:center 20%; }
 .fl-gal-btn[data-gal="mv10"] .fl-gal-im img{ object-position:center 16%; }
 .fl-gal-line{ display:flex; align-items:baseline; justify-content:space-between; gap:6px; }

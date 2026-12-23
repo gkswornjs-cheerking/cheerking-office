@@ -232,15 +232,15 @@
     { id:'yeorubi',  name:'여루비', call:'여루비', emoji:'🦊', el:'사막여우', desc:'CHEERKING 깃발', prop:'CHEERKING 깃발' },
     { id:'hank_old', name:'한재권 단장님', call:'한재권 단장님', emoji:'🧸', el:'한재권 단장님', desc:'구 Element · 인형판 대표님', prop:'인형판 마이크' }
   ];
-  /* ⚠️ Element 미등록 응원단장님 10명 (2026-12-23 저녁 · 40% 클린 마스터 완료 12명 중 Element 미등록 10명)
-     — 고르면 0cr 키프레임 선검수 경고.
-     ※ 07 김상헌은 40% 마스터 '사진 대기' 상태라 이 목록에 없다 (CAPTAINS 참고). */
+  /* ⚠️ Element 미등록 응원단장님 11명 (2026-12-24 00:04 · 40% 클린 마스터 완료 13명 중 Element 미등록 11명)
+     — 고르면 0cr 키프레임 선검수 경고. (07 김상헌 = v3 확정 반영 → 13명 전원 마스터 완료) */
   var UNREG_RAW = [
-    { id:'u03', no:'03', real:'김제현' }, { id:'u08', no:'08', real:'이창호' },
-    { id:'u09', no:'09', real:'이윤승' }, { id:'u10', no:'10', real:'서한국' },
-    { id:'u11', no:'11', real:'박승건' }, { id:'u12', no:'12', real:'박민수' },
-    { id:'u13', no:'13', real:'작은김정석' }, { id:'u14', no:'14', real:'송종민' },
-    { id:'u16', no:'16', real:'최동환' }, { id:'u18', no:'18', real:'최문석' }
+    { id:'u03', no:'03', real:'김제현' }, { id:'u07', no:'07', real:'김상헌' },
+    { id:'u08', no:'08', real:'이창호' }, { id:'u09', no:'09', real:'이윤승' },
+    { id:'u10', no:'10', real:'서한국' }, { id:'u11', no:'11', real:'박승건' },
+    { id:'u12', no:'12', real:'박민수' }, { id:'u13', no:'13', real:'작은김정석' },
+    { id:'u14', no:'14', real:'송종민' }, { id:'u16', no:'16', real:'최동환' },
+    { id:'u18', no:'18', real:'최문석' }
   ];
   var UNREGS = UNREG_RAW.map(function(u, i){
     var label = VIEWER ? ('미등록 단장 ' + (i + 1)) : (u.no + ' ' + u.real);
@@ -248,15 +248,16 @@
              emoji: '⚠️', el: null, desc: '40% 마스터 완료 · Element 미등록 · 0cr 선검수', prop: '응원 소품', unreg: true };
   });
 
-  /* 🎨 2026-12-23 저녁: 응원단장 12인 40% 클린 마스터 현황 (work/master_cards/CK_FINAL_MASTER · 최종 확정)
-     - master:'done' = 40% 클린 스튜디오 마스터 완성 12명 (01·02·03·08·09·10·11·12·13·14·16·18)
-     - master:'wait' = 07 김상헌 — 40% 마스터 사진 대기 (아직 초상 없음)
+  /* 🎨 2026-12-24 00:04: 응원단장 13인 40% 클린 마스터 현황 (work/master_cards/CK_FINAL_MASTER · 최종 확정)
+     - master:'done' = 40% 클린 스튜디오 마스터 완성 13명 전원 (01·02·03·07·08·09·10·11·12·13·14·16·18)
+     - master:'wait' = 사진 대기 (0명 — 07 김상헌도 v3로 확정되며 전원 완료)
      - element:true = Kling Element 등록 완료 — 01 한재권(한재권_실물CK) · 02 김주일(김주일_실물CK) 2명뿐
      ※ '40% 마스터 완료'와 'Kling Element 등록 여부'는 별개다 — 섞어 쓰지 않는다. */
   var CAPTAINS = [
     { no:'01', name:'한재권', master:'done', element:true },
     { no:'02', name:'김주일', master:'done', element:true },
     { no:'03', name:'김제현', master:'done', element:false },
+    { no:'07', name:'김상헌', master:'done', element:false },
     { no:'08', name:'이창호', master:'done', element:false },
     { no:'09', name:'이윤승', master:'done', element:false },
     { no:'10', name:'서한국', master:'done', element:false },
@@ -265,15 +266,14 @@
     { no:'13', name:'작은김정석', master:'done', element:false },
     { no:'14', name:'송종민', master:'done', element:false },
     { no:'16', name:'최동환', master:'done', element:false },
-    { no:'18', name:'최문석', master:'done', element:false },
-    { no:'07', name:'김상헌', master:'wait', element:false }
+    { no:'18', name:'최문석', master:'done', element:false }
   ];
 
-  /* 🖼️ 최신 예시 갤러리 — 2026-12-23 자산을 압축 WebP 썸네일로 (assets/director/) */
+  /* 🖼️ 최신 예시 갤러리 — 2026-12-24 자산을 압축 WebP 썸네일로 (assets/director/) */
   var GALLERY = [
-    { id:'captains12', src:'assets/director/example_captains12.webp', wide:true,
-      title:'응원단장 12인 · 40% 클린 마스터',
-      sub:'2026-12-23 최종 확정 · 12명 완료 · 07 김상헌 사진 대기' },
+    { id:'captains13', src:'assets/director/example_captains13.webp', wide:true,
+      title:'응원단장 13인 · 40% 클린 마스터',
+      sub:'2026-12-24 최종 확정 · 13명 전원 완료 (07 김상헌 반영)' },
     { id:'mascot3', src:'assets/director/example_mascot3.webp',
       title:'마스코트 3인방 최신 의상 3각도',
       sub:'① 치둥이 A · ② 몽카 B · ⑨ 둥탁이 B · 정면/옆면/뒷면' },
@@ -565,12 +565,16 @@
     var noEl = done.filter(function(c){ return !c.element; });
     sums.innerHTML =
       '<span class="fl-msb ok">✅ 40% 마스터 완료 <b>' + done.length + '</b>명</span>'
-      + wait.map(function(c){ return '<span class="fl-msb wait">🕒 ' + esc(c.no + ' ' + c.name) + ' 사진 대기</span>'; }).join('')
+      + (wait.length
+          ? wait.map(function(c){ return '<span class="fl-msb wait">🕒 ' + esc(c.no + ' ' + c.name) + ' 사진 대기</span>'; }).join('')
+          : '<span class="fl-msb ok">🎉 ' + done.length + '명 전원 완료 · 사진 대기 <b>0</b>명</span>')
       + '<span class="fl-msb el">🔗 Kling Element 등록 <b>' + elDone.length + '</b>명</span>'
       + '<span class="fl-msb no">⚠️ Element 미등록 <b>' + noEl.length + '</b>명</span>';
     function chips(list, cls){
       return list.map(function(c){
-        return '<span class="fl-mn' + (cls ? ' ' + cls : '') + '"><b>' + esc(c.no) + '</b>' + esc(c.name) + '</span>';
+        /* 공개 PWA(뷰어 모드)에서는 미등록 단장 실명을 가린다 — 누가 목록과 같은 규칙 */
+        var nm = (VIEWER && !c.element) ? '단장' : c.name;
+        return '<span class="fl-mn' + (cls ? ' ' + cls : '') + '"><b>' + esc(c.no) + '</b>' + esc(nm) + '</span>';
       }).join('');
     }
     var h = '';
@@ -580,14 +584,18 @@
     h += '<div class="fl-mgroup">'
        + '<div class="fl-mgh no"><b>⚠️ Element 미등록 · 40% 마스터 완료</b><span>주문 시 0cr 키프레임 선검수 · ' + noEl.length + '명</span></div>'
        + '<div class="fl-mnames">' + chips(noEl, '') + '</div></div>';
-    h += '<div class="fl-mgroup">'
-       + '<div class="fl-mgh wait"><b>🕒 ' + wait.map(function(c){ return esc(c.no + ' ' + c.name); }).join(' · ') + '</b><span>40% 마스터 사진 대기 · ' + wait.length + '명</span></div></div>';
+    if (wait.length){
+      h += '<div class="fl-mgroup">'
+         + '<div class="fl-mgh wait"><b>🕒 ' + wait.map(function(c){ return esc(VIEWER ? (c.no + ' 단장') : (c.no + ' ' + c.name)); }).join(' · ') + '</b><span>40% 마스터 사진 대기 · ' + wait.length + '명</span></div></div>';
+    }
     host.innerHTML = h;
   }
 
   function renderFilmGallery(){
     var host = $('#filmGallery'); if (!host) return;
-    host.innerHTML = GALLERY.map(function(g){
+    /* 공개 PWA(뷰어 모드)에서는 실명이 크게 들어간 인물 시트 썸네일은 뺀다 */
+    var list = VIEWER ? GALLERY.filter(function(g){ return g.id !== 'captains13'; }) : GALLERY;
+    host.innerHTML = list.map(function(g){
       var cls = 'fl-gal-btn' + (g.wide ? ' wide' : '') + (g.strip ? ' strip' : '');
       return '<button type="button" class="' + cls + '" data-gal="' + esc(g.id) + '" aria-label="' + esc(g.title) + ' 크게 보기">'
         + '<span class="fl-gal-im"><img src="' + esc(g.src) + '" alt="' + esc(g.title) + '" loading="lazy"></span>'
