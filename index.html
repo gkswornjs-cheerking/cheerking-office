@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CHEER FAMILY AI OFFICE</title>
 <meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261223-0444">
-<link rel="stylesheet" href="pwa.css?v=20261223-0444">
+<link rel="stylesheet" href="office.css?v=20261223-0901">
+<link rel="stylesheet" href="pwa.css?v=20261223-0901">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
 <meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
@@ -14,9 +14,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261223-0444">
+<link rel="manifest" href="manifest.json?v=20261223-0901">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="showtime.css?v=20261223-0901">
 </head>
 <body>
 
@@ -30,6 +31,20 @@
       </div>
       <button class="icon-btn" id="refreshBtn" aria-label="새로고침" title="새로고침">↻</button>
     </header>
+
+    <!-- 🏟️ 흥행 전광판 · 🎬 AI 영화감독실 — 2026-12-23 신설: 한 번 탭으로 풀스크린 열기 (2×2 4방 평면도는 그대로) -->
+    <nav class="showbar" id="showbar" aria-label="스페셜 화면 바로가기">
+      <button type="button" class="showbtn showbtn-board" id="btnShowtime" aria-haspopup="dialog" aria-controls="showtimeFull">
+        <span class="showbtn-ico" aria-hidden="true">🏟️</span>
+        <span class="showbtn-tx"><b>흥행 전광판</b><i id="showbarBoardSub">공식 채널 6곳 실측</i></span>
+        <span class="showbtn-go" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="showbtn showbtn-film" id="btnDirector" aria-haspopup="dialog" aria-controls="directorFull">
+        <span class="showbtn-ico" aria-hidden="true">🎬</span>
+        <span class="showbtn-tx"><b>AI 영화감독실</b><i id="showbarFilmSub">4칸 주문서</i></span>
+        <span class="showbtn-go" aria-hidden="true">›</span>
+      </button>
+    </nav>
 
     <div class="plan-wrap">
       <a class="logo-bar" href="https://cheerkingkorea.com/" target="_blank" rel="noopener noreferrer"
@@ -679,6 +694,88 @@
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast"></div>
 
+<!-- ══════════════════════════════════════════════════════════
+     🏟️ 흥행 전광판 — 2026-12-23 신설 (메인 #btnShowtime → 풀스크린)
+     데이터: localStorage 개별 키 ck_board_* · 실제로 확인된 수치만 (showtime.js)
+     ══════════════════════════════════════════════════════════ -->
+<div class="fs fs-show" id="showtimeFull" hidden role="dialog" aria-modal="true" aria-labelledby="showTitle">
+  <header class="fs-top">
+    <button class="fs-back" id="showBack" type="button">← 사무실로</button>
+    <div class="fs-tt"><b id="showTitle">🏟️ 흥행 전광판</b><span>공식 채널 6곳 · 실측만</span></div>
+    <button class="sh-refresh" id="showRefresh" type="button" aria-label="전광판 새로고침" title="새로고침">↻</button>
+  </header>
+  <div class="fs-body sh-body" id="showBody"><p class="sh-foot">전광판을 불러오는 중…</p></div>
+  <button class="fs-fab-back" id="showFabBack" type="button" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     🎬 AI 영화감독실 — 4칸 주문서 (메인 #btnDirector → 풀스크린)
+     ① 누가(Kling Element 13종 ✅ + 미등록 응원단장 9명 ⚠️) ② 어디서 ③ 무슨 상황 ④ 길이 & 연출
+     고른 값: ck_film_who · ck_film_where · ck_film_what · ck_film_len · ck_film_audio · ck_film_saved
+     ══════════════════════════════════════════════════════════ -->
+<div class="fs fs-film" id="directorFull" hidden role="dialog" aria-modal="true" aria-labelledby="filmTitle">
+  <header class="fs-top">
+    <button class="fs-back" id="filmBack" type="button">← 사무실로</button>
+    <div class="fs-tt"><b id="filmTitle">🎬 AI 영화감독실</b><span>4칸 주문서</span></div>
+  </header>
+  <div class="fs-body fl-body" id="filmBody">
+    <div class="fl-wrap">
+
+      <!-- 지금 고른 4칸 요약 — 스크롤해도 위에 붙어 있다 -->
+      <div class="fl-bar" id="filmSummary">
+        <div class="fl-bar-tx" id="filmSummaryTx">① 누가 · ② 어디서 · ③ 무슨 상황 · ④ 길이</div>
+        <button type="button" class="fl-bar-go" id="filmGoPrev">미리보기 ↓</button>
+      </div>
+
+      <!-- Element 미등록 캐릭터를 고르면 showtime.js 가 hidden 을 푼다 -->
+      <div class="fl-warn" id="filmWarn" role="alert" hidden>
+        <span class="fl-warn-ico" aria-hidden="true">⚠️</span>
+        <span class="fl-warn-tx">아직 Element 미등록! 크레딧 보호를 위해 치킹이가 0cr 키프레임부터 먼저 뽑아 확인받아요</span>
+      </div>
+
+      <section class="fl-step" aria-labelledby="flStepWho">
+        <div class="fl-step-h"><span class="fl-no" aria-hidden="true">①</span><h3 id="flStepWho">누가 <small>여러 명 선택 가능</small></h3></div>
+        <div class="fl-group-h"><b>✅ Kling Element 등록 완료</b><span>13종</span></div>
+        <div class="fl-opts fl-opts-who" id="filmWhoEl" role="group" aria-label="Kling Element 등록 완료 캐릭터"></div>
+        <div class="fl-group-h warn"><b>⚠️ 미등록 응원단장님</b><span>0cr 선검수 필요</span></div>
+        <div class="fl-opts fl-opts-who" id="filmWhoUnreg" role="group" aria-label="미등록 응원단장님"></div>
+      </section>
+
+      <section class="fl-step" aria-labelledby="flStepWhere">
+        <div class="fl-step-h"><span class="fl-no" aria-hidden="true">②</span><h3 id="flStepWhere">어디서</h3></div>
+        <div class="fl-opts fl-opts-place" id="filmWhere" role="group" aria-label="장소"></div>
+      </section>
+
+      <section class="fl-step" aria-labelledby="flStepWhat">
+        <div class="fl-step-h"><span class="fl-no" aria-hidden="true">③</span><h3 id="flStepWhat">무슨 상황</h3></div>
+        <div class="fl-opts fl-opts-what" id="filmWhat" role="group" aria-label="장르·테마"></div>
+      </section>
+
+      <section class="fl-step" aria-labelledby="flStepLen">
+        <div class="fl-step-h"><span class="fl-no" aria-hidden="true">④</span><h3 id="flStepLen">길이 &amp; 연출 스타일</h3></div>
+        <div class="fl-opts fl-opts-len" id="filmLen" role="group" aria-label="길이"></div>
+        <div class="fl-group-h" style="margin-top:10px"><b>소리 · 연출</b></div>
+        <div class="fl-opts fl-opts-audio" id="filmAudio" role="group" aria-label="연출 스타일"></div>
+      </section>
+
+      <!-- 실시간 결과 미리보기 — showtime.js 가 #filmPreview 안을 그린다 -->
+      <section class="fl-prev" id="filmPreview" aria-live="polite"></section>
+
+      <!-- 제작 요청 — prompt: 링크 (고른 4칸은 ck_film_* 저장값으로 치킹이가 읽는다) -->
+      <div class="fl-order">
+        <a class="fl-order-btn" id="filmOrderBtn" href="prompt:치어킹사옥 영화감독실에 저장한 4칸 주문서대로 0cr 키프레임부터 먼저 만들어 주세요!">
+          <span class="fl-order-ico" aria-hidden="true">🎬</span>
+          <span class="fl-order-tx"><b>이 4칸 주문서로 제작 요청</b><i>0cr 키프레임 선검수 → 승인 → Kling</i></span>
+          <span class="fl-order-go" aria-hidden="true">›</span>
+        </a>
+        <p class="fl-order-note">누르면 지금 고른 4칸을 저장하고 치킹이에게 바로 요청이 넘어가요. <span class="fl-saved none" id="filmSavedAt"></span></p>
+      </div>
+
+    </div>
+  </div>
+  <button class="fs-fab-back" id="filmFabBack" type="button" aria-label="사옥으로 돌아가기">🏢 사옥으로</button>
+</div>
+
 <!-- 회의 끝 — 오늘의 3줄 요약 -->
 <div class="sheet" id="endSheet" hidden>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="endTitle">
@@ -1110,14 +1207,17 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="data/state.js?v=20261223-0444"></script>
-<script src="data/load.js?v=20261223-0444"></script>
-<script src="pwa-static.js?v=20261223-0444"></script>
-<script src="scene.js?v=20261223-0444"></script>
-<script src="ops.js?v=20261223-0444"></script>
-<script src="app.js?v=20261223-0444"></script>
+<script src="data/state.js?v=20261223-0901"></script>
+<script src="data/load.js?v=20261223-0901"></script>
+<script src="pwa-static.js?v=20261223-0901"></script>
+<script src="scene.js?v=20261223-0901"></script>
+<script src="ops.js?v=20261223-0901"></script>
+<script src="app.js?v=20261223-0901"></script>
+<script src="showtime.js?v=20261223-0901"></script>
 <!-- 2026-12-20 04:25 음악실 개편: 원작자 큰 이름표 배지(작가·제작) · 카드 안 미리듣기 플레이어 · 👍 취향저격/👎 패스 -->
 <!-- 2026-12-20 04:40 음악실 🎚 전체 탭: 패스한 곡 숨김 · 전체 배지 = 활성 곡 수(패스곡은 👎 패스 탭에서 되돌리기) -->
 <!-- 2026-12-21 18:20 음악실 1인 1곡: 치부장 「오늘도 구장은 우리 편」·치프로 「점프! 치어킹」·치비서 「우리의 첫 무대」 A/B 음원 카드 추가 -->
 </body>
 </html>
+
+<!-- 2026-12-23 흥행 전광판 · AI 영화감독실 배포 -->
