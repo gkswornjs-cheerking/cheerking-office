@@ -1132,10 +1132,10 @@
      · 그 아래: 🏟️ 흥행 전광판(ck_board_*) 한눈에 수치 + 크게 보기 버튼
      · 표 숫자는 고정 스냅샷(SNS_ROWS) — 바뀌면 그 한 줄만 고치면 된다.
      ══════════════════════════════════════════════════════════════ */
-  var SNS_ASOF = '2026-12-24 06:51';
+  var SNS_ASOF = '2026-12-24 12:00';
   var SNS_GROUPS = {
     official: { label:'🏢 공식 치어킹코리아', note:'흥행 전광판 실측값 · 12-15~12-23' },
-    batne:    { label:'🎬 치어킹받네', note:'4채널 · 12-24 06:51 실측' }
+    batne:    { label:'🎬 치어킹받네', note:'4채널 · 12-24 12:00 실측 · 치킹이 전담' }
   };
   var SNS_ROWS = [
     /* ── 공식 치어킹코리아 — ck_board_* 실측값 그대로 (예약·중복은 아직 실측 전 = 미확인) ── */
@@ -1159,23 +1159,23 @@
       main:'<span class="sn-unk">개설 대기</span>', latest:'첫 글 준비 중',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
-    /* ── 치어킹받네 4채널 — 2026-12-24 06:51 실측 (09:00 v4.mp4 예약 → 비공개 보류로 예약 0건) ── */
+    /* ── 치어킹받네 4채널 — 2026-12-24 12:00 실측 (v3 4채널 공개 완료 · v4 영구 삭제 · 예약 0건) ── */
     { grp:'batne', id:'yt', plat:'유튜브', cls:'yt', handle:'@치어킹받네',
-      main:'구독자 <b>14</b><br>공개 <b>3</b>', latest:'',
-      reserve:'<b>예약 0건</b>', badge:'v4 비공개 보류', badgeCls:'hold',
+      main:'구독자 <b>14</b><br>공개 <b>3</b>', latest:'v3 크리스마스 10:00 공개 · SEO 정리',
+      reserve:'<b>예약 0건</b>', badge:'', badgeCls:'',
       dup:'0', warn:'' },
     { grp:'batne', id:'ig', plat:'인스타', cls:'ig', handle:'@cheerking_batne',
-      main:'팔로워 <b>158</b>', latest:'1화 엘리베이터 <span class="sn-like">좋아요 9</span>',
+      main:'팔로워 <b>158</b>', latest:'v3 크리스마스 10:00 게시',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'0', warn:'' },
     { grp:'batne', id:'th', plat:'스레드', cls:'th', handle:'@cheerking_batne',
-      main:'팔로워 <b>3</b>', latest:'1화 엘리베이터',
+      main:'팔로워 <b>3</b>', latest:'v3 크리스마스 10:33 게시',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'0', warn:'' },
     { grp:'batne', id:'tt', plat:'틱톡', cls:'tt', handle:'@.cheerking',
-      main:'영상 <b>2</b>', latest:'1화 엘리베이터',
+      main:'영상 <b>3</b>', latest:'v3 크리스마스 공개 · 소개글 정리',
       reserve:'<span class="sn-none">없음</span>', badge:'', badgeCls:'',
-      dup:'0', warn:'⚠️ 소개글 ‘매주 공개’ 수정 필요' }
+      dup:'0', warn:'' }
   ];
   var SNS_RULE = '① 기존 예약 확인 → ② 기존 예약 수정/취소 먼저 → ③ _구버전 격리 + 여기 1줄 갱신';
 
@@ -1224,7 +1224,7 @@
     });
     if (curGrp) h += '</tbody>';
     h += '</table>' +
-         '<p class="sn-foot">중복 사고 잔존물 0건 · 유튜브 예약 0건</p>' +
+         '<p class="sn-foot">중복 사고 잔존물 0건 · 예약 0건 · 4채널 공개 완료(치킹이 전담)</p>' +
          '</section>';
 
     /* ② 예약 교체·시간 변경 3단계 안전 규칙 — 한 줄 배너 */
@@ -3377,9 +3377,9 @@
     'ck_pub_blog_2026-12-23': '수요일 · 구글+네이버 블로그 13:04 자동 전달(치킹이)',
     'ck_pub_clip_2026-12-23': '클립 3편 게시 전(대표님 확인 대기) · 12/23 게시 0편',
     'ck_pub_blog_2026-12-24': '목요일 · 네이버+구글+치어킹 공식 블로그 13:00',
-    'ck_pub_youtube_2026-12-24': '09:00 크리스마스 10인조 v4(징글벨) — 예약 09:00 확정 · 09:10 실제 공개 확인(치비서)',
-    'ck_pub_sns_2026-12-24': '09:00 크리스마스 10인조 v4 — 캡션 최종 확인 후 공식 인스타·스레드 각 1개 · 19:00 1화 GO 대기',
-    'ck_pub_clip_2026-12-24': '크리스마스 10인조 v4 — 최팀장 네이버 클립 09:00 동시 공개',
+    'ck_pub_youtube_2026-12-24': '10:00 「올해 트리는 좀 예민합니다」 v3 공개 완료 — 유튜브 SEO·AI 라벨·키워드 정리(치킹이)',
+    'ck_pub_sns_2026-12-24': '@치어킹받네 인스타·스레드 v3 공개 완료(10:00·10:33) · 공식 @cheerking_korea 19:00 게시는 치부장 역할 개편으로 보류',
+    'ck_pub_clip_2026-12-24': '오늘 게시 0편 — 클립 3편 게시 전(대표님 확인 대기)',
     'ck_pub_blog_2026-12-16': '구글 자동 발행 + 네이버 초안 전달 완료',
     'ck_pub_youtube_2026-12-14': '브랜드 인트로 19:00 공개 확인',
     'ck_pub_youtube_2026-12-16': '컴백 쇼츠 13:20 공식 게시·공개 확인',
