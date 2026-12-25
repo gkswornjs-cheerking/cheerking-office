@@ -362,6 +362,7 @@ body.ck3-body{
 .ck3-ch-hd{ font-size:16px; color:var(--ck-ink2); font-weight:600; }
 .ck3-ch-main{ margin-top:4px; font-size:20px; font-weight:800; color:var(--ck-ink); line-height:1.3; }
 .ck3-ch-main b{ font-size:22px; font-weight:800; }
+.ck3-ch-main .sn-unk{ font-size:inherit; font-weight:700; color:var(--ck-ink2); }
 .ck3-ch-sub{ margin:4px 0 0; font-size:16px; line-height:1.4; color:var(--ck-ink); }
 .ck3-ch-res{ margin:4px 0 0; font-size:16px; color:var(--ck-ink2); }
 

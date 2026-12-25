@@ -615,25 +615,21 @@
     var b = document.getElementById('opsAiTickBtn'); if (b) b.click();
   }
 
-  /* ── 복사 (앱 웹뷰에서도 되게 두 길) ─────────────────────── */
+  /* ── 복사 (앱 웹뷰에서도 되게 textarea + execCommand — 안 되면 길게 눌러 선택하도록 안내) ── */
   function copyText(txt, msg){
     txt = String(txt == null ? '' : txt);
     var done = function(){ toast(msg || '복사했어요 — 붙여넣기만 하세요'); };
-    var fallback = function(){
-      try{
-        var ta = document.createElement('textarea');
-        ta.value = txt; ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select(); ta.setSelectionRange(0, txt.length);
-        var ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        if (ok) done(); else toast('복사가 안 됐어요 — 길게 눌러 복사해 주세요', true);
-      }catch(e){ toast('복사가 안 됐어요 — 길게 눌러 복사해 주세요', true); }
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(done, fallback);
-    } else fallback();
+    var ok = false;
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    if (ok) done(); else toast('복사가 막혔어요 — 글자를 길게 눌러 선택해 주세요', true);
   }
 
   /* ── 실행 / 질문 / 빼기 ──────────────────────────────────── */
