@@ -621,8 +621,9 @@
   }
 
   /* ── 🏠 사옥 바로가기 플로팅 버튼 (2026-12-26 대표님 지시) ─────────
-     · 회의방(#execFull) · 더보기 탭에서만 오른쪽 아래에 표시
-     · 오늘·실행 메인 홈(·채널 현황)에서는 숨김 · 더보기 위에 다른 풀스크린 방이 열려도 숨김
+     · 메인 '오늘·실행' 홈이 아닌 모든 탭(채널 현황 · 회의방 · 더보기)의 오른쪽 아래에 표시
+       (회의방은 오버레이 #execFull 위 — 입력바 바로 위에 뜬다)
+     · 오늘·실행 메인 홈에서만 숨김 · 풀스크린 방(전광판·정산·AI 티 등)이 덮고 있을 때도 숨김
      · 누르면 회의방 오버레이를 깔끔히 닫고 메인 홈(오늘·실행)으로 즉시 복귀 */
   var HOME_FAB_OVERLAYS = ['execFull', 'schedFull', 'chatFull', 'perfFull', 'snsFull', 'financeFull', 'opsFull', 'aiTickFull', 'showtimeFull', 'directorFull'];
   function homeFabInExec(){
@@ -642,7 +643,7 @@
     var fab = $('#ck3HomeFab'); if (!fab) return;
     var inExec = homeFabInExec();
     var show = inExec;
-    if (!inExec && HS.tab === 'more' && !HS.sheet){
+    if (!inExec && HS.tab !== 'today' && !HS.sheet){
       var blocked = false;
       for (var i = 0; i < HOME_FAB_OVERLAYS.length; i++){
         var el = document.getElementById(HOME_FAB_OVERLAYS[i]);
