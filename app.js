@@ -1310,6 +1310,8 @@
       dup:'0', warn:'' }
   ];
   var SNS_RULE = '① 기존 예약 확인 → ② 기존 예약 수정/취소 먼저 → ③ _구버전 격리 + 여기 1줄 갱신';
+  /* 2026-12-26 리뉴얼 3단계 — 새 화면(renew.js)의 '채널 현황' 탭이 9채널 실측 줄을 그대로 읽는다 */
+  window.CFO_SNS = { rows: SNS_ROWS, groups: SNS_GROUPS, asof: SNS_ASOF, rule: SNS_RULE };
 
   /* 🏟️ 흥행 전광판 수치 — showtime.js 의 ck_board_* 읽기를 그대로 빌려 쓴다 */
   function snsBoardNums(){
@@ -3572,6 +3574,9 @@
     }
   ];
 
+  /* 2026-12-26 리뉴얼 3단계 — 새 화면(renew.js)의 '채널 현황' 탭이 오늘 발행 현황·게시 문구를 읽는다 */
+  window.CFO_PUB = { channels: PUB_CHANNELS, note: PUB_NOTE, def: PUB_DEFAULT, badge: PUB_BADGE, dow: PUB_DOW };
+
   function pubYmd(d){
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
@@ -5105,6 +5110,8 @@
     updateLegend();
     exKickBottom();
   }
+  /* 2026-12-26 리뉴얼 3단계 — 새 화면(renew.js) 탭(회의방·더보기)에서 기존 풀스크린 방을 그대로 연다 */
+  window.CFO_LEGACY = { openExec: openExecRoom, openRoom: openRoom, openAiTick: openAiTick };
   /* ── 키보드가 올라와도 마지막 말풍선이 보이게 ────────────────
      focus · visualViewport resize 직후 80/180/280ms 에 목록을 맨 아래로 내리고,
      화면 높이를 보이는 영역(visualViewport)에 맞춰 입력줄이 키보드 위에 붙게 한다. */

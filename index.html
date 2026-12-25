@@ -3,24 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CHEER FAMILY AI OFFICE</title>
-<meta name="theme-color" content="#FFF7EA">
-<link rel="stylesheet" href="office.css?v=20261226-0605">
-<link rel="stylesheet" href="pwa.css?v=20261226-0605">
-<meta name="description" content="치어킹코리아 AI 통합 사무실 — 대표님실·부대표 치킹이실·치부장 본부장실·중앙회의실·업무상황실·콘텐츠 스튜디오·AI팀 실무실">
-<meta name="theme-color" content="#FFF7EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
+<title>치어킹사옥</title>
+<meta name="theme-color" content="#0B0D12">
+<link rel="stylesheet" href="office.css?v=20261226-0632">
+<link rel="stylesheet" href="pwa.css?v=20261226-0632">
+<meta name="description" content="치어킹코리아 AI 통합 사무실 — 오늘 결정·실행 · 채널 현황 · 임원진 회의방">
+<meta name="theme-color" content="#0B0D12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="치어킹 사무실">
-<link rel="manifest" href="manifest.json?v=20261226-0605">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="치어킹사옥">
+<link rel="manifest" href="manifest.json?v=20261226-0632">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="showtime.css?v=20261226-0605">
+<link rel="stylesheet" href="showtime.css?v=20261226-0632">
+<link rel="stylesheet" href="renew.css?v=20261226-0632">
 </head>
-<body>
+<body class="ck3-body">
 
+<div class="ck3-app" id="ck3App">
+
+  <!-- ① 최상단 헤더 — 왼쪽: 공식 CK 왕관 로고(cheerkingkorea.com) + 치어킹사옥 / 오른쪽: 동기화 시각 + 새로고침 -->
+  <header class="ck3-head">
+    <a class="ck3-brand" href="https://cheerkingkorea.com/" target="_blank" rel="noopener noreferrer"
+       aria-label="치어킹코리아 공식 홈페이지 열기 (새 창)" title="치어킹코리아 공식 홈페이지 cheerkingkorea.com">
+      <img class="ck3-logo" src="logo-ck-emblem.jpg" alt="치어킹코리아 CK 왕관 로고">
+      <span class="ck3-brandname">치어킹사옥</span>
+    </a>
+    <div class="ck3-head-r">
+      <span class="ck3-sync" id="ck3Sync">동기화 --:--</span>
+      <button class="ck3-refresh" id="ck3Refresh" type="button" aria-label="새로고침" title="새로고침">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="ck3-main" id="ck3Main">
+
+    <!-- 탭1: 오늘·실행 -->
+    <section class="ck3-pane" id="ck3PaneToday" data-ck3-pane="today" role="tabpanel" aria-label="오늘·실행">
+
+      <!-- ② 슬림 1줄 전광판 바 (공식 5채널 + 치어킹받네 4채널 핵심 숫자 · 오늘 미제출) — 누르면 채널 현황 -->
+      <button class="ck3-ticker" id="ck3Ticker" type="button" aria-label="채널 현황 탭 열기">
+        <span class="ck3-ticker-track" id="ck3TickerTrack"></span>
+      </button>
+
+      <!-- ③ 움직이는 캐릭터 팀 로스터 바 — 원형 아바타 6인(치킹이·치실장·치프로·치클이·치비서·치부장) · 누르면 진행/대기 건수 -->
+      <div class="ck3-roster" id="ck3Roster" role="group" aria-label="AI 팀 6인 — 누르면 진행·대기 건수"></div>
+
+      <!-- ④ 메인: 오늘 결정 · 실행 -->
+      <section class="ck3-sec" aria-labelledby="ck3DecideT">
+        <div class="ck3-sec-h">
+          <h2 class="ck3-sec-t" id="ck3DecideT">오늘 결정 · 실행</h2>
+          <a class="ck3-ppt" id="ck3Ppt" href="#" target="_blank" rel="noopener noreferrer" hidden>핵심 요약 PPT 열기</a>
+        </div>
+        <div class="ck3-cards" id="ck3Cards" aria-live="polite"></div>
+        <div class="ck3-ask-wrap">
+          <p class="ck3-ask-to" id="ck3AskTo"></p>
+          <form class="ck3-ask" id="ck3AskForm" novalidate>
+            <input class="ck3-ask-in" id="ck3AskInput" type="text" maxlength="300" placeholder="질문을 한 줄로 적어 주세요" autocomplete="off" aria-label="질문 입력">
+            <button class="ck3-ask-btn" id="ck3AskSend" type="submit">질문 보내기</button>
+          </form>
+        </div>
+      </section>
+    </section>
+
+    <!-- 탭2: 채널 현황 (SNS 예약·전광판실 + 흥행 전광판) -->
+    <section class="ck3-pane" id="ck3PaneChannels" data-ck3-pane="channels" role="tabpanel" aria-label="채널 현황" hidden></section>
+
+    <!-- 탭4: 더보기 (AI 영화감독실 · 정산·수익실 · AI 티 검사기) -->
+    <section class="ck3-pane" id="ck3PaneMore" data-ck3-pane="more" role="tabpanel" aria-label="더보기" hidden></section>
+  </main>
+
+  <!-- ⑤ 하단 고정 탭바 — 딱 4개 (SVG 라인 아이콘 · safe-area 패딩) -->
+  <nav class="ck3-tabbar" id="ck3Tabbar" role="tablist" aria-label="하단 메뉴">
+    <button class="ck3-tab on" type="button" role="tab" data-ck3-tab="today" aria-selected="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>오늘·실행</span>
+    </button>
+    <button class="ck3-tab" type="button" role="tab" data-ck3-tab="channels" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="20" x2="20" y2="20"/><path d="M7 20v-7"/><path d="M12 20V5"/><path d="M17 20v-4"/></svg>
+      <span>채널 현황</span>
+    </button>
+    <button class="ck3-tab" type="button" role="tab" data-ck3-tab="meeting" aria-selected="false">
+      <span class="ck3-tab-ico">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <i class="ck3-dot" id="ck3MeetDot" hidden aria-label="새 글"></i>
+      </span>
+      <span>회의방</span>
+    </button>
+    <button class="ck3-tab" type="button" role="tab" data-ck3-tab="more" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      <span>더보기</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 캐릭터 아바타 팝업 — 그 담당의 진행·대기 건수 -->
+<div class="ck3-sheet" id="ck3Sheet" hidden>
+  <div class="ck3-sheet-card" role="dialog" aria-modal="true" aria-labelledby="ck3SheetName">
+    <div class="ck3-sheet-h">
+      <span class="ck3-sheet-av" id="ck3SheetAv"></span>
+      <div class="ck3-sheet-tt"><b id="ck3SheetName">–</b><span id="ck3SheetRole">–</span></div>
+      <button class="ck3-sheet-x" id="ck3SheetClose" type="button" aria-label="닫기">×</button>
+    </div>
+    <div class="ck3-sheet-sum" id="ck3SheetSum"></div>
+    <ul class="ck3-sheet-list" id="ck3SheetList"></ul>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 2단계까지의 화면 — 새 화면에서 쓰는 풀스크린 방(임원진 회의방 · AI 영화감독실 · 흥행 전광판 ·
+     정산·수익실 · AI 티 검사기)의 동작을 그대로 잇기 위해 숨겨 둔다 (화면에 그리지 않음) -->
+<div id="ck3Legacy" hidden>
 <div class="app">
   <div class="left">
     <header class="topbar">
@@ -272,7 +368,7 @@
             <span class="org-rank">막내</span>
             <div class="org-tx"><b>치클이</b><span>Claude Duet · 영업 메일 회신 체크 · 기획안·제안서(영문 포함) 초안 · 회의실 요약 · 사전 질문지</span></div>
           </div>
-          <p class="org-foot">2026-12-26 대표님 확정 — AI팀 6인 체제입니다. 2026-12-17 치과장으로 바꿨던 이름을 치실장(과장)으로 다시 통일했고, 치덱이(코덱스)는 별도 직원에서 빼고 치비서 차장이 ChatGPT 안의 Codex 기능을 겸합니다. 2026-12-23 치록이(Grok) 자리에 치클이(Claude Duet)가 막내로 입사했습니다.</p>
+          <p class="org-foot">2026-12-26 대표님 확정 — AI팀 6인 체제입니다. 2026-12-17 바꿨던 이름을 치실장(과장)으로 다시 통일했고, 치덱이(코덱스)는 별도 직원에서 빼고 치비서 차장이 ChatGPT 안의 Codex 기능을 겸합니다. 2026-12-23 치록이(Grok) 자리에 치클이(Claude Duet)가 막내로 입사했습니다.</p>
         </div>
 
         <div class="teambox">
@@ -715,7 +811,7 @@
 </div>
 
 <div class="scrim" id="scrim"></div>
-<div class="toast" id="toast"></div>
+
 
 <!-- ══════════════════════════════════════════════════════════
      🏟️ 흥행 전광판 — 2026-12-23 신설 (메인 #btnShowtime → 풀스크린)
@@ -1260,17 +1356,15 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
+</div>
 
-<script src="queue.js?v=20261226-0605"></script>
-<script src="data/state.js?v=20261226-0605"></script>
-<script src="data/load.js?v=20261226-0605"></script>
-<script src="pwa-static.js?v=20261226-0605"></script>
-<script src="scene.js?v=20261226-0605"></script>
-<script src="ops.js?v=20261226-0605"></script>
-<script src="app.js?v=20261226-0605"></script>
-<script src="showtime.js?v=20261226-0605"></script>
-<!-- 2026-12-24 음악 스튜디오 철거 → 📺 SNS 예약·전광판실 (저장값 ck_mu_* 는 DB에 보존, 화면·진입점만 제거) -->
+<script src="queue.js?v=20261226-0632"></script>
+<script src="data/state.js?v=20261226-0632"></script>
+<script src="data/load.js?v=20261226-0632"></script>
+<script src="pwa-static.js?v=20261226-0632"></script>
+<script src="scene.js?v=20261226-0632"></script>
+<script src="app.js?v=20261226-0632"></script>
+<script src="showtime.js?v=20261226-0632"></script>
+<script src="renew.js?v=20261226-0632"></script>
 </body>
 </html>
-
-<!-- 2026-12-23 흥행 전광판 · AI 영화감독실 배포 -->
