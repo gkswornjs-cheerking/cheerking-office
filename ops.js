@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261226-0457';
+  link.href = 'ops.css?v=20261226-0535';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -72,7 +72,7 @@
       memo:'큰 건·법률·계약은 치프로 의견을 먼저 들어. 회의 결과는 치어킹회의실의 치프로_* 파일에.'
     },
     {
-      id:'chisiljang', name:'치과장', tool:'제미나이 (Gemini)', color:'#8B5CF6',
+      id:'chisiljang', name:'치실장', tool:'제미나이 (Gemini)', color:'#8B5CF6',
       part:'과장 · 콘티·B2B',
       role:'과장 — 영상 콘티·B2B 설계 (구 치실장)',
       line:'보라 별 모양의 튼튼한 치어리더 — 인수인계 자료처럼 회사 기준을 문서로 잡아 두는 쪽',
@@ -81,7 +81,7 @@
         'B2B 패키지 설계',
         '기존 드라이브 자료 선별·편집 원천 소스 발굴'
       ],
-      memo:'확정 단가·업무 스타일 기준은 여기서 관리. (2026-12-17 치실장 → 치과장으로 이름 변경)'
+      memo:'확정 단가·업무 스타일 기준은 여기서 관리. (2026-12-26 치과장 → 치실장으로 이름 통일)'
     },
     {
       id:'chikeuli', name:'치클이', tool:'Claude Duet', color:'#E87A5D',
@@ -148,7 +148,7 @@
 
     { id:'chisiljang-1', ai:'chisiljang', status:'진행중', short:'4대 업무 세팅',
       title:'치어킹코리아 4대 업무 인수인계 내용 세팅',
-      memo:'진행중 · 단가·프로젝트·마스코트·업무스타일 기준 정리 중 (치과장 · 과장)' },
+      memo:'진행중 · 단가·프로젝트·마스코트·업무스타일 기준 정리 중 (치실장 · 과장)' },
 
     { id:'chipro-1', ai:'chipro', status:'진행중', short:'입찰·제안서 검토',
       title:'전사 회의 전면 참여 — 입찰·대형 제안서·계약·법률 검토',
@@ -226,7 +226,7 @@
 
   /* ---------- 담당자·제안자 이름 배지 ----------
      👑 임원진 회의방(.ex-nm·.ex-av)과 같은 모양 — 큰 글씨(14px·800) + AI별 컬러 배지 + 그 AI 얼굴 아이콘.
-     얼굴은 scene.js 의 OFFICE_SCENE.face(치킹이 핑크·치부장 골드·치비서 구름·치프로 안경 여우·치과장 별·치클이 두 음표 고양이·옛 치록이 번개 고양이)를
+     얼굴은 scene.js 의 OFFICE_SCENE.face(치킹이 핑크·치부장 골드·치비서 구름·치프로 안경 여우·치실장 별·치클이 두 음표 고양이·옛 치록이 번개 고양이)를
      그대로 쓰고, 없을 때만 이모지로 대신한다. */
   var NAME_BADGE_ICON = {
     ceo: '👤', chiking: '🌸', chibujang: '🎬', chibiseo: '☁️',
@@ -905,15 +905,15 @@
     { id:'chibujang', name:'치부장', color:'#3B82F6' },
     { id:'chibiseo', name:'치비서', color:'#10B981' },
     { id:'chipro', name:'치프로', color:'#D97706' },
-    { id:'chisiljang', name:'치과장', color:'#8B5CF6' },
+    { id:'chisiljang', name:'치실장', color:'#8B5CF6' },
     { id:'chikeuli', name:'치클이', color:'#E87A5D' }
   ];
   /* 2026-12-23 퇴사한 치록이 — 옛 아이디어·기록의 제안자 표시용(새 제안자 목록에는 넣지 않는다) */
   var LEGACY_PROPOSERS = [
     { id:'chirongi', name:'치록이', color:'#5B5BD6' }
   ];
-  /* 이름이 바뀐 옛 이름 — 저장된 문서·데이터의 '치실장' 은 치과장으로 보여준다 */
-  var PROPOSER_ALIAS = { chisiljang: '치실장' };
+  /* 이름이 바뀐 옛 이름 — 저장된 문서·데이터의 '치과장' 도 치실장으로 보여준다 (2026-12-26) */
+  var PROPOSER_ALIAS = { chisiljang: '치과장' };
   var IDEA_STATUS = ['아이디어', '검토중', '실행'];
   var IDEA_SEED_KEY = 'ck_ideas_seed_v2';
   var ideaCat = draft('ck_idea_cat') || 'mini';
@@ -2413,7 +2413,7 @@
     if(e && e.key === RUN_KEY){ renderRuns(); renderIdeas(); }
   });
 
-  /* ---------- 회의실 캐릭터 산책 (치킹이·치부장·치비서·치프로·치과장·치클이 6명) ----------
+  /* ---------- 회의실 캐릭터 산책 (치킹이·치부장·치비서·치프로·치실장·치클이 6명) ----------
      회의실 전경(440x330)의 오크 테이블 둘레를 도는 한 붉은 트랙을 따라
      네 캐릭터가 각자 방향·속도를 가지고 아장아장 걷는다.
      - 트랙: 뒤쪽 직선 -> 오른쪽 반원 -> 앞쪽 직선 -> 왼쪽 반원 (시계 방향)

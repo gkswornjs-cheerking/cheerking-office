@@ -427,7 +427,7 @@
     return s;
   }
 
-  /* 치과장 — 라벤더 별 (구 치실장) */
+  /* 치실장 — 라벤더 별 */
   function charChigwajang(x, y){
     var s = shadow(x, y, 6.4, 1.8);
     var k = 0.3, ty = y + 3.1;
@@ -707,7 +707,7 @@
     var list = [];
     /* 2026-12-21 2×2 4방: 캐릭터 7명(대표님 + AI 6인) 전원이 4개 방에 살아 움직인다.
        · 01 대표님실         — 대표님 · 치킹이
-       · 02 업무상황실       — 치프로 · 치과장 · 치클이
+       · 02 업무상황실       — 치프로 · 치실장 · 치클이
        · 03 SNS 예약·전광판실 — 치비서
        · 04 정산·수익실      — 치부장
        방 좌표: 0행 y 0~156 (ceo x 0~156 · ops x 166~322)
@@ -794,13 +794,13 @@
           lingerMin: 3.5, lingerMax: 6.0, everyMin: 46, everyMax: 76, weight: 1 }
       ]
     });
-    /* 02 업무상황실 — 치과장 과장 */
+    /* 02 업무상황실 — 치실장 과장 */
     list.push({
       key:'chisiljang', kind:'chigwajang', room:'ops',
       x: 244, y0: FEET0, minX: 239, maxX: 249, face: -1,
       scale: 1.7, head: 22.8, speed: 24,
       idleMin: 1.2, idleMax: 3.4, bd: -0.9,
-      tag: { text:'치과장', color:'#7C5CC4' }, bubble: true,
+      tag: { text:'치실장', color:'#7C5CC4' }, bubble: true,
       visits: [
         { room:'ceo', minX: 32, maxX: 136, y0: FEET0, outAxis:'v', backAxis:'v',
           lingerMin: 4.0, lingerMax: 6.5, everyMin: 20, everyMax: 34, weight: 2 },
@@ -1398,7 +1398,7 @@
       s += P.desk(56, 106, 34, 17);
       s += P.monitor(57, 88, 12);
     } else if (r.id === 'staff'){
-      /* ⑦ AI팀 실무실 — 4명의 책상 (치비서 차장 · 치프로 과장 · 치과장 과장 · 치클이 막내) */
+      /* ⑦ AI팀 실무실 — 4명의 책상 (치비서 차장 · 치프로 과장 · 치실장 과장 · 치클이 막내) */
       s += P.window(140, 8, 44, 24);
       s += P.board(196, 11, 24, 16, 'var(--cream)');
       s += P.clock(292, 18);
@@ -1408,7 +1408,7 @@
       var team = [
         { cx: 43, name: '치비서 차장', c: 'var(--ok)' },
         { cx: 117, name: '치프로 과장', c: '#C9652E' },
-        { cx: 191, name: '치과장 과장', c: '#7C5CC4' },
+        { cx: 191, name: '치실장 과장', c: '#7C5CC4' },
         { cx: 265, name: '치클이 막내', c: '#E87A5D' }
       ];
       for (var ti = 0; ti < team.length; ti++){
