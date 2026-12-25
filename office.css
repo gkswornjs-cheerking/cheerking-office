@@ -2584,3 +2584,36 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
 .ceo-role-r{ font-size:12.5px; color:var(--ink2); flex:1 1 auto; min-width:0; }
 .ceo-role-t{ font-size:12.5px; font-weight:800; color:var(--gold-d); white-space:nowrap; }
 .ceo-today-miss{ margin:8px 0 0; font-size:12.5px; font-weight:800; color:var(--ink3); }
+
+/* ⚡ 공통 실행 큐 [실행 / 질문 / 빼기] — 리뉴얼 2단계 (2026-12-26) */
+.qz-wrap{ margin-top:9px; display:grid; gap:6px; }
+.qz-bar{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.qz-badge{ display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:999px; font-size:12px; font-weight:800; line-height:1; white-space:nowrap; }
+.qz-badge.assign{ background:#FFE4BC; color:#8A4B00; }
+.qz-badge.assign2{ background:#DCE9FF; color:#1D4ED8; }
+.qz-badge.work{ background:#D6F2E1; color:#166534; }
+.qz-badge.done{ background:#E8E9EE; color:#3B4252; }
+.qz-badge.wait{ background:#FFF0C4; color:#7A4B00; }
+.qz-res{ font-size:12.5px; font-weight:800; color:var(--gold-d); }
+.qz-btns{ display:inline-flex; gap:6px; margin-left:auto; }
+.qz-btn{ min-height:36px; padding:0 13px; border-radius:10px; border:1px solid rgba(120,90,40,.28); background:var(--card); font:inherit; font-size:13.5px; font-weight:800; color:var(--ink); cursor:pointer; }
+.qz-btn:active{ transform:translateY(1px); }
+.qz-btn.qz-go{ border-color:var(--gold); color:var(--gold-d); }
+.qz-btn.qz-go.on{ background:#FFD58A; color:#5E3900; }
+.qz-btn.qz-askbtn.on{ background:#FFF0C4; color:#7A4B00; }
+.qz-btn.qz-drop{ color:#9A5F5F; }
+.qz-inline{ display:flex; gap:6px; }
+.qz-inline[hidden]{ display:none; }
+.qz-input{ flex:1 1 auto; min-width:0; height:40px; padding:0 11px; border-radius:10px; border:1px solid rgba(120,90,40,.32); background:var(--card); color:var(--ink); font:inherit; font-size:14.5px; }
+.qz-send{ flex:0 0 auto; min-height:40px; padding:0 15px; border-radius:10px; border:0; background:var(--gold); color:#3B2A00; font:inherit; font-weight:900; font-size:14px; cursor:pointer; }
+.qz-ans{ font-size:13.5px; line-height:1.5; padding:7px 10px; border-radius:10px; word-break:keep-all; }
+.qz-ans.wait{ background:#FFF6DB; color:#6B4B00; }
+.qz-ans.done{ background:#EEF3EA; color:#2B3A24; }
+.qz-ans b{ margin-right:5px; }
+@media (prefers-color-scheme: dark){
+  .qz-btn{ border-color:#4A3E33; }
+  .qz-btn.qz-go.on{ background:#7A5A20; color:#FFE7B8; }
+  .qz-btn.qz-askbtn.on{ background:#5A4620; color:#FFE7B8; }
+  .qz-ans.wait{ background:#3D321F; color:#F3DCA8; }
+  .qz-ans.done{ background:#283228; color:#CFE6CC; }
+}

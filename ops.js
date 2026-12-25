@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261226-0535';
+  link.href = 'ops.css?v=20261226-0602';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -2140,6 +2140,13 @@
     var noteBlock = r.note
       ? '<div class="rnote ' + cls + '"><div class="rnote-h">📝 ' + esc(who.name) + ' 실행 현황</div><div class="rnote-body">' + esc(r.note) + '</div></div>'
       : '<p class="rnote-empty">' + esc(who.name) + '의 진행 상황이나 결과를 적어 두면 여기에 크게 보여요.</p>';
+    /* ⚡ 공통 실행 큐(Workers /queue) — 카드마다 [실행 / 질문 / 빼기] (2026-12-26 2단계) */
+    var qzBlock = '';
+    if (window.CFOQueue && r.id){
+      var qcid = CFOQueue.cardId('run', String(r.id));
+      CFOQueue.remember(qcid, { title: r.text, owner: who.name, text: r.text });
+      qzBlock = '<div class="qz-wrap">' + CFOQueue.barHTML(qcid) + '</div>';
+    }
     return '<article class="dcard runcard ' + cls + '" data-rid="' + esc(r.id) + '" style="--c:' + who.color + '">' +
       '<div class="dcard-top">' +
         nameBadge(who.id, who.name) +
@@ -2151,6 +2158,7 @@
       '<p class="didea">' + esc(r.text) + '</p>' +
       detailBlock +
       noteBlock +
+      qzBlock +
       '<div class="dcard-foot">' +
         (status === '실행 요청됨'
           ? '<a class="run-link go" href="prompt:' + esc(runPromptText(r.text)) + '" title="치킹이에게 이 실행 요청을 보냅니다">📨 치킹이에게 실행 요청 보내기</a>'
@@ -2200,6 +2208,10 @@
 
   function renderRuns(){
     var allList = loadRuns();
+    // ⚡ 공통 실행 큐에서 '빼기(type dismiss · 보관)'를 누른 카드는 화면에서 즉시 숨긴다 (2026-12-26 2단계)
+    if (window.CFOQueue){
+      allList = allList.filter(function(r){ return !CFOQueue.isDismissed(CFOQueue.cardId('run', String(r.id))); });
+    }
     // 위 팀원별 보기(담당자) 필터가 켜져 있으면 실행요청도 그 담당자 것만 (2026-12-21)
     var list = filter ? allList.filter(function(r){ return runWho(r).id === filter; }) : allList;
 
@@ -2372,6 +2384,11 @@
     var rf = $('#runFeed');
     if(!rf) return;
     rf.addEventListener('click', function(e){
+      // ⚡ 공통 실행 큐 버튼([실행 / 질문 / 빼기 · 보내기]) — 2026-12-26 2단계
+      if(window.CFOQueue && e.target.closest && e.target.closest('[data-qz-act]')){
+        CFOQueue.onClick(e);
+        return;
+      }
       // 확인판(.iconfirm) — 취소 / 삭제 확인 (🗑️ 빼기에만 적용·2026-12-21)
       if(e.target.closest('[data-act="confirm-cancel"]')){
         disarmConfirm(e.target.closest('.runcard'));
@@ -2405,7 +2422,22 @@
       if(!del) return;
       armConfirm(del.closest('.runcard'), 'r-del');   // 🗑️ 빼기는 한 번 더 확인
     });
+    rf.addEventListener('keydown', function(e){
+      if(e.key !== 'Enter') return;
+      var inp = e.target;
+      if(!inp || !inp.classList || !inp.classList.contains('qz-input')) return;
+      var ib = inp.closest ? inp.closest('.qz-inline') : null;
+      var send = ib ? ib.querySelector('[data-qz-act="question-send"]') : null;
+      if(send){ e.preventDefault(); send.click(); }
+    });
   })();
+
+  /* ⚡ 공통 실행 큐가 바뀌면 실행요청 카드도 바로 다시 그린다 (2026-12-26 2단계) */
+  if(window.CFOQueue){
+    CFOQueue.subscribe(function(){
+      try { renderRuns(); } catch(e){}
+    });
+  }
 
   /* 다른 창·기기에서 ck_idea_details · ck_idea_runs 가 바뀌면 바로 다시 그린다 */
   window.addEventListener('storage', function(e){

@@ -670,9 +670,18 @@
     var ms = $('#ceoTodayMiss');
     if (ms) ms.textContent = data.miss || '';
   }
+  /* ⚡ 공통 실행 큐(Workers /queue) 카드 열쇠 — 결재 항목 제목으로 만든 고정 id (2026-12-26 2단계) */
+  function ceoApprovalCardId(it){
+    return (window.CFOQueue && it) ? CFOQueue.cardId('ceo', it.title || it.text || '') : '';
+  }
   function ceoApprovalItems(){
     var data = ceoStateJson(CEO_APPROVAL_KEY, CEO_APPROVALS_DEFAULT);
-    return ((data && data.items) || []).filter(function(it){ return it && (it.title || it.text); });
+    return ((data && data.items) || []).filter(function(it){
+      if (!it || !(it.title || it.text)) return false;
+      /* 큐에서 '빼기(type dismiss · 보관)'를 누른 카드는 화면에서 즉시 숨긴다 */
+      if (window.CFOQueue && CFOQueue.isDismissed(ceoApprovalCardId(it))) return false;
+      return true;
+    });
   }
   function renderCeoApprovals(){
     var box = $('#ceoApprovals');
@@ -685,16 +694,43 @@
       return;
     }
     box.innerHTML = items.map(function(it, i){
-      return '<article class="ceo-ap">' +
+      var cid = ceoApprovalCardId(it);
+      if (cid && window.CFOQueue){
+        CFOQueue.remember(cid, { title: it.title || it.text || '', owner: it.who || '', text: it.detail || '' });
+      }
+      return '<article class="ceo-ap" data-qz-card="' + esc(cid) + '">' +
         '<span class="ceo-ap-n" aria-hidden="true">' + (i + 1) + '</span>' +
         '<div class="ceo-ap-b">' +
           (it.tag ? '<span class="ceo-ap-tag">' + esc(it.tag) + '</span>' : '') +
           '<b class="ceo-ap-t">' + esc(it.title || it.text || '') + '</b>' +
           (it.detail ? '<p class="ceo-ap-d">' + esc(it.detail) + '</p>' : '') +
           (it.who ? '<span class="ceo-ap-w">물어본 곳 · ' + esc(it.who) + '</span>' : '') +
+          (cid && window.CFOQueue ? '<div class="qz-wrap">' + CFOQueue.barHTML(cid) + '</div>' : '') +
         '</div>' +
       '</article>';
     }).join('');
+    if (window.CFOQueue && !box.__qzBound){
+      box.__qzBound = true;
+      box.addEventListener('click', function(e){ CFOQueue.onClick(e); });
+      box.addEventListener('keydown', function(e){
+        if (e.key !== 'Enter') return;
+        var inp = e.target;
+        if (!inp || !inp.classList || !inp.classList.contains('qz-input')) return;
+        var ib = inp.closest ? inp.closest('.qz-inline') : null;
+        var send = ib ? ib.querySelector('[data-qz-act="question-send"]') : null;
+        if (send){ e.preventDefault(); send.click(); }
+      });
+    }
+  }
+  if (window.CFOQueue){
+    CFOQueue.subscribe(function(){
+      try {
+        renderCeoApprovals();
+        ceoUpdateTabCounts();
+        var sd = $('#statDecide');
+        if (sd) sd.textContent = ceoApprovalItems().length;
+      } catch(e){}
+    });
   }
   function renderCeoReport(){
     var box = $('#ceoReportList');
