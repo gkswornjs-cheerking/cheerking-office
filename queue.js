@@ -107,6 +107,7 @@
       body: JSON.stringify(payload)
     }).then(function(r){ return r.json(); }).then(function(j){
       if (!j || !j.ok) throw new Error((j && j.error) || '큐에 저장하지 못했어요');
+      if (j.connected === false && !j.item) throw new Error('방 연결이 아직 없어요 — 잠시 뒤 다시 눌러 주세요');
       return j;
     });
   }
