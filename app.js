@@ -1228,23 +1228,23 @@
      · 그 아래: 🏟️ 흥행 전광판(ck_board_*) 한눈에 수치 + 크게 보기 버튼
      · 표 숫자는 고정 스냅샷(SNS_ROWS) — 바뀌면 그 한 줄만 고치면 된다.
      ══════════════════════════════════════════════════════════════ */
-  var SNS_ASOF = '2026-12-24 18:00';
+  var SNS_ASOF = '2026-12-25 21:00';
   var SNS_GROUPS = {
-    official: { label:'🏢 공식 치어킹코리아', note:'흥행 전광판 실측값 · 12-24 18:00' },
-    batne:    { label:'🎬 치어킹받네', note:'4채널 · 12-24 18:00 실측 · 치킹이 전담' }
+    official: { label:'🏢 공식 치어킹코리아', note:'흥행 전광판 실측값 · 12-25 21:00' },
+    batne:    { label:'🎬 치어킹받네', note:'4채널 · 12-25 21:00 실측 · 치킹이 전담' }
   };
   var SNS_ROWS = [
     /* ── 공식 치어킹코리아 — ck_board_* 실측값 그대로 (예약·중복은 아직 실측 전 = 미확인) ── */
     { grp:'official', id:'yt_ck', plat:'유튜브', cls:'yt', handle:'@치어킹코리아',
-      main:'구독자 <b>6,180</b>', latest:'최근 쇼츠 회식 B 1,263회 · 이창호 하안북중 20:24',
+      main:'구독자 <b>6,180</b>', latest:'최근 쇼츠 하안북중 1,633회 · 공개 99개 · 누적 1,763,755회',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'ig_ck', plat:'인스타', cls:'ig', handle:'@cheerking_korea',
-      main:'팔로워 <b>3,625</b>', latest:'하이라이트 5개',
+      main:'팔로워 <b>3,654</b>', latest:'하이라이트 5개 · 12/25 13:55 치부장 실측',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'th_ck', plat:'스레드', cls:'th', handle:'@cheerking_korea',
-      main:'팔로워 <b>792</b>', latest:'최근 김제현 669회 · KBO 일정 652회',
+      main:'팔로워 <b>792</b>', latest:'최근 게시 하안북중 163회',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'clip_ck', plat:'네이버 클립', cls:'nv', handle:'@cheerking_korea',
@@ -1257,7 +1257,7 @@
       dup:'–', dupOff:true, warn:'' },
     /* ── 치어킹받네 4채널 — 2026-12-24 12:00 실측 (v3 4채널 공개 완료 · v4 영구 삭제 · 예약 0건) ── */
     { grp:'batne', id:'yt', plat:'유튜브', cls:'yt', handle:'@치어킹받네',
-      main:'구독자 <b>14</b><br>공개 <b>4</b>', latest:'v3 크리스마스 10:00 공개 · 4조회',
+      main:'구독자 <b>14</b><br>공개 <b>4</b>', latest:'누적 26회 · 인트로 17 · 트리 4 · 1화 4 · 10인조 3',
       reserve:'<b>예약 0건</b>', badge:'', badgeCls:'',
       dup:'0', warn:'' },
     { grp:'batne', id:'ig', plat:'인스타', cls:'ig', handle:'@cheerking_batne',
@@ -3476,9 +3476,9 @@
     'ck_pub_youtube_2026-12-24': '10:00 「올해 트리는 좀 예민합니다」 v3 공개 완료 + 20:24 이창호 단장 하안북중 쇼츠 공식 공개(중복 0건)',
     'ck_pub_sns_2026-12-24': '치어킹받네 v3 10:00·10:33 공개 + 20:24 공식 @cheerking_korea 이창호 하안북중 릴스·스레드 게시',
     'ck_pub_clip_2026-12-24': '오늘 게시 0편 — 클립 3편 게시 전(대표님 확인 대기)',
-    'ck_pub_blog_2026-12-25': '금요일(성탄절) · 네이버+구글+치어킹 공식 블로그 13:00 — 대표님 부산 원정일, 13:00 자동 발행',
-    'ck_pub_youtube_2026-12-25': '금 19:00 쇼츠 슬롯 — 대표님 18:20 부산 귀경(김포 19:25) · 0cr 후보 1편 승인 대기',
-    'ck_pub_clip_2026-12-25': '클립 3편 게시 전(대표님 확인 대기) · 12/25 게시 0편',
+    'ck_pub_blog_2026-12-25': '금요일(성탄절) · 개인·공식 블로그 2곳 공개 발행 완료(13:41, 치킹이)',
+    'ck_pub_youtube_2026-12-25': '금 19:00 쇼츠 슬롯 — 대표님 "영상은 올리지 말아야겠네"(12:35)로 미게시 · 신규 공개 0건',
+    'ck_pub_clip_2026-12-25': '오늘 게시 0편 — 대표님 확인 대기 · 최동환 팀장님 네이버 클립 보류 해제(15:04)',
     'ck_pub_blog_2026-12-16': '구글 자동 발행 + 네이버 초안 전달 완료',
     'ck_pub_youtube_2026-12-14': '브랜드 인트로 19:00 공개 확인',
     'ck_pub_youtube_2026-12-16': '컴백 쇼츠 13:20 공식 게시·공개 확인',
