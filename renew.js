@@ -5,8 +5,10 @@
    · 하단 고정 탭 4개: 오늘·실행 / 채널 현황 / 회의방 / 더보기
    · 뒤로가기: history.pushState · popstate (탭 · 팝업 · 풀스크린 방)
    · 기존 동작 재사용: CFOQueue(api/queue · 실행/질문/빼기) · OFFICE_SHOWTIME ·
-     OFFICE_SCENE.face · CFO_LEGACY(임원진 회의방 · 정산·수익실 · AI 티 검사기 ·
-     AI 영화감독실) · CFO_SNS(9채널) · CFO_PUB(오늘 발행)
+     OFFICE_SCENE.face · CFO_LEGACY(임원진 회의방 · 정산·수익실 · AI 티 검사기) ·
+     CFO_SNS(9채널) · CFO_PUB(오늘 발행)
+   · 2026-12-26 대표님 지시: 더보기·옛 바로가기에서 영화방(영화감독실) 메뉴 숨김,
+     회의방·더보기 오른쪽 아래 '사옥 바로가기' 플로팅 버튼 추가, 요약 PPT 링크 고정 href화
    ══════════════════════════════════════════════════════════════════════ */
 (function(){
   'use strict';
@@ -377,17 +379,22 @@
   }
   function renderToday(){
     readState();
-    /* PPT 버튼 — 최신 핵심 요약 PPT 1개만 (회의록 링크 없음) */
+    /* PPT 버튼 — 최신 핵심 요약 PPT 1개만 (회의록 링크 없음)
+       2026-12-26 수정: Pickle 미니앱은 '파일에 직접 적힌 plain <a href="https://…">'만 연다.
+       그래서 index.html 의 #ck3Ppt 에 PPT 주소를 정적으로 박아 두고, 여기서는
+       ck_ceo_today.ppt.url 이 다를 때만 갈아 끼운다 (스크립트로만 만든 링크는 안 열리던 문제). */
     var today = lsJson('ck_ceo_today', null);
     var ppt = (today && today.ppt) || {};
     var a = $('#ck3Ppt');
     if (a){
-      if (ppt.url && /^https?:\/\//i.test(String(ppt.url))){
-        a.href = ppt.url; a.hidden = false;
+      var curHref = String(a.getAttribute('href') || '');
+      var stUrl = (ppt.url && /^https?:\/\//i.test(String(ppt.url))) ? String(ppt.url) : '';
+      if (stUrl && stUrl !== curHref) a.setAttribute('href', stUrl);
+      var okHref = /^https?:\/\//i.test(String(a.getAttribute('href') || ''));
+      a.hidden = !okHref;
+      if (okHref){
         a.textContent = '핵심 요약 PPT 열기';
         a.title = ppt.title || '최신 핵심 요약 PPT';
-      } else {
-        a.hidden = true;
       }
     }
     /* 실행 큐 카드 정보 등록 */
@@ -538,8 +545,8 @@
     var host = $('#ck3PaneMore');
     if (!host) return;
     var chev = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+    /* 2026-12-26 대표님 지시: AI 영화감독실(영화방) 메뉴는 숨김 — 화면(#directorFull)·저장 키(ck_film_*)는 아카이브로 보존 */
     var items = [
-      { key: 'director', t: 'AI 영화감독실', d: '영상 제작할 때만 — 4칸 주문서 · 키프레임 선검수' },
       { key: 'finance', t: '정산·수익실', d: '월 1회 정산 — 공개 PWA에선 금액 비공개' },
       { key: 'aitick', t: 'AI 티 검사기', d: '별도 도구 — 초안을 붙여 넣으면 사람다움 점수' }
     ];
@@ -569,6 +576,7 @@
     var main = $('#ck3Main'); if (main) main.scrollTop = 0;
     if (tab === 'channels') renderChannels();
     if (tab === 'more') renderMore();
+    updateHomeFab();
   }
   function goTab(tab){
     if (tab === 'meeting'){ openMeeting(); return; }
@@ -603,9 +611,6 @@
     if (window.OFFICE_SHOWTIME && OFFICE_SHOWTIME.open){ try{ OFFICE_SHOWTIME.open(); return; }catch(e){} }
     var b = document.getElementById('btnShowtime'); if (b) b.click();
   }
-  function openDirector(){
-    var b = document.getElementById('btnDirector'); if (b) b.click();
-  }
   function openFinance(){
     if (window.CFO_LEGACY && CFO_LEGACY.openRoom){ try{ CFO_LEGACY.openRoom('finance'); return; }catch(e){} }
     var b = document.querySelector('.chiproom[data-room="finance"]'); if (b) b.click();
@@ -613,6 +618,52 @@
   function openAiTick(){
     if (window.CFO_LEGACY && CFO_LEGACY.openAiTick){ try{ CFO_LEGACY.openAiTick(); return; }catch(e){} }
     var b = document.getElementById('opsAiTickBtn'); if (b) b.click();
+  }
+
+  /* ── 🏠 사옥 바로가기 플로팅 버튼 (2026-12-26 대표님 지시) ─────────
+     · 회의방(#execFull) · 더보기 탭에서만 오른쪽 아래에 표시
+     · 오늘·실행 메인 홈(·채널 현황)에서는 숨김 · 더보기 위에 다른 풀스크린 방이 열려도 숨김
+     · 누르면 회의방 오버레이를 깔끔히 닫고 메인 홈(오늘·실행)으로 즉시 복귀 */
+  var HOME_FAB_OVERLAYS = ['execFull', 'schedFull', 'chatFull', 'perfFull', 'snsFull', 'financeFull', 'opsFull', 'aiTickFull', 'showtimeFull', 'directorFull'];
+  function homeFabInExec(){
+    var ex = document.getElementById('execFull');
+    return !!(ex && !ex.hidden);
+  }
+  function placeHomeFab(){
+    var fab = $('#ck3HomeFab'); if (!fab) return;
+    if (!homeFabInExec()){ fab.style.bottom = ''; return; }
+    var ex = document.getElementById('execFull');
+    var bar = ex.querySelector('.ex-inputbar');
+    var pend = document.getElementById('execPending');
+    var h = (bar ? bar.offsetHeight : 56) + ((pend && !pend.hidden) ? pend.offsetHeight : 0);
+    fab.style.bottom = Math.round(h + 12) + 'px';
+  }
+  function updateHomeFab(){
+    var fab = $('#ck3HomeFab'); if (!fab) return;
+    var inExec = homeFabInExec();
+    var show = inExec;
+    if (!inExec && HS.tab === 'more' && !HS.sheet){
+      var blocked = false;
+      for (var i = 0; i < HOME_FAB_OVERLAYS.length; i++){
+        var el = document.getElementById(HOME_FAB_OVERLAYS[i]);
+        if (el && !el.hidden) blocked = true;
+      }
+      if (!blocked) show = true;
+    }
+    fab.hidden = !show;
+    if (show) placeHomeFab();
+  }
+  function goHomeFab(){
+    if (homeFabInExec()){
+      if (window.CFO_LEGACY && CFO_LEGACY.closeExecSilent){ try{ CFO_LEGACY.closeExecSilent(); }catch(e){} }
+      else { var ex = document.getElementById('execFull'); if (ex) ex.hidden = true; }
+    }
+    if (HS.sheet) closeSheet(true);
+    showTab('today');
+    var main = $('#ck3Main'); if (main) main.scrollTop = 0;
+    try{ history.replaceState({ ck3: 'home' }, ''); }catch(e){}
+    updateHomeFab();
+    toast('사옥 홈으로 돌아왔어요');
   }
 
   /* ── 복사 (앱 웹뷰에서도 되게 textarea + execCommand — 안 되면 길게 눌러 선택하도록 안내) ── */
@@ -751,10 +802,30 @@
       var b = e.target && e.target.closest ? e.target.closest('[data-ck3-more]') : null;
       if (!b) return;
       var k = b.getAttribute('data-ck3-more');
-      if (k === 'director') openDirector();
-      else if (k === 'finance') openFinance();
+      if (k === 'finance') openFinance();
       else if (k === 'aitick') openAiTick();
     });
+
+    /* 🏠 사옥 바로가기 플로팅 버튼 — 누르면 회의방 오버레이를 닫고 메인 홈(오늘·실행)으로 즉시 복귀 */
+    var homeFab = $('#ck3HomeFab');
+    if (homeFab) homeFab.addEventListener('click', goHomeFab);
+    /* 회의방·풀스크린 방이 열리고 닫히면(hidden 속성 변화) 버튼을 다시 판단 */
+    try{
+      var mo = new MutationObserver(function(){ updateHomeFab(); });
+      var watch = HOME_FAB_OVERLAYS.slice(); watch.push('ck3Sheet', 'execPending');
+      for (var w = 0; w < watch.length; w++){
+        var we = document.getElementById(watch[w]);
+        if (we) mo.observe(we, { attributes: true, attributeFilter: ['hidden'] });
+      }
+    }catch(e){}
+    /* 입력창이 커지거나 키보드가 올라오면 회의방 버튼 위치를 다시 맞춘다 */
+    var exText = document.getElementById('execText');
+    if (exText){
+      exText.addEventListener('input', function(){ if (homeFabInExec()) placeHomeFab(); });
+      exText.addEventListener('focus', function(){ setTimeout(placeHomeFab, 120); });
+    }
+    window.addEventListener('resize', function(){ if (homeFabInExec()) placeHomeFab(); });
+    if (window.visualViewport){ try{ window.visualViewport.addEventListener('resize', function(){ if (homeFabInExec()) placeHomeFab(); }); }catch(e){} }
 
     /* 뒤로가기: 탭·팝업·이전 화면으로 돌아온다 (앱이 바로 닫히지 않게) */
     window.addEventListener('popstate', function(){
@@ -816,6 +887,7 @@
     updateMeetDot();
     if (document.getElementById('ck3PaneChannels')) renderChannels();
     if (document.getElementById('ck3PaneMore')) renderMore();
+    updateHomeFab();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

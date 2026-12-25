@@ -5110,8 +5110,9 @@
     updateLegend();
     exKickBottom();
   }
-  /* 2026-12-26 리뉴얼 3단계 — 새 화면(renew.js) 탭(회의방·더보기)에서 기존 풀스크린 방을 그대로 연다 */
-  window.CFO_LEGACY = { openExec: openExecRoom, openRoom: openRoom, openAiTick: openAiTick };
+  /* 2026-12-26 리뉴얼 3단계 — 새 화면(renew.js) 탭(회의방·더보기)에서 기존 풀스크린 방을 그대로 연다
+     closeExecSilent: '사옥 바로가기' 버튼이 회의방 오버레이를 history.back 없이 닫고 홈으로 바로 보내기 위한 통로 */
+  window.CFO_LEGACY = { openExec: openExecRoom, openRoom: openRoom, openAiTick: openAiTick, closeExecSilent: function(){ closeExec(true); } };
   /* ── 키보드가 올라와도 마지막 말풍선이 보이게 ────────────────
      focus · visualViewport resize 직후 80/180/280ms 에 목록을 맨 아래로 내리고,
      화면 높이를 보이는 영역(visualViewport)에 맞춰 입력줄이 키보드 위에 붙게 한다. */

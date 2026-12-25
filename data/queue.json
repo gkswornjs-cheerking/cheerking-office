@@ -2,7 +2,41 @@
  "ok": true,
  "public": true,
  "source": "pwa-snapshot",
- "stamp": "20261226-0647",
- "count": 0,
- "items": []
+ "stamp": "20261226-0829",
+ "count": 3,
+ "items": [
+  {
+   "id": "qmy3lfa7tjq",
+   "type": "execute",
+   "title": "🎬 공식 주제곡 MV v9.1+B 최종 확정 — 티저 1종 게시 승인",
+   "owner": "치킹이 · 치부장",
+   "status": "작업중",
+   "cardId": "ceo:u4bo1g",
+   "updatedAt": "2026-12-25T23:08:11.853Z",
+   "hasAnswer": true,
+   "hasResult": false
+  },
+  {
+   "id": "qmy3lfhnp4a",
+   "type": "execute",
+   "title": "💳 Kling 월 3,000cr 사용 계획 — 쇼츠 10편·드라마·MV 배분",
+   "owner": "치킹이 · 치실장",
+   "status": "완료",
+   "cardId": "ceo:ztv2mu",
+   "updatedAt": "2026-12-25T23:08:11.556Z",
+   "hasAnswer": true,
+   "hasResult": false
+  },
+  {
+   "id": "qmy3j0n524e",
+   "type": "execute",
+   "title": "✉️ 영업 메일 다음 10곳 '보내 / 빼' 검토",
+   "owner": "치킹이",
+   "status": "작업중",
+   "cardId": "ceo:7sqvaw",
+   "updatedAt": "2026-12-25T22:12:10.254Z",
+   "hasAnswer": true,
+   "hasResult": false
+  }
+ ]
 }

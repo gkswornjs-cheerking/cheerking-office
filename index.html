@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>치어킹사옥</title>
 <meta name="theme-color" content="#0B0D12">
-<link rel="stylesheet" href="office.css?v=20261226-0647">
-<link rel="stylesheet" href="pwa.css?v=20261226-0647">
+<link rel="stylesheet" href="office.css?v=20261226-0829">
+<link rel="stylesheet" href="pwa.css?v=20261226-0829">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 오늘 결정·실행 · 채널 현황 · 임원진 회의방">
 <meta name="theme-color" content="#0B0D12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="치어킹사옥">
-<link rel="manifest" href="manifest.json?v=20261226-0647">
+<link rel="manifest" href="manifest.json?v=20261226-0829">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="showtime.css?v=20261226-0647">
-<link rel="stylesheet" href="renew.css?v=20261226-0647">
+<link rel="stylesheet" href="showtime.css?v=20261226-0829">
+<link rel="stylesheet" href="renew.css?v=20261226-0829">
 </head>
 <body class="ck3-body">
 
@@ -55,7 +55,8 @@
       <section class="ck3-sec" aria-labelledby="ck3DecideT">
         <div class="ck3-sec-h">
           <h2 class="ck3-sec-t" id="ck3DecideT">오늘 결정 · 실행</h2>
-          <a class="ck3-ppt" id="ck3Ppt" target="_blank" rel="noopener noreferrer" hidden>핵심 요약 PPT 열기</a>
+          <!-- 2026-12-26: Pickle 미니앱은 '파일에 직접 적힌 plain <a href="https://…">'만 연다 → PPT 주소를 파일에 정적으로 박아 둔다 (renew.js 가 ck_ceo_today.ppt.url 이 다르면 그때만 바꿔 끼운다) -->
+          <a class="ck3-ppt" id="ck3Ppt" href="https://docs.google.com/presentation/u/0/" target="_blank" rel="noopener noreferrer" title="최신 핵심 요약 PPT" hidden>핵심 요약 PPT 열기</a>
         </div>
         <div class="ck3-cards" id="ck3Cards" aria-live="polite"></div>
         <div class="ck3-ask-wrap">
@@ -71,7 +72,7 @@
     <!-- 탭2: 채널 현황 (SNS 예약·전광판실 + 흥행 전광판) -->
     <section class="ck3-pane" id="ck3PaneChannels" data-ck3-pane="channels" role="tabpanel" aria-label="채널 현황" hidden></section>
 
-    <!-- 탭4: 더보기 (AI 영화감독실 · 정산·수익실 · AI 티 검사기) -->
+    <!-- 탭4: 더보기 (정산·수익실 · AI 티 검사기) — 2026-12-26 AI 영화감독실(영화방) 메뉴는 대표님 지시로 숨김 -->
     <section class="ck3-pane" id="ck3PaneMore" data-ck3-pane="more" role="tabpanel" aria-label="더보기" hidden></section>
   </main>
 
@@ -98,6 +99,13 @@
     </button>
   </nav>
 </div>
+
+<!-- 🏠 사옥 바로가기 — 회의방(#execFull)·더보기 탭에서만 오른쪽 아래에 뜬다 (오늘·실행 홈에서는 숨김).
+     누르면 열린 오버레이를 닫고 메인 홈(오늘·실행)으로 즉시 복귀 (renew.js updateHomeFab / goHomeFab) -->
+<button class="ck3-homefab" id="ck3HomeFab" type="button" hidden aria-label="사옥 바로가기 — 메인 홈 오늘·실행으로 돌아가기">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>
+  <span>사옥 바로가기</span>
+</button>
 
 <!-- 캐릭터 아바타 팝업 — 그 담당의 진행·대기 건수 -->
 <div class="ck3-sheet" id="ck3Sheet" hidden>
@@ -128,16 +136,12 @@
       <button class="icon-btn" id="refreshBtn" aria-label="새로고침" title="새로고침">↻</button>
     </header>
 
-    <!-- 🏟️ 흥행 전광판 · 🎬 AI 영화감독실 — 2026-12-23 신설: 한 번 탭으로 풀스크린 열기 (2×2 4방 평면도는 그대로) -->
+    <!-- 🏟️ 흥행 전광판 — 2026-12-23 신설: 한 번 탭으로 풀스크린 열기 (2×2 4방 평면도는 그대로)
+         2026-12-26 대표님 지시: 🎬 AI 영화감독실(영화방) 바로가기 버튼은 화면 메뉴에서 뺐다 (화면 #directorFull · 저장 키 ck_film_* 은 아카이브로 보존) -->
     <nav class="showbar" id="showbar" aria-label="스페셜 화면 바로가기">
       <button type="button" class="showbtn showbtn-board" id="btnShowtime" aria-haspopup="dialog" aria-controls="showtimeFull">
         <span class="showbtn-ico" aria-hidden="true">🏟️</span>
         <span class="showbtn-tx"><b>흥행 전광판</b><i id="showbarBoardSub">공식 채널 6곳 실측</i></span>
-        <span class="showbtn-go" aria-hidden="true">›</span>
-      </button>
-      <button type="button" class="showbtn showbtn-film" id="btnDirector" aria-haspopup="dialog" aria-controls="directorFull">
-        <span class="showbtn-ico" aria-hidden="true">🎬</span>
-        <span class="showbtn-tx"><b>AI 영화감독실</b><i id="showbarFilmSub">13명 완료 · 4칸 주문서</i></span>
         <span class="showbtn-go" aria-hidden="true">›</span>
       </button>
     </nav>
@@ -832,7 +836,7 @@
 </div>
 
 <!-- ══════════════════════════════════════════════════════════
-     🎬 AI 영화감독실 — 4칸 주문서 (메인 #btnDirector → 풀스크린)
+     🎬 AI 영화감독실 — 4칸 주문서 (아카이브 — 2026-12-26 진입 버튼·메뉴 숨김, 화면·저장 키만 보존)
      ① 누가(Kling Element 13종 ✅ + 미등록 응원단장 11명 ⚠️) ② 어디서 ③ 무슨 상황 ④ 길이 & 연출
      2026-12-24: 응원단장 13인 40% 클린 마스터 13명 전원 완료 현황 + 최신 예시 갤러리(탭 → 크게 보기) 추가
      고른 값: ck_film_who · ck_film_where · ck_film_what · ck_film_len · ck_film_audio · ck_film_saved
@@ -1361,13 +1365,13 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="queue.js?v=20261226-0647"></script>
-<script src="data/state.js?v=20261226-0647"></script>
-<script src="data/load.js?v=20261226-0647"></script>
-<script src="pwa-static.js?v=20261226-0647"></script>
-<script src="scene.js?v=20261226-0647"></script>
-<script src="app.js?v=20261226-0647"></script>
-<script src="showtime.js?v=20261226-0647"></script>
-<script src="renew.js?v=20261226-0647"></script>
+<script src="queue.js?v=20261226-0829"></script>
+<script src="data/state.js?v=20261226-0829"></script>
+<script src="data/load.js?v=20261226-0829"></script>
+<script src="pwa-static.js?v=20261226-0829"></script>
+<script src="scene.js?v=20261226-0829"></script>
+<script src="app.js?v=20261226-0829"></script>
+<script src="showtime.js?v=20261226-0829"></script>
+<script src="renew.js?v=20261226-0829"></script>
 </body>
 </html>

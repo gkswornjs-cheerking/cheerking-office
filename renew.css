@@ -586,3 +586,38 @@ body.ck3-body{
   .ck3-sheet-list li{ font-size:18px; }
   .ck3-empty{ font-size:18px; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   🏠 사옥 바로가기 플로팅 버튼 (2026-12-26 대표님 지시)
+   · 회의방(#execFull) · 더보기 탭에서만 오른쪽 아래에 뜬다
+   · 오늘·실행 메인 홈(·채널 현황)에서는 숨김
+   · CK 레드 #E11D48 바탕 / 흰 글씨 #F8FAFC / 52px 이상(폴드 58px)
+   · 회의방에서는 JS(placeHomeFab)가 입력바 높이에 맞춰 bottom 을 넣는다
+   ══════════════════════════════════════════════════════════════ */
+.ck3-homefab{
+  position:fixed; right:16px; bottom:calc(88px + env(safe-area-inset-bottom));
+  z-index:86;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:52px; padding:0 20px 0 16px;
+  border-radius:999px; border:1.5px solid #E11D48;
+  background:#E11D48; color:#F8FAFC;
+  font-family:inherit; font-size:17px; font-weight:800; letter-spacing:-.01em; line-height:1;
+  white-space:nowrap; cursor:pointer;
+  box-shadow:0 8px 22px rgba(225,29,72,.42), 0 2px 8px rgba(0,0,0,.45);
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.ck3-homefab[hidden]{ display:none !important; }
+.ck3-homefab svg{ width:22px; height:22px; display:block; flex:0 0 auto; }
+.ck3-homefab:active{ transform:scale(.96); background:#BE123C; }
+.ck3-homefab:focus-visible{ outline:3px solid var(--ck-ink); outline-offset:2px; }
+@media (min-width:600px){
+  .ck3-homefab{ right:22px; min-height:58px; padding:0 26px 0 22px; font-size:19px; gap:10px; }
+  .ck3-homefab svg{ width:24px; height:24px; }
+}
+
+/* 회의방의 옛 금색 '🏢 사무실로' 알약은 새 '사옥 바로가기'(CK 레드)가 대신하므로 겹치지 않게 숨긴다 */
+#execFull .ex-fab{ display:none !important; }
+
+/* 요약 PPT 버튼 — hidden 속성이 CSS display(inline-flex)에 덮이지 않게 (없을 땐 진짜 숨김) */
+.ck3-ppt[hidden]{ display:none !important; }
