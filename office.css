@@ -2550,3 +2550,37 @@ details.ceo-cal[open] > summary{ border-bottom:1px solid var(--line2); margin-bo
 }
 .sn-open span{ font-size:22px; line-height:1; }
 .sn-open:active{ transform:scale(.985); }
+
+/* ✅ ⓪ 대표님실 오늘 확인 (2026-12-25 개편) — 큰 글씨 · 넉넉한 터치 */
+.ceo-ppt-btn{ display:flex; align-items:center; justify-content:center; min-height:52px; margin:0 0 4px; border-radius:16px; text-decoration:none; background:linear-gradient(135deg, var(--gold) 0%, #E9BC63 100%); color:#3A2A12; font-size:17px; font-weight:900; box-shadow:0 10px 22px -14px rgba(178,124,34,.9); }
+.ceo-ppt-btn:active{ transform:scale(.985); }
+.ceo-ppt-sub{ margin:0 2px 10px; font-size:12.5px; line-height:1.5; color:var(--ink3); }
+.ceo-today-list{ display:grid; gap:7px; }
+.ceo-tick{ position:relative; display:flex; gap:9px; align-items:flex-start; padding:10px 11px; border-radius:14px; border:1px solid var(--line2); background:var(--paper); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.ceo-tick input{ position:absolute; opacity:0; width:1px; height:1px; }
+.ceo-tick-box{ flex:0 0 auto; width:30px; height:30px; border-radius:9px; border:2px solid var(--gold); background:var(--card); color:var(--gold-d); font-size:18px; font-weight:900; line-height:1; display:grid; place-items:center; }
+.ceo-tick.on{ opacity:.62; }
+.ceo-tick.on .ceo-tick-box{ background:var(--gold); color:#3A2A12; }
+.ceo-tick.on .ceo-tick-t{ text-decoration:line-through; }
+.ceo-tick-b{ min-width:0; flex:1 1 auto; display:grid; gap:2px; }
+.ceo-tick-top{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.ceo-tick-pri{ font-size:11px; font-weight:900; color:var(--gold-d); border:1px solid rgba(217,164,65,.55); border-radius:999px; padding:1px 7px; background:var(--card); }
+.ceo-tick.p1 .ceo-tick-pri{ background:var(--gold); border-color:transparent; color:#3A2A12; }
+.ceo-tick-when{ font-size:12px; font-weight:800; color:var(--ink3); }
+.ceo-tick-t{ font-size:15.5px; font-weight:800; line-height:1.42; color:var(--ink); word-break:keep-all; }
+.ceo-tick-n{ font-size:12.5px; line-height:1.45; color:var(--ink2); word-break:keep-all; }
+.ceo-today-block{ margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); }
+.ceo-today-h{ margin:0 0 6px; font-size:14px; font-weight:900; color:var(--ink2); }
+.ceo-today-eng{ display:grid; gap:6px; }
+.ceo-eng-i{ display:flex; gap:8px; align-items:flex-start; }
+.ceo-eng-n{ flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:var(--goldwash); border:1px solid rgba(217,164,65,.55); color:var(--gold-d); font-size:12px; font-weight:900; display:grid; place-items:center; }
+.ceo-eng-b{ min-width:0; flex:1 1 auto; display:grid; }
+.ceo-eng-b b{ font-size:14.5px; font-weight:800; color:var(--ink); line-height:1.4; word-break:keep-all; }
+.ceo-eng-b i{ font-style:normal; font-size:12.5px; color:var(--ink3); line-height:1.45; }
+.ceo-today-rule{ margin:7px 0 0; font-size:12.5px; line-height:1.5; color:var(--ink2); word-break:keep-all; }
+.ceo-today-roles{ display:grid; gap:5px; }
+.ceo-role-i{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; padding:6px 8px; border-radius:10px; background:var(--paper); border:1px solid var(--line2); }
+.ceo-role-w{ font-size:13.5px; font-weight:900; color:var(--ink); min-width:44px; }
+.ceo-role-r{ font-size:12.5px; color:var(--ink2); flex:1 1 auto; min-width:0; }
+.ceo-role-t{ font-size:12.5px; font-weight:800; color:var(--gold-d); white-space:nowrap; }
+.ceo-today-miss{ margin:8px 0 0; font-size:12.5px; font-weight:800; color:var(--ink3); }

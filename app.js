@@ -399,18 +399,18 @@
        (localStorage 저장값은 건드리지 않는다 — 미니앱 state 그대로)
      ══════════════════════════════════════════════════════════════ */
   var CEO_TAB_KEY = 'ck_ceo_tab';
-  var CEO_TABS = ['sched', 'approve', 'report', 'meeting'];
-  var CEO_TAB_BTN = { sched:'ceoTabSched', approve:'ceoTabApprove', report:'ceoTabReport', meeting:'ceoTabMeeting' };
-  var CEO_TAB_PANE = { sched:'ceoBlockSched', approve:'ceoBlockApprove', report:'ceoBlockReport', meeting:'ceoBlockMeeting' };
-  var CEO_TAB_N = { sched:'ceoTabSchedN', approve:'ceoTabApproveN', report:'ceoTabReportN', meeting:'ceoTabMeetingN' };
+  var CEO_TABS = ['today', 'sched', 'approve', 'report', 'meeting'];
+  var CEO_TAB_BTN = { today:'ceoTabToday', sched:'ceoTabSched', approve:'ceoTabApprove', report:'ceoTabReport', meeting:'ceoTabMeeting' };
+  var CEO_TAB_PANE = { today:'ceoBlockToday', sched:'ceoBlockSched', approve:'ceoBlockApprove', report:'ceoBlockReport', meeting:'ceoBlockMeeting' };
+  var CEO_TAB_N = { today:'ceoTabTodayN', sched:'ceoTabSchedN', approve:'ceoTabApproveN', report:'ceoTabReportN', meeting:'ceoTabMeetingN' };
 
   function ceoTabGet(){
     var v = '';
     try{ v = sessionStorage.getItem(CEO_TAB_KEY) || ''; }catch(e){}
-    return CEO_TABS.indexOf(v) >= 0 ? v : 'sched';
+    return CEO_TABS.indexOf(v) >= 0 ? v : 'today';
   }
   function ceoTabApply(id, scrollTop){
-    if (CEO_TABS.indexOf(id) < 0) id = 'sched';
+    if (CEO_TABS.indexOf(id) < 0) id = 'today';
     try{ sessionStorage.setItem(CEO_TAB_KEY, id); }catch(e){}
     CEO_TABS.forEach(function(t){
       var b = document.getElementById(CEO_TAB_BTN[t]);
@@ -454,6 +454,7 @@
   }
   function ceoUpdateTabCounts(){
     var c = {
+      today: ceoTodayPending(),
       sched: ceoEventCount(),
       approve: ceoApprovalItems().length,
       report: ceoReportItems().length,
@@ -496,10 +497,11 @@
     });
   }
   function renderCEO(){
-    /* ① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고 · ④ 전 직원 회의 결과 보고 (2026-12-21 2×2 개편)
-       + 큰 카테고리 버튼 4개(탭): 누른 것 하나만 펼쳐 보인다 */
+    /* ⓪ 오늘 확인(2026-12-25 개편) · ① 내 개인 스케줄 · ② 결재 대기 항목 · ③ 어제의 결과물 정리 보고 · ④ 전 직원 회의 결과 보고
+       + 큰 카테고리 버튼 5개(탭): 누른 것 하나만 펼쳐 보인다 */
     renderStats();
     ceoTabBind();
+    renderCeoTabToday();
     renderCeoCal();
     renderCeoApprovals();
     renderCeoReport();
@@ -573,6 +575,100 @@
       if (v && typeof v === 'object') return v;
     } catch(e){}
     return fallback;
+  }
+  /* ══════════════════════════════════════════════════════════════
+     ✅ ⓪ 오늘 확인 (2026-12-25 대표님실 구조 개편) — 대표님이 오늘 볼 것 1칸
+     · state 키 ck_ceo_today: checklist · ppt · engine · rule · roles · miss
+     · 체크 표시는 항목별로 공용 저장값 ck_ceo_check 에 남긴다 (기기 간 동일)
+     ══════════════════════════════════════════════════════════════ */
+  var CEO_TODAY_KEY = 'ck_ceo_today';
+  var CEO_CHECK_KEY = 'ck_ceo_check';
+  var CEO_TODAY_DEFAULT = { as_of: '', checklist: [], ppt: null, engine: [], rule: '', roles: [], miss: '' };
+
+  function ceoTodayData(){
+    return ceoStateJson(CEO_TODAY_KEY, CEO_TODAY_DEFAULT);
+  }
+  function ceoTodayChecks(){
+    var v = lsJson(CEO_CHECK_KEY, {});
+    return (v && typeof v === 'object') ? v : {};
+  }
+  function ceoTodayPending(){
+    var data = ceoTodayData(), ck = ceoTodayChecks(), n = 0;
+    (data.checklist || []).forEach(function(it){ if (it && it.id && !ck[it.id]) n++; });
+    return n;
+  }
+  function renderCeoTabToday(){
+    var data = ceoTodayData();
+    var asof = $('#ceoTodayAsOf');
+    if (asof) asof.textContent = data.as_of ? ('기준 ' + data.as_of) : '';
+    var ppt = data.ppt || {};
+    var a = $('#ceoTodayPpt'), sub = $('#ceoTodayPptSub');
+    if (a){
+      if (ppt.url && /^https?:\/\//i.test(String(ppt.url))){
+        a.href = ppt.url; a.style.display = '';
+        a.textContent = '📊 ' + (ppt.label || '최신 요약 PPT 바로 열기');
+      } else {
+        a.style.display = 'none';
+      }
+    }
+    if (sub) sub.textContent = ppt.title ? (ppt.title + (ppt.note ? ' · ' + ppt.note : '')) : '';
+    var host = $('#ceoTodayChecks');
+    if (host){
+      var ck = ceoTodayChecks();
+      var items = (data.checklist || []).filter(function(it){ return it && it.text; });
+      if (!items.length){
+        host.innerHTML = '<p class="ceo-empty">오늘 확인할 항목이 없어요</p>';
+      } else {
+        host.innerHTML = items.map(function(it){
+          var id = String(it.id || it.text);
+          var on = !!ck[id];
+          return '<label class="ceo-tick p' + (it.pri || 2) + (on ? ' on' : '') + '">' +
+            '<input type="checkbox" data-ceo-check="' + esc(id) + '"' + (on ? ' checked' : '') + '>' +
+            '<span class="ceo-tick-box" aria-hidden="true">' + (on ? '✔' : '') + '</span>' +
+            '<span class="ceo-tick-b">' +
+              '<span class="ceo-tick-top"><b class="ceo-tick-pri">' + (it.pri ? (it.pri + '순위') : '') + '</b>' +
+                (it.when ? '<span class="ceo-tick-when">' + esc(it.when) + '</span>' : '') + '</span>' +
+              '<span class="ceo-tick-t">' + esc(it.text) + '</span>' +
+              (it.note ? '<span class="ceo-tick-n">' + esc(it.note) + '</span>' : '') +
+            '</span>' +
+          '</label>';
+        }).join('');
+      }
+      if (!host.__bound){
+        host.__bound = true;
+        host.addEventListener('change', function(e){
+          var cb = e.target;
+          if (!cb || !cb.getAttribute || !cb.getAttribute('data-ceo-check')) return;
+          var id = cb.getAttribute('data-ceo-check');
+          var c = ceoTodayChecks();
+          c[id] = !!cb.checked;
+          lsSet(CEO_CHECK_KEY, JSON.stringify(c));
+          renderCeoTabToday();
+          ceoUpdateTabCounts();
+        });
+      }
+    }
+    var eng = $('#ceoTodayEngine');
+    if (eng){
+      var es = (data.engine || []).filter(function(x){ return x && x.name; });
+      eng.innerHTML = es.length ? es.map(function(x){
+        return '<div class="ceo-eng-i"><span class="ceo-eng-n">' + esc(x.no || '') + '</span>' +
+          '<span class="ceo-eng-b"><b>' + esc(x.name) + '</b>' + (x.desc ? '<i>' + esc(x.desc) + '</i>' : '') + '</span></div>';
+      }).join('') : '<p class="ceo-empty">3단 수익 엔진이 아직 없어요</p>';
+    }
+    var rule = $('#ceoTodayRule');
+    if (rule) rule.textContent = data.rule || '';
+    var rl = $('#ceoTodayRoles');
+    if (rl){
+      var rs = (data.roles || []).filter(function(x){ return x && x.who; });
+      rl.innerHTML = rs.length ? rs.map(function(x){
+        return '<div class="ceo-role-i"><b class="ceo-role-w">' + esc(x.who) + '</b>' +
+          '<span class="ceo-role-r">' + esc(x.role || '') + '</span>' +
+          '<span class="ceo-role-t">' + esc(x.when || '') + '</span></div>';
+      }).join('') : '';
+    }
+    var ms = $('#ceoTodayMiss');
+    if (ms) ms.textContent = data.miss || '';
   }
   function ceoApprovalItems(){
     var data = ceoStateJson(CEO_APPROVAL_KEY, CEO_APPROVALS_DEFAULT);
