@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>치어킹사옥</title>
 <meta name="theme-color" content="#0B0D12">
-<link rel="stylesheet" href="office.css?v=20261226-0637">
-<link rel="stylesheet" href="pwa.css?v=20261226-0637">
+<link rel="stylesheet" href="office.css?v=20261226-0647">
+<link rel="stylesheet" href="pwa.css?v=20261226-0647">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 오늘 결정·실행 · 채널 현황 · 임원진 회의방">
 <meta name="theme-color" content="#0B0D12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="치어킹사옥">
-<link rel="manifest" href="manifest.json?v=20261226-0637">
+<link rel="manifest" href="manifest.json?v=20261226-0647">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="showtime.css?v=20261226-0637">
-<link rel="stylesheet" href="renew.css?v=20261226-0637">
+<link rel="stylesheet" href="showtime.css?v=20261226-0647">
+<link rel="stylesheet" href="renew.css?v=20261226-0647">
 </head>
 <body class="ck3-body">
 
@@ -525,6 +525,10 @@
     평면도나 아래 목록에서 방을 누르면<br>그 방의 실제 업무 화면이 여기 열립니다.
   </div>
 </div>
+</div>
+<!-- /#ck3Legacy — 2026-12-26 버그 수정: 구 메인 사무실(.app)까지만 감싸고 여기서 닫는다.
+     아래 풀스크린 방(#schedFull · #perfFull · #opsFull · #aiTickFull · #execFull · #showtimeFull · #directorFull …)이
+     hidden 부모 안에 갇히지 않도록 body 직계로 둔다. -->
 
 <!-- 📅 대표님 일정 — 전체화면 (대표님실 책상 위 달력 아이콘 · 대표님실 버튼에서 열린다) -->
 <div class="fs fs-sched" id="schedFull" hidden>
@@ -1356,15 +1360,14 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
-</div>
 
-<script src="queue.js?v=20261226-0637"></script>
-<script src="data/state.js?v=20261226-0637"></script>
-<script src="data/load.js?v=20261226-0637"></script>
-<script src="pwa-static.js?v=20261226-0637"></script>
-<script src="scene.js?v=20261226-0637"></script>
-<script src="app.js?v=20261226-0637"></script>
-<script src="showtime.js?v=20261226-0637"></script>
-<script src="renew.js?v=20261226-0637"></script>
+<script src="queue.js?v=20261226-0647"></script>
+<script src="data/state.js?v=20261226-0647"></script>
+<script src="data/load.js?v=20261226-0647"></script>
+<script src="pwa-static.js?v=20261226-0647"></script>
+<script src="scene.js?v=20261226-0647"></script>
+<script src="app.js?v=20261226-0647"></script>
+<script src="showtime.js?v=20261226-0647"></script>
+<script src="renew.js?v=20261226-0647"></script>
 </body>
 </html>
