@@ -3800,7 +3800,14 @@
         $('#refreshBtn').classList.remove('spin');
         setData(j);
         S.lastFetch = Date.now();
-        if (j && j.note) toast(j.note);
+        /* 2026-12-26 대표님 지시: 내부용 52KB 축약 알림("응답이 커서 일부를 줄였어요 …")은
+           화면 가운데 토스트로 띄우지 않고 콘솔에만 남긴다 (축약 로직 자체는 app.py 에서 그대로 유지).
+           정말 알려야 하는 다른 note(예: 새로 읽지 못해 최근 저장본)는 그대로 토스트. */
+        if (j && j.note){
+          var noteTxt = String(j.note).replace(/응답이 커서 일부를 줄였어요\s*(\([^)]*\))?/, '').replace(/^[\s·]+|[\s·]+$/g, '');
+          if (noteTxt) toast(noteTxt);
+          else if (window.console && console.info) console.info('[office] ' + j.note);
+        }
       })
       .catch(function(err){
         $('#refreshBtn').classList.remove('spin');

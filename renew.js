@@ -89,7 +89,12 @@
     asOf: '',            /* api/load as_of */
     approvals: [],       /* [{id, raw, title, owner, detail}] */
     runs: [],            /* [{id, raw, title, owner, detail}] */
-    target: '',          /* 질문 대상 카드 id */
+    target: '',          /* 질문 대상 카드 id (선택된 카드) */
+    askOpen: false,      /* 하단 질문 입력 바 펼침 — 카드를 선택했을 때만 true */
+    detail: '',          /* 📋 상세 팝업에 열린 카드 id */
+    detailScroll: 0,     /* 상세 팝업 열기 전 #ck3Main 스크롤 위치 (뒤로가기 복귀용) */
+    detailExit: false,   /* 닫기(back) 로 들어온 popstate 를 '상세 닫힘'으로 처리하는 표식 */
+    focusAsk: false,     /* 상세 팝업에서 [질문] → 닫고 질문 입력칸으로 포커스 */
     tab: 'today',
     sheet: '',
     bound: false
@@ -108,7 +113,9 @@
       if (!raw) continue;
       var cid = (window.CFOQueue) ? CFOQueue.cardId('ceo', raw) : '';
       var title = titleOf(raw);
-      out.push({ id: cid, raw: raw, title: title, owner: it.who || '', detail: it.detail || '', tag: it.tag || '' });
+      out.push({ id: cid, kind: 'approval', raw: raw, title: title, owner: it.who || '', detail: it.detail || '', tag: it.tag || '',
+                 summary: it.summary || it.desc || it.note || '', status: it.status || '',
+                 url: it.url || it.link || it.href || '', updatedAt: it.updatedAt || it.updated_at || '' });
     }
     return out;
   }
@@ -122,9 +129,17 @@
       if (r.status === '보관' || r.status === '완료') continue;
       var rid = (window.CFOQueue) ? CFOQueue.cardId('run', String(r.id)) : '';
       out.push({
-        id: rid, raw: r.text, title: titleOf(r.text),
+        id: rid, kind: 'run', raw: r.text, title: titleOf(r.text),
         owner: r.byName || WHO_NAME[r.by] || '',
-        detail: r.note || ''
+        detail: r.note || '',
+        summary: r.summary || r.desc || '',
+        status: r.status || '',
+        question: r.question || '',
+        answer: r.answer || '',
+        url: r.url || r.link || r.resultUrl || '',
+        updatedAt: r.updatedAt || '',
+        requestedAt: r.requestedAt || '',
+        tag: r.tag || ''
       });
     }
     return out;
@@ -341,17 +356,122 @@
     if (ex && (ex.status === '배정됨' || ex.status === '요청됨')) return { label: '배정됨', cls: 'is-assign' };
     return { label: '요청됨', cls: 'is-req' };
   }
+  /* ── 2026-12-26 카드 가독성 4건 ───────────────────────────────
+     · 제목 2줄 말줄임 해제 · 1~2줄 요약 · 질문 바 선택 시만 · 카드 탭 → 큰 상세 팝업 */
+  function cleanText(s){
+    return String(s == null ? '' : s).replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim();
+  }
+  /* 괄호 밖의 ' · ' 기준으로 나눈다 — 상세 팝업의 목록 줄 */
+  function splitTop(s){
+    s = String(s == null ? '' : s);
+    var out = [], buf = '', depth = 0, i, ch;
+    for (i = 0; i < s.length; i++){
+      ch = s.charAt(i);
+      if (ch === '(' || ch === '[' || ch === '{') depth++;
+      else if (ch === ')' || ch === ']' || ch === '}') depth = Math.max(0, depth - 1);
+      if (depth === 0 && s.substr(i, 3) === ' · '){ out.push(buf); buf = ''; i += 2; continue; }
+      buf += ch;
+    }
+    if (buf) out.push(buf);
+    var res = [];
+    for (i = 0; i < out.length; i++){ var t = cleanText(out[i]); if (t) res.push(t); }
+    return res;
+  }
+  /* 이모지(서로게이트 쌍·변형선택자)만 가볍게 걷어낸다 — 화살표(→)·괄호 등 글자는 그대로 둔다 */
+  function stripEmojiSoft(s){
+    s = String(s == null ? '' : s);
+    s = s.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '');
+    s = s.replace(/[\uFE0F\u200D\u20E3]/g, '');
+    return s.replace(/ {2,}/g, ' ').trim();
+  }
+  /* 실행요청 진행 메모(note)를 '· YYYY-MM-DD HH:MM' 앞에서 기록별로 끊는다 */
+  function parseNote(note){
+    var txt = String(note || '').replace(/\r/g, '');
+    var re = /[·•]?\s*(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})\s*:?/g, m, marks = [];
+    while ((m = re.exec(txt))) marks.push({ start: m.index, end: m.index + m[0].length, at: m[1].slice(5).replace('-', '/') + ' ' + m[2] });
+    var out = [], i;
+    if (!marks.length){
+      var rawLines = txt.split(/\n+/).map(function(x){ return cleanText(x).replace(/^[·•-]\s*/, ''); }).filter(Boolean);
+      for (i = 0; i < rawLines.length; i++) out.push({ at: '', text: stripEmojiSoft(rawLines[i]) });
+      return out;
+    }
+    if (marks[0].start > 0){
+      var pre = cleanText(txt.slice(0, marks[0].start)).replace(/^[·•-]\s*/, '');
+      if (pre) out.push({ at: '', text: stripEmojiSoft(pre) });
+    }
+    for (i = 0; i < marks.length; i++){
+      var seg = txt.slice(marks[i].end, i + 1 < marks.length ? marks[i + 1].start : txt.length);
+      var t = cleanText(seg).replace(/^[\s:·-]+/, '');
+      out.push({ at: marks[i].at, text: stripEmojiSoft(t) });
+    }
+    return out;
+  }
+  /* 실행요청 진행 메모(note)에서 가장 최근 기록 한 줄을 뽑는다 */
+  function latestNote(note){
+    var recs = parseNote(note);
+    if (!recs.length) return { at: '', text: '' };
+    return recs[recs.length - 1];
+  }
+  /* 카드 제목 아래 1~2줄 핵심 요약 — 실제 state 데이터에서만 뽑는다 (허위 내용 금지) */
+  function summaryOf(c){
+    var src = '';
+    if (c.kind === 'run'){
+      if (c.summary) src = c.summary;
+      else {
+        var ln = latestNote(c.detail);
+        if (ln.text) src = (c.status ? c.status + ' · ' : '') + (ln.at ? ln.at + ' — ' : '') + ln.text;
+        else if (c.status) src = c.status + ' — 상세 메모가 아직 없어요';
+      }
+    } else {
+      src = c.summary || c.detail || '';
+    }
+    if (!src && c.answer) src = '답변 · ' + c.answer;
+    if (!src && c.status) src = c.status + ' — 상세 메모가 아직 없어요';
+    if (!src) src = '상세 메모가 아직 없어요 — 카드를 눌러 확인하세요';
+    return stripEmojiSoft(cleanText(src));
+  }
+  /* 카드·상세 팝업의 관련 링크(URL) — http(s) 주소만 */
+  function collectLinks(c){
+    var out = [], seen = {};
+    function add(u){
+      u = String(u || '').replace(/[.,;)\]]+$/, '');
+      if (!/^https?:\/\//i.test(u)) return;
+      if (seen[u]) return;
+      seen[u] = 1; out.push(u);
+    }
+    add(c.url);
+    var texts = [c.detail, c.summary, c.raw, c.answer, c.question], i, m, t, re;
+    for (i = 0; i < texts.length; i++){
+      t = String(texts[i] || '');
+      re = /https?:\/\/[^\s<>"']+/g;
+      while ((m = re.exec(t))) add(m[0]);
+    }
+    return out;
+  }
+  function hostOf(u){
+    return String(u || '').replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+  }
+  function highlightTarget(){
+    var cards = $$('#ck3Cards .ck3-card');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('is-target', cards[i].getAttribute('data-ck3-card') === HS.target);
+  }
+
   function cardHTML(c){
     var s = qSummary(c.id);
     var bd = badgeOf(c.id);
     var due = detectDue(c.title) || detectDue(c.detail);
-    var meta = '담당 ' + (c.owner || '미정') + ' · ' + (due ? '마감 ' + due : '마감 미정');
+    var meta = (c.status && c.status !== bd.label ? c.status + ' · ' : '') +
+               '담당 ' + (c.owner || '미정') + ' · ' + (due ? '마감 ' + due : '마감 미정');
     var h = '<article class="ck3-card' + (HS.target === c.id ? ' is-target' : '') + '" data-ck3-card="' + esc(c.id) + '">' +
       '<div class="ck3-card-top">' +
-        '<h3 class="ck3-card-t" title="' + esc(c.title) + '">' + esc(c.title) + '</h3>' +
+        '<h3 class="ck3-card-t">' + esc(c.title) + '</h3>' +
         '<span class="ck3-badge ' + bd.cls + '">' + bd.label + '</span>' +
       '</div>' +
-      '<p class="ck3-card-meta">' + esc(meta) + '</p>' +
+      '<p class="ck3-card-sum">' + esc(summaryOf(c)) + '</p>' +
+      '<div class="ck3-card-metarow">' +
+        '<p class="ck3-card-meta">' + esc(meta) + '</p>' +
+        '<span class="ck3-card-more" aria-hidden="true">자세히 ›</span>' +
+      '</div>' +
       '<div class="ck3-card-btns">' +
         '<button type="button" class="ck3-btn ck3-btn-go" data-ck3-act="execute" data-ck3-id="' + esc(c.id) + '">실행</button>' +
         '<button type="button" class="ck3-btn" data-ck3-act="question" data-ck3-id="' + esc(c.id) + '">질문</button>' +
@@ -366,15 +486,154 @@
     h += '</article>';
     return h;
   }
+  /* 하단 질문 입력 바 — 카드를 선택([질문] 또는 카드를 누름)했을 때만 보인다 · 평소 숨김 */
   function updateAskTarget(){
     var vis = visibleCards();
     var found = false;
     for (var i = 0; i < vis.length; i++) if (vis[i].id === HS.target) found = true;
-    if (!found) HS.target = vis.length ? vis[0].id : '';
+    if (!found){ HS.target = ''; HS.askOpen = false; }
+    var show = !!(HS.askOpen && HS.target);
+    var wrap = $('#ck3AskWrap');
+    if (wrap) wrap.hidden = !show;
     var el = $('#ck3AskTo');
     if (el){
-      var c = HS.target ? cardById(HS.target) : null;
-      el.textContent = c ? ('질문 대상 · ' + shortTitle(c.title, 28)) : '질문할 카드가 없어요';
+      var c = show ? cardById(HS.target) : null;
+      el.textContent = c ? ('질문 대상 · ' + c.title) : '';
+    }
+  }
+
+  /* ── 📋 카드 상세 팝업 (2026-12-26 대표님 지시: "상세설명이 크게 뜨게 해줘 누르면") ──
+     · 카드 본문을 누르면 화면 90% 바텀시트 — 전체 제목 · 상태/담당 배지 · 상세 본문 · 관련 링크
+     · 하단 큰 [실행 / 질문 / 빼기] · [닫기] X · 배경 탭 · 안드로이드 뒤로가기(pushState/popstate)
+     · 뒤로가기로 닫히면 직전 '오늘·실행' 화면으로 스크롤 위치까지 그대로 복귀 */
+  function renderDetail(){
+    var id = HS.detail; if (!id) return;
+    var c = cardById(id); if (!c) return;
+    var s = qSummary(c.id);
+    var bd = badgeOf(c.id);
+    var due = detectDue(c.title) || detectDue(c.detail);
+    var badge = $('#ck3DetailBadge');
+    if (badge){ badge.className = 'ck3-badge ' + bd.cls; badge.textContent = bd.label; }
+    var tt = $('#ck3DetailTitle'); if (tt) tt.textContent = c.title;
+    /* ② 상태/담당 배지 */
+    var chips = [];
+    if (c.status) chips.push('<span class="ck3-detail-chip">' + esc(c.status) + '</span>');
+    chips.push('<span class="ck3-detail-chip is-owner">담당 ' + esc(c.owner || '미정') + '</span>');
+    chips.push('<span class="ck3-detail-chip">' + esc(due ? '마감 ' + due : '마감 미정') + '</span>');
+    if (c.tag) chips.push('<span class="ck3-detail-chip">' + esc(c.tag) + '</span>');
+    var up = String(c.updatedAt || '').match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{2}:\d{2})/);
+    if (up) chips.push('<span class="ck3-detail-chip">최신 ' + esc(up[2] + '/' + up[3] + ' ' + up[4]) + '</span>');
+    var ch = $('#ck3DetailChips'); if (ch) ch.innerHTML = chips.join('');
+    /* ③ 상세 설명 본문 */
+    var dh = '';
+    var rawDetail = String(c.detail || '').trim();
+    if (c.kind === 'run' && rawDetail){
+      var lines = parseNote(rawDetail);
+      dh += '<p class="ck3-detail-label">진행 메모 (' + lines.length + '건)</p>';
+      if (lines.length){
+        dh += '<ul class="ck3-detail-list ck3-detail-log">';
+        for (var i = 0; i < lines.length; i++){
+          var ln = lines[i];
+          var latest = (i === lines.length - 1) ? ' is-latest' : '';
+          if (ln.at) dh += '<li class="' + latest.trim() + '"><b>' + esc(ln.at) + '</b>' + esc(ln.text) + '</li>';
+          else dh += '<li class="' + latest.trim() + '">' + esc(ln.text) + '</li>';
+        }
+        dh += '</ul>';
+      }
+    } else if (rawDetail){
+      var parts = splitTop(rawDetail);
+      dh += '<p class="ck3-detail-label">상세 내용</p>';
+      if (parts.length > 1){
+        dh += '<ul class="ck3-detail-list">';
+        for (var j = 0; j < parts.length; j++) dh += '<li>' + esc(stripEmojiSoft(parts[j])) + '</li>';
+        dh += '</ul>';
+      } else {
+        dh += '<p class="ck3-detail-p">' + esc(stripEmojiSoft(rawDetail)) + '</p>';
+      }
+    } else {
+      dh += '<p class="ck3-detail-label">상세 내용</p>' +
+            '<p class="ck3-detail-p">아직 적힌 상세 내용이 없어요 — [질문]으로 담당에게 물어보세요.</p>';
+    }
+    if (c.question) dh += '<div class="ck3-detail-q"><b>질문</b>' + esc(c.question) + '</div>';
+    if (c.answer) dh += '<div class="ck3-detail-q done"><b>답변</b>' + esc(c.answer) + '</div>';
+    var q = s.question;
+    if (q){
+      if (q.answer) dh += '<div class="ck3-detail-q done"><b>내 질문 · 답변</b>' + esc(q.answer) + '</div>';
+      else if (q.hasAnswer) dh += '<div class="ck3-detail-q done"><b>내 질문 · 답변 완료</b>원문은 피클 앱에서 확인해요</div>';
+      else dh += '<div class="ck3-detail-q wait"><b>내 질문 · 답변 대기중</b>' + (q.text ? esc(q.text) : '') + '</div>';
+    }
+    var de = $('#ck3DetailDesc'); if (de) de.innerHTML = dh;
+    /* ④ 관련 링크 — URL 이 있을 때만 (공개 PWA 문서 ID 가림은 빌드 scrub_links 가 그대로 적용) */
+    var links = collectLinks(c);
+    var lh = '';
+    if (links.length){
+      lh += '<p class="ck3-detail-label">관련 링크</p>';
+      for (var k = 0; k < links.length; k++){
+        lh += '<a class="ck3-detail-link" href="' + esc(links[k]) + '" target="_blank" rel="noopener noreferrer">' +
+                '<span class="lk-t"><b>관련 링크 열기</b><span>' + esc(hostOf(links[k])) + '</span></span>' +
+                '<span class="lk-go" aria-hidden="true">↗</span></a>';
+      }
+    }
+    var le = $('#ck3DetailLinks'); if (le) le.innerHTML = lh;
+    /* ⑤ 하단 큰 [실행 / 질문 / 빼기] */
+    var acts = ['ck3DetailGo', 'ck3DetailAsk', 'ck3DetailDrop'];
+    for (var a = 0; a < acts.length; a++){
+      var ab = document.getElementById(acts[a]);
+      if (ab) ab.setAttribute('data-ck3-id', c.id);
+    }
+  }
+  function openDetail(id, fromPop){
+    var c = cardById(id); if (!c) return;
+    var main = $('#ck3Main');
+    if (!HS.detail && main) HS.detailScroll = main.scrollTop || 0;
+    HS.detail = id;
+    HS.target = id; HS.askOpen = true;
+    renderDetail();
+    var el = $('#ck3Detail'); if (el) el.hidden = false;
+    var sc = $('#ck3DetailScroll'); if (sc) sc.scrollTop = 0;
+    highlightTarget();
+    updateAskTarget();
+    if (!fromPop){
+      try{ history.pushState({ ck3: 'detail', ck3DetailModal: true, id: id }, ''); }catch(e){}
+    }
+  }
+  function closeDetail(fromPop){
+    var el = $('#ck3Detail');
+    var open = !!HS.detail || (el && !el.hidden);
+    if (!open) return;
+    if (el) el.hidden = true;
+    HS.detail = '';
+    if (!fromPop){
+      try{
+        if (history.state && history.state.ck3 === 'detail'){
+          HS.detailExit = true;
+          history.back();
+          return;
+        }
+      }catch(e){}
+      restoreAfterDetail(history.state || {});
+    }
+  }
+  function restoreAfterDetail(st){
+    var main = $('#ck3Main');
+    var y = HS.detailScroll || 0;
+    st = st || {};
+    if (st.ck3 === 'tab' && st.tab){ showTab(st.tab); }
+    else if (st.ck3 === 'home'){ showTab('today'); }
+    else if (!st.ck3){
+      if (!st.cfoRoom && !st.cfoExec && !st.cfoShowtime && !st.cfoDirector && !st.cfoAiTick) showTab('today');
+    }
+    if (main) main.scrollTop = y;
+    HS.detailScroll = 0;
+    if (HS.focusAsk){
+      HS.focusAsk = false;
+      var inp = $('#ck3AskInput');
+      if (inp){
+        setTimeout(function(){
+          try{ inp.focus(); }catch(e){}
+          try{ inp.scrollIntoView({ block: 'nearest' }); }catch(e2){}
+        }, 30);
+      }
     }
   }
   function renderToday(){
@@ -415,10 +674,9 @@
     }
     updateAskTarget();
     /* 묶은 카드도 다시 그릴 때 is-target 표시가 맞도록 */
-    var cards = $$('#ck3Cards .ck3-card');
-    for (var k = 0; k < cards.length; k++){
-      cards[k].classList.toggle('is-target', cards[k].getAttribute('data-ck3-card') === HS.target);
-    }
+    highlightTarget();
+    /* 상세 팝업이 열려 있으면 내용·배지도 같이 갱신 */
+    if (HS.detail) renderDetail();
   }
 
   /* ── 탭2: 채널 현황 (SNS 예약·전광판실 + 흥행 전광판) ──────── */
@@ -692,6 +950,7 @@
     var id = b.getAttribute('data-ck3-id') || '';
     var card = cardById(id);
     if (!card) return;
+    var inDetail = !!(b.closest && b.closest('#ck3Detail'));
     if (!window.CFOQueue){ toast('실행 큐를 불러오지 못했어요 — 잠시 뒤 다시 눌러 주세요', true); return; }
     if (act === 'execute'){
       if (b.disabled) return;
@@ -700,10 +959,11 @@
         toast('실행 요청을 큐에 넣었어요 — 배정됨(' + (card.owner || '담당') + ')');
       }).catch(function(){}).then(function(){ b.disabled = false; });
     } else if (act === 'question'){
-      HS.target = id;
+      HS.target = id; HS.askOpen = true;
       updateAskTarget();
-      var cards = $$('#ck3Cards .ck3-card');
-      for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('is-target', cards[i].getAttribute('data-ck3-card') === id);
+      highlightTarget();
+      /* 상세 팝업에서 [질문]을 누르면 팝업을 닫고(뒤로가기 복귀) 질문 입력칸으로 포커스 */
+      if (inDetail){ HS.focusAsk = true; closeDetail(); return; }
       var inp = $('#ck3AskInput');
       if (inp){
         try{ inp.focus(); }catch(err){}
@@ -714,6 +974,7 @@
       b.disabled = true;
       CFOQueue.dismiss(id).then(function(){
         toast('큐에서 빼서 보관했어요');
+        if (inDetail) closeDetail();
       }).catch(function(){}).then(function(){ b.disabled = false; });
     }
   }
@@ -771,8 +1032,32 @@
       var b = e.target && e.target.closest ? e.target.closest('[data-ck3-who]') : null;
       if (b) openSheet(b.getAttribute('data-ck3-who'));
     });
+    /* 카드: [실행/질문/빼기] 버튼은 그대로 동작, 그 밖의 카드 본문을 누르면 큰 상세 팝업 */
     var cards = $('#ck3Cards');
-    if (cards) cards.addEventListener('click', onCardsClick);
+    if (cards) cards.addEventListener('click', function(e){
+      var t = e.target;
+      if (t && t.closest && t.closest('[data-ck3-act]')){ onCardsClick(e); return; }
+      if (t && t.closest && t.closest('a')) return;
+      var art = (t && t.closest) ? t.closest('.ck3-card') : null;
+      if (art){
+        var cid = art.getAttribute('data-ck3-card') || '';
+        if (cid) openDetail(cid);
+      }
+    });
+    /* 📋 상세 팝업 — 배경 탭 · [닫기] X · [실행/질문/빼기] */
+    var detailEl = $('#ck3Detail');
+    if (detailEl) detailEl.addEventListener('click', function(e){
+      var t = e.target;
+      if (t === detailEl){ closeDetail(); return; }
+      if (t && t.closest && t.closest('#ck3DetailClose')){ closeDetail(); return; }
+      if (t && t.closest && t.closest('[data-ck3-act]')){ onCardsClick(e); return; }
+    });
+    /* 질문 입력 바 접기 — 선택 해제하고 다시 숨김 */
+    var askClose = $('#ck3AskClose');
+    if (askClose) askClose.addEventListener('click', function(){
+      HS.askOpen = false; HS.target = '';
+      updateAskTarget(); highlightTarget();
+    });
     var form = $('#ck3AskForm');
     if (form) form.addEventListener('submit', onAskSubmit);
     var inp = $('#ck3AskInput');
@@ -831,6 +1116,13 @@
     /* 뒤로가기: 탭·팝업·이전 화면으로 돌아온다 (앱이 바로 닫히지 않게) */
     window.addEventListener('popstate', function(){
       var st = history.state || {};
+      /* 📋 상세 팝업이 열려 있었다면 — 닫기만 하고 직전 '오늘·실행' 화면·스크롤 위치로 복귀 (다른 탭·화면으로 튀지 않는다) */
+      if (HS.detail || HS.detailExit){
+        HS.detailExit = false;
+        if (HS.detail) closeDetail(true);
+        restoreAfterDetail(st);
+        return;
+      }
       if (st.ck3 === 'sheet' && st.who){ openSheet(st.who, true); return; }
       if (HS.sheet) closeSheet(true);
       if (st.ck3 === 'tab' && st.tab){ showTab(st.tab); }
@@ -846,6 +1138,7 @@
       CFOQueue.subscribe(function(){
         try{
           renderToday();
+          if (HS.detail) renderDetail();
           if (HS.sheet) renderSheet(HS.sheet);
           updateMeetDot();
         }catch(e){}

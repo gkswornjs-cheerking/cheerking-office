@@ -2,9 +2,31 @@
  "ok": true,
  "public": true,
  "source": "pwa-snapshot",
- "stamp": "20261226-1219",
- "count": 3,
+ "stamp": "20261226-1357",
+ "count": 5,
  "items": [
+  {
+   "id": "qmy3xhg2s6d",
+   "type": "execute",
+   "title": "🏢 마포 스마트플레이스(아트플랫폼) — 홈페이지 신규 반영 · 상호명 심사 대기",
+   "owner": "치킹이",
+   "status": "작업중",
+   "cardId": "ceo:1azkuip",
+   "updatedAt": "2026-12-26T04:52:38.065Z",
+   "hasAnswer": true,
+   "hasResult": false
+  },
+  {
+   "id": "qmy3xhiiuo4",
+   "type": "execute",
+   "title": "📣 당근 비즈프로필 광고1 — 심사중 (결제 0원 · 스위치 OFF)",
+   "owner": "치킹이",
+   "status": "작업중",
+   "cardId": "ceo:1e75aig",
+   "updatedAt": "2026-12-26T04:52:35.818Z",
+   "hasAnswer": true,
+   "hasResult": false
+  },
   {
    "id": "qmy3lfa7tjq",
    "type": "execute",
