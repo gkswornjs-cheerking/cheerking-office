@@ -1264,15 +1264,15 @@
      · 그 아래: 🏟️ 흥행 전광판(ck_board_*) 한눈에 수치 + 크게 보기 버튼
      · 표 숫자는 고정 스냅샷(SNS_ROWS) — 바뀌면 그 한 줄만 고치면 된다.
      ══════════════════════════════════════════════════════════════ */
-  var SNS_ASOF = '2026-12-26 10:00';
+  var SNS_ASOF = '2026-12-26 21:00';
   var SNS_GROUPS = {
-    official: { label:'🏢 공식 치어킹코리아', note:'흥행 전광판 실측값 · 12-26 10:00' },
-    batne:    { label:'🎬 치어킹받네', note:'4채널 · 12-26 10:00 실측 · 치킹이 전담' }
+    official: { label:'🏢 공식 치어킹코리아', note:'흥행 전광판 실측값 · 12-26 21:00' },
+    batne:    { label:'🎬 치어킹받네', note:'4채널 · 12-26 21:00 실측 · 치킹이 전담' }
   };
   var SNS_ROWS = [
     /* ── 공식 치어킹코리아 — ck_board_* 실측값 그대로 (예약·중복은 아직 실측 전 = 미확인) ── */
     { grp:'official', id:'yt_ck', plat:'유튜브', cls:'yt', handle:'@치어킹코리아',
-      main:'구독자 <b>6,180</b>', latest:'최근 쇼츠 하안북중 1,633회 · 공개 99개 · 누적 1,763,972회',
+      main:'구독자 <b>6,180</b>', latest:'최근 쇼츠 하안북중 1,797회 · 공개 99개 · 누적 1,764,101회',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'ig_ck', plat:'인스타', cls:'ig', handle:'@cheerking_korea',
@@ -1280,7 +1280,7 @@
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'th_ck', plat:'스레드', cls:'th', handle:'@cheerking_korea',
-      main:'팔로워 <b>792</b>', latest:'최근 게시 하안북중 163회',
+      main:'팔로워 <b>792</b>', latest:'최근 게시 하안북중 175회',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'clip_ck', plat:'네이버 클립', cls:'nv', handle:'@cheerking_korea',
@@ -3517,9 +3517,9 @@
     'ck_pub_blog_2026-12-25': '금요일(성탄절) · 개인·공식 블로그 2곳 공개 발행 완료(13:41, 치킹이)',
     'ck_pub_youtube_2026-12-25': '금 19:00 쇼츠 슬롯 — 대표님 "영상은 올리지 말아야겠네"(12:35)로 미게시 · 신규 공개 0건',
     'ck_pub_clip_2026-12-25': '오늘 게시 0편 — 대표님 확인 대기 · 최동환 팀장님 네이버 클립 보류 해제(15:04)',
-    'ck_pub_blog_2026-12-26': '토요일 · 구글·네이버 블로그 13:00 발행 예정(치킹이 · 기상 후)',
-    'ck_pub_youtube_2026-12-26': '토 19:00 슬롯 — 「응원단장의 잠실 경기일」 2:58 보관 · MV FINAL GRAND 88/100 · 티저 1종 검토',
-    'ck_pub_clip_2026-12-26': '클립 게시 전(대표님 확인 대기) · 12/26 게시 0편',
+    'ck_pub_blog_2026-12-26': '토요일 · 구글 블로그 「한재곰의 쏠쏠한 생활노트」 13:19 발행(12/31 전 소멸 포인트·연말정산 총정리) · 네이버 초안은 최동환 팀장님께 전달',
+    'ck_pub_youtube_2026-12-26': '토 19:00 슬롯 — 대표님 04:56 「타이밍 고민」으로 미게시(패스) · MV_FINAL_GRAND 최종 확정본 공개 보류',
+    'ck_pub_clip_2026-12-26': '오늘 게시 0편 · 최동환 팀장님 피클에 네이버 블로그·클립 7파일 전달(13:22 수령 확인, 본인 발행 확인 전)',
     'ck_pub_blog_2026-12-16': '구글 자동 발행 + 네이버 초안 전달 완료',
     'ck_pub_youtube_2026-12-14': '브랜드 인트로 19:00 공개 확인',
     'ck_pub_youtube_2026-12-16': '컴백 쇼츠 13:20 공식 게시·공개 확인',
