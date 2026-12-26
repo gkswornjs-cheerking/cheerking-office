@@ -1,26 +1,32 @@
 {
- "as_of": "2026-12-26 22:26",
- "today": "2026-12-26",
+ "as_of": "2026-12-27 04:49",
+ "today": "2026-12-27",
  "count": 4,
  "note": "공개 뷰어 모드 — 일정·보고 원문은 피클 앱 치어킹사옥에서 열립니다.",
  "events": [],
  "docs": [
   {
    "kind": "doc",
+   "name": "치패밀리 회의방",
+   "modified": "2026-12-27 04:49",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "doc",
    "name": "치어킹회의치킹이",
-   "modified": "2026-12-26 22:26",
+   "modified": "2026-12-27 04:49",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
    "name": "치어킹회의치비서",
-   "modified": "2026-12-26 21:05",
+   "modified": "2026-12-27 00:04",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
    "name": "치어킹회의치부장",
-   "modified": "2026-12-26 18:02",
+   "modified": "2026-12-27 00:01",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -33,12 +39,6 @@
    "kind": "file",
    "name": "치어킹사옥_아카이브_20261226.json",
    "modified": "2026-12-26 05:33",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치패밀리 회의방",
-   "modified": "2026-12-26 04:50",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -77,7 +77,7 @@
    "ai": "chiking",
    "name": "치킹이",
    "ok": true,
-   "modified": "2026-12-26 22:26",
+   "modified": "2026-12-27 04:49",
    "done": [],
    "doing": "",
    "decide": "",
@@ -88,7 +88,7 @@
    "ai": "chibiseo",
    "name": "치비서",
    "ok": true,
-   "modified": "2026-12-26 21:05",
+   "modified": "2026-12-27 00:04",
    "done": [],
    "doing": "",
    "decide": "",
@@ -99,7 +99,7 @@
    "ai": "chibujang",
    "name": "치부장",
    "ok": true,
-   "modified": "2026-12-26 18:02",
+   "modified": "2026-12-27 00:01",
    "done": [],
    "doing": "",
    "decide": "",
