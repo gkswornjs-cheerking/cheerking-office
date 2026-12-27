@@ -690,7 +690,7 @@
     var now = new Date();
     var dow = (now.getDay() + 6) % 7;   /* 0=월 … 6=일 */
     var ymd = todayYmd();
-    var label = { done: '완료', todo: '예정', miss: '미완료' };
+    var label = { done: '완료', todo: '예정', miss: '미완료', wait: '확인 대기' };
     for (var i = 0; i < P.channels.length; i++){
       var ch = P.channels[i];
       var slot = null;
@@ -698,7 +698,7 @@
       if (!slot) continue;
       var key = 'ck_pub_' + ch.id + '_' + ymd;
       var st = lsGet(key, '');
-      if (st !== 'todo' && st !== 'done' && st !== 'miss') st = (P.def && P.def[key]) || 'todo';
+      if (st !== 'todo' && st !== 'done' && st !== 'miss' && st !== 'wait') st = (P.def && P.def[key]) || 'todo';
       out.push({
         name: ch.name, who: ch.who, lab: slot.lab, state: st,
         stateLabel: label[st] || st,
@@ -725,18 +725,19 @@
 
     /* ① 오늘 발행 — 완료 / 예정 / 미완료 */
     var rows = todayPubRows();
-    var cnt = { done: 0, todo: 0, miss: 0 };
+    var cnt = { done: 0, todo: 0, miss: 0, wait: 0 };
     for (var i = 0; i < rows.length; i++){ if (cnt[rows[i].state] != null) cnt[rows[i].state]++; }
     h += '<section class="ck3-block" aria-label="오늘 발행 현황">' +
       '<div class="ck3-block-h"><h3 class="ck3-block-t">오늘 발행</h3><span class="ck3-block-sub">' +
-        esc(todayYmd().slice(5).replace('-', '/')) + ' · 완료 ' + cnt.done + ' · 예정 ' + cnt.todo + ' · 미완료 ' + cnt.miss + '</span></div>' +
+        esc(todayYmd().slice(5).replace('-', '/')) + ' · 완료 ' + cnt.done + ' · 예정 ' + cnt.todo + ' · 미완료 ' + cnt.miss +
+        (cnt.wait ? ' · 확인 대기 ' + cnt.wait : '') + '</span></div>' +
       '<div class="ck3-pub-list">';
     if (!rows.length){
       h += '<p class="ck3-empty">오늘 예정된 발행이 없어요</p>';
     } else {
       for (var j = 0; j < rows.length; j++){
         var r = rows[j];
-        var bcls = r.state === 'done' ? 'is-work' : (r.state === 'miss' ? 'is-req' : 'is-assign');
+        var bcls = r.state === 'done' ? 'is-work' : (r.state === 'miss' ? 'is-req' : (r.state === 'wait' ? 'is-wait' : 'is-assign'));
         h += '<div class="ck3-pub">' +
           '<div class="ck3-pub-top"><span class="ck3-pub-n">' + esc(r.name) + '</span>' +
             '<span class="ck3-pub-who">' + esc(r.who) + '</span>' +

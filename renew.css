@@ -245,6 +245,7 @@ body.ck3-body{
 .ck3-badge.is-req{ color:var(--ck-req-fg); background:var(--ck-req-bg); border-color:var(--ck-req-bd); }
 .ck3-badge.is-assign{ color:var(--ck-as-fg); background:var(--ck-as-bg); border-color:var(--ck-as-bd); }
 .ck3-badge.is-work{ color:var(--ck-wk-fg); background:var(--ck-wk-bg); border-color:var(--ck-wk-bd); }
+.ck3-badge.is-wait{ color:var(--ck-req-fg); background:var(--ck-req-bg); border-color:var(--ck-req-bd); }
 
 .ck3-card-meta{
   margin:0; flex:1 1 auto; min-width:0;

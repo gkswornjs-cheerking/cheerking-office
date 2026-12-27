@@ -1264,49 +1264,49 @@
      · 그 아래: 🏟️ 흥행 전광판(ck_board_*) 한눈에 수치 + 크게 보기 버튼
      · 표 숫자는 고정 스냅샷(SNS_ROWS) — 바뀌면 그 한 줄만 고치면 된다.
      ══════════════════════════════════════════════════════════════ */
-  var SNS_ASOF = '2026-12-26 21:00';
+  var SNS_ASOF = '2026-12-27 14:05';
   var SNS_GROUPS = {
-    official: { label:'🏢 공식 치어킹코리아', note:'흥행 전광판 실측값 · 12-26 21:00' },
-    batne:    { label:'🎬 치어킹받네', note:'4채널 · 12-26 21:00 실측 · 치킹이 전담' }
+    official: { label:'🏢 공식 치어킹코리아', note:'유튜브·스레드 12-27 14:05 치비서 실측 · 인스타·클립·블로그는 이전 확인값' },
+    batne:    { label:'🎬 치어킹받네', note:'유튜브 12-27 14:05 치비서 실측 · 인스타·스레드·틱톡은 12-24 확인값 · 치킹이 전담' }
   };
   var SNS_ROWS = [
-    /* ── 공식 치어킹코리아 — ck_board_* 실측값 그대로 (예약·중복은 아직 실측 전 = 미확인) ── */
+    /* ── 공식 치어킹코리아 — 유튜브·스레드 2026-12-27 14:05 치비서 실측 (나머지 줄은 이전 확인값 그대로) ── */
     { grp:'official', id:'yt_ck', plat:'유튜브', cls:'yt', handle:'@치어킹코리아',
-      main:'구독자 <b>6,180</b>', latest:'최근 쇼츠 하안북중 1,797회 · 공개 99개 · 누적 1,764,101회',
+      main:'구독자 <b>6,180</b>', latest:'누적 조회 <b>1,764,285회 (+313)</b> · 공개 99개 · 하안북중 1,848회 · 12/27 14:05 치비서 실측',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'ig_ck', plat:'인스타', cls:'ig', handle:'@cheerking_korea',
-      main:'팔로워 <b>3,654</b>', latest:'하이라이트 5개 · 12/25 13:55 치부장 실측',
+      main:'팔로워 <b>3,654</b>', latest:'하이라이트 5개 · 12/25 13:55 치부장 실측 (12/27 미측정)',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'th_ck', plat:'스레드', cls:'th', handle:'@cheerking_korea',
-      main:'팔로워 <b>792</b>', latest:'최근 게시 하안북중 175회',
+      main:'팔로워 <b>792</b>', latest:'최근 게시 하안북중 177회 · 김제현 680회 · 12/27 14:05 치비서 실측',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'clip_ck', plat:'네이버 클립', cls:'nv', handle:'@cheerking_korea',
-      main:'팔로워 <span class="sn-unk">미확인</span>', latest:'공개 클립 1개',
+      main:'팔로워 <span class="sn-unk">미확인</span>', latest:'공개 클립 1개 (12/18 확인) · 12/27 클립 1편(9.07MB) 최동환 팀장님께 전달(발행 회신 대기)',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'blog_ck', plat:'네이버 블로그', cls:'nv', handle:'단체아이디',
       main:'<span class="sn-unk">개설 대기</span>', latest:'첫 글 준비 중',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
-    /* ── 치어킹받네 4채널 — 2026-12-24 12:00 실측 (v3 4채널 공개 완료 · v4 영구 삭제 · 예약 0건) ── */
+    /* ── 치어킹받네 4채널 — 유튜브는 2026-12-27 14:05 치비서 실측, 나머지 3채널 수치는 12-24 12:00 확인값 유지 ── */
     { grp:'batne', id:'yt', plat:'유튜브', cls:'yt', handle:'@치어킹받네',
-      main:'구독자 <b>14</b><br>공개 <b>4</b>', latest:'누적 28회 · 인트로 17 · 트리 4 · 1화 4 · 10인조 3',
-      reserve:'<b>예약 0건</b>', badge:'', badgeCls:'',
+      main:'구독자 <b>14</b><br>공개 <b>4</b>', latest:'누적 조회 <b>34회 (+6)</b> · 인트로 23 · 트리 4 · 1화 4 · 10인조 3 · 12/27 14:05 치비서 실측',
+      reserve:'<b>12/28 19:00 예약</b>', badge:'', badgeCls:'',
       dup:'0', warn:'' },
     { grp:'batne', id:'ig', plat:'인스타', cls:'ig', handle:'@cheerking_batne',
-      main:'팔로워 <b>158</b>', latest:'v3 크리스마스 10:00 게시',
-      reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
+      main:'팔로워 <b>158</b>', latest:'12/24 12:00 실측 · 12/27 19:00 「2027년 다이어트 계획」 게시 · AI 콘텐츠 라벨 ON',
+      reserve:'<b>12/28 19:00 예약</b>', badge:'', badgeCls:'',
       dup:'0', warn:'' },
     { grp:'batne', id:'th', plat:'스레드', cls:'th', handle:'@cheerking_batne',
-      main:'팔로워 <b>3</b>', latest:'v3 크리스마스 10:33 게시',
-      reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
+      main:'팔로워 <b>3</b>', latest:'12/24 12:00 실측 · 12/27 19:00 「2027년 다이어트 계획」 게시',
+      reserve:'<b>12/28 19:00 예약</b>', badge:'', badgeCls:'',
       dup:'0', warn:'' },
     { grp:'batne', id:'tt', plat:'틱톡', cls:'tt', handle:'@.cheerking',
-      main:'영상 <b>3</b>', latest:'v3 크리스마스 공개 · 소개글 정리',
-      reserve:'<span class="sn-none">없음</span>', badge:'', badgeCls:'',
+      main:'영상 <b>3</b>', latest:'12/24 12:00 실측 · 12/27 19:00 「2027년 다이어트 계획」 게시 · AI 라벨 ON',
+      reserve:'<b>12/28 19:00 예약</b>', badge:'', badgeCls:'',
       dup:'0', warn:'' }
   ];
   var SNS_RULE = '① 기존 예약 확인 → ② 기존 예약 수정/취소 먼저 → ③ _구버전 격리 + 여기 1줄 갱신';
@@ -3520,10 +3520,10 @@
     'ck_pub_blog_2026-12-26': '토요일 · 구글 블로그 「한재곰의 쏠쏠한 생활노트」 13:19 발행(12/31 전 소멸 포인트·연말정산 총정리) · 네이버 초안은 최동환 팀장님께 전달',
     'ck_pub_youtube_2026-12-26': '토 19:00 슬롯 — 대표님 04:56 「타이밍 고민」으로 미게시(패스) · MV_FINAL_GRAND 최종 확정본 공개 보류',
     'ck_pub_clip_2026-12-26': '오늘 게시 0편 · 최동환 팀장님 피클에 네이버 블로그·클립 7파일 전달(13:22 수령 확인, 본인 발행 확인 전)',
-    'ck_pub_blog_2026-12-27': '일요일 · 네이버+구글 블로그 13:00 예정(치킹이)',
-    'ck_pub_clip_2026-12-27': '클립 1일 1~3편 — 대표님 확인 대기',
-    'ck_pub_sns_2026-12-27': '일 19:00 — 치어킹받네 「2027년 다이어트 계획」 자막판 4채널(유튜브·인스타·스레드·틱톡) 예약 완료',
-    'ck_pub_youtube_2026-12-27': '일 19:00 — 치어킹받네 「2027년 다이어트 계획」 자막판 20.00초 예약(tu8zSTYJplI) · 4채널(유튜브·인스타·스레드·틱톡)',
+    'ck_pub_blog_2026-12-27': '일요일 · 구글 개인 블로그 「2027년 1월부터 달라지는 제도 총정리」 13:45 발행 완료 · 네이버 초안·클립 등 7건 최동환 총괄팀장님께 전달(치킹이)',
+    'ck_pub_clip_2026-12-27': '9.07MB 클립(12/24 하안북중 두 번째 컷) 최동환 총괄팀장님께 전달 완료 — 본인 발행 회신 대기(치킹이)',
+    'ck_pub_sns_2026-12-27': '일 19:00 치어킹받네 「2027년 다이어트 계획」 자막판 4채널(유튜브·인스타·스레드·틱톡) 정상 게시 완료 · 인스타 AI 콘텐츠 라벨 ON · 섭외·굿즈 0건(19:15 확인 · 치킹이)',
+    'ck_pub_youtube_2026-12-27': '치어킹받네 YouTube 19:00 「2027년 다이어트 계획」 자막판 공개(tu8zSTYJplI) — 4채널 게시 완료(19:15 확인 · 치킹이)',
     'ck_pub_blog_2026-12-16': '구글 자동 발행 + 네이버 초안 전달 완료',
     'ck_pub_youtube_2026-12-14': '브랜드 인트로 19:00 공개 확인',
     'ck_pub_youtube_2026-12-16': '컴백 쇼츠 13:20 공식 게시·공개 확인',
@@ -3555,12 +3555,17 @@
       ]
     },
     {
-      id:'sns', em:'📸', name:'공식 인스타 · 스레드', who:'치부장', color:'#3B82F6',
-      meta:'화·목·일 19:00',
+      /* 2026-12-27: 일 19:00 게시분은 공식 인스타·스레드가 아니라 치어킹받네 4채널(유튜브·인스타·스레드·틱톡)이고 담당은 치킹이 — 12/28부터 매일 19:00. (id 'sns' 유지: 저장된 발행 상태 키 ck_pub_sns_* 그대로 읽기) */
+      id:'sns', em:'🎬', name:'치어킹받네 4채널', who:'치킹이', color:'#3B82F6',
+      meta:'매일 19:00 · 유튜브·인스타·스레드·틱톡',
       slots:[
-        { dow:1, lab:'인스타 릴스 + 스레드 · 19:00' },
-        { dow:3, lab:'인스타 릴스 + 스레드 · 19:00' },
-        { dow:6, lab:'인스타 릴스 + 스레드 · 19:00' }
+        { dow:0, lab:'유튜브·인스타·스레드·틱톡 · 19:00' },
+        { dow:1, lab:'유튜브·인스타·스레드·틱톡 · 19:00' },
+        { dow:2, lab:'유튜브·인스타·스레드·틱톡 · 19:00' },
+        { dow:3, lab:'유튜브·인스타·스레드·틱톡 · 19:00' },
+        { dow:4, lab:'유튜브·인스타·스레드·틱톡 · 19:00' },
+        { dow:5, lab:'유튜브·인스타·스레드·틱톡 · 19:00' },
+        { dow:6, lab:'유튜브·인스타·스레드·틱톡 · 19:00' }
       ]
     },
     {
@@ -3605,6 +3610,7 @@
   function pubState(key){
     var v = lsGet(key, '');
     if (v === 'todo' || v === 'done' || v === 'miss') return v;
+    if (v === 'wait') return 'todo';   /* 2026-12-27: '확인 대기'(전달 완료·발행 회신 대기) — 구 주간판에서는 예정으로 표시 */
     return PUB_DEFAULT[key] || 'todo';
   }
 
