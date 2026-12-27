@@ -1264,15 +1264,15 @@
      · 그 아래: 🏟️ 흥행 전광판(ck_board_*) 한눈에 수치 + 크게 보기 버튼
      · 표 숫자는 고정 스냅샷(SNS_ROWS) — 바뀌면 그 한 줄만 고치면 된다.
      ══════════════════════════════════════════════════════════════ */
-  var SNS_ASOF = '2026-12-27 14:05';
+  var SNS_ASOF = '2026-12-27 21:05';
   var SNS_GROUPS = {
-    official: { label:'🏢 공식 치어킹코리아', note:'유튜브·스레드 12-27 14:05 치비서 실측 · 인스타·클립·블로그는 이전 확인값' },
-    batne:    { label:'🎬 치어킹받네', note:'유튜브 12-27 14:05 치비서 실측 · 인스타·스레드·틱톡은 12-24 확인값 · 치킹이 전담' }
+    official: { label:'🏢 공식 치어킹코리아', note:'유튜브·스레드 12-27 21:05 치비서 실측 · 인스타·클립·블로그는 이전 확인값' },
+    batne:    { label:'🎬 치어킹받네', note:'유튜브 12-27 21:05 치비서 실측 · 인스타·스레드·틱톡은 12-24 확인값 · 치킹이 전담' }
   };
   var SNS_ROWS = [
-    /* ── 공식 치어킹코리아 — 유튜브·스레드 2026-12-27 14:05 치비서 실측 (나머지 줄은 이전 확인값 그대로) ── */
+    /* ── 공식 치어킹코리아 — 유튜브·스레드 2026-12-27 21:05 치비서 실측 (나머지 줄은 이전 확인값 그대로) ── */
     { grp:'official', id:'yt_ck', plat:'유튜브', cls:'yt', handle:'@치어킹코리아',
-      main:'구독자 <b>6,180</b>', latest:'누적 조회 <b>1,764,285회 (+313)</b> · 공개 99개 · 하안북중 1,848회 · 12/27 14:05 치비서 실측',
+      main:'구독자 <b>6,170</b>', latest:'누적 조회 <b>1,764,285회 (+184)</b> · 공개 99개 · 하안북중 1,870회 · 12/27 21:05 치비서 실측',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'ig_ck', plat:'인스타', cls:'ig', handle:'@cheerking_korea',
@@ -1280,7 +1280,7 @@
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'th_ck', plat:'스레드', cls:'th', handle:'@cheerking_korea',
-      main:'팔로워 <b>792</b>', latest:'최근 게시 하안북중 177회 · 김제현 680회 · 12/27 14:05 치비서 실측',
+      main:'팔로워 <b>792</b>', latest:'최근 게시 하안북중 177회 · 김제현 680회 · 12/27 21:05 치비서 실측',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
     { grp:'official', id:'clip_ck', plat:'네이버 클립', cls:'nv', handle:'@cheerking_korea',
@@ -1291,9 +1291,9 @@
       main:'<span class="sn-unk">개설 대기</span>', latest:'첫 글 준비 중',
       reserve:'<span class="sn-unk">미확인</span>', badge:'', badgeCls:'',
       dup:'–', dupOff:true, warn:'' },
-    /* ── 치어킹받네 4채널 — 유튜브는 2026-12-27 14:05 치비서 실측, 나머지 3채널 수치는 12-24 12:00 확인값 유지 ── */
+    /* ── 치어킹받네 4채널 — 유튜브는 2026-12-27 21:05 치비서 실측, 나머지 3채널 수치는 12-24 12:00 확인값 유지 ── */
     { grp:'batne', id:'yt', plat:'유튜브', cls:'yt', handle:'@치어킹받네',
-      main:'구독자 <b>14</b><br>공개 <b>4</b>', latest:'누적 조회 <b>34회 (+6)</b> · 인트로 23 · 트리 4 · 1화 4 · 10인조 3 · 12/27 14:05 치비서 실측',
+      main:'구독자 <b>14</b><br>공개 <b>5</b>', latest:'누적 조회 <b>34회 (+6)</b> · 다이어트 5회(2시간) · 인트로 24 · 트리 4 · 1화 4 · 10인조 3 · 12/27 21:05 치비서 실측',
       reserve:'<b>12/28 19:00 예약</b>', badge:'', badgeCls:'',
       dup:'0', warn:'' },
     { grp:'batne', id:'ig', plat:'인스타', cls:'ig', handle:'@cheerking_batne',

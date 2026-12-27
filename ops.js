@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261227-1932';
+  link.href = 'ops.css?v=20261227-2229';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
