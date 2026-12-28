@@ -1,10 +1,16 @@
 {
- "as_of": "2026-12-28 18:02",
+ "as_of": "2026-12-28 22:18",
  "today": "2026-12-28",
  "count": 3,
  "note": "공개 뷰어 모드 — 일정·보고 원문은 피클 앱 치어킹사옥에서 열립니다.",
  "events": [],
  "docs": [
+  {
+   "kind": "doc",
+   "name": "치어킹회의치킹이",
+   "modified": "2026-12-28 22:18",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
   {
    "kind": "doc",
    "name": "치어킹회의치부장",
@@ -21,12 +27,6 @@
    "kind": "file",
    "name": "참고영상_AI직원15명_mansonjobs_20261228.mp4",
    "modified": "2026-12-28 16:47",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치어킹회의치킹이",
-   "modified": "2026-12-28 12:17",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -58,12 +58,6 @@
    "name": "치록이_보고_20261223",
    "modified": "2026-12-23 04:42",
    "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치록이_보고_20261222",
-   "modified": "2026-12-22 04:37",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
   }
  ],
  "reports": [
@@ -71,7 +65,7 @@
    "ai": "chiking",
    "name": "치킹이",
    "ok": true,
-   "modified": "2026-12-28 12:17",
+   "modified": "2026-12-28 22:18",
    "done": [],
    "doing": "",
    "decide": "",

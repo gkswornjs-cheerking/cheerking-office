@@ -1,6 +1,6 @@
 {
  "ok": true,
- "stamp": "2026-12-28 18:35",
+ "stamp": "2026-12-28 22:21",
  "sheet": {
   "id": "1tNtsZafStjyLPBnXmI9cPiV1Ck8925-WEj8XcboGgQI",
   "name": "치어킹사옥_공통업무판_단일결재함",
@@ -367,11 +367,33 @@
    "link": "https://drive.google.com/drive/my-drive/view",
    "memo": "24.17초 7컷, 원본 현장 음악 싱크 보정·완성본 저장·대표님 전달 완료. 외부 게시 없음.",
    "due": "2026-12-28"
+  },
+  {
+   "id": "CK-CB-1228-THUNDERS",
+   "kind": "제작",
+   "title": "삼성 썬더스 응원 하이라이트 가로·세로와 썸네일·커버",
+   "owner": "치비서",
+   "status": "실행완료",
+   "next": "대표님 직접 확인(게시 없음)",
+   "link": "가로 V2 35초 https://drive.google.com/drive/my-drive/view\n세로 V2 23초 https://drive.google.com/drive/my-drive/view\n썸네일 https://drive.google.com/drive/my-drive/view\n커버 V2 https://drive.google.com/drive/my-drive/view",
+   "memo": "66초 가로본 휴지통, 35초 교체. 세로 V2 23.2초·첫 2초 훅 교체·9:16 꽉찬 크롭·후반 tvN 로고 미노출 시각확인·원본 음악/음성 싱크 유지·기존 링크 교체, 대표님 전달. SNS 미게시.",
+   "due": "2026-12-28"
+  },
+  {
+   "id": "CK-CB-1228-21H",
+   "kind": "리서치",
+   "title": "12/28 21시 전광판·훅 공식 DB 적립",
+   "owner": "치비서",
+   "status": "실행완료",
+   "next": "치킹이(회수)·치실장(검수)",
+   "link": "https://docs.google.com/document/u/0/\nhttps://docs.google.com/document/u/0/",
+   "memo": "21:07~21:09 실측, 공식 누적 +1,203/치어킹받네 +12, 신규편 공개 확인. 훅 성공 추가 없음(유입·유지 미확인), 인스타 미연결. 중복 보고·SNS 변경 없음.",
+   "due": "2026-12-28"
   }
  ],
  "statusCounts": {
   "승인대기": 6,
-  "실행완료": 8,
+  "실행완료": 10,
   "검수중": 6,
   "보류": 1,
   "할일": 1,
@@ -434,7 +456,7 @@
   },
   {
    "name": "치비서",
-   "doneCount": 1,
+   "doneCount": 3,
    "openCount": 5,
    "done": {
     "id": "CK-CB-1228-SK",
@@ -462,7 +484,7 @@
   "counts": [
    {
     "label": "실행완료",
-    "count": "8",
+    "count": "10",
     "note": "오늘 완료·반영 건수"
    },
    {
@@ -492,7 +514,7 @@
    },
    {
     "label": "전체 업무 합계",
-    "count": "23",
+    "count": "25",
     "note": "오늘_업무판 등록 전체 건수"
    }
   ],
@@ -561,5 +583,5 @@
   ]
  },
  "source": "snapshot",
- "built": "2026-12-28 19:36"
+ "built": "2026-12-28 22:21"
 }
