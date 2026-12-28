@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>치어킹사옥</title>
 <meta name="theme-color" content="#0B0D12">
-<link rel="stylesheet" href="office.css?v=20261228-1836">
-<link rel="stylesheet" href="pwa.css?v=20261228-1836">
+<link rel="stylesheet" href="office.css?v=20261228-1907">
+<link rel="stylesheet" href="pwa.css?v=20261228-1907">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 오늘 결정·실행 · 채널 현황 · 임원진 회의방">
 <meta name="theme-color" content="#0B0D12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="치어킹사옥">
-<link rel="manifest" href="manifest.json?v=20261228-1836">
+<link rel="manifest" href="manifest.json?v=20261228-1907">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="showtime.css?v=20261228-1836">
-<link rel="stylesheet" href="renew.css?v=20261228-1836">
+<link rel="stylesheet" href="showtime.css?v=20261228-1907">
+<link rel="stylesheet" href="renew.css?v=20261228-1907">
 </head>
 <body class="ck3-body">
 
@@ -43,7 +43,7 @@
     <!-- 탭1: 공통업무판 (2026-12-28 대표님 확정 — 하단 1번 칸 = 정리된 큰 화면 공통업무판이 기본 첫 화면) -->
     <section class="ck3-pane" id="ck3PaneToday" data-ck3-pane="today" role="tabpanel" aria-label="공통업무판">
 
-      <!-- 📋 공통업무판 — 결재함(기본) · 오늘 할 일 · 숫자판 -->
+      <!-- 📋 공통업무판 — 결재함(기본) · 할 일 · 숫자판 · 아이디어 (2026-12-28 4탭) -->
       <div class="bd" id="bdRoot">
 
         <!-- 고정 상단 바: 원본 시트 크게 열기 · 새로고침 · 전체화면 -->
@@ -55,11 +55,12 @@
           <button class="bd-top-btn bd-top-full" id="bdFullBtn" type="button" aria-label="전체화면으로 크게 보기" aria-pressed="false">전체화면</button>
         </div>
 
-        <!-- 3탭: 결재함(기본) · 오늘 할 일 · 숫자판 -->
+        <!-- 4탭: 결재함(기본) · 할 일 · 숫자판 · 아이디어 (390px 한 줄에 — 라벨은 짧게 '할 일') -->
         <div class="bd-tabs" role="tablist" aria-label="공통업무판 보기">
           <button class="bd-tab on" type="button" role="tab" data-bd-tab="approve" aria-selected="true">결재함<em class="bd-tabn" id="bdNApprove">-</em></button>
-          <button class="bd-tab" type="button" role="tab" data-bd-tab="today" aria-selected="false">오늘 할 일<em class="bd-tabn" id="bdNToday">-</em></button>
+          <button class="bd-tab" type="button" role="tab" data-bd-tab="today" aria-selected="false">할 일<em class="bd-tabn" id="bdNToday">-</em></button>
           <button class="bd-tab" type="button" role="tab" data-bd-tab="numbers" aria-selected="false">숫자판</button>
+          <button class="bd-tab" type="button" role="tab" data-bd-tab="ideas" aria-selected="false">아이디어<em class="bd-tabn" id="bdNIdeas">-</em></button>
         </div>
 
         <p class="bd-stamp" id="bdStamp">시트 읽는 중…</p>
@@ -88,6 +89,13 @@
         <!-- ③ 숫자판 — 아카데미·공연 숫자 크게 + 18시 퇴근영수증 전체 -->
         <section class="bd-pane" id="bdPaneNumbers" data-bd-pane="numbers" role="tabpanel" aria-label="숫자판" hidden>
           <div class="bd-list" id="bdNumbers" aria-live="polite"></div>
+        </section>
+
+        <!-- ④ 아이디어 — 실제 저장된 아이디어(ck_idea_*) + 회의실 문서 제안(api/load ideas). 2026-12-28 대표님 지시 -->
+        <section class="bd-pane" id="bdPaneIdeas" data-bd-pane="ideas" role="tabpanel" aria-label="아이디어" hidden>
+          <a class="bd-drivebtn" id="bdIdeasDrive" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">🗂 아이디어회의방 드라이브 열기</a>
+          <p class="bd-ideasum" id="bdIdeasSum"></p>
+          <div class="bd-ideas" id="bdIdeasList" aria-live="polite"></div>
         </section>
 
         <!-- 기존 실행 큐 보기 — 2026-12-26 '오늘 결정·실행'(실행/질문/빼기) 화면 그대로 보존
@@ -1449,13 +1457,13 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="queue.js?v=20261228-1836"></script>
-<script src="data/state.js?v=20261228-1836"></script>
-<script src="data/load.js?v=20261228-1836"></script>
-<script src="pwa-static.js?v=20261228-1836"></script>
-<script src="scene.js?v=20261228-1836"></script>
-<script src="app.js?v=20261228-1836"></script>
-<script src="showtime.js?v=20261228-1836"></script>
-<script src="renew.js?v=20261228-1836"></script>
+<script src="queue.js?v=20261228-1907"></script>
+<script src="data/state.js?v=20261228-1907"></script>
+<script src="data/load.js?v=20261228-1907"></script>
+<script src="pwa-static.js?v=20261228-1907"></script>
+<script src="scene.js?v=20261228-1907"></script>
+<script src="app.js?v=20261228-1907"></script>
+<script src="showtime.js?v=20261228-1907"></script>
+<script src="renew.js?v=20261228-1907"></script>
 </body>
 </html>

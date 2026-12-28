@@ -812,28 +812,33 @@ body.ck3-body{
 #bdRefresh{ width:52px; padding:0; font-size:22px; }
 #bdFullBtn{ min-width:88px; }
 
-/* 3탭: 결재함 · 오늘 할 일 · 숫자판 */
+/* 4탭: 결재함 · 할 일 · 숫자판 · 아이디어 (2026-12-28 — 390px에서도 한 줄, 줄바꿈 0) */
 .bd-tabs{
-  display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px;
+  display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:5px;
   padding:5px; margin-bottom:8px;
   border-radius:16px; border:1px solid var(--ck-line); background:var(--ck-card);
 }
 .bd-tab{
-  display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:5px;
-  min-height:52px; padding:6px 2px;
+  display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:3px;
+  min-height:52px; min-width:0; padding:6px 0;
   border:0; border-radius:12px; background:transparent;
-  color:var(--ck-ink2); font-family:inherit; font-size:17px; font-weight:800; line-height:1.2;
+  color:var(--ck-ink2); font-family:inherit; font-size:16px; font-weight:800; line-height:1.2;
+  letter-spacing:-.03em; white-space:nowrap;
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   word-break:keep-all;
 }
 .bd-tab.on{ background:var(--ck-red); color:#FFFFFF; }
 .bd-tabn{
-  font-style:normal; font-size:14px; font-weight:800; flex:0 0 auto;
-  min-width:22px; padding:1px 6px; border-radius:999px;
+  font-style:normal; font-size:12px; font-weight:800; flex:0 0 auto;
+  min-width:18px; padding:1px 4px; border-radius:999px;
   background:rgba(255,255,255,.14); color:inherit;
-  font-variant-numeric:tabular-nums;
+  font-variant-numeric:tabular-nums; letter-spacing:0;
 }
 .bd-tab.on .bd-tabn{ background:rgba(255,255,255,.26); }
+@media (max-width:420px){
+  .bd-tab{ font-size:15px; gap:2px; letter-spacing:-.04em; }
+  .bd-tabn{ font-size:11.5px; min-width:17px; padding:1px 4px; }
+}
 
 .bd-stamp{
   margin:0 0 10px; font-size:15px; font-weight:600; line-height:1.4;
@@ -1111,6 +1116,79 @@ body.ck3-body{
   font-size:var(--ck-fs); color:var(--ck-ink); text-align:center; word-break:keep-all;
 }
 
+/* ④ 아이디어 — 저장된 아이디어(ck_idea_*) + 회의실 문서 제안 · 말줄임 0 · 전체 줄바꿈 */
+.bd-drivebtn{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; min-height:56px; padding:10px 16px; margin:0 0 10px;
+  border-radius:14px; border:1px solid var(--ck-as-bd);
+  background:var(--ck-as-bg); color:#DBEAFE;
+  font-size:19px; font-weight:900; line-height:1.25; letter-spacing:-.01em;
+  text-align:center; text-decoration:none; word-break:keep-all;
+  -webkit-tap-highlight-color:transparent;
+}
+.bd-drivebtn:active{ background:rgba(59,130,246,.30); transform:scale(.985); }
+.bd-ideasum{
+  margin:0 0 12px; font-size:16px; font-weight:700; line-height:1.45;
+  color:var(--ck-ink2); word-break:keep-all;
+}
+.bd-ideas{ display:grid; grid-template-columns:1fr; gap:12px; }
+.bd-idea{ min-width:0; }
+.bd-idea-top{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.bd-idea-who{
+  display:inline-flex; align-items:center; gap:7px;
+  font-size:17px; font-weight:900; line-height:1.3; color:var(--ck-ink);
+  white-space:nowrap;
+}
+.bd-idea-dot{
+  width:11px; height:11px; border-radius:50%; flex:0 0 auto;
+  background:var(--c, #94A3B8);
+}
+.bd-idea-src{
+  font-size:14px; font-weight:700; line-height:1.3; color:var(--ck-ink2);
+  padding:3px 10px; border-radius:8px; background:rgba(255,255,255,.06);
+  white-space:nowrap;
+}
+.bd-idea-txt{
+  margin:10px 0 0;
+  font-size:18px; font-weight:600; line-height:1.6; letter-spacing:-.01em;
+  color:var(--ck-ink); white-space:normal; word-break:keep-all; overflow-wrap:anywhere;
+}
+.bd-idea-acts{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:14px; }
+.bd-idea-acts .bd-ibtn-run{ grid-column:1 / -1; }
+.bd-ibtn{
+  min-height:56px; padding:6px 8px;
+  border-radius:14px; border:2px solid var(--ck-line2);
+  background:var(--ck-card2); color:var(--ck-ink);
+  font-family:inherit; font-size:19px; font-weight:900; line-height:1.2; letter-spacing:-.01em;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  white-space:nowrap; word-break:keep-all;
+}
+.bd-ibtn:active{ transform:scale(.98); }
+.bd-ibtn-run{ background:#16A34A; border-color:#16A34A; color:#FFFFFF; }
+.bd-ibtn-run:active{ background:#15803D; }
+.bd-ibtn-del{ color:#FDA4AF; border-color:rgba(244,63,94,.44); }
+.bd-ibtn-yes{ background:#B91C1C; border-color:#FCA5A5; color:#FFFFFF; }
+
+/* ✍️ 대표님의견 입력칸 · 🗑️ 빼기 확인판 — 카드 안에서만 펼쳐진다 */
+.bd-idea .bd-ia-ask, .bd-idea .bd-ia-confirm{ display:none; }
+.bd-idea.is-asking .bd-ia-ask{ display:block; margin-top:12px; }
+.bd-idea.is-confirming .bd-ia-confirm{ display:block; margin-top:12px; }
+.bd-ia-in{
+  width:100%; box-sizing:border-box; min-height:72px; padding:12px 14px;
+  border-radius:12px; border:1px solid var(--ck-line2); background:#0F131B; color:var(--ck-ink);
+  font-family:inherit; font-size:17px; font-weight:600; line-height:1.5; resize:vertical;
+}
+.bd-ia-in::placeholder{ color:var(--ck-ink2); }
+.bd-ia-row{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:10px; }
+.bd-ia-confirm{
+  padding:12px 14px; border-radius:12px;
+  background:rgba(245,158,11,.12); border:1px solid var(--ck-req-bd);
+}
+.bd-ia-cq{ margin:0; display:flex; flex-direction:column; gap:4px; }
+.bd-ia-cq b{ font-size:18px; font-weight:900; line-height:1.4; color:var(--ck-ink); word-break:keep-all; }
+.bd-ia-cq span{ font-size:16px; font-weight:600; line-height:1.45; color:#CBD5E1; word-break:keep-all; }
+
+
 /* 기존 실행 큐 보기 (보존 화면 — 2026-12-28 화면에서 숨김, hidden 속성만 건다) */
 .bd-queuebar{ margin:16px 0 4px; }
 .bd-queuebar[hidden]{ display:none !important; }
@@ -1158,4 +1236,8 @@ body.bd-full #pwaNote{ display:none !important; }
   .bd-decsub{ font-size:17px; }
   .bd-filebtn{ min-height:60px; font-size:21px; }
   .bd-h2{ font-size:30px; }
+  .bd-drivebtn{ min-height:60px; font-size:21px; }
+  .bd-ideas{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
+  .bd-idea-txt{ font-size:19px; }
+  .bd-ibtn{ min-height:60px; font-size:20px; }
 }

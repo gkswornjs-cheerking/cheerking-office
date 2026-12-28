@@ -804,7 +804,7 @@
      · 데이터: fetch('api/board')
          - 피클 미니앱: 시트를 그때그때 읽는다 (gog 읽기 전용 · 2분 캐시)
          - 공개 PWA: 배포 때 구운 data/board.json 스냅샷
-     · 3탭: 결재함(기본) · 오늘 할 일 · 숫자판
+     · 4탭: 결재함(기본) · 할 일 · 숫자판 · 아이디어 (2026-12-28 아이디어 탭 추가)
      · 결재함 [승인] / [보완 필요]: 이 기기(localStorage)에 먼저 적고,
          - 피클 앱(방 토큰 있음): Workers 실행 큐에도 기록
          - Apps Script 자동 반영 주소(ck_board_sync_url)가 있으면 구글 시트에도 기록
@@ -823,6 +823,510 @@
   var BD_CAT_ICON = { money: '💰', send: '📤', sns: '📱', inner: '📋' };
   var BD_ST_CLS = { '승인대기': 'is-wait', '검수중': 'is-check', '할일': 'is-todo', '실행완료': 'is-done', '보류': 'is-hold', '작업중': 'is-work' };
   var BD_STATUS_ORDER = ['승인대기', '검수중', '할일', '실행완료', '보류', '작업중'];
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ④ 아이디어 탭 (2026-12-28 대표님 지시 — 공통업무판 4번째 탭)
+     · 데이터: localStorage 의 ck_idea_* 카드 + api/load 의 회의실 문서 제안(ideas)
+       - 카드 모양·저장 키는 예전 업무상황실(ops.js) 과 100% 같다:
+           ck_idea_<id> 카드 · ck_idea_runs(실행요청 배열) · ck_idea_details(관심 아이디어 배열)
+     · 🚀 이거 실행 → ck_idea_runs 에 '실행 요청됨' 추가 + 카드 숨김(hiddenByRun) + ck_idea_run
+     · ✍️ 대표님의견 → ck_idea_details 에 kind:'ask' 추가 + 카드 숨김(hiddenByDetail) + ck_idea_ask
+     · 🗑️ 빼기 → 한 번 더 확인 → 카드 hidden:true
+     · 문서 제안과 저장본이 같은 글이면(docKey = 본문 해시) 한 장만 보인다.
+     ══════════════════════════════════════════════════════════════════════ */
+  var IDEA = { doc: [], list: [], byId: {} };
+  var IDEA_PREFIX = 'ck_idea_';
+  var IDEA_RESERVED = { run: 1, runs: 1, ask: 1, detail: 1, details: 1 };
+  var IDEA_STATUS = ['아이디어', '검토중', '실행'];
+  var IDEA_PROPOSERS = [
+    { id: 'ceo', name: '대표님', color: '#8B5A33' },
+    { id: 'chiking', name: '치킹이', color: '#F472B6' },
+    { id: 'chibujang', name: '치부장', color: '#3B82F6' },
+    { id: 'chibiseo', name: '치비서', color: '#10B981' },
+    { id: 'chipro', name: '치프로', color: '#D97706' },
+    { id: 'chisiljang', name: '치실장', color: '#8B5CF6' },
+    { id: 'chikeuli', name: '치클이', color: '#E87A5D' }
+  ];
+  var IDEA_LEGACY_PROPOSERS = [
+    { id: 'chirongi', name: '치록이', color: '#5B5BD6' }
+  ];
+
+  function ideaKeyOf(text){
+    var s = String(text || '').replace(/\s+/g, ' ').trim(), h = 0;
+    for (var i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) | 0; }
+    return 'h' + (h >>> 0).toString(36);
+  }
+  function ideaProposerOf(obj){
+    if (!obj) return null;
+    var keys = [obj.by, obj.ai], i, j;
+    for (i = 0; i < keys.length; i++){
+      var k = String(keys[i] || '').trim();
+      if (!k) continue;
+      for (j = 0; j < IDEA_PROPOSERS.length; j++) if (IDEA_PROPOSERS[j].id === k || IDEA_PROPOSERS[j].name === k) return IDEA_PROPOSERS[j];
+      for (j = 0; j < IDEA_LEGACY_PROPOSERS.length; j++) if (IDEA_LEGACY_PROPOSERS[j].id === k || IDEA_LEGACY_PROPOSERS[j].name === k) return IDEA_LEGACY_PROPOSERS[j];
+    }
+    var nm = String(obj.name || obj.title || '');
+    for (i = 0; i < IDEA_PROPOSERS.length; i++) if (nm.indexOf(IDEA_PROPOSERS[i].name) >= 0) return IDEA_PROPOSERS[i];
+    for (i = 0; i < IDEA_LEGACY_PROPOSERS.length; i++) if (nm.indexOf(IDEA_LEGACY_PROPOSERS[i].name) >= 0) return IDEA_LEGACY_PROPOSERS[i];
+    return null;
+  }
+  function ideaWhoOf(it){
+    var p = ideaProposerOf(it);
+    return { id: p ? p.id : '', name: p ? p.name : String((it && it.name) || '회의실'), color: p ? p.color : '#94A3B8' };
+  }
+  function ideaIdentOf(o){
+    if (!o) return '';
+    return String(o.docKey || '').trim() || ideaKeyOf(o.text);
+  }
+  function ideaEntries(){
+    var out = [];
+    try{
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(IDEA_PREFIX) !== 0) continue;
+        var suffix = k.slice(IDEA_PREFIX.length);
+        if (IDEA_RESERVED[suffix]) continue;
+        var o = null;
+        try{ o = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ o = null; }
+        if (!o || typeof o !== 'object' || Object.prototype.toString.call(o) === '[object Array]' || !o.text) continue;
+        out.push({ key: k, rec: o, ident: ideaIdentOf(o) });
+      }
+    }catch(e){}
+    return out;
+  }
+  function ideaEntryOf(it){
+    if (!it) return null;
+    var list = ideaEntries(), i;
+    var ident = it.docKey || ideaKeyOf(it.text);
+    var text = String(it.text || '').trim();
+    for (i = 0; i < list.length; i++) if (it.id && list[i].rec.id === it.id) return list[i];
+    for (i = 0; i < list.length; i++) if (list[i].ident === ident) return list[i];
+    for (i = 0; i < list.length; i++) if (String(list[i].rec.text || '').trim() === text) return list[i];
+    return null;
+  }
+  function ideaSaveItem(o, key){
+    if (!o || !o.text) return null;
+    if (!o.id) o.id = 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36);
+    if (!key){
+      var e = ideaEntryOf(o);
+      key = e ? e.key : (IDEA_PREFIX + o.id);
+    }
+    lsSet(key, JSON.stringify(o));
+    return o;
+  }
+  /* 카드 하나를 손본다 — 없으면 처음 저장한다. over.hidden 이면 같은 아이디어의 다른 칸까지 함께 숨긴다 */
+  function ideaTouch(it, over){
+    if (!it) return null;
+    var text = String(it.text || '').trim();
+    if (!text) return null;
+    var ident = it.docKey || ideaKeyOf(text);
+    var hit = ideaEntryOf(it), o, key;
+    if (hit){
+      o = hit.rec;
+      key = hit.key;
+      if (it.docKey && !o.docKey) o.docKey = it.docKey;
+    } else {
+      o = {
+        id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+        by: it.by || '',
+        cat: it.cat || '',
+        status: it.status || IDEA_STATUS[0],
+        text: text,
+        made: it.made || new Date().toISOString()
+      };
+      if (it.docKey || it.doc) o.docKey = it.docKey || ident;
+      key = IDEA_PREFIX + o.id;
+    }
+    if (over){ for (var k in over){ if (Object.prototype.hasOwnProperty.call(over, k)) o[k] = over[k]; } }
+    ideaSaveItem(o, key);
+    if (over && over.hidden){
+      var byRun = Object.prototype.hasOwnProperty.call(over, 'hiddenByRun');
+      var byDetail = Object.prototype.hasOwnProperty.call(over, 'hiddenByDetail');
+      var hk = ideaKeyOf(text);
+      ideaEntries().forEach(function(e2){
+        if (e2.key === key || e2.rec.hidden) return;
+        if (e2.ident !== ident && ideaKeyOf(e2.rec.text) !== hk) return;
+        e2.rec.hidden = true;
+        if (byRun) e2.rec.hiddenByRun = over.hiddenByRun;
+        if (byDetail) e2.rec.hiddenByDetail = over.hiddenByDetail;
+        ideaSaveItem(e2.rec, e2.key);
+      });
+    }
+    return o;
+  }
+
+  /* ── 🚀 실행요청(ck_idea_runs) 읽기 — ops.js normalizeRun 과 같은 규칙 ── */
+  function ideaRawRuns(){
+    var raw = lsGet('ck_idea_runs', '');
+    if (!raw) return [];
+    try{
+      var a = JSON.parse(raw);
+      return Array.isArray(a) ? a.filter(function(x){ return x && typeof x === 'object'; }) : [];
+    }catch(e){ return []; }
+  }
+  function ideaSaveRuns(arr){ lsSet('ck_idea_runs', JSON.stringify(arr || [])); }
+  function ideaNormalizeRun(o, i){
+    if (!o || typeof o !== 'object') return null;
+    var text = String(o.text || o.idea || o.title || '').trim();
+    if (!text) return null;
+    var st = String(o.status || '').trim(), status = '실행 요청됨';
+    if (st === '보관' || /보관|보류|archive/i.test(st)) status = '보관';
+    else if (st === '완료' || st === '✅ 실행 완료' || /완료|done/i.test(st)) status = '완료';
+    else if (st === '진행중' || /진행|progress/i.test(st)) status = '진행중';
+    var fk = String(o.fromKind || 'idea').trim();
+    return {
+      id: String(o.id || ('rn' + i)), by: String(o.by || ''), byName: String(o.byName || ''),
+      text: text, status: status, note: String(o.note || '').trim(),
+      requestedAt: String(o.requestedAt || o.ts || o.made || ''),
+      updatedAt: String(o.updatedAt || o.requestedAt || o.ts || ''),
+      fromKind: (fk === 'detail' || fk === 'ask') ? fk : 'idea',
+      question: String(o.question || '').trim(),
+      answer: String(o.answer || o.detail || o.explanation || '').trim(),
+      ideaId: String(o.ideaId || ''), docKey: String(o.docKey || ''),
+      ideaKey: String(o.ideaKey || ideaKeyOf(text))
+    };
+  }
+  function ideaRunKeySet(){
+    var set = {}, raw = ideaRawRuns();
+    for (var i = 0; i < raw.length; i++){
+      var n = ideaNormalizeRun(raw[i], i);
+      if (!n) continue;
+      if (n.ideaKey) set[n.ideaKey] = 1;
+      if (n.docKey) set[n.docKey] = 1;
+      if (n.ideaId) set[n.ideaId] = 1;
+      set[ideaKeyOf(n.text)] = 1;
+    }
+    return set;
+  }
+  function ideaInRunSet(it, runSet){
+    if (!it || !runSet) return false;
+    var hk = ideaKeyOf(it.text);
+    return !!(runSet[hk] || (it.docKey && runSet[it.docKey]) || (it.id && runSet[it.id]));
+  }
+
+  /* ── 회의실 문서 제안(api/load ideas) → 저장본과 같은 모양 ── */
+  function ideaDocItems(){
+    var out = [], seen = {};
+    (IDEA.doc || []).forEach(function(d){
+      var t = String((d && d.text) || '').replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      var key = ideaKeyOf(t);
+      if (seen[key]) return;
+      seen[key] = 1;
+      var p = ideaProposerOf(d);
+      out.push({
+        id: 'd' + key, docKey: key, doc: true,
+        by: p ? p.id : '',
+        name: p ? p.name : String(d.name || d.title || '회의실'),
+        cat: '', status: IDEA_STATUS[0], text: t,
+        made: String(d.modifiedTime || '')
+      });
+    });
+    return out;
+  }
+  /* 저장본 + 문서 제안을 하나로 합친 목록 — 숨긴 것(hidden)과 이미 실행요청에 오른 것은 뺀다 (ops.js ideaAll 과 같은 규칙) */
+  function ideaAll(){
+    var list = ideaEntries();
+    var hidden = {}, byKey = {}, out = [], shown = {};
+    list.forEach(function(e){
+      var hk = ideaKeyOf(e.rec.text);
+      if (e.rec.hidden){ hidden[e.ident] = 1; hidden[hk] = 1; }
+      if (e.rec.docKey) byKey[String(e.rec.docKey)] = 1;
+      byKey[e.ident] = 1;
+      byKey[hk] = 1;
+    });
+    list.forEach(function(e){
+      if (hidden[e.ident]) return;
+      if (shown[e.ident]) return;
+      shown[e.ident] = 1;
+      out.push(e.rec);
+    });
+    ideaDocItems().forEach(function(d){
+      if (hidden[d.docKey] || byKey[d.docKey] || shown[d.docKey]) return;
+      shown[d.docKey] = 1;
+      out.push(d);
+    });
+    out.sort(function(a, b){ return String(b.made || '').localeCompare(String(a.made || '')); });
+    var runSet = ideaRunKeySet();
+    out = out.filter(function(it){ return !ideaInRunSet(it, runSet); });
+    return out;
+  }
+
+  /* ── 🚀 이거 실행 — ck_idea_runs 에 '실행 요청됨' 저장 (ops.js addRunFromIdea 와 같은 모양) ── */
+  function ideaAddRun(ri){
+    if (!ri) return null;
+    var now = new Date().toISOString();
+    var who = ideaWhoOf(ri);
+    var text = String(ri.text || '').trim();
+    if (!text) return null;
+    var key = ideaKeyOf(text);
+    var p = ideaProposerOf(ri);
+    var raw = ideaRawRuns(), foundIdx = -1, i, n;
+    for (i = 0; i < raw.length; i++){
+      n = ideaNormalizeRun(raw[i], i);
+      if (n && n.ideaKey === key){ foundIdx = i; break; }
+    }
+    var item;
+    if (foundIdx >= 0){
+      item = raw[foundIdx];
+      if (!item.id) item.id = 'rn' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36);
+      item.by = p ? p.id : (ri.by || item.by || '');
+      item.byName = who.name;
+      item.text = text;
+      item.status = '실행 요청됨';
+      item.requestedAt = now;
+      item.updatedAt = now;
+      item.ideaKey = key;
+    } else {
+      item = {
+        id: 'rn' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+        by: p ? p.id : (ri.by || ''),
+        byName: who.name,
+        text: text,
+        status: '실행 요청됨',
+        note: '',
+        requestedAt: now,
+        updatedAt: now,
+        fromKind: 'idea',
+        question: '',
+        answer: '',
+        ideaId: '',
+        docKey: '',
+        ideaKey: key
+      };
+      raw.push(item);
+    }
+    var touched = ideaTouch(ri, { hidden: true, hiddenByRun: item.id });
+    if (touched){
+      item.ideaId = touched.id;
+      item.docKey = touched.docKey || (ri.docKey || key);
+    }
+    ideaSaveRuns(raw);
+    try{ lsSet('ck_idea_run', JSON.stringify({ by: who.name, text: text, ts: now })); }catch(e){}
+    return item;
+  }
+
+  /* ── ✍️ 대표님의견 — ck_idea_details 에 kind:'ask' 추가 (ops.js addDetailFromIdea 와 같은 모양) ── */
+  function ideaRawDetails(){
+    var raw = lsGet('ck_idea_details', '');
+    if (!raw) return [];
+    try{
+      var a = JSON.parse(raw);
+      return Array.isArray(a) ? a.filter(function(x){ return x && typeof x === 'object'; }) : [];
+    }catch(e){ return []; }
+  }
+  function ideaSaveDetails(arr){ lsSet('ck_idea_details', JSON.stringify(arr || [])); }
+  function ideaNormalizeDetail(o, i){
+    if (!o || typeof o !== 'object') return null;
+    var text = String(o.text || o.idea || o.title || '').trim();
+    if (!text) return null;
+    var answer = String(o.answer || o.detail || o.explanation || '').trim();
+    var st = String(o.status || '').trim();
+    var done = (st === '답변 완료' || st === '완료' || st === 'answered' || !!answer);
+    return {
+      id: String(o.id || ('dt' + i)), by: String(o.by || ''), byName: String(o.byName || ''),
+      text: text, kind: o.kind === 'ask' ? 'ask' : 'detail',
+      question: String(o.question || '').trim(), answer: answer,
+      status: done ? '답변 완료' : '답변 대기',
+      requestedAt: String(o.requestedAt || o.ts || o.made || ''),
+      answeredAt: String(o.answeredAt || ''),
+      ideaId: String(o.ideaId || ''), docKey: String(o.docKey || ''),
+      ideaKey: String(o.ideaKey || ideaKeyOf(text))
+    };
+  }
+  function ideaAddDetail(ri, kind, question){
+    if (!ri) return null;
+    var now = new Date().toISOString();
+    var who = ideaWhoOf(ri);
+    var text = String(ri.text || '').trim();
+    if (!text) return null;
+    var key = ideaKeyOf(text);
+    var p = ideaProposerOf(ri);
+    var raw = ideaRawDetails(), foundIdx = -1, i, n;
+    for (i = 0; i < raw.length; i++){
+      n = ideaNormalizeDetail(raw[i], i);
+      if (!n) continue;
+      if (n.ideaKey === key && n.kind === kind && n.status !== '답변 완료'){ foundIdx = i; break; }
+    }
+    var item;
+    if (foundIdx >= 0){
+      item = raw[foundIdx];
+      if (!item.id) item.id = 'dt' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36);
+      item.by = p ? p.id : (ri.by || item.by || '');
+      item.byName = who.name;
+      item.text = text;
+      item.kind = kind;
+      if (question !== undefined && question !== null && question !== '') item.question = question;
+      item.status = '답변 대기';
+      item.requestedAt = now;
+      item.answeredAt = '';
+      item.ideaKey = key;
+    } else {
+      item = {
+        id: 'dt' + Date.now().toString(36) + Math.floor(Math.random() * 900 + 100).toString(36),
+        by: p ? p.id : (ri.by || ''),
+        byName: who.name,
+        text: text,
+        kind: kind,
+        question: question || '',
+        status: '답변 대기',
+        answer: '',
+        requestedAt: now,
+        answeredAt: '',
+        ideaKey: key
+      };
+      raw.push(item);
+    }
+    var touched = ideaTouch(ri, { hidden: true, hiddenByDetail: item.id });
+    if (touched){
+      item.ideaId = touched.id;
+      item.docKey = touched.docKey || (ri.docKey || key);
+    }
+    ideaSaveDetails(raw);
+    try{
+      if (kind === 'ask') lsSet('ck_idea_ask', JSON.stringify({ by: who.name, text: text, question: question || '', ts: now }));
+      else lsSet('ck_idea_detail', JSON.stringify({ by: who.name, text: text, ts: now }));
+    }catch(e){}
+    return item;
+  }
+
+  /* prompt: 링크 — Pickle 앱이 '치킹이에게 보내기' 시트를 띄운다 (ops.js sendRunPrompt 와 같음) */
+  function ideaPrompt(msg){
+    try{
+      var a = document.createElement('a');
+      a.setAttribute('href', 'prompt:' + msg);
+      a.setAttribute('aria-hidden', 'true');
+      a.tabIndex = -1;
+      a.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ if (a.parentNode) a.parentNode.removeChild(a); }, 1200);
+    }catch(e){}
+    return msg;
+  }
+  function ideaRunPromptText(text){
+    var t = String(text || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim();
+    var cut = t.split(/\s+[—–\-]\s+/)[0];
+    if (cut && cut.length >= 4) t = cut;
+    var max = 95;   /* '상황실 실행 요청: ' + 제목 + ' 바로 배정해서 시작해 줘' ≤ 120자 */
+    if (t.length > max){
+      t = t.slice(0, max - 1).replace(/\s+\S*$/, '');
+      t = t.replace(/[\s…]+$/, '') + '…';
+    }
+    return '상황실 실행 요청: ' + (t || '실행 요청') + ' 바로 배정해서 시작해 줘';
+  }
+
+  /* ── 카드 그리기 (말줄임 없음 · 전체 줄바꿈) ── */
+  function ideaCardHTML(it){
+    var who = ideaWhoOf(it);
+    var isDoc = !!it.doc;
+    return '<article class="bd-card bd-idea' + (isDoc ? ' is-doc' : '') + '" data-bd-iid="' + esc(it.id) + '">' +
+      '<div class="bd-idea-top">' +
+        '<span class="bd-idea-who" style="--c:' + esc(who.color) + '"><i class="bd-idea-dot" aria-hidden="true"></i>' + esc(who.name) + '</span>' +
+        (isDoc ? '<span class="bd-idea-src">회의실 문서 제안</span>' : '') +
+      '</div>' +
+      '<p class="bd-idea-txt">' + esc(it.text) + '</p>' +
+      '<div class="bd-idea-acts">' +
+        '<button type="button" class="bd-ibtn bd-ibtn-run" data-bd-iact="run">🚀 이거 실행</button>' +
+        '<button type="button" class="bd-ibtn" data-bd-iact="ask-open">✍️ 대표님의견</button>' +
+        '<button type="button" class="bd-ibtn bd-ibtn-del" data-bd-iact="hide">🗑️ 빼기</button>' +
+      '</div>' +
+      '<div class="bd-ia-ask">' +
+        '<textarea class="bd-ia-in" rows="2" placeholder="대표님 의견이나 지시를 남겨 주세요" aria-label="대표님 의견"></textarea>' +
+        '<div class="bd-ia-row">' +
+          '<button type="button" class="bd-ibtn bd-ibtn-run" data-bd-iact="ask-send">📨 의견 보내기</button>' +
+          '<button type="button" class="bd-ibtn" data-bd-iact="ask-cancel">취소</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bd-ia-confirm" role="group" aria-label="빼기 확인">' +
+        '<p class="bd-ia-cq"><b>🗑️ 이 아이디어를 목록에서 뺄까요?</b><span>확인을 누르면 아이디어 목록에서 사라져요.</span></p>' +
+        '<div class="bd-ia-row">' +
+          '<button type="button" class="bd-ibtn bd-ibtn-yes" data-bd-iact="hide-yes">🗑️ 빼기</button>' +
+          '<button type="button" class="bd-ibtn" data-bd-iact="hide-no">취소</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+  function renderIdeasPane(){
+    var host = $('#bdIdeasList');
+    if (!host) return;
+    var all = ideaAll();
+    var byId = {};
+    for (var i = 0; i < all.length; i++) byId[all[i].id] = all[i];
+    IDEA.list = all;
+    IDEA.byId = byId;
+    var nb = $('#bdNIdeas');
+    if (nb) nb.textContent = String(all.length);
+    var sum = $('#bdIdeasSum');
+    if (sum){
+      var docN = 0;
+      for (var j = 0; j < all.length; j++) if (all[j].doc) docN++;
+      sum.textContent = '아이디어 ' + all.length + '개' + (docN ? (' · 회의실 문서 제안 ' + docN + '개 포함') : '');
+    }
+    if (!all.length){
+      host.innerHTML = '<p class="bd-empty">아직 보여 줄 아이디어가 없어요.</p>';
+      return;
+    }
+    var h = '';
+    for (var k = 0; k < all.length; k++) h += ideaCardHTML(all[k]);
+    host.innerHTML = h;
+  }
+  /* 아이디어 카드 안 버튼 — bdRoot 클릭 위임에서 부른다 */
+  function ideaOnClick(t){
+    var btn = t.closest('[data-bd-iact]');
+    if (!btn) return false;
+    var card = btn.closest('.bd-idea');
+    var it = card ? IDEA.byId[card.getAttribute('data-bd-iid') || ''] : null;
+    var act = btn.getAttribute('data-bd-iact') || '';
+    if (act === 'run'){
+      if (!it) return true;
+      var runItem = ideaAddRun(it);
+      if (!runItem){ toast('실행 요청을 저장하지 못했어요', true); return true; }
+      renderIdeasPane();
+      ideaPrompt(ideaRunPromptText(it.text));
+      toast('🚀 실행 요청됨 — 치킹이에게 보내는 시트가 떴어요');
+      return true;
+    }
+    if (act === 'ask-open'){
+      if (!card) return true;
+      var was = card.classList.contains('is-asking');
+      card.classList.remove('is-confirming');
+      card.classList.toggle('is-asking', !was);
+      if (!was){ var q = card.querySelector('.bd-ia-in'); if (q) try{ q.focus(); }catch(e){} }
+      return true;
+    }
+    if (act === 'ask-cancel'){ if (card) card.classList.remove('is-asking'); return true; }
+    if (act === 'ask-send'){
+      if (!card || !it) return true;
+      var qv = String((card.querySelector('.bd-ia-in') || {}).value || '').trim();
+      if (!qv){
+        toast('대표님 의견을 먼저 적어 주세요', true);
+        var qi = card.querySelector('.bd-ia-in'); if (qi) try{ qi.focus(); }catch(e){}
+        return true;
+      }
+      var ad = ideaAddDetail(it, 'ask', qv);
+      if (!ad){ toast('의견을 저장하지 못했어요', true); return true; }
+      renderIdeasPane();
+      ideaPrompt('치어킹 AI팀 회의실 아이디어에 대해 방금 적은 대표님 의견 반영해 줘!');
+      toast('📌 대표님의견 보냈어요 — 치킹이가 답변을 준비할게요');
+      return true;
+    }
+    if (act === 'hide'){
+      if (!card) return true;
+      card.classList.remove('is-asking');
+      card.classList.toggle('is-confirming');
+      return true;
+    }
+    if (act === 'hide-no'){ if (card) card.classList.remove('is-confirming'); return true; }
+    if (act === 'hide-yes'){
+      if (!it) return true;
+      if (!ideaTouch(it, { hidden: true })){ toast('빼지 못했어요', true); return true; }
+      renderIdeasPane();
+      toast('🗑️ 목록에서 뺐어요');
+      return true;
+    }
+    return true;
+  }
 
   function bdFindApproval(id){
     var list = (BD.data && BD.data.approvals) || [];
@@ -1209,8 +1713,9 @@
     return where + ' · 시트 기준 ' + (d.stamp || '-') + (d.stale ? ' · 잠시 옛 값' : '');
   }
   function bdShowTab(tab){
-    if (tab !== 'approve' && tab !== 'today' && tab !== 'numbers') tab = 'approve';
+    if (tab !== 'approve' && tab !== 'today' && tab !== 'numbers' && tab !== 'ideas') tab = 'approve';
     BD.tab = tab;
+    if (tab === 'ideas') renderIdeasPane();
     var panes = $$('.bd-pane');
     for (var i = 0; i < panes.length; i++) panes[i].hidden = panes[i].getAttribute('data-bd-pane') !== tab;
     var tabs = $$('.bd-tab');
@@ -1238,6 +1743,7 @@
     renderApprovalPane();
     renderTodayPane();
     renderNumbersPane();
+    renderIdeasPane();
     bdShowTab(BD.tab);
   }
   function loadBoard(force){
@@ -1648,6 +2154,7 @@
       if (e.key === 'ck_pending_approvals' || e.key === 'ck_idea_runs' || e.key === 'ck_ceo_today'){
         renderTicker(); renderToday(); if (HS.sheet) renderSheet(HS.sheet);
       }
+      if (e.key && e.key.indexOf('ck_idea_') === 0) renderIdeasPane();
     });
     document.addEventListener('visibilitychange', function(){
       if (document.visibilityState === 'visible'){ updateMeetDot(); renderSync(); }
@@ -1662,6 +2169,7 @@
       if (cchip){ BD.cat = cchip.getAttribute('data-bd-cat') || 'all'; renderApprovalPane(); return; }
       var schip = t.closest('[data-bd-status]');
       if (schip){ BD.status = schip.getAttribute('data-bd-status') || 'all'; renderTodayPane(); return; }
+      if (t.closest('[data-bd-iact]')){ ideaOnClick(t); return; }
       var dec = t.closest('[data-bd-decide]');
       if (dec){ bdApplyDecision(dec.getAttribute('data-bd-id') || '', dec.getAttribute('data-bd-decide') || ''); return; }
     });
@@ -1687,6 +2195,11 @@
         if (j && j.as_of){
           HS.asOf = j.as_of;
           renderSync();
+        }
+        /* ④ 아이디어 탭 — 회의실 문서에서 모은 제안(ideas). 공개 PWA 스냅샷은 빈 목록(비공개) */
+        if (j && (j.ideas || j.doc_ideas)){
+          IDEA.doc = j.doc_ideas || j.ideas || [];
+          renderIdeasPane();
         }
       })
       .catch(function(){});
