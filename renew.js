@@ -815,7 +815,7 @@
      ══════════════════════════════════════════════════════════════════════ */
   var BD = {
     data: null, tab: 'approve', cat: 'all', status: 'all',
-    full: false, queue: false, loading: false, err: ''
+    full: false, queue: false, loading: false, err: '', doneOpen: false
   };
   var BD_DEC_KEY = 'ck_board_decisions';
   var BD_SYNC_KEY = 'ck_board_sync_url';
@@ -1394,12 +1394,23 @@
   }
 
   /* ── ① 결재함 ─────────────────────────────────────────── */
-  function bdApprovalCard(a){
-    var d = BD.decisions[a.id] || null;
+  /* 2026-12-29 대표님 지시: 결재함은 '아직 결정 안 한 대기 카드'만 위쪽에 펼치고,
+     끝난 카드(✅ 승인 완료 · 🛠 보완 요청 완료)는 아래 '처리 완료 N건' 접힘 영역으로 내린다.
+     최종 상태 = eff (이 기기 기록 || 시트 결정) — bdApprovalCard · 분리 · 탭 배지가 모두 같은 기준을 쓴다. */
+  function bdApprovalState(a){
+    var decs = BD.decisions || {};
+    var d = decs[a.id] || null;
     var sheetDec = String(a.decision == null ? '대기' : a.decision).trim() || '대기';
     var localNorm = d ? bdDecNorm(d.decision) : '';
     var sheetNorm = bdDecNorm(sheetDec);
-    var eff = localNorm || sheetNorm;   /* 이 기기 기록이 우선, 없으면 시트의 결정 */
+    return { d: d, sheetDec: sheetDec, localNorm: localNorm, sheetNorm: sheetNorm, eff: localNorm || sheetNorm };
+  }
+  function bdApprovalPending(a){
+    return !bdApprovalState(a).eff;   /* eff 가 없으면 아직 대기 */
+  }
+  function bdApprovalCard(a){
+    var st = bdApprovalState(a);
+    var d = st.d, sheetDec = st.sheetDec, sheetNorm = st.sheetNorm, eff = st.eff;
     var okSel = eff === BD_DEC_OK;
     var fixSel = eff === BD_DEC_FIX;
     var decHTML = '';
@@ -1463,10 +1474,33 @@
       if (BD.cat === 'all' || all[j].cat === BD.cat) list.push(all[j]);
     }
     if (!list.length){
-      host.innerHTML = '<p class="bd-empty">' + (all.length ? '이 종류에 해당하는 결재는 없어요' : '시트에 올라온 결재가 없어요') + '</p>';
+      host.innerHTML = '<p class="bd-empty bd-empty-wide">' + (all.length ? '이 종류에 해당하는 결재는 없어요' : '시트에 올라온 결재가 없어요') + '</p>';
     } else {
+      var pend = [], done = [], allPend = 0;
+      for (var k = 0; k < list.length; k++){
+        if (bdApprovalPending(list[k])) pend.push(list[k]); else done.push(list[k]);
+      }
+      for (var q = 0; q < all.length; q++){ if (bdApprovalPending(all[q])) allPend++; }
       var h = '';
-      for (var k = 0; k < list.length; k++) h += bdApprovalCard(list[k]);
+      /* 위쪽(기본 펼침): 아직 결정 안 한 대기 카드만 */
+      if (pend.length){
+        for (var m = 0; m < pend.length; m++) h += bdApprovalCard(pend[m]);
+      } else {
+        h += '<p class="bd-empty bd-empty-wide bd-empty-done">' +
+             (allPend ? '이 종류에 대기 중인 결재는 없어요' : '🎉 지금 결재 대기 중인 건이 없어요!') + '</p>';
+      }
+      /* 아래쪽(기본 닫힘): ✅ 승인 완료 · 🛠 보완 요청 완료 카드 — 누르면 펼쳐서 다시 본다 */
+      if (done.length){
+        var open = !!BD.doneOpen;
+        h += '<div class="bd-donesec' + (open ? ' is-open' : '') + '">' +
+          '<button type="button" class="bd-donetoggle" id="bdDoneToggle" data-bd-donetoggle="1" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="bdDoneList">' +
+            '<span class="bd-donecount">처리 완료 <b>' + done.length + '</b>건</span>' +
+            '<span class="bd-donehint" aria-hidden="true">' + (open ? '접기 ▴' : '펼치기 ▾') + '</span>' +
+          '</button>' +
+          '<div class="bd-list bd-donelist" id="bdDoneList"' + (open ? '' : ' hidden') + '>';
+        for (var n = 0; n < done.length; n++) h += bdApprovalCard(done[n]);
+        h += '</div></div>';
+      }
       host.innerHTML = h;
     }
     var note = $('#bdSyncNote');
@@ -1482,6 +1516,19 @@
     if (sb) sb.textContent = lsGet(BD_SYNC_KEY, '') ? '시트 자동 반영 주소 바꾸기' : '시트 자동 반영 주소 넣기';
   }
 
+
+  /* '처리 완료 N건' 접힘 버튼 — 화면만 여닫고 상태(BD.doneOpen)는 다시 그려도 유지 */
+  function bdToggleDone(btn){
+    var on = !(btn && btn.getAttribute('aria-expanded') === 'true');
+    BD.doneOpen = on;
+    var sec = btn ? btn.parentNode : null;
+    var box = $('#bdDoneList');
+    if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (box) box.hidden = !on;
+    if (sec && sec.classList) sec.classList.toggle('is-open', on);
+    var hint = btn ? btn.querySelector('.bd-donehint') : null;
+    if (hint) hint.textContent = on ? '접기 ▴' : '펼치기 ▾';
+  }
 
   function bdSetSyncOpen(on){
     var f = $('#bdSyncForm');
@@ -1546,6 +1593,7 @@
     delete d.queue;
     BD.decisions[id] = d;
     bdDecisionsSave(BD.decisions);
+    bdCounts();
     renderApprovalPane();
     toast(decision === BD_DEC_OK ? ('✅ 승인 완료 — ' + id) : ('🛠 보완 요청 완료 — ' + id));
     bdPostSheet(a, d);
@@ -1702,7 +1750,10 @@
   function bdCounts(){
     var d = BD.data;
     if (!d) return;
-    var na = $('#bdNApprove'); if (na) na.textContent = String((d.approvals || []).length);
+    /* 2026-12-29 대표님 지시: 결재함 탭 배지는 '대기' 건수만 (0건이면 0) */
+    var ap = d.approvals || [], pend = 0;
+    for (var i = 0; i < ap.length; i++){ if (bdApprovalPending(ap[i])) pend++; }
+    var na = $('#bdNApprove'); if (na) na.textContent = String(pend);
     var nt = $('#bdNToday'); if (nt) nt.textContent = String((d.tasks || []).length);
   }
   function bdStampText(){
@@ -2169,6 +2220,8 @@
       if (cchip){ BD.cat = cchip.getAttribute('data-bd-cat') || 'all'; renderApprovalPane(); return; }
       var schip = t.closest('[data-bd-status]');
       if (schip){ BD.status = schip.getAttribute('data-bd-status') || 'all'; renderTodayPane(); return; }
+      var dtg = t.closest('[data-bd-donetoggle]');
+      if (dtg){ bdToggleDone(dtg); return; }
       if (t.closest('[data-bd-iact]')){ ideaOnClick(t); return; }
       var dec = t.closest('[data-bd-decide]');
       if (dec){ bdApplyDecision(dec.getAttribute('data-bd-id') || '', dec.getAttribute('data-bd-decide') || ''); return; }

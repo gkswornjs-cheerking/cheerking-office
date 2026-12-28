@@ -1,6 +1,6 @@
 {
  "ok": true,
- "stamp": "2026-12-29 04:36",
+ "stamp": "2026-12-29 08:50",
  "sheet": {
   "id": "1tNtsZafStjyLPBnXmI9cPiV1Ck8925-WEj8XcboGgQI",
   "name": "치어킹사옥_공통업무판_단일결재함",
@@ -28,7 +28,7 @@
    "summary": "오늘 19:00 슬롯 실물판 업로드 승인 요청",
    "link": "https://drive.google.com/drive/my-drive",
    "decision": "승인",
-   "note": "긴급(오늘 19:00)",
+   "note": "실행완료 (12/28 19:00 4/4채널 공개 완료 · 인스타 스토리 홍보 완료)",
    "cat": "sns"
   },
   {
@@ -131,10 +131,10 @@
    "kind": "제작",
    "title": "12/28 김주일 잡도리 v5 실물판",
    "owner": "치킹이",
-   "status": "승인대기",
+   "status": "실행완료",
    "next": "치킹이(업로드)",
    "link": "https://drive.google.com/drive/my-drive",
-   "memo": "오늘 19:00 슬롯 (업로드대기 확인)",
+   "memo": "12/28 19:00 4/4채널 공개 완료 · 인스타 스토리 홍보 완료",
    "due": "2026-12-28"
   },
   {
@@ -374,9 +374,9 @@
    "title": "삼성 썬더스 응원 하이라이트 가로·세로와 썸네일·커버",
    "owner": "치비서",
    "status": "실행완료",
-   "next": "대표님 직접 확인(게시 없음)",
+   "next": "대표님 직접 확인(TikTok 로그인 대기)",
    "link": "가로 V2 35초 https://drive.google.com/drive/my-drive/view\n세로 V2 23초 https://drive.google.com/drive/my-drive/view\n썸네일 https://drive.google.com/drive/my-drive/view\n커버 V2 https://drive.google.com/drive/my-drive/view",
-   "memo": "66초 가로본 휴지통, 35초 교체. 세로 V2 23.2초·첫 2초 훅 교체·9:16 꽉찬 크롭·후반 tvN 로고 미노출 시각확인·원본 음악/음성 싱크 유지·기존 링크 교체, 대표님 전달. SNS 미게시.",
+   "memo": "66초 가로본 휴지통, 35초 교체. 세로 V2 23.2초·첫 2초 훅 교체·9:16 꽉찬 크롭·후반 tvN 로고 미노출 시각확인·원본 음악/음성 싱크 유지·기존 링크 교체, 대표님 전달. 2026-12-28 4/5채널 공개 완료 (유튜브 롱폼·쇼츠·인스타 릴스·스레드 공개 완료, TikTok만 계정 로그인 대기).",
    "due": "2026-12-28"
   },
   {
@@ -422,11 +422,22 @@
    "link": "https://drive.google.com/drive/my-drive",
    "memo": "Kling 3.0 1080p 8컷 영상화 320cr(잔액 2,854.02cr·재시도 0회) → 40초 미리보기·75초 89.1 BPM 풀버전 완성, 대표님 '일단 보관'·외부 업로드 0건 (로컬 downloads/20261229_cheerfriends_dance_40s_preview.mp4·..._75s_full.mp4)",
    "due": "2026-12-29"
+  },
+  {
+   "id": "CK-CB-1229-MVLYRIC",
+   "kind": "제작",
+   "title": "치어킹코리아 뮤직비디오 가사자막 최종본",
+   "owner": "치비서",
+   "status": "실행완료",
+   "next": "대표님 최종본 확인(게시 별도 승인)",
+   "link": "1080p https://drive.google.com/drive/my-drive/view\n720p https://drive.google.com/drive/my-drive/view\n첫장면 https://drive.google.com/drive/my-drive/view",
+   "memo": "확정본 69.958초·원곡 및 음원 동일 검증·20구절 흰색/골드 타이밍. 08:44 대표님 만족 및 최종본 이름 변경 확인, 링크·원본 유지, 외부 미게시·0원.",
+   "due": "2026-12-29"
   }
  ],
  "statusCounts": {
-  "승인대기": 6,
-  "실행완료": 12,
+  "승인대기": 5,
+  "실행완료": 14,
   "검수중": 7,
   "보류": 1,
   "할일": 1,
@@ -450,15 +461,15 @@
   },
   {
    "name": "치킹이",
-   "doneCount": 1,
-   "openCount": 5,
+   "doneCount": 2,
+   "openCount": 4,
    "done": {
-    "id": "CK-CK-1229-DANCE8",
-    "title": "치어프렌즈 율동 쇼츠 《쇼에 오신걸 환영합니다》 8컷 완성 (40초 미리보기·75초 풀버전)"
+    "id": "CK-002",
+    "title": "12/28 김주일 잡도리 v5 실물판"
    },
    "blocked": {
-    "id": "CK-002",
-    "title": "12/28 김주일 잡도리 v5 실물판",
+    "id": "CK-010",
+    "title": "서울장평초·12/29 후속 4건 영업 메일 (학교 장부 179조사·63초안·발송 0건)",
     "status": "승인대기",
     "plain": "대표님 승인을 기다려요"
    }
@@ -492,7 +503,7 @@
   },
   {
    "name": "치비서",
-   "doneCount": 4,
+   "doneCount": 5,
    "openCount": 5,
    "done": {
     "id": "CK-CB-1228-SK",
@@ -520,12 +531,12 @@
   "counts": [
    {
     "label": "실행완료",
-    "count": "12",
+    "count": "14",
     "note": "오늘 완료·반영 건수"
    },
    {
     "label": "승인대기",
-    "count": "6",
+    "count": "5",
     "note": "대표님 결재 필요 건수"
    },
    {
@@ -550,7 +561,7 @@
    },
    {
     "label": "전체 업무 합계",
-    "count": "28",
+    "count": "29",
     "note": "오늘_업무판 등록 전체 건수"
    }
   ],
@@ -619,5 +630,5 @@
   ]
  },
  "source": "snapshot",
- "built": "2026-12-29 04:36"
+ "built": "2026-12-29 08:50"
 }

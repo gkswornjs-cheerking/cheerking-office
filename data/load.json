@@ -1,10 +1,16 @@
 {
- "as_of": "2026-12-29 04:35",
+ "as_of": "2026-12-29 06:30",
  "today": "2026-12-29",
  "count": 3,
  "note": "공개 뷰어 모드 — 일정·보고 원문은 피클 앱 치어킹사옥에서 열립니다.",
  "events": [],
  "docs": [
+  {
+   "kind": "doc",
+   "name": "치어킹회의치부장",
+   "modified": "2026-12-29 06:30",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
   {
    "kind": "doc",
    "name": "치어킹회의치킹이",
@@ -15,12 +21,6 @@
    "kind": "file",
    "name": "20261228_cheerfriends_dance_pilot_8cuts_board.jpg",
    "modified": "2026-12-29 00:03",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치어킹회의치부장",
-   "modified": "2026-12-29 00:00",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -87,7 +87,7 @@
    "ai": "chibujang",
    "name": "치부장",
    "ok": true,
-   "modified": "2026-12-29 00:00",
+   "modified": "2026-12-29 06:30",
    "done": [],
    "doing": "",
    "decide": "",
