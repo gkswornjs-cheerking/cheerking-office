@@ -799,6 +799,447 @@
     host.innerHTML = h;
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     📋 공통업무판 (2026-12-28 대표님 확정 — 하단 1번 칸 '공통업무판' 이 기본 첫 화면)
+     · 데이터: fetch('api/board')
+         - 피클 미니앱: 시트를 그때그때 읽는다 (gog 읽기 전용 · 2분 캐시)
+         - 공개 PWA: 배포 때 구운 data/board.json 스냅샷
+     · 3탭: 결재함(기본) · 오늘 할 일 · 숫자판
+     · 결재함 [승인] / [보류]: 이 기기(localStorage)에 먼저 적고,
+         - 피클 앱(방 토큰 있음): Workers 실행 큐에도 기록
+         - Apps Script 자동 반영 주소(ck_board_sync_url)가 있으면 구글 시트에도 기록
+         - 주소가 없으면 '시트 반영 대기' 배지 — 반영된 척하지 않는다
+     · 기존 '오늘 결정·실행' 실행 큐(#ck3QueueSec · 실행/질문/빼기)는 토글로 그대로 보존
+     ══════════════════════════════════════════════════════════════════════ */
+  var BD = {
+    data: null, tab: 'approve', cat: 'all', status: 'all',
+    full: false, queue: false, loading: false, err: ''
+  };
+  var BD_DEC_KEY = 'ck_board_decisions';
+  var BD_SYNC_KEY = 'ck_board_sync_url';
+  var BD_CAT_LABEL = { money: '돈 쓰는 일', send: '밖으로 보내는 일', sns: 'SNS에 올리는 일', inner: '내부 결정' };
+  var BD_CAT_ICON = { money: '💰', send: '📤', sns: '📱', inner: '📋' };
+  var BD_ST_CLS = { '승인대기': 'is-wait', '검수중': 'is-check', '할일': 'is-todo', '실행완료': 'is-done', '보류': 'is-hold', '작업중': 'is-work' };
+  var BD_STATUS_ORDER = ['승인대기', '검수중', '할일', '실행완료', '보류', '작업중'];
+
+  function bdFindApproval(id){
+    var list = (BD.data && BD.data.approvals) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function bdDecisionsLoad(){
+    var o = lsJson(BD_DEC_KEY, {});
+    return (o && typeof o === 'object') ? o : {};
+  }
+  function bdDecisionsSave(o){
+    try{ lsSet(BD_DEC_KEY, JSON.stringify(o || {})); }catch(e){}
+  }
+  function bdLinkHTML(url){
+    var u = String(url == null ? '' : url).trim();
+    if (!u) return '<span class="bd-none">-</span>';
+    if (/^https?:\/\//i.test(u)){
+      return '<a class="bd-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + '</a>';
+    }
+    return '<span class="bd-plain">' + esc(u) + '</span>';
+  }
+  function bdKV(k, vHTML, cls){
+    return '<div class="bd-kv-row' + (cls ? ' ' + cls : '') + '"><dt>' + esc(k) + '</dt><dd>' + vHTML + '</dd></div>';
+  }
+  function bdCatBadge(cat){
+    var c = BD_CAT_LABEL[cat] ? cat : 'inner';
+    return '<span class="bd-cat bd-cat-' + c + '">' + BD_CAT_ICON[c] + ' ' + esc(BD_CAT_LABEL[c]) + '</span>';
+  }
+  function bdStBadge(status){
+    var cls = BD_ST_CLS[status] || 'is-todo';
+    return '<span class="bd-st ' + cls + '">' + esc(status || '-') + '</span>';
+  }
+
+  /* ── ① 결재함 ─────────────────────────────────────────── */
+  function bdApprovalCard(a){
+    var d = BD.decisions[a.id] || null;
+    var sheetDec = a.decision || '대기';
+    var decHTML = '';
+    if (d){
+      decHTML = '<span class="bd-dec ' + (d.decision === '승인' ? 'is-ok' : 'is-hold') + '">' + esc(d.decision) + '함</span>' +
+        '<span class="bd-pend' + (d.sheet ? ' is-sheet' : '') + '">' + (d.sheet ? '시트 반영 완료' : '시트 반영 대기') + '</span>' +
+        (d.queue ? '<span class="bd-pend is-queue">실행 큐 기록됨</span>' : '') +
+        (d.at ? '<span class="bd-decat">' + esc(String(d.at).slice(11, 16)) + '</span>' : '');
+    } else {
+      var sc = sheetDec === '대기' ? 'is-wait' : (sheetDec === '승인' ? 'is-ok' : 'is-hold');
+      decHTML = '<span class="bd-dec ' + sc + '">시트: ' + esc(sheetDec) + '</span>';
+    }
+    return '<article class="bd-card bd-ap" data-bd-id="' + esc(a.id) + '">' +
+      '<div class="bd-card-top"><span class="bd-id">' + esc(a.id) + '</span>' + bdCatBadge(a.cat) + '</div>' +
+      '<h3 class="bd-card-t">' + esc(a.title) + '</h3>' +
+      '<div class="bd-decrow">' + decHTML + '</div>' +
+      '<dl class="bd-kv">' +
+        bdKV('무엇', esc(a.summary || '-'), 'is-main') +
+        bdKV('비용', esc(a.cost || '-'), 'is-main') +
+        bdKV('마감', esc(a.due || '-'), 'is-main') +
+        bdKV('링크', bdLinkHTML(a.link), 'is-main') +
+      '</dl>' +
+      '<dl class="bd-kv bd-kv-sub">' +
+        bdKV('발송·대상/범위', esc(a.scope || '-')) +
+        bdKV('비고', esc(a.note || '-')) +
+      '</dl>' +
+      '<div class="bd-acts">' +
+        '<button type="button" class="bd-btn bd-ok' + (d && d.decision === '승인' ? ' on' : '') + '" data-bd-decide="승인" data-bd-id="' + esc(a.id) + '">승인</button>' +
+        '<button type="button" class="bd-btn bd-hold' + (d && d.decision === '보류' ? ' on' : '') + '" data-bd-decide="보류" data-bd-id="' + esc(a.id) + '">보류</button>' +
+      '</div>' +
+    '</article>';
+  }
+  function renderApprovalPane(){
+    var host = $('#bdApproveList');
+    var chips = $('#bdCatChips');
+    if (!host) return;
+    var data = BD.data;
+    if (!data){
+      host.innerHTML = '<p class="bd-empty">' + esc(BD.err || '시트를 읽는 중…') + '</p>';
+      if (chips) chips.innerHTML = '';
+      return;
+    }
+    var all = data.approvals || [];
+    var cats = data.cats || [];
+    if (chips){
+      var ch = '<button type="button" class="bd-chip' + (BD.cat === 'all' ? ' on' : '') + '" data-bd-cat="all">전체 <b>' + all.length + '</b></button>';
+      for (var i = 0; i < cats.length; i++){
+        var c = cats[i];
+        ch += '<button type="button" class="bd-chip' + (BD.cat === c.key ? ' on' : '') + (c.count ? '' : ' is-zero') + '" data-bd-cat="' + esc(c.key) + '">' +
+              BD_CAT_ICON[c.key] + ' ' + esc(c.label) + ' <b>' + c.count + '</b></button>';
+      }
+      chips.innerHTML = ch;
+    }
+    var list = [];
+    for (var j = 0; j < all.length; j++){
+      if (BD.cat === 'all' || all[j].cat === BD.cat) list.push(all[j]);
+    }
+    if (!list.length){
+      host.innerHTML = '<p class="bd-empty">' + (all.length ? '이 종류에 해당하는 결재는 없어요' : '시트에 올라온 결재가 없어요') + '</p>';
+    } else {
+      var h = '';
+      for (var k = 0; k < list.length; k++) h += bdApprovalCard(list[k]);
+      host.innerHTML = h;
+    }
+    var note = $('#bdSyncNote');
+    if (note){
+      var url = lsGet(BD_SYNC_KEY, '');
+      if (url){
+        note.textContent = '승인·보류를 누르면 이 기기에 먼저 적고, 구글 시트에도 바로 적어요.';
+      } else {
+        note.textContent = '승인·보류를 누르면 이 기기에 먼저 적혀요. 구글 시트 자동 반영은 아직 연결 전이라 "시트 반영 대기"로 표시돼요.';
+      }
+    }
+    var sb = $('#bdSyncSet');
+    if (sb) sb.textContent = lsGet(BD_SYNC_KEY, '') ? '시트 자동 반영 주소 바꾸기' : '시트 자동 반영 주소 넣기';
+  }
+
+
+  function bdSetSyncOpen(on){
+    var f = $('#bdSyncForm');
+    if (f) f.hidden = !on;
+    if (on){
+      var inp = $('#bdSyncInput');
+      if (inp){ inp.value = lsGet(BD_SYNC_KEY, ''); try{ inp.focus(); }catch(e){} }
+    }
+  }
+  function bdSaveSyncUrl(e){
+    if (e && e.preventDefault) e.preventDefault();
+    var inp = $('#bdSyncInput');
+    var v = inp ? String(inp.value || '').trim() : '';
+    if (v && !/^https:\/\//i.test(v)){ toast('https:// 로 시작하는 주소를 넣어 주세요', true); return; }
+    lsSet(BD_SYNC_KEY, v);
+    bdSetSyncOpen(false);
+    renderApprovalPane();
+    toast(v ? '시트 자동 반영 주소를 저장했어요' : '시트 자동 반영 주소를 비웠어요');
+  }
+
+  function bdPostSheet(a, d){
+    var url = lsGet(BD_SYNC_KEY, '');
+    if (!url) return;
+    try{
+      fetch(url, {
+        method: 'POST', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ id: a.id, decision: d.decision, title: a.title, at: d.at, by: '대표님' })
+      }).then(function(r){ return r.json(); }).then(function(j){
+        if (j && j.ok){
+          d.sheet = true; bdDecisionsSave(BD.decisions); renderApprovalPane();
+          toast('구글 시트에 적었어요 — ' + a.id);
+        } else {
+          toast('시트 자동 반영은 아직 안 됐어요 — 반영 대기로 남겨 둘게요', true);
+        }
+      }).catch(function(){
+        toast('시트 자동 반영은 아직 안 됐어요 — 반영 대기로 남겨 둘게요', true);
+      });
+    }catch(e){}
+  }
+  /* 피클 앱(방 토큰 있는 기기)에서만 — 치어킹사옥 Workers 실행 큐에 남긴다 */
+  function bdPostQueue(a, decision){
+    var api = lsGet('ck_exec_room_api', ''), tok = lsGet('ck_exec_room_token', '');
+    if (!api || !tok) return Promise.resolve(false);
+    var title = '[대표님 ' + decision + '] ' + a.id + ' ' + a.title;
+    var text = (a.summary || '') + ' · 마감 ' + (a.due || '-') + ' · 비용 ' + (a.cost || '-');
+    return fetch('api/queue', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'create', type: 'execute', title: title, owner: '치킹이', text: text, cardId: 'board:' + a.id, api: api, token: tok })
+    }).then(function(r){ return (r && typeof r.json === 'function') ? r.json() : r; }).then(function(j){
+      return !!(j && j.ok && j.connected !== false);
+    }).catch(function(){ return false; });
+  }
+  function bdApplyDecision(id, decision){
+    var a = bdFindApproval(id);
+    if (!a) return;
+    var d = BD.decisions[id] || {};
+    d.decision = decision;
+    d.at = new Date().toISOString();
+    d.sheet = false;
+    BD.decisions[id] = d;
+    bdDecisionsSave(BD.decisions);
+    renderApprovalPane();
+    toast(decision === '승인' ? ('승인으로 적었어요 — ' + id) : ('보류로 적었어요 — ' + id));
+    bdPostSheet(a, d);
+    bdPostQueue(a, decision).then(function(ok){
+      if (ok){ d.queue = true; bdDecisionsSave(BD.decisions); renderApprovalPane(); }
+    });
+  }
+
+  /* ── ② 오늘 할 일 ─────────────────────────────────────── */
+  function bdPersonHTML(p){
+    var done = p.done
+      ? '<p class="bd-pl bd-pl-done"><i>끝난 것</i><span>' + esc(p.done.title) + '</span></p>'
+      : '<p class="bd-pl bd-pl-done"><i>끝난 것</i><span class="bd-none">오늘 끝낸 일은 없어요</span></p>';
+    var blk = p.blocked
+      ? '<p class="bd-pl bd-pl-blk"><i>막힌 것</i><span>' + esc(p.blocked.title) + ' — ' + esc(p.blocked.plain) + '</span></p>'
+      : '<p class="bd-pl bd-pl-blk"><i>막힌 것</i><span class="bd-none">막힌 일 없어요</span></p>';
+    return '<div class="bd-person">' +
+      '<div class="bd-person-h"><b>' + esc(p.name) + '</b><span>' + p.doneCount + '개 끝냄 · ' + p.openCount + '개 남음</span></div>' +
+      done + blk +
+    '</div>';
+  }
+  function bdTaskCard(t){
+    return '<article class="bd-card bd-task" data-bd-task="' + esc(t.id) + '">' +
+      '<div class="bd-card-top"><span class="bd-id">' + esc(t.id) + '</span>' + bdStBadge(t.status) +
+        '<span class="bd-kind">' + esc(t.kind || '') + '</span></div>' +
+      '<h3 class="bd-card-t">' + esc(t.title) + '</h3>' +
+      '<dl class="bd-kv">' +
+        bdKV('담당', esc(t.owner || '-'), 'is-main') +
+        bdKV('다음 인계', esc(t.next || '-'), 'is-main') +
+        bdKV('마감', esc(t.due || '-'), 'is-main') +
+        bdKV('메모', esc(t.memo || '-'), 'is-main') +
+        bdKV('결과물·링크', bdLinkHTML(t.link), 'is-main') +
+      '</dl>' +
+    '</article>';
+  }
+  function renderTodayPane(){
+    var host = $('#bdTaskList');
+    if (!host) return;
+    var data = BD.data;
+    if (!data){
+      host.innerHTML = '<p class="bd-empty">' + esc(BD.err || '시트를 읽는 중…') + '</p>';
+      return;
+    }
+    var people = data.people || [];
+    var ph = $('#bdPeople');
+    if (ph){
+      var hp = '';
+      for (var i = 0; i < people.length; i++) hp += bdPersonHTML(people[i]);
+      ph.innerHTML = hp;
+    }
+    var tasks = data.tasks || [];
+    var sc = data.statusCounts || {};
+    var chips = $('#bdStatusChips');
+    if (chips){
+      var ch = '<button type="button" class="bd-chip' + (BD.status === 'all' ? ' on' : '') + '" data-bd-status="all">전체 <b>' + tasks.length + '</b></button>';
+      for (var s = 0; s < BD_STATUS_ORDER.length; s++){
+        var st = BD_STATUS_ORDER[s];
+        var n = sc[st] || 0;
+        if (!n && st === '작업중') continue;
+        ch += '<button type="button" class="bd-chip' + (BD.status === st ? ' on' : '') + (n ? '' : ' is-zero') + '" data-bd-status="' + esc(st) + '">' +
+              esc(st) + ' <b>' + n + '</b></button>';
+      }
+      chips.innerHTML = ch;
+    }
+    var list = [];
+    for (var j = 0; j < tasks.length; j++){
+      if (BD.status === 'all' || tasks[j].status === BD.status) list.push(tasks[j]);
+    }
+    if (!list.length){
+      host.innerHTML = '<p class="bd-empty">이 상태의 업무는 없어요</p>';
+    } else {
+      var h = '';
+      for (var k = 0; k < list.length; k++) h += bdTaskCard(list[k]);
+      host.innerHTML = h;
+    }
+    var tc = $('#bdTaskCount');
+    if (tc && tasks.length) tc.textContent = tasks[0].id + ' ~ ' + tasks[tasks.length - 1].id + ' · ' + tasks.length + '건';
+  }
+
+  /* ── ③ 숫자판 ─────────────────────────────────────────── */
+  function bdNumTile(m){
+    var cur = m.current == null ? '' : String(m.current);
+    var big = cur || '미집계';
+    return '<div class="bd-num">' +
+      '<span class="bd-num-k">' + esc(m.name) + '</span>' +
+      '<b class="bd-num-v' + (/^\d/.test(cur) ? '' : ' is-miss') + '">' + esc(big) + '</b>' +
+      '<span class="bd-num-t"><em>목표</em> ' + esc(m.target || '-') + '</span>' +
+      '<span class="bd-num-n">' + esc(m.note || '') + '</span>' +
+    '</div>';
+  }
+  function renderNumbersPane(){
+    var host = $('#bdNumbers');
+    if (!host) return;
+    var data = BD.data;
+    if (!data){
+      host.innerHTML = '<p class="bd-empty">' + esc(BD.err || '시트를 읽는 중…') + '</p>';
+      return;
+    }
+    var r = data.receipt || {};
+    var ms = r.metrics || [];
+    var grp = { academy: [], show: [], etc: [] };
+    for (var i = 0; i < ms.length; i++){
+      (grp[ms[i].group] || grp.etc).push(ms[i]);
+    }
+    var h = '';
+    h += '<section class="bd-block"><h2 class="bd-h2">아카데미</h2><div class="bd-nums">';
+    if (grp.academy.length){ for (var a = 0; a < grp.academy.length; a++) h += bdNumTile(grp.academy[a]); }
+    else h += '<p class="bd-empty">아카데미 숫자 항목이 아직 없어요</p>';
+    h += '</div></section>';
+
+    h += '<section class="bd-block"><h2 class="bd-h2">공연</h2><div class="bd-nums">';
+    if (grp.show.length){ for (var b = 0; b < grp.show.length; b++) h += bdNumTile(grp.show[b]); }
+    else h += '<p class="bd-empty">공연 숫자 항목이 아직 없어요</p>';
+    h += '</div></section>';
+
+    if (grp.etc.length){
+      h += '<section class="bd-block"><h3 class="bd-h3">그 밖의 숫자</h3><div class="bd-nums">';
+      for (var c = 0; c < grp.etc.length; c++) h += bdNumTile(grp.etc[c]);
+      h += '</div></section>';
+    }
+
+    /* 18시 퇴근영수증 — 전체 (생략 없이 전부) */
+    h += '<section class="bd-block"><h3 class="bd-h3">18시 퇴근영수증 — 전체</h3>';
+    var counts = r.counts || [];
+    if (counts.length){
+      h += '<div class="bd-counts">';
+      for (var k = 0; k < counts.length; k++){
+        h += '<div class="bd-count"><span class="bd-count-k">' + esc(counts[k].label) + '</span>' +
+             '<b class="bd-count-v">' + esc(counts[k].count) + '</b>' +
+             '<span class="bd-count-n">' + esc(counts[k].note) + '</span></div>';
+      }
+      h += '</div>';
+    }
+    if (r.metrics_title) h += '<p class="bd-src">' + esc(r.metrics_title) + '</p>';
+    if (ms.length){
+      h += '<div class="bd-mlist">';
+      for (var m = 0; m < ms.length; m++){
+        h += '<div class="bd-mrow"><b>' + esc(ms[m].name) + '</b>' +
+             '<span class="bd-mnow">현재 ' + esc(ms[m].current || '-') + ' · 목표 ' + esc(ms[m].target || '-') + '</span>' +
+             '<span class="bd-mnote">' + esc(ms[m].note || '') + '</span></div>';
+      }
+      h += '</div>';
+    }
+    if (r.guide_title) h += '<p class="bd-src">' + esc(r.guide_title) + '</p>';
+    var guide = r.guide || [];
+    for (var g = 0; g < guide.length; g++){
+      h += '<div class="bd-grow"><b>' + esc(guide[g].label) + '</b><span>' + esc(guide[g].value) + '</span></div>';
+    }
+    h += '</section>';
+    host.innerHTML = h;
+  }
+
+  /* ── 공통업무판 탭 전환 · 렌더 ──────────────────────────── */
+  function bdCounts(){
+    var d = BD.data;
+    if (!d) return;
+    var na = $('#bdNApprove'); if (na) na.textContent = String((d.approvals || []).length);
+    var nt = $('#bdNToday'); if (nt) nt.textContent = String((d.tasks || []).length);
+  }
+  function bdStampText(){
+    var d = BD.data;
+    if (!d) return BD.err || '시트 읽는 중…';
+    var live = d.source === 'live';
+    var where = live ? '시트 실시간' : '저장된 시트 사본';
+    return where + ' · 시트 기준 ' + (d.stamp || '-') + (d.stale ? ' · 잠시 옛 값' : '');
+  }
+  function bdShowTab(tab){
+    if (tab !== 'approve' && tab !== 'today' && tab !== 'numbers') tab = 'approve';
+    BD.tab = tab;
+    var panes = $$('.bd-pane');
+    for (var i = 0; i < panes.length; i++) panes[i].hidden = panes[i].getAttribute('data-bd-pane') !== tab;
+    var tabs = $$('.bd-tab');
+    for (var j = 0; j < tabs.length; j++){
+      var on = tabs[j].getAttribute('data-bd-tab') === tab;
+      tabs[j].classList.toggle('on', on);
+      tabs[j].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var main = $('#ck3Main');
+    if (main) main.scrollTop = 0;
+  }
+  function renderBoard(){
+    BD.decisions = bdDecisionsLoad();
+    bdCounts();
+    var st = $('#bdStamp'); if (st) st.textContent = bdStampText();
+    var d = BD.data;
+    if (d){
+      if (BD.cat !== 'all'){
+        var okc = false, cats = d.cats || [];
+        for (var i = 0; i < cats.length; i++) if (cats[i].key === BD.cat) okc = true;
+        if (!okc) BD.cat = 'all';
+      }
+      if (BD.status !== 'all' && !(d.statusCounts || {})[BD.status]) BD.status = 'all';
+    }
+    renderApprovalPane();
+    renderTodayPane();
+    renderNumbersPane();
+    bdShowTab(BD.tab);
+  }
+  function loadBoard(force){
+    if (BD.loading) return;
+    BD.loading = true;
+    BD.err = '';
+    var url = 'api/board' + (force ? '?refresh=1' : '');
+    var p;
+    try{ p = fetch(url, { cache: 'no-store' }); }catch(e){ p = Promise.reject(e); }
+    /* 공개 PWA(pwa-static.js)의 fetch 는 api/... 를 이미 JSON 객체로 돌려준다 — Response 인 척도 받는다 */
+    p.then(function(r){ return (r && typeof r.json === 'function') ? r.json() : r; }).then(function(j){
+      BD.loading = false;
+      if (j && j.ok !== false){
+        BD.data = j;
+        BD.err = '';
+        renderBoard();
+      } else {
+        BD.err = (j && j.error) || '시트를 읽지 못했어요';
+        if (!BD.data) renderBoard(); else toast(BD.err, true);
+      }
+    }).catch(function(){
+      BD.loading = false;
+      BD.err = '시트를 읽지 못했어요 — 잠시 뒤 다시 눌러 주세요';
+      if (!BD.data) renderBoard(); else toast(BD.err, true);
+    });
+  }
+
+  /* ── 전체화면(확대) · 기존 실행 큐 보기 ─────────────────── */
+  function bdSetFull(on){
+    BD.full = !!on;
+    if (document.body && document.body.classList) document.body.classList.toggle('bd-full', BD.full);
+    var b = $('#bdFullBtn');
+    if (b){
+      b.textContent = BD.full ? '✕ 돌아가기' : '전체화면';
+      b.setAttribute('aria-pressed', BD.full ? 'true' : 'false');
+      b.setAttribute('aria-label', BD.full ? '전체화면 닫고 돌아가기' : '전체화면으로 크게 보기');
+    }
+  }
+  function bdOpenQueue(on){
+    BD.queue = !!on;
+    var root = $('#bdRoot'), qs = $('#ck3QueueSec'), tg = $('#bdQueueToggle');
+    if (root) root.hidden = BD.queue;
+    if (qs) qs.hidden = !BD.queue;
+    if (tg) tg.setAttribute('aria-expanded', BD.queue ? 'true' : 'false');
+    if (BD.queue) bdSetFull(false);
+    var main = $('#ck3Main'); if (main) main.scrollTop = 0;
+    updateHomeFab();
+  }
+
   /* ── 탭4: 더보기 ─────────────────────────────────────────── */
   function renderMore(){
     var host = $('#ck3PaneMore');
@@ -806,6 +1247,7 @@
     var chev = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
     /* 2026-12-26 대표님 지시: AI 영화감독실(영화방) 메뉴는 숨김 — 화면(#directorFull)·저장 키(ck_film_*)는 아카이브로 보존 */
     var items = [
+      { key: 'queue', t: '기존 실행 큐', d: '오늘 결정·실행 — 실행 · 질문 · 빼기 (2026-12-26 화면 그대로)' },
       { key: 'finance', t: '정산·수익실', d: '월 1회 정산 — 공개 PWA에선 금액 비공개' },
       { key: 'aitick', t: 'AI 티 검사기', d: '별도 도구 — 초안을 붙여 넣으면 사람다움 점수' }
     ];
@@ -823,6 +1265,7 @@
   /* ── 탭 이동 · history.pushState / popstate ─────────────── */
   function showTab(tab){
     if (tab !== 'today' && tab !== 'channels' && tab !== 'more') tab = 'today';
+    if (tab !== 'today' && BD.full) bdSetFull(false);
     HS.tab = tab;
     var panes = $$('.ck3-pane');
     for (var i = 0; i < panes.length; i++) panes[i].hidden = panes[i].getAttribute('data-ck3-pane') !== tab;
@@ -839,7 +1282,10 @@
   }
   function goTab(tab){
     if (tab === 'meeting'){ openMeeting(); return; }
-    if (tab === HS.tab){ var m = $('#ck3Main'); if (m) m.scrollTop = 0; return; }
+    if (tab === HS.tab){
+      if (tab === 'today' && BD.queue){ bdOpenQueue(false); bdShowTab(BD.tab); return; }
+      var m = $('#ck3Main'); if (m) m.scrollTop = 0; return;
+    }
     showTab(tab);
     try{ history.pushState({ ck3: tab === 'today' ? 'home' : 'tab', tab: tab }, ''); }catch(e){}
   }
@@ -920,6 +1366,8 @@
     }
     if (HS.sheet) closeSheet(true);
     showTab('today');
+    bdOpenQueue(false);
+    bdSetFull(false);
     var main = $('#ck3Main'); if (main) main.scrollTop = 0;
     try{ history.replaceState({ ck3: 'home' }, ''); }catch(e){}
     updateHomeFab();
@@ -1005,6 +1453,7 @@
         renderSync();
         renderTicker();
         renderToday();
+        loadBoard(true);
         if (HS.tab === 'channels') renderChannels();
         if (window.CFOQueue) CFOQueue.refresh();
         toast('최신으로 새 불러왔어요');
@@ -1091,6 +1540,7 @@
       var k = b.getAttribute('data-ck3-more');
       if (k === 'finance') openFinance();
       else if (k === 'aitick') openAiTick();
+      else if (k === 'queue'){ goTab('today'); bdOpenQueue(true); }
     });
 
     /* 🏠 사옥 바로가기 플로팅 버튼 — 누르면 회의방 오버레이를 닫고 메인 홈(오늘·실행)으로 즉시 복귀 */
@@ -1155,6 +1605,31 @@
     document.addEventListener('visibilitychange', function(){
       if (document.visibilityState === 'visible'){ updateMeetDot(); renderSync(); }
     });
+    /* 📋 공통업무판 — 3탭 · 분류/상태 칩 · 승인/보류 · 전체화면 · 기존 실행 큐 */
+    var bdRoot = $('#bdRoot');
+    if (bdRoot) bdRoot.addEventListener('click', function(e){
+      var t = e.target; if (!t || !t.closest) return;
+      var tb = t.closest('[data-bd-tab]');
+      if (tb){ bdShowTab(tb.getAttribute('data-bd-tab')); return; }
+      var cchip = t.closest('[data-bd-cat]');
+      if (cchip){ BD.cat = cchip.getAttribute('data-bd-cat') || 'all'; renderApprovalPane(); return; }
+      var schip = t.closest('[data-bd-status]');
+      if (schip){ BD.status = schip.getAttribute('data-bd-status') || 'all'; renderTodayPane(); return; }
+      var dec = t.closest('[data-bd-decide]');
+      if (dec){ bdApplyDecision(dec.getAttribute('data-bd-id') || '', dec.getAttribute('data-bd-decide') || ''); return; }
+    });
+    var bdRefreshBtn = $('#bdRefresh');
+    if (bdRefreshBtn) bdRefreshBtn.addEventListener('click', function(){ loadBoard(true); toast('시트를 다시 읽는 중…'); });
+    var bdFullBtn = $('#bdFullBtn');
+    if (bdFullBtn) bdFullBtn.addEventListener('click', function(){ bdSetFull(!BD.full); });
+    var bdQBtn = $('#bdQueueToggle');
+    if (bdQBtn) bdQBtn.addEventListener('click', function(){ bdOpenQueue(true); });
+    var bdBackBtn = $('#bdBackBtn');
+    if (bdBackBtn) bdBackBtn.addEventListener('click', function(){ bdOpenQueue(false); });
+    var bdSyncBtn = $('#bdSyncSet');
+    if (bdSyncBtn) bdSyncBtn.addEventListener('click', function(){ bdSetSyncOpen($('#bdSyncForm') ? $('#bdSyncForm').hidden : true); });
+    var bdSyncForm = $('#bdSyncForm');
+    if (bdSyncForm) bdSyncForm.addEventListener('submit', bdSaveSyncUrl);
     setInterval(updateMeetDot, 15000);
   }
 
@@ -1178,6 +1653,8 @@
     renderSync();
     renderToday();
     bind();
+    renderBoard();
+    loadBoard(false);
     loadOfficeMeta();
     updateMeetDot();
     if (document.getElementById('ck3PaneChannels')) renderChannels();
