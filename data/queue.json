@@ -2,9 +2,20 @@
  "ok": true,
  "public": true,
  "source": "pwa-snapshot",
- "stamp": "20261228-1744",
- "count": 40,
+ "stamp": "20261228-1800",
+ "count": 41,
  "items": [
+  {
+   "id": "qmy71b59kj0",
+   "type": "execute",
+   "title": "[대표님 승인] CK-001 12/29 번외3안 숏폼 업로드 승인",
+   "owner": "치킹이",
+   "status": "완료",
+   "cardId": "board:CK-001",
+   "updatedAt": "2026-12-28T08:52:29.295Z",
+   "hasAnswer": true,
+   "hasResult": false
+  },
   {
    "id": "qmy6qk0hlhq",
    "type": "execute",

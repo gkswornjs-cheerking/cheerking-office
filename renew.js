@@ -805,10 +805,12 @@
          - 피클 미니앱: 시트를 그때그때 읽는다 (gog 읽기 전용 · 2분 캐시)
          - 공개 PWA: 배포 때 구운 data/board.json 스냅샷
      · 3탭: 결재함(기본) · 오늘 할 일 · 숫자판
-     · 결재함 [승인] / [보류]: 이 기기(localStorage)에 먼저 적고,
+     · 결재함 [승인] / [보완 필요]: 이 기기(localStorage)에 먼저 적고,
          - 피클 앱(방 토큰 있음): Workers 실행 큐에도 기록
          - Apps Script 자동 반영 주소(ck_board_sync_url)가 있으면 구글 시트에도 기록
-         - 주소가 없으면 '시트 반영 대기' 배지 — 반영된 척하지 않는다
+         - 누르면 카드 상단에 큰 배지 ✅ 승인 완료 / 🛠 보완 요청 완료 (2026-12-28 대표님 확정)
+         - 그 아래 작은 글씨로 사실만: '시트 자동 반영 완료' 또는 '치킹이가 시트에 반영 예정'
+         - 옛 저장값 decision:'보류' 도 화면에는 '🛠 보완 요청 완료'로 호환 표시
      · 기존 '오늘 결정·실행' 실행 큐(#ck3QueueSec · 실행/질문/빼기)는 토글로 그대로 보존
      ══════════════════════════════════════════════════════════════════════ */
   var BD = {
@@ -834,13 +836,46 @@
   function bdDecisionsSave(o){
     try{ lsSet(BD_DEC_KEY, JSON.stringify(o || {})); }catch(e){}
   }
+  /* 2026-12-28 대표님 확정: '보류' 대신 '보완 필요'. 옛 저장값 '보류'도 '보완 필요'로 맞춰 읽는다. */
+  var BD_DEC_OK = '승인';
+  var BD_DEC_FIX = '보완 필요';
+  function bdDecNorm(dec){
+    var v = String(dec == null ? '' : dec).trim();
+    if (v === BD_DEC_OK) return BD_DEC_OK;
+    if (v === '보류' || v === '보완 필요' || v === '보완') return BD_DEC_FIX;
+    return '';
+  }
+  function bdDecBig(dec){
+    return dec === BD_DEC_OK ? '✅ 승인 완료' : '🛠 보완 요청 완료';
+  }
+  function bdDecTime(iso){
+    try{
+      var dt = new Date(iso);
+      if (isNaN(dt.getTime())) return '';
+      var hh = dt.getHours(), mm = dt.getMinutes();
+      return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+    }catch(e){ return ''; }
+  }
+  /* 링크 칸: https://... 주소는 말줄임 없이 큰 버튼 [📎 파일 열기 ↗] 로 (여러 개면 각각 버튼) */
   function bdLinkHTML(url){
-    var u = String(url == null ? '' : url).trim();
-    if (!u) return '<span class="bd-none">-</span>';
-    if (/^https?:\/\//i.test(u)){
-      return '<a class="bd-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + '</a>';
+    var raw = String(url == null ? '' : url).trim();
+    if (!raw) return '<span class="bd-none">-</span>';
+    var re = /https?:\/\/[^\s<>"']+/gi;
+    var urls = [], m;
+    while ((m = re.exec(raw)) !== null){
+      var u = m[0].replace(/[)\].,;]+$/, '');
+      if (u) urls.push(u);
     }
-    return '<span class="bd-plain">' + esc(u) + '</span>';
+    if (!urls.length) return '<span class="bd-plain">' + esc(raw) + '</span>';
+    var rest = raw.replace(re, ' ').replace(/\s+/g, ' ').trim();
+    var h = '<div class="bd-filelinks">';
+    for (var i = 0; i < urls.length; i++){
+      var label = urls.length > 1 ? ('📎 파일 열기 ' + (i + 1) + ' ↗') : '📎 파일 열기 ↗';
+      h += '<a class="bd-filebtn" href="' + esc(urls[i]) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+    }
+    h += '</div>';
+    if (rest) h += '<span class="bd-plain bd-linkrest">' + esc(rest) + '</span>';
+    return h;
   }
   function bdKV(k, vHTML, cls){
     return '<div class="bd-kv-row' + (cls ? ' ' + cls : '') + '"><dt>' + esc(k) + '</dt><dd>' + vHTML + '</dd></div>';
@@ -857,21 +892,29 @@
   /* ── ① 결재함 ─────────────────────────────────────────── */
   function bdApprovalCard(a){
     var d = BD.decisions[a.id] || null;
-    var sheetDec = a.decision || '대기';
+    var sheetDec = String(a.decision == null ? '대기' : a.decision).trim() || '대기';
+    var localNorm = d ? bdDecNorm(d.decision) : '';
+    var sheetNorm = bdDecNorm(sheetDec);
+    var eff = localNorm || sheetNorm;   /* 이 기기 기록이 우선, 없으면 시트의 결정 */
+    var okSel = eff === BD_DEC_OK;
+    var fixSel = eff === BD_DEC_FIX;
     var decHTML = '';
-    if (d){
-      decHTML = '<span class="bd-dec ' + (d.decision === '승인' ? 'is-ok' : 'is-hold') + '">' + esc(d.decision) + '함</span>' +
-        '<span class="bd-pend' + (d.sheet ? ' is-sheet' : '') + '">' + (d.sheet ? '시트 반영 완료' : '시트 반영 대기') + '</span>' +
-        (d.queue ? '<span class="bd-pend is-queue">실행 큐 기록됨</span>' : '') +
-        (d.at ? '<span class="bd-decat">' + esc(String(d.at).slice(11, 16)) + '</span>' : '');
+    if (eff){
+      /* 시트 반영 여부: 이 기기 기록의 sheet:true 이거나, 시트에 같은 결정이 이미 적혀 있으면 완료 */
+      var reflected = !!(d && d.sheet) || !!(sheetNorm && sheetNorm === eff);
+      var sub = reflected ? '시트 자동 반영 완료' : '치킹이가 시트에 반영 예정';
+      if (d && d.queue) sub += ' · 실행 큐 기록됨';
+      if (d && d.at){ var tm = bdDecTime(d.at); if (tm) sub += ' · ' + tm; }
+      decHTML = '<div class="bd-decbig ' + (okSel ? 'is-ok' : 'is-hold') + '" role="status">' + bdDecBig(eff) + '</div>' +
+        '<div class="bd-decsub">' + esc(sub) + '</div>';
     } else {
-      var sc = sheetDec === '대기' ? 'is-wait' : (sheetDec === '승인' ? 'is-ok' : 'is-hold');
-      decHTML = '<span class="bd-dec ' + sc + '">시트: ' + esc(sheetDec) + '</span>';
+      var sc = (sheetDec === '대기') ? 'is-wait' : 'is-hold';
+      decHTML = '<span class="bd-dec ' + sc + '">' + (sheetDec === '대기' ? '⏳ 승인 대기' : ('시트: ' + esc(sheetDec))) + '</span>';
     }
     return '<article class="bd-card bd-ap" data-bd-id="' + esc(a.id) + '">' +
       '<div class="bd-card-top"><span class="bd-id">' + esc(a.id) + '</span>' + bdCatBadge(a.cat) + '</div>' +
       '<h3 class="bd-card-t">' + esc(a.title) + '</h3>' +
-      '<div class="bd-decrow">' + decHTML + '</div>' +
+      '<div class="bd-decrow' + (eff ? ' is-decided' : '') + '">' + decHTML + '</div>' +
       '<dl class="bd-kv">' +
         bdKV('무엇', esc(a.summary || '-'), 'is-main') +
         bdKV('비용', esc(a.cost || '-'), 'is-main') +
@@ -883,8 +926,10 @@
         bdKV('비고', esc(a.note || '-')) +
       '</dl>' +
       '<div class="bd-acts">' +
-        '<button type="button" class="bd-btn bd-ok' + (d && d.decision === '승인' ? ' on' : '') + '" data-bd-decide="승인" data-bd-id="' + esc(a.id) + '">승인</button>' +
-        '<button type="button" class="bd-btn bd-hold' + (d && d.decision === '보류' ? ' on' : '') + '" data-bd-decide="보류" data-bd-id="' + esc(a.id) + '">보류</button>' +
+        '<button type="button" class="bd-btn bd-ok' + (okSel ? ' on' : '') + '" data-bd-decide="' + BD_DEC_OK + '" data-bd-id="' + esc(a.id) + '"' +
+          (okSel ? ' aria-pressed="true" disabled' : ' aria-pressed="false"') + '>' + (okSel ? '✅ 승인 완료' : '승인') + '</button>' +
+        '<button type="button" class="bd-btn bd-hold' + (fixSel ? ' on' : '') + '" data-bd-decide="' + BD_DEC_FIX + '" data-bd-id="' + esc(a.id) + '"' +
+          (fixSel ? ' aria-pressed="true" disabled' : ' aria-pressed="false"') + '>' + (fixSel ? '🛠 보완 요청 완료' : '보완 필요') + '</button>' +
       '</div>' +
     '</article>';
   }
@@ -924,9 +969,9 @@
     if (note){
       var url = lsGet(BD_SYNC_KEY, '');
       if (url){
-        note.textContent = '승인·보류를 누르면 이 기기에 먼저 적고, 구글 시트에도 바로 적어요.';
+        note.textContent = '승인·보완 필요를 누르면 이 기기에 먼저 적고, 구글 시트에도 바로 적어요.';
       } else {
-        note.textContent = '승인·보류를 누르면 이 기기에 먼저 적혀요. 구글 시트 자동 반영은 아직 연결 전이라 "시트 반영 대기"로 표시돼요.';
+        note.textContent = '승인·보완 필요를 누르면 이 기기에 먼저 적혀요. 구글 시트 자동 반영은 아직 연결 전이라 "치킹이가 시트에 반영 예정"으로 표시돼요.';
       }
     }
     var sb = $('#bdSyncSet');
@@ -989,14 +1034,16 @@
   function bdApplyDecision(id, decision){
     var a = bdFindApproval(id);
     if (!a) return;
+    decision = bdDecNorm(decision) || decision;
     var d = BD.decisions[id] || {};
     d.decision = decision;
     d.at = new Date().toISOString();
     d.sheet = false;
+    delete d.queue;
     BD.decisions[id] = d;
     bdDecisionsSave(BD.decisions);
     renderApprovalPane();
-    toast(decision === '승인' ? ('승인으로 적었어요 — ' + id) : ('보류로 적었어요 — ' + id));
+    toast(decision === BD_DEC_OK ? ('✅ 승인 완료 — ' + id) : ('🛠 보완 요청 완료 — ' + id));
     bdPostSheet(a, d);
     bdPostQueue(a, decision).then(function(ok){
       if (ok){ d.queue = true; bdDecisionsSave(BD.decisions); renderApprovalPane(); }
@@ -1605,7 +1652,7 @@
     document.addEventListener('visibilitychange', function(){
       if (document.visibilityState === 'visible'){ updateMeetDot(); renderSync(); }
     });
-    /* 📋 공통업무판 — 3탭 · 분류/상태 칩 · 승인/보류 · 전체화면 · 기존 실행 큐 */
+    /* 📋 공통업무판 — 3탭 · 분류/상태 칩 · 승인/보완 필요 · 전체화면 · 기존 실행 큐 */
     var bdRoot = $('#bdRoot');
     if (bdRoot) bdRoot.addEventListener('click', function(e){
       var t = e.target; if (!t || !t.closest) return;

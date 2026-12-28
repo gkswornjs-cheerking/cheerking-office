@@ -1,6 +1,6 @@
 {
  "ok": true,
- "stamp": "2026-12-28 17:44",
+ "stamp": "2026-12-28 18:00",
  "sheet": {
   "id": "1tNtsZafStjyLPBnXmI9cPiV1Ck8925-WEj8XcboGgQI",
   "name": "치어킹사옥_공통업무판_단일결재함",
@@ -15,7 +15,7 @@
    "due": "2026-12-29",
    "summary": "2026년에 두고 갈 것들 v3 (한재권·빵쿤이), 중복 v3 1건 삭제 후 업로드",
    "link": "https://drive.google.com/drive/my-drive",
-   "decision": "대기",
+   "decision": "승인",
    "note": "PASS/FAIL 기준 최종 확인",
    "cat": "sns"
   },
@@ -252,10 +252,10 @@
    "kind": "아카데미",
    "title": "댓글 전환형 숏폼 1편 테스트 (원데이 키워드 리드)",
    "owner": "치비서",
-   "status": "할일",
-   "next": "치부장(0원보드)",
-   "link": "(기획대기)",
-   "memo": "수도권(주말반·원데이) 전용, 금지어 0건 필수",
+   "status": "작업중",
+   "next": "치부장(0원보드)→치실장",
+   "link": "https://docs.google.com/document/u/0/",
+   "memo": "치비서 대본·댓글 문구 완성; 치부장 시안 대기. 외부 게시·발송 없음.",
    "due": "2026-12-30"
   },
   {
@@ -356,14 +356,26 @@
    "link": "https://docs.google.com/document/u/0/",
    "memo": "대표님과 직접 한 작업은 끝나면 업무판에 한 줄로 남기기",
    "due": "2026-12-28"
+  },
+  {
+   "id": "CK-CB-1228-SK",
+   "kind": "제작",
+   "title": "12/28 SK나이츠 공연 하이라이트 V3 원본 음악 싱크 보정",
+   "owner": "치비서",
+   "status": "실행완료",
+   "next": "보관(게시 별도 승인)",
+   "link": "https://drive.google.com/drive/my-drive/view",
+   "memo": "24.17초 7컷, 원본 현장 음악 싱크 보정·완성본 저장·대표님 전달 완료. 외부 게시 없음.",
+   "due": "2026-12-28"
   }
  ],
  "statusCounts": {
   "승인대기": 6,
-  "실행완료": 7,
+  "실행완료": 8,
   "검수중": 6,
   "보류": 1,
-  "할일": 2
+  "할일": 1,
+  "작업중": 1
  },
  "people": [
   {
@@ -422,9 +434,12 @@
   },
   {
    "name": "치비서",
-   "doneCount": 0,
+   "doneCount": 1,
    "openCount": 5,
-   "done": null,
+   "done": {
+    "id": "CK-CB-1228-SK",
+    "title": "12/28 SK나이츠 공연 하이라이트 V3 원본 음악 싱크 보정"
+   },
    "blocked": {
     "id": "CK-004",
     "title": "1번 송파구민체육대회 하이라이트 검수용",
@@ -447,7 +462,7 @@
   "counts": [
    {
     "label": "실행완료",
-    "count": "7",
+    "count": "8",
     "note": "오늘 완료·반영 건수"
    },
    {
@@ -462,12 +477,12 @@
    },
    {
     "label": "작업중",
-    "count": "0",
+    "count": "1",
     "note": "제작·정리 진행 중"
    },
    {
     "label": "할일",
-    "count": "2",
+    "count": "1",
     "note": "착수 대기"
    },
    {
@@ -477,7 +492,7 @@
    },
    {
     "label": "전체 업무 합계",
-    "count": "22",
+    "count": "23",
     "note": "오늘_업무판 등록 전체 건수"
    }
   ],
@@ -546,5 +561,5 @@
   ]
  },
  "source": "snapshot",
- "built": "2026-12-28 17:44"
+ "built": "2026-12-28 18:00"
 }

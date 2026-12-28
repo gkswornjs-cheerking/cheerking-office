@@ -906,6 +906,7 @@ body.ck3-body{
 
 /* 결재 결정 줄 */
 .bd-decrow{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.bd-decrow.is-decided{ flex-direction:column; align-items:stretch; gap:8px; }
 .bd-dec{
   display:inline-flex; align-items:center;
   padding:4px 12px; border-radius:999px; border:1px solid transparent;
@@ -914,6 +915,26 @@ body.ck3-body{
 .bd-dec.is-wait{ color:var(--ck-req-fg); background:var(--ck-req-bg); border-color:var(--ck-req-bd); }
 .bd-dec.is-ok{ color:var(--ck-wk-fg); background:var(--ck-wk-bg); border-color:var(--ck-wk-bd); }
 .bd-dec.is-hold{ color:#FDA4AF; background:rgba(244,63,94,.14); border-color:rgba(244,63,94,.44); }
+/* 2026-12-28 대표님 확정: 누르는 즉시 카드 상단에 크고 선명한 완료 배지 */
+.bd-decbig{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; min-height:60px; padding:10px 16px;
+  border-radius:14px; border:2px solid transparent;
+  font-size:25px; font-weight:900; line-height:1.2; letter-spacing:-.01em;
+  text-align:center; white-space:nowrap;
+}
+.bd-decbig.is-ok{
+  color:#FFFFFF; background:#15803D; border-color:#86EFAC;
+  box-shadow:0 0 0 2px rgba(74,222,128,.28), 0 8px 20px rgba(22,163,74,.35);
+}
+.bd-decbig.is-hold{
+  color:#FFFFFF; background:#B45309; border-color:#FDBA74;
+  box-shadow:0 0 0 2px rgba(251,146,60,.28), 0 8px 20px rgba(180,83,9,.35);
+}
+.bd-decsub{
+  font-size:16px; font-weight:700; line-height:1.45; color:#CBD5E1;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
 .bd-pend{
   display:inline-flex; align-items:center;
   padding:4px 12px; border-radius:999px;
@@ -947,6 +968,19 @@ body.ck3-body{
 .bd-link{ color:#93C5FD; text-decoration:underline; text-underline-offset:2px; word-break:break-all; }
 .bd-plain{ color:var(--ck-ink); }
 .bd-none{ color:var(--ck-ink2); font-weight:600; }
+/* 2026-12-28 대표님 지시: 긴 URL 주소 대신 깔끔한 큰 버튼 [📎 파일 열기 ↗] (여러 개면 각각 버튼) */
+.bd-filelinks{ display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+.bd-filebtn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; min-height:56px; padding:10px 16px;
+  border-radius:14px; border:1px solid var(--ck-as-bd);
+  background:var(--ck-as-bg); color:#DBEAFE;
+  font-size:19px; font-weight:900; line-height:1.2; letter-spacing:-.01em;
+  text-decoration:none; white-space:nowrap; word-break:keep-all;
+  -webkit-tap-highlight-color:transparent;
+}
+.bd-filebtn:active{ background:rgba(59,130,246,.30); transform:scale(.985); }
+.bd-linkrest{ display:block; margin-top:6px; }
 
 /* 승인 / 보류 큰 버튼 */
 .bd-acts{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:14px; }
@@ -959,9 +993,13 @@ body.ck3-body{
 }
 .bd-btn:active{ transform:scale(.98); }
 .bd-ok{ background:#16A34A; color:#FFFFFF; border-color:#16A34A; }
-.bd-ok.on{ background:#22C55E; border-color:#DCFCE7; }
+.bd-ok.on{ background:#15803D; border-color:#86EFAC; color:#FFFFFF; box-shadow:0 0 0 2px rgba(74,222,128,.28); }
 .bd-hold{ background:var(--ck-card2); color:var(--ck-ink); border-color:var(--ck-line2); }
-.bd-hold.on{ background:#9F1239; border-color:#FDA4AF; color:#FFFFFF; }
+.bd-hold.on{ background:#B45309; border-color:#FDBA74; color:#FFFFFF; box-shadow:0 0 0 2px rgba(251,146,60,.28); }
+/* 선택된 버튼은 글자가 길어져(✅ 승인 완료 · 🛠 보완 요청 완료) — 두 줄까지 허용 · 비활성이어도 선명하게 */
+.bd-btn.on{ font-size:18px; line-height:1.15; white-space:normal; word-break:keep-all; padding:6px 4px; }
+.bd-btn[disabled]{ opacity:1; cursor:default; }
+.bd-btn[disabled]:active{ transform:none; }
 
 .bd-syncnote{
   margin:14px 0 8px; font-size:15px; font-weight:600; line-height:1.5; color:var(--ck-ink2);
@@ -1113,5 +1151,9 @@ body.bd-full #pwaNote{ display:none !important; }
   .bd-num-v{ font-size:52px; }
   .bd-num-v.is-miss{ font-size:46px; }
   .bd-btn{ min-height:64px; font-size:23px; }
+  .bd-btn.on{ font-size:21px; }
+  .bd-decbig{ font-size:30px; min-height:68px; }
+  .bd-decsub{ font-size:17px; }
+  .bd-filebtn{ min-height:60px; font-size:21px; }
   .bd-h2{ font-size:30px; }
 }
