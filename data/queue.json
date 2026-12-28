@@ -2,9 +2,64 @@
  "ok": true,
  "public": true,
  "source": "pwa-snapshot",
- "stamp": "20261228-1800",
- "count": 41,
+ "stamp": "20261228-1836",
+ "count": 46,
  "items": [
+  {
+   "id": "qmy72v21b2t",
+   "type": "execute",
+   "title": "[대표님 보완 필요] CK-019 치어킹사옥 3대 운영 규칙·공통업무판 운영 개시",
+   "owner": "치킹이",
+   "status": "요청됨",
+   "cardId": "board:CK-019",
+   "updatedAt": "2026-12-28T09:31:20.975Z",
+   "hasAnswer": false,
+   "hasResult": false
+  },
+  {
+   "id": "qmy72ujuubj",
+   "type": "execute",
+   "title": "[대표님 승인] CK-016 김희경 본부장님 캐릭터 비교 시안 최종 선택",
+   "owner": "치킹이",
+   "status": "요청됨",
+   "cardId": "board:CK-016",
+   "updatedAt": "2026-12-28T09:30:57.414Z",
+   "hasAnswer": false,
+   "hasResult": false
+  },
+  {
+   "id": "qmy72ud2ofx",
+   "type": "execute",
+   "title": "[대표님 승인] CK-011 치어킹 아카데미 0원 PWA MVP 착수 승인",
+   "owner": "치킹이",
+   "status": "요청됨",
+   "cardId": "board:CK-011",
+   "updatedAt": "2026-12-28T09:30:48.624Z",
+   "hasAnswer": false,
+   "hasResult": false
+  },
+  {
+   "id": "qmy72ty2sn5",
+   "type": "execute",
+   "title": "[대표님 보완 필요] CK-007 대웅제약 마라톤응원 5장 압축본 v2 검토",
+   "owner": "치킹이",
+   "status": "요청됨",
+   "cardId": "board:CK-007",
+   "updatedAt": "2026-12-28T09:30:29.188Z",
+   "hasAnswer": false,
+   "hasResult": false
+  },
+  {
+   "id": "qmy72tucypx",
+   "type": "execute",
+   "title": "[대표님 승인] CK-002 12/28 김주일 잡도리 v5 실물판 업로드 승인",
+   "owner": "치킹이",
+   "status": "요청됨",
+   "cardId": "board:CK-002",
+   "updatedAt": "2026-12-28T09:30:24.370Z",
+   "hasAnswer": false,
+   "hasResult": false
+  },
   {
    "id": "qmy71b59kj0",
    "type": "execute",

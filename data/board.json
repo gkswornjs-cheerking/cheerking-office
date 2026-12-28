@@ -1,6 +1,6 @@
 {
  "ok": true,
- "stamp": "2026-12-28 18:00",
+ "stamp": "2026-12-28 18:35",
  "sheet": {
   "id": "1tNtsZafStjyLPBnXmI9cPiV1Ck8925-WEj8XcboGgQI",
   "name": "치어킹사옥_공통업무판_단일결재함",
@@ -27,7 +27,7 @@
    "due": "2026-12-28",
    "summary": "오늘 19:00 슬롯 실물판 업로드 승인 요청",
    "link": "https://drive.google.com/drive/my-drive",
-   "decision": "대기",
+   "decision": "승인",
    "note": "긴급(오늘 19:00)",
    "cat": "sns"
   },
@@ -39,7 +39,7 @@
    "due": "보류(검토대기)",
    "summary": "사실 오류 4건 있는 12장본 보류, 5장 압축본 v2 기준 추후 검토",
    "link": "https://docs.google.com/presentation/u/0/",
-   "decision": "대기",
+   "decision": "보완 필요",
    "note": "외부 발송 0건",
    "cat": "send"
   },
@@ -63,7 +63,7 @@
    "due": "2026-12-30",
    "summary": "도장판·퇴원락·치둥이 색칠(0원 무료 구간) 1~2일 파일럿 착수 승인",
    "link": "https://docs.google.com/document/u/0/",
-   "decision": "대기",
+   "decision": "승인",
    "note": "도안 PNG 수령 후 즉시 제작",
    "cat": "inner"
   },
@@ -75,7 +75,7 @@
    "due": "2026-12-29",
    "summary": "기존 합본(5등신+피규어2등신) vs 16:35 신규 시안(김희경_5등신_미니미_최종.png) 최종본 선택",
    "link": "https://drive.google.com/drive/my-drive",
-   "decision": "대기",
+   "decision": "승인",
    "note": "신규 비교시안 반영",
    "cat": "inner"
   },
@@ -87,7 +87,7 @@
    "due": "2026-12-29",
    "summary": "공통업무판 단일화·18시 퇴근영수증·PASS/FAIL 검수 및 전 직원 3줄 회신 확인",
    "link": "https://docs.google.com/spreadsheets/d/1tNtsZafStjyLPBnXmI9cPiV1Ck8925-WEj8XcboGgQI/edit?usp=drivesdk&ouid=100837936026581354254",
-   "decision": "대기",
+   "decision": "보완 필요",
    "note": "실측 성과판 연동",
    "cat": "inner"
   }
@@ -255,7 +255,7 @@
    "status": "작업중",
    "next": "치부장(0원보드)→치실장",
    "link": "https://docs.google.com/document/u/0/",
-   "memo": "치비서 대본·댓글 문구 완성; 치부장 시안 대기. 외부 게시·발송 없음.",
+   "memo": "대본·댓글 완성/시안 대기. 유튜브→공식홈→카톡 상담 연결 확인(메시지 없음). 치킹이: 공개 전 원데이 장소·날짜/시간·학년·비용·입구 1곳 확인, 홈페이지 기존 지점 안내와 최신 모집 기준 대조. 미확정 정보 게시 금지.",
    "due": "2026-12-30"
   },
   {
@@ -561,5 +561,5 @@
   ]
  },
  "source": "snapshot",
- "built": "2026-12-28 18:00"
+ "built": "2026-12-28 18:36"
 }

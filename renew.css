@@ -1011,6 +1011,7 @@ body.ck3-body{
   color:var(--ck-ink2); font-family:inherit; font-size:15px; font-weight:700;
   cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
+.bd-syncnote[hidden], .bd-syncset[hidden]{ display:none !important; }
 .bd-syncform{ display:flex; gap:8px; margin:8px 0 0; }
 .bd-syncform[hidden]{ display:none !important; }
 .bd-syncin{
@@ -1110,8 +1111,9 @@ body.ck3-body{
   font-size:var(--ck-fs); color:var(--ck-ink); text-align:center; word-break:keep-all;
 }
 
-/* 기존 실행 큐 보기 (보존 화면) */
+/* 기존 실행 큐 보기 (보존 화면 — 2026-12-28 화면에서 숨김, hidden 속성만 건다) */
 .bd-queuebar{ margin:16px 0 4px; }
+.bd-queuebar[hidden]{ display:none !important; }
 .bd-queuebtn{
   width:100%; min-height:52px; padding:8px 14px;
   border-radius:14px; border:1px solid var(--ck-line2); background:var(--ck-card);

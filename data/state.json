@@ -1,8 +1,8 @@
 {
- "stamp": "20261228-1800",
+ "stamp": "20261228-1836",
  "values": {
   "ck_board_clip": "{\"platform\":\"네이버 클립\",\"name\":\"공식 네이버 클립\",\"handle\":\"@cheerking_korea\",\"primaryLabel\":\"팔로워\",\"primary\":null,\"primaryUnit\":\"명\",\"stats\":[[\"공개 클립\",\"1개 (첫 영상)\"]],\"note\":\"팔로워 수는 아직 미확인이에요. 단체아이디라 클립 수익화는 안 되고, 2026-12-23 13:04부터 매일 13:00 공식 클립을 1개씩 올려요.\",\"stamp\":\"2026-12-18 01:19\",\"status\":\"pending\",\"source\":\"클립 개설·첫 업로드 화면\"}",
-  "ck_board_decisions": "{\"CK-001\":{\"decision\":\"승인\",\"at\":\"2026-12-28T08:47:52.037Z\",\"sheet\":true,\"queue\":true}}",
+  "ck_board_decisions": "{\"CK-001\":{\"decision\":\"승인\",\"at\":\"2026-12-28T08:47:52.037Z\",\"sheet\":true,\"queue\":true},\"CK-002\":{\"decision\":\"승인\",\"at\":\"2026-12-28T09:30:23.984Z\",\"sheet\":true,\"queue\":true},\"CK-007\":{\"decision\":\"보완 필요\",\"at\":\"2026-12-28T09:30:28.790Z\",\"sheet\":true,\"queue\":true},\"CK-011\":{\"decision\":\"승인\",\"at\":\"2026-12-28T09:30:48.240Z\",\"sheet\":true,\"queue\":true},\"CK-016\":{\"decision\":\"승인\",\"at\":\"2026-12-28T09:30:57.018Z\",\"sheet\":true,\"queue\":true},\"CK-019\":{\"decision\":\"보완 필요\",\"at\":\"2026-12-28T09:31:20.516Z\",\"sheet\":true,\"queue\":true}}",
   "ck_board_growth": "{\"label\":\"전일 대비 성장률\",\"value\":\"집계 대기\",\"sub\":\"어제·오늘 같은 기준의 채널 수치가 없어요\",\"stamp\":\"\",\"status\":\"pending\"}",
   "ck_board_ig": "{\"platform\":\"인스타그램\",\"name\":\"공식 인스타그램\",\"handle\":\"@cheerking_korea\",\"primaryLabel\":\"팔로워\",\"primary\":\"3,654\",\"primaryUnit\":\"명\",\"stats\":[[\"하이라이트\",\"5개\"],[\"하안북중 릴스\",\"Views 15,155 · Shares 923 · Saves 30\"]],\"note\":\"12/25 13:55 치부장 확인 — 12/24 공식 게시분 인사이트(Views 15,155 · Viewers 8,892 · Likes 244 · 비팔로워 89% · 평균 시청 9초)\",\"stamp\":\"2026-12-25 13:55\",\"status\":\"fresh\",\"source\":\"치부장 인스타 인사이트\"}",
   "ck_board_meta": "{\"stamp\":\"2026-12-27 21:05\",\"note\":\"확인된 실측 수치만 올라와요. 확인 시각이 오래된 값은 「이전 확인」, 아직 못 잰 값은 「집계 대기」로 구분했어요.\"}",
