@@ -1,6 +1,6 @@
 {
- "as_of": "2026-12-28 22:18",
- "today": "2026-12-28",
+ "as_of": "2026-12-29 04:35",
+ "today": "2026-12-29",
  "count": 3,
  "note": "공개 뷰어 모드 — 일정·보고 원문은 피클 앱 치어킹사옥에서 열립니다.",
  "events": [],
@@ -8,13 +8,19 @@
   {
    "kind": "doc",
    "name": "치어킹회의치킹이",
-   "modified": "2026-12-28 22:18",
+   "modified": "2026-12-29 04:35",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "file",
+   "name": "20261228_cheerfriends_dance_pilot_8cuts_board.jpg",
+   "modified": "2026-12-29 00:03",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
    "name": "치어킹회의치부장",
-   "modified": "2026-12-28 18:02",
+   "modified": "2026-12-29 00:00",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -52,12 +58,6 @@
    "name": "치어킹_AI팀_오류방지_4대수칙_v1_20261223",
    "modified": "2026-12-23 13:18",
    "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치록이_보고_20261223",
-   "modified": "2026-12-23 04:42",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
   }
  ],
  "reports": [
@@ -65,7 +65,7 @@
    "ai": "chiking",
    "name": "치킹이",
    "ok": true,
-   "modified": "2026-12-28 22:18",
+   "modified": "2026-12-29 04:35",
    "done": [],
    "doing": "",
    "decide": "",
@@ -87,7 +87,7 @@
    "ai": "chibujang",
    "name": "치부장",
    "ok": true,
-   "modified": "2026-12-28 18:02",
+   "modified": "2026-12-29 00:00",
    "done": [],
    "doing": "",
    "decide": "",
