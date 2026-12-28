@@ -1,6 +1,6 @@
 {
  "ok": true,
- "stamp": "2026-12-28 22:21",
+ "stamp": "2026-12-29 04:35",
  "sheet": {
   "id": "1tNtsZafStjyLPBnXmI9cPiV1Ck8925-WEj8XcboGgQI",
   "name": "치어킹사옥_공통업무판_단일결재함",
@@ -389,12 +389,45 @@
    "link": "https://docs.google.com/document/u/0/\nhttps://docs.google.com/document/u/0/",
    "memo": "21:07~21:09 실측, 공식 누적 +1,203/치어킹받네 +12, 신규편 공개 확인. 훅 성공 추가 없음(유입·유지 미확인), 인스타 미연결. 중복 보고·SNS 변경 없음.",
    "due": "2026-12-28"
+  },
+  {
+   "id": "CK-CB-1228-KIDS",
+   "kind": "기획",
+   "title": "키즈 유튜브 AI 동요·율동 참고 영상 검토",
+   "owner": "치비서",
+   "status": "실행완료",
+   "next": "기획안 선택 전 대기",
+   "link": "https://drive.google.com/drive/my-drive/view",
+   "memo": "29초 참고 영상 확인. 자체 마스코트·오리지널 어린이 응원동요와 율동, 별도 키즈 채널 방향 제안. 수익 미검증, 비용·생성·게시·채널 개설 없음.",
+   "due": "2026-12-28"
+  },
+  {
+   "id": "CK-CK-1228-DANCE8",
+   "kind": "제작",
+   "title": "치어프렌즈 율동 쇼츠(쇼에 오신걸 환영합니다 1:15) 0원 키프레임 8컷+보드",
+   "owner": "치킹이",
+   "status": "검수중",
+   "next": "치실장(PASS/FAIL)·대표님 컨펌",
+   "link": "https://drive.google.com/drive/my-drive",
+   "memo": "무료 images 0원(유료 영상 0cr), 먀오비·치어프렌즈 9:16 8컷 통일 무대, 금지어 0건",
+   "due": "2026-12-29"
+  },
+  {
+   "id": "CK-CK-1229-DANCE8",
+   "kind": "제작",
+   "title": "치어프렌즈 율동 쇼츠 《쇼에 오신걸 환영합니다》 8컷 완성 (40초 미리보기·75초 풀버전)",
+   "owner": "치킹이",
+   "status": "실행완료",
+   "next": "대표님(일단 보관)",
+   "link": "https://drive.google.com/drive/my-drive",
+   "memo": "Kling 3.0 1080p 8컷 영상화 320cr(잔액 2,854.02cr·재시도 0회) → 40초 미리보기·75초 89.1 BPM 풀버전 완성, 대표님 '일단 보관'·외부 업로드 0건 (로컬 downloads/20261229_cheerfriends_dance_40s_preview.mp4·..._75s_full.mp4)",
+   "due": "2026-12-29"
   }
  ],
  "statusCounts": {
   "승인대기": 6,
-  "실행완료": 10,
-  "검수중": 6,
+  "실행완료": 12,
+  "검수중": 7,
   "보류": 1,
   "할일": 1,
   "작업중": 1
@@ -417,9 +450,12 @@
   },
   {
    "name": "치킹이",
-   "doneCount": 0,
-   "openCount": 4,
-   "done": null,
+   "doneCount": 1,
+   "openCount": 5,
+   "done": {
+    "id": "CK-CK-1229-DANCE8",
+    "title": "치어프렌즈 율동 쇼츠 《쇼에 오신걸 환영합니다》 8컷 완성 (40초 미리보기·75초 풀버전)"
+   },
    "blocked": {
     "id": "CK-002",
     "title": "12/28 김주일 잡도리 v5 실물판",
@@ -456,7 +492,7 @@
   },
   {
    "name": "치비서",
-   "doneCount": 3,
+   "doneCount": 4,
    "openCount": 5,
    "done": {
     "id": "CK-CB-1228-SK",
@@ -484,7 +520,7 @@
   "counts": [
    {
     "label": "실행완료",
-    "count": "10",
+    "count": "12",
     "note": "오늘 완료·반영 건수"
    },
    {
@@ -494,7 +530,7 @@
    },
    {
     "label": "검수중",
-    "count": "6",
+    "count": "7",
     "note": "치실장 PASS/FAIL 검수 중"
    },
    {
@@ -514,7 +550,7 @@
    },
    {
     "label": "전체 업무 합계",
-    "count": "25",
+    "count": "28",
     "note": "오늘_업무판 등록 전체 건수"
    }
   ],
@@ -583,5 +619,5 @@
   ]
  },
  "source": "snapshot",
- "built": "2026-12-28 22:21"
+ "built": "2026-12-29 04:35"
 }
