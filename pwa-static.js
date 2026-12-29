@@ -16,13 +16,13 @@
 
   /* ── 1. api/... → data/*.json ───────────────────────────── */
   var SNAPSHOT = {
-    'api/load': 'data/load.json?v=20261229-1659',
-    'api/refresh': 'data/load.json?v=20261229-1659',
-    'api/reports': 'data/load.json?v=20261229-1659',
-    'api/meeting': 'data/meeting.json?v=20261229-1659',
-    'api/meeting/pending': 'data/meeting.json?v=20261229-1659',
+    'api/load': 'data/load.json?v=20261229-1735',
+    'api/refresh': 'data/load.json?v=20261229-1735',
+    'api/reports': 'data/load.json?v=20261229-1735',
+    'api/meeting': 'data/meeting.json?v=20261229-1735',
+    'api/meeting/pending': 'data/meeting.json?v=20261229-1735',
     'api/queue': 'data/queue.json',
-    'api/board': 'data/board.json?v=20261229-1659'
+    'api/board': 'data/board.json?v=20261229-1735'
   };
   var nativeFetch = (typeof window.fetch === 'function') ? window.fetch.bind(window) : null;
 
@@ -176,7 +176,8 @@
       '<a class="add" href="pickle://mini-app?id=9fbac8ea-2343-4489-975b-0a087a044a20" data-allow-pickle="1" style="text-decoration:none">피클 사옥 열기 ↗</a>' +
       '<button class="add" id="pwaInstall" hidden>홈 화면에</button>' +
       '<button class="nx" id="pwaNoteX" aria-label="안내 닫기">✕</button>';
-    var top = left.querySelector('.ck3-head') || left.querySelector('.topbar');
+    /* 2026-12-29 상단 다이어트: 헤더(.ck3-head)가 없어졌으니 미니미 워킹 레인(.ck-walk) 아래에 단다 */
+    var top = left.querySelector('.ck3-head') || left.querySelector('.ck-walk') || left.querySelector('.topbar');
     if (top && top.nextSibling) left.insertBefore(bar, top.nextSibling);
     else left.insertBefore(bar, left.firstChild);
 

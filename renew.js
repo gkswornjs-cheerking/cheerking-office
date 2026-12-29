@@ -1858,6 +1858,10 @@
   function renderMore(){
     var host = $('#ck3PaneMore');
     if (!host) return;
+    /* 2026-12-29 상단 초간단 다이어트: 공통업무판 도구줄(#bdTop — 원본 시트 크게 열기 · 새로고침 · 전체화면)을
+       이 '더보기' 안으로 옮겨 단다. 노드를 옮기므로 기존 버튼 리스너(bind)는 그대로 살아 있다. */
+    var tools = document.getElementById('bdTop');
+    if (tools && tools.parentNode) tools.parentNode.removeChild(tools);
     var chev = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
     /* 2026-12-26 대표님 지시: AI 영화감독실(영화방) 메뉴는 숨김 — 화면(#directorFull)·저장 키(ck_film_*)는 아카이브로 보존 */
     var items = [
@@ -1873,7 +1877,13 @@
       '</button>';
     }
     h += '</div>';
+    h += '<div class="ck3-more-tools" id="bdMoreTools"><div class="ck3-sec-h"><h2 class="ck3-sec-t">공통업무판 도구</h2><span class="ck3-asof">원본 시트 · 새로고침 · 전체화면</span></div></div>';
     host.innerHTML = h;
+    var box = document.getElementById('bdMoreTools');
+    if (box && tools){
+      tools.hidden = false;
+      box.appendChild(tools);
+    }
   }
 
   /* ── 탭 이동 · history.pushState / popstate ─────────────── */
@@ -2239,7 +2249,14 @@
     var bdRefreshBtn = $('#bdRefresh');
     if (bdRefreshBtn) bdRefreshBtn.addEventListener('click', function(){ loadBoard(true); toast('시트를 다시 읽는 중…'); });
     var bdFullBtn = $('#bdFullBtn');
-    if (bdFullBtn) bdFullBtn.addEventListener('click', function(){ bdSetFull(!BD.full); });
+    if (bdFullBtn) bdFullBtn.addEventListener('click', function(){
+      /* 전체화면은 '더보기 → 공통업무판 도구'에서 연다 → 공통업무판 탭으로 옮긴 뒤 전체화면 */
+      var on = !BD.full;
+      if (on && HS.tab !== 'today') showTab('today');
+      bdSetFull(on);
+    });
+    var bdFullExit = $('#bdFullExit');
+    if (bdFullExit) bdFullExit.addEventListener('click', function(){ bdSetFull(false); });
     var bdQBtn = $('#bdQueueToggle');
     if (bdQBtn) bdQBtn.addEventListener('click', function(){ bdOpenQueue(true); });
     var bdBackBtn = $('#bdBackBtn');

@@ -6,48 +6,46 @@
 <title>치어킹사옥</title>
 <meta name="theme-color" content="#0B0D12">
 <!-- 2026-12-28 19:36: 오늘 발행 PUB_NOTE — 치어킹받네 《김주일 잡도리 v5.3》 4채널 게시 완료 문구 반영 -->
-<link rel="stylesheet" href="office.css?v=20261229-1659">
-<link rel="stylesheet" href="pwa.css?v=20261229-1659">
+<link rel="stylesheet" href="office.css?v=20261229-1735">
+<link rel="stylesheet" href="pwa.css?v=20261229-1735">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 오늘 결정·실행 · 채널 현황 · 임원진 회의방">
 <meta name="theme-color" content="#0B0D12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="치어킹사옥">
-<link rel="manifest" href="manifest.json?v=20261229-1659">
+<link rel="manifest" href="manifest.json?v=20261229-1735">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="showtime.css?v=20261229-1659">
-<link rel="stylesheet" href="renew.css?v=20261229-1659">
+<link rel="stylesheet" href="showtime.css?v=20261229-1735">
+<link rel="stylesheet" href="renew.css?v=20261229-1735">
 </head>
 <body class="ck3-body">
 
 <div class="ck3-app" id="ck3App">
 
-  <!-- 🚶 4분 미니미 워킹 배너 (2026-12-29 대표님 지시 · 0원 CSS 애니메이션만) — 한재권·이창호·최동환·김제현 (피규어 2등신 전신 누끼) -->
-  <div class="ck-walk" id="ckWalk" role="img" aria-label="치어킹즈 2등신 미니미 한재권, 이창호, 최동환, 김제현이 좌우로 걸어 다니는 배너">
-    <div class="ck-walk-track" aria-hidden="true">
+  <!-- 🚶 4분 미니미 워킹 배너 + 가운데 CK 치어킹사옥 (2026-12-29 대표님 확정 · 0원 CSS 애니메이션만)
+       — 한재권·이창호·최동환·김제현 (피규어 2등신 전신 누끼)
+       · 레인 정가운데 CK 치어킹사옥 로고+제목 — 누르면 공식 사옥 홈페이지 (미니미들은 이 뒤판 위를 지나간다)
+       · 레인 오른쪽 끝에 동기화 시각 + ↻ 하나만 — 누르면 새로고침
+       · 2026-12-29 상단 초간단 다이어트: 별도 헤더 제목줄 삭제(헤더는 이 레인 하나로 합침) -->
+  <div class="ck-walk" id="ckWalk">
+    <div class="ck-walk-track" role="img" aria-label="치어킹즈 2등신 미니미 한재권, 이창호, 최동환, 김제현이 좌우로 걸어 다니는 배너">
       <span class="ck-walk-it w1"><span class="ck-walk-fig"><span class="ck-walk-shadow"></span><span class="ck-walk-bob"><img src="assets/minimi/hanjaegwon.png" alt="" width="39" height="70"></span></span><em>한재권</em></span>
       <span class="ck-walk-it w2"><span class="ck-walk-fig"><span class="ck-walk-shadow"></span><span class="ck-walk-bob"><img src="assets/minimi/ichangho.png" alt="" width="37" height="70"></span></span><em>이창호</em></span>
       <span class="ck-walk-it w3"><span class="ck-walk-fig"><span class="ck-walk-shadow"></span><span class="ck-walk-bob"><img src="assets/minimi/choedonghwan.png" alt="" width="46" height="70"></span></span><em>최동환</em></span>
       <span class="ck-walk-it w4"><span class="ck-walk-fig"><span class="ck-walk-shadow"></span><span class="ck-walk-bob"><img src="assets/minimi/kimjehyeon.png" alt="" width="33" height="70"></span></span><em>김제현</em></span>
     </div>
-  </div>
-
-  <!-- ① 최상단 헤더 — 왼쪽: 공식 CK 왕관 로고(cheerkingkorea.com) + 치어킹사옥 / 오른쪽: 동기화 시각 + 새로고침 -->
-  <header class="ck3-head">
-    <a class="ck3-brand" href="https://cheerkingkorea.com/" target="_blank" rel="noopener noreferrer"
-       aria-label="치어킹코리아 공식 홈페이지 열기 (새 창)" title="치어킹코리아 공식 홈페이지 cheerkingkorea.com">
-      <img class="ck3-logo" src="logo-ck-emblem.jpg" alt="치어킹코리아 CK 왕관 로고">
-      <span class="ck3-brandname">치어킹사옥</span>
+    <a class="ck-walk-brand" id="ckWalkBrand" href="https://gkswornjs-cheerking.github.io/cheerking-office/" target="_blank" rel="noopener noreferrer"
+       aria-label="CK 치어킹사옥 — 공식 사옥 홈페이지 열기 (새 창)" title="CK 치어킹사옥 공식 홈페이지 열기">
+      <img class="ck-walk-brand-i" src="logo-ck-emblem.jpg" alt="" width="30" height="30">
+      <span class="ck-walk-brand-t"><b>CK</b> 치어킹사옥</span>
     </a>
-    <div class="ck3-head-r">
-      <span class="ck3-sync" id="ck3Sync">동기화 --:--</span>
-      <button class="ck3-refresh" id="ck3Refresh" type="button" aria-label="새로고침" title="새로고침">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-      </button>
-    </div>
-  </header>
+    <button class="ck-walk-sync" id="ck3Refresh" type="button" aria-label="새로고침" title="새로고침">
+      <span id="ck3Sync">동기화 --:--</span>
+      <svg class="ck-walk-sync-i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+  </div>
 
   <main class="ck3-main" id="ck3Main">
 
@@ -57,8 +55,9 @@
       <!-- 📋 공통업무판 — 결재함(기본) · 할 일 · 숫자판 · 아이디어 (2026-12-28 4탭) -->
       <div class="bd" id="bdRoot">
 
-        <!-- 고정 상단 바: 원본 시트 크게 열기 · 새로고침 · 전체화면 -->
-        <div class="bd-top" id="bdTop">
+        <!-- 2026-12-29 상단 다이어트: 이 도구줄(원본 시트 크게 열기 · 새로고침 · 전체화면)은 '더보기' 탭 안으로 이동했다.
+             여기서는 hidden — 화면에서는 숨고, 코드·버튼은 그대로 살아 있다 (renew.js renderMore 가 더보기로 옮겨 단다) -->
+        <div class="bd-top" id="bdTop" hidden>
           <a class="bd-top-sheet" id="bdSheetLink"
              href="https://docs.google.com/spreadsheets/d/1tNtsZafStjyLPBnXmI9cPiV1Ck8925-WEj8XcboGgQI/edit?usp=drivesdk&ouid=100837936026581354254"
              target="_blank" rel="noopener noreferrer">원본 시트 크게 열기</a>
@@ -74,11 +73,13 @@
           <button class="bd-tab" type="button" role="tab" data-bd-tab="ideas" aria-selected="false">아이디어<em class="bd-tabn" id="bdNIdeas">-</em></button>
         </div>
 
-        <p class="bd-stamp" id="bdStamp">시트 읽는 중…</p>
+        <!-- 2026-12-29 상단 다이어트: '시트 실시간 · 시트 기준 … · 잠시 옛 값' 중복 안내 줄은 화면에서 숨김 -->
+        <p class="bd-stamp" id="bdStamp" hidden>시트 읽는 중…</p>
 
         <!-- ① 결재함 — 대표님_승인대기함 · 승인/보류 버튼 -->
         <section class="bd-pane" id="bdPaneApprove" data-bd-pane="approve" role="tabpanel" aria-label="결재함">
-          <div class="bd-chips" id="bdCatChips" role="group" aria-label="결재 종류별로 보기"></div>
+          <!-- 2026-12-29 상단 다이어트: 결재 종류 필터 칩(카테고리 안내 줄)은 화면에서 숨김 — 결재 대기 카드만 바로 -->
+          <div class="bd-chips" id="bdCatChips" role="group" aria-label="결재 종류별로 보기" hidden></div>
           <div class="bd-list" id="bdApproveList" aria-live="polite"></div>
           <!-- 2026-12-28 대표님 지시: 결재함 아래 작은 안내문·주소 입력 버튼은 화면에서 숨김 (코드·저장값 ck_board_sync_url 그대로 보존 — hidden 만 건다) -->
           <p class="bd-syncnote" id="bdSyncNote" hidden></p>
@@ -188,6 +189,9 @@
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>
   <span>사옥 바로가기</span>
 </button>
+
+<!-- 전체화면(확대) 닫기 — 전체화면은 '더보기 → 공통업무판 도구'에서 열고, 닫기는 이 버튼 하나 (body.bd-full 일 때만 보인다) -->
+<button class="bd-fullexit" id="bdFullExit" type="button" aria-label="전체화면 닫기">✕ 전체화면 닫기</button>
 
 <!-- 캐릭터 아바타 팝업 — 그 담당의 진행·대기 건수 -->
 <div class="ck3-sheet" id="ck3Sheet" hidden>
@@ -1468,13 +1472,13 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="queue.js?v=20261229-1659"></script>
-<script src="data/state.js?v=20261229-1659"></script>
-<script src="data/load.js?v=20261229-1659"></script>
-<script src="pwa-static.js?v=20261229-1659"></script>
-<script src="scene.js?v=20261229-1659"></script>
-<script src="app.js?v=20261229-1659"></script>
-<script src="showtime.js?v=20261229-1659"></script>
-<script src="renew.js?v=20261229-1659"></script>
+<script src="queue.js?v=20261229-1735"></script>
+<script src="data/state.js?v=20261229-1735"></script>
+<script src="data/load.js?v=20261229-1735"></script>
+<script src="pwa-static.js?v=20261229-1735"></script>
+<script src="scene.js?v=20261229-1735"></script>
+<script src="app.js?v=20261229-1735"></script>
+<script src="showtime.js?v=20261229-1735"></script>
+<script src="renew.js?v=20261229-1735"></script>
 </body>
 </html>
