@@ -1321,14 +1321,14 @@ body.bd-full #pwaNote{ display:none !important; }
   color:var(--ck-ink); letter-spacing:-.01em; white-space:nowrap;
   background:rgba(11,13,18,.78); border:1px solid rgba(255,255,255,.10); border-radius:999px;
 }
-/* 4명 속도·출발 위치·걸음 박자 분산 (390px 기준 t=0 출발: w1 291 · w2 8 · w3 190 · w4 78px) */
-.ck-walk-it.w1{ --wk-dur:17.3s;   --wk-delay:-19.91s; --wk-step:.42s; --wk-step-delay:-.12s; }
-.ck-walk-it.w2{ --wk-dur:16.86s;  --wk-delay:-.32s;   --wk-step:.40s; --wk-step-delay:-.27s; }
-.ck-walk-it.w3{ --wk-dur:16.81s;  --wk-delay:-24.08s; --wk-step:.44s; --wk-step-delay:-.05s; }
-.ck-walk-it.w4{ --wk-dur:16.43s;  --wk-delay:-5.15s;  --wk-step:.41s; --wk-step-delay:-.33s; }
+/* 4명 속도·출발 위치·걸음 박자 분산 (390px 기준 t=0 출발: w1 310 · w2 10 · w3 197 · w4 73px · 2분 겹침 최소) */
+.ck-walk-it.w1{ --wk-dur:17.4s; --wk-delay:-16.48s; --wk-step:.42s; --wk-step-delay:-.12s; }
+.ck-walk-it.w2{ --wk-dur:17.9s; --wk-delay:-1.27s;  --wk-step:.40s; --wk-step-delay:-.27s; }
+.ck-walk-it.w3{ --wk-dur:18.4s; --wk-delay:-10.75s; --wk-step:.44s; --wk-step-delay:-.05s; }
+.ck-walk-it.w4{ --wk-dur:18.9s; --wk-delay:-32.09s; --wk-step:.41s; --wk-step-delay:-.33s; }
 @keyframes ckWalkX{
-  from{ transform:translateX(8px); }
-  to{ transform:translateX(calc(100vw - 68px - 16px)); }
+  from{ transform:translateX(6px); }
+  to{ transform:translateX(calc(100vw - 68px - 10px)); }
 }
 @keyframes ckWalkFlip{ /* 오른쪽으로 갈 땐 scaleX(1), 왼쪽으로 갈 땐 scaleX(-1) */
   0%, 49.99%{ transform:scaleX(1); }
