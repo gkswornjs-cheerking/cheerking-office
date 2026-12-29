@@ -636,6 +636,9 @@ body.ck3-body{
   touch-action:manipulation;
 }
 .ck3-homefab[hidden]{ display:none !important; }
+/* 2026-12-29 대표님 지시: 오른쪽 아래 '사옥 바로가기' 버튼이 지원사업 카드 맨 아래 [📎 파일 열기]를 반쯤 가려
+   화면에서 항상 숨긴다 (가운데 CK 치어킹사옥 로고와 '더보기' 탭에서 이미 열림 · 코드·동작은 보존) */
+.ck3-homefab, #ck3HomeFab{ display:none !important; }
 .ck3-homefab svg{ width:22px; height:22px; display:block; flex:0 0 auto; }
 .ck3-homefab:active{ transform:scale(.96); background:#BE123C; }
 .ck3-homefab:focus-visible{ outline:3px solid var(--ck-ink); outline-offset:2px; }
@@ -1369,7 +1372,8 @@ body.bd-full #pwaNote{ display:none !important; }
 .ck-walk-track{ z-index:1; }
 .ck-walk-brand{
   position:absolute; left:50%; top:calc(50% - 11px); transform:translate(-50%,-50%);
-  z-index:0; display:inline-flex; align-items:center; gap:7px;
+  /* 2026-12-29 겹침 정리: 미니미 트랙(z-index 1)보다 위(5) — 지나가는 미니미가 로고 글자를 덮지 않는다 */
+  z-index:5; display:inline-flex; align-items:center; gap:7px;
   padding:4px 12px 4px 5px; border-radius:999px;
   background:rgba(11,13,18,.72); border:1px solid rgba(255,255,255,.14);
   box-shadow:0 2px 10px rgba(0,0,0,.45);
@@ -1388,12 +1392,13 @@ body.bd-full #pwaNote{ display:none !important; }
 a.ck-walk-brand:active{ background:rgba(20,24,33,.92); }
 a.ck-walk-brand:focus-visible{ outline:2px solid var(--ck-ink); outline-offset:2px; }
 .ck-walk-sync{
-  position:absolute; right:6px; bottom:2px; z-index:6;
-  display:inline-flex; align-items:center; gap:4px;
-  height:24px; padding:0 8px 0 9px;
+  /* 2026-12-29 겹침 정리: 아래쪽 이름표·가운데 로고와 겹치지 않게 레인 우측 상단 · 폭을 조금 줄였다 */
+  position:absolute; right:4px; top:4px; bottom:auto; z-index:6;
+  display:inline-flex; align-items:center; gap:3px;
+  height:24px; padding:0 7px 0 7px;
   border-radius:999px; border:1px solid rgba(255,255,255,.14);
   background:rgba(11,13,18,.84); color:#CBD5E1;
-  font-family:inherit; font-size:12.5px; font-weight:800; line-height:1;
+  font-family:inherit; font-size:12px; font-weight:800; line-height:1;
   letter-spacing:-.01em; font-variant-numeric:tabular-nums; white-space:nowrap;
   cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
@@ -1451,6 +1456,31 @@ a.ck-walk-brand:focus-visible{ outline:2px solid var(--ck-ink); outline-offset:2
 .gt-dd.is-soon{ color:#FFFFFF; background:#BE123C; border-color:#FB7185; }
 .gt-empty{ font-size:16px; padding:18px 12px; }
 .gt-linkwrap{ margin-top:12px; }
+/* 🏛️ 지원사업 '검토중' 카드 맨 아래 [승인 · 준비 시작] 큰 버튼 · 누른 뒤 [승인됨 · 작업 요청됨] (2026-12-29 대표님 확정) */
+.gt-appr{ margin-top:14px; }
+.gt-appr-btn{
+  width:100%; min-height:60px; padding:0 18px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  border-radius:16px; border:1px solid #FCD34D;
+  background:linear-gradient(180deg,#F59E0B 0%,#D97706 100%); color:#0B0D12;
+  font-family:inherit; font-size:20px; font-weight:900; letter-spacing:-.01em; line-height:1.2;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.gt-appr-btn:active{ transform:scale(.98); }
+.gt-appr-btn:focus-visible{ outline:3px solid var(--ck-ink); outline-offset:2px; }
+.gt-appr-done{
+  display:block; width:100%; padding:14px 16px; border-radius:16px;
+  border:1px solid rgba(74,222,128,.55); background:rgba(22,101,52,.38); color:#DCFCE7;
+}
+.gt-appr-done b{ display:block; font-size:20px; font-weight:900; line-height:1.3; }
+.gt-appr-done span{ display:block; margin-top:4px; font-size:15px; font-weight:700; line-height:1.45; color:#BBF7D0; word-break:keep-all; }
+.gt-appr-done .gt-appr-sub{ font-size:14px; font-weight:700; color:#86EFAC; }
+@media (min-width:600px){
+  .gt-appr-btn{ font-size:22px; min-height:64px; }
+  .gt-appr-done b{ font-size:22px; }
+  .gt-appr-done span{ font-size:17px; }
+}
 .gt-body > .bd-empty{ margin-top:8px; line-height:1.55; }
 @media (min-width:600px){
   .gt-guide{ font-size:18px; }

@@ -826,6 +826,8 @@
     full: false, queue: false, loading: false, err: '', doneOpen: false
   };
   var BD_DEC_KEY = 'ck_board_decisions';
+  /* 2026-12-29 🏛️ 지원사업 '검토중' 카드 [승인 · 준비 시작] 로컬 기록 (평소대로 기기에 먼저 적는다) */
+  var GT_AP_KEY = 'ck_grant_approvals';
   var BD_SYNC_KEY = 'ck_board_sync_url';
   var BD_CAT_LABEL = { money: '돈 쓰는 일', send: '밖으로 보내는 일', sns: 'SNS에 올리는 일', inner: '내부 결정' };
   var BD_CAT_ICON = { money: '💰', send: '📤', sns: '📱', inner: '📋' };
@@ -1829,7 +1831,75 @@
       '<dl class="bd-kv">' + kv + '</dl>' +
       '<dl class="bd-kv bd-kv-sub">' + sub + '</dl>' +
       (o.link ? '<div class="gt-linkwrap">' + bdLinkHTML(o.link) + '</div>' : '') +
+      (!isApproval && st === '검토중' ? gtApproveHTML(o) : '') +
     '</article>';
+  }
+  /* ── 🏛️ 지원사업 '검토중' 카드 → [승인 · 준비 시작] (2026-12-29 대표님 확정) ──
+     · 대표님이 누르면 '대표님 승인 · 지원사업 준비 시작 → 작업중 전환 및 치프로 배정 요청'을
+       결재함 승인(bdApplyDecision)과 같은 방식으로 기기에 먼저 적고, 실행 큐(api/queue · type execute)로 보낸다.
+     · 외부 신청·제출·발송은 절대 자동 실행하지 않는다 (내부 준비 · 배정 요청만) */
+  function gtApprovalsLoad(){
+    var o = lsJson(GT_AP_KEY, {});
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }
+  function gtApprovalsSave(o){
+    try{ lsSet(GT_AP_KEY, JSON.stringify(o || {})); }catch(e){}
+  }
+  function gtFindTask(id){
+    var list = (BD.data && BD.data.tasks) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function gtApprovalOf(id){
+    var o = (BD.gtApprovals || {})[id];
+    return (o && typeof o === 'object') ? o : null;
+  }
+  function gtPostApproveQueue(t, d){
+    /* 결재함 bdPostQueue 와 같은 통로 — 방 토큰이 있는 피클 앱에서만 실제로 전달된다 */
+    var api = lsGet('ck_exec_room_api', ''), tok = lsGet('ck_exec_room_token', '');
+    if (!api || !tok) return Promise.resolve(false);
+    var title = '[대표님 승인 · 지원사업 준비 시작] ' + t.id + ' ' + (t.title || '');
+    var text = '대표님 승인 · 지원사업 준비 시작 → 작업중 전환 및 치프로 배정 요청 · 담당 ' + (t.owner || '-') +
+               ' · 마감 ' + (t.due || '-') + ' · 외부 신청·제출·발송 금지(내부 준비만)';
+    return fetch('api/queue', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'create', type: 'execute', title: title, owner: '치프로', text: text, cardId: 'board:' + t.id, api: api, token: tok })
+    }).then(function(r){ return (r && typeof r.json === 'function') ? r.json() : r; }).then(function(j){
+      return !!(j && j.ok && j.connected !== false);
+    }).catch(function(){ return false; });
+  }
+  function gtApplyApprove(id){
+    var t = gtFindTask(id);
+    if (!t) return;
+    var d = gtApprovalOf(id) || {};
+    d.decision = '승인 · 준비 시작';
+    d.by = '대표님';
+    d.at = new Date().toISOString();
+    d.queue = false;
+    BD.gtApprovals[id] = d;
+    gtApprovalsSave(BD.gtApprovals);
+    renderGrantPane();
+    toast('✅ 승인됨 · 작업 요청됨 — ' + id);
+    gtPostApproveQueue(t, d).then(function(ok){
+      if (ok){ d.queue = true; gtApprovalsSave(BD.gtApprovals); renderGrantPane(); }
+    });
+  }
+  function gtApproveHTML(o){
+    var id = o.id || '';
+    var d = gtApprovalOf(id);
+    if (d){
+      var tm = bdDecTime(d.at);
+      var sub = '대표님 승인 · 지원사업 준비 시작 → 작업중 전환 및 치프로 배정 요청';
+      var ex = (d.queue ? '실행 큐 기록됨(치프로)' : '기기에 기록됨 — 피클 앱에서 실행 큐로 전달') + (tm ? ' · ' + tm : '');
+      return '<div class="gt-appr"><div class="gt-appr-done" role="status">' +
+        '<b>✅ 승인됨 · 작업 요청됨</b>' +
+        '<span>' + esc(sub) + '</span>' +
+        '<span class="gt-appr-sub">' + esc(ex) + '</span>' +
+      '</div></div>';
+    }
+    return '<div class="gt-appr">' +
+      '<button type="button" class="gt-appr-btn" data-gt-approve="' + esc(id) + '" aria-label="' + esc(id + ' ' + (o.title || '') + ' — 승인 · 준비 시작 (작업중 전환 및 치프로 배정 요청)') + '">✅ 승인 · 준비 시작</button>' +
+    '</div>';
   }
   function renderGrantPane(){
     var host = $('#gtList');
@@ -1913,6 +1983,7 @@
   }
   function renderBoard(){
     BD.decisions = bdDecisionsLoad();
+    BD.gtApprovals = gtApprovalsLoad();
     bdCounts();
     var st = $('#bdStamp'); if (st) st.textContent = bdStampText();
     var d = BD.data;
@@ -2106,6 +2177,9 @@
       }
       if (!blocked) show = true;
     }
+    /* 2026-12-29 대표님 지시: 오른쪽 아래 '사옥 바로가기' 버튼이 카드 맨 아래 [📎 파일 열기]를 반쯤 가림 →
+       화면에서는 항상 숨긴다 (가운데 CK 치어킹사옥 로고와 '더보기' 탭에서 이미 열림 · 코드·동작은 보존) */
+    show = false;
     fab.hidden = !show;
     if (show) placeHomeFab();
   }
@@ -2352,6 +2426,7 @@
         renderTicker(); renderToday(); if (HS.sheet) renderSheet(HS.sheet);
       }
       if (e.key && e.key.indexOf('ck_idea_') === 0) renderIdeasPane();
+      if (e.key === GT_AP_KEY) renderGrantPane();
     });
     document.addEventListener('visibilitychange', function(){
       if (document.visibilityState === 'visible'){ updateMeetDot(); renderSync(); }
@@ -2371,6 +2446,13 @@
       if (t.closest('[data-bd-iact]')){ ideaOnClick(t); return; }
       var dec = t.closest('[data-bd-decide]');
       if (dec){ bdApplyDecision(dec.getAttribute('data-bd-id') || '', dec.getAttribute('data-bd-decide') || ''); return; }
+    });
+    /* 🏛 지원사업 탭 — '검토중' 카드 맨 아래 [승인 · 준비 시작] (2026-12-29 대표님 확정) */
+    var gtPane = $('#ck3PaneGrant');
+    if (gtPane) gtPane.addEventListener('click', function(e){
+      var t = e.target; if (!t || !t.closest) return;
+      var gb = t.closest('[data-gt-approve]');
+      if (gb){ gtApplyApprove(gb.getAttribute('data-gt-approve') || ''); return; }
     });
     var bdRefreshBtn = $('#bdRefresh');
     if (bdRefreshBtn) bdRefreshBtn.addEventListener('click', function(){ loadBoard(true); toast('시트를 다시 읽는 중…'); });

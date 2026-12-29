@@ -203,7 +203,8 @@ footer b{ color:var(--ink); }
 .ck-walk-track{ z-index:1; }
 .ck-walk-brand{
   position:absolute; left:50%; top:calc(50% - 11px); transform:translate(-50%,-50%);
-  z-index:0; display:inline-flex; align-items:center; gap:7px;
+  /* 2026-12-29 겹침 정리: 미니미 트랙(z-index 1)보다 위(5) — 지나가는 미니미가 로고 글자를 덮지 않는다 */
+  z-index:5; display:inline-flex; align-items:center; gap:7px;
   padding:4px 12px 4px 5px; border-radius:999px;
   background:rgba(11,13,18,.72); border:1px solid rgba(255,255,255,.14);
   box-shadow:0 2px 10px rgba(0,0,0,.45);
@@ -224,12 +225,13 @@ footer b{ color:var(--ink); }
 }
 /* 2026-12-29 레인 오른쪽 끝 동기화 시각 — 보기 전용이라 누르는 기능 없이 보여 주기만 */
 .ck-walk-sync{
-  position:absolute; right:6px; bottom:2px; z-index:6;
-  display:inline-flex; align-items:center; gap:4px;
-  height:24px; padding:0 8px 0 9px;
+  /* 2026-12-29 겹침 정리: 아래쪽 이름표·가운데 로고와 겹치지 않게 레인 우측 상단 · 폭을 조금 줄였다 */
+  position:absolute; right:4px; top:4px; bottom:auto; z-index:6;
+  display:inline-flex; align-items:center; gap:3px;
+  height:24px; padding:0 7px 0 7px;
   border-radius:999px; border:1px solid rgba(255,255,255,.14);
   background:rgba(11,13,18,.84); color:#CBD5E1;
-  font-size:12.5px; font-weight:800; line-height:1;
+  font-size:12px; font-weight:800; line-height:1;
   letter-spacing:-.01em; font-variant-numeric:tabular-nums; white-space:nowrap;
 }
 .ck-walk-sync b{ font-weight:800; color:#F8FAFC; }
@@ -356,7 +358,7 @@ details.fold[hidden]{ display:none !important; }
 <script>
 (function(){
   'use strict';
-  var DATA_URL = '../data/team_board.json?v=20261229-1925';
+  var DATA_URL = '../data/team_board.json?v=20261229-1942';
   var CAT = { send:'밖으로 보내는 일', sns:'SNS에 올리는 일', inner:'내부 결정' };
   var ST_CLS = { '승인대기':'is-wait', '검수중':'is-check', '실행완료':'is-done', '할일':'is-todo', '보류':'is-hold', '작업중':'is-work', '진행중':'is-work' };
   var DEC_CLS = { '승인':'is-done', '실행완료':'is-done', '보완 필요':'is-wait', '반려':'is-hold', '대기':'is-wait' };
