@@ -177,6 +177,11 @@
 
   /* ── 헤더: 동기화 시각 ───────────────────────────────────── */
   function syncTimeText(){
+    /* 2026-12-29 대표님 지시: 헤더 '동기화' 시각은 옛 state 저장시각(19:36)이 아니라
+       지금 화면에 뜀 최신 공통업무판(board)의 기준 시각을 보여 준다. */
+    var bd = (typeof BD !== 'undefined' && BD && BD.data) ? String(BD.data.stamp || '') : '';
+    var mb = bd.match(/(\d{1,2}):(\d{2})/);
+    if (mb) return mb[1] + ':' + mb[2];
     var st = lsGet('ck_state_stamp', '');
     if (/^\d{8}-\d{4}$/.test(st)) return st.slice(9, 11) + ':' + st.slice(11, 13);
     if (HS.asOf){
@@ -695,12 +700,15 @@
       var ch = P.channels[i];
       var slot = null;
       for (var j = 0; j < ch.slots.length; j++) if (ch.slots[j].dow === dow) slot = ch.slots[j];
-      if (!slot) continue;
       var key = 'ck_pub_' + ch.id + '_' + ymd;
       var st = lsGet(key, '');
-      if (st !== 'todo' && st !== 'done' && st !== 'miss' && st !== 'wait') st = (P.def && P.def[key]) || 'todo';
+      if (st !== 'todo' && st !== 'done' && st !== 'miss' && st !== 'wait') st = (P.def && P.def[key]) || '';
+      /* 2026-12-29: 주간 고정 칸이 없는 채널(예: 치어킹코리아 공식 4채널)은
+         오늘 상태·메모가 명시된 날에만 보인다 */
+      if (!slot && !st && !(P.note && P.note[key])) continue;
+      if (st !== 'todo' && st !== 'done' && st !== 'miss' && st !== 'wait') st = 'todo';
       out.push({
-        name: ch.name, who: ch.who, lab: slot.lab, state: st,
+        name: ch.name, who: ch.who, lab: (slot && slot.lab) || ch.meta || '', state: st,
         stateLabel: label[st] || st,
         note: (P.note && P.note[key]) || ''
       });
@@ -821,8 +829,8 @@
   var BD_SYNC_KEY = 'ck_board_sync_url';
   var BD_CAT_LABEL = { money: '돈 쓰는 일', send: '밖으로 보내는 일', sns: 'SNS에 올리는 일', inner: '내부 결정' };
   var BD_CAT_ICON = { money: '💰', send: '📤', sns: '📱', inner: '📋' };
-  var BD_ST_CLS = { '승인대기': 'is-wait', '검수중': 'is-check', '할일': 'is-todo', '실행완료': 'is-done', '보류': 'is-hold', '작업중': 'is-work' };
-  var BD_STATUS_ORDER = ['승인대기', '검수중', '할일', '실행완료', '보류', '작업중'];
+  var BD_ST_CLS = { '승인대기': 'is-wait', '검수중': 'is-check', '할일': 'is-todo', '실행완료': 'is-done', '보류': 'is-hold', '작업중': 'is-work', '진행중': 'is-work' };
+  var BD_STATUS_ORDER = ['승인대기', '검수중', '진행중', '작업중', '할일', '실행완료', '보류'];
 
   /* ══════════════════════════════════════════════════════════════════════
      ④ 아이디어 탭 (2026-12-28 대표님 지시 — 공통업무판 4번째 탭)
@@ -1652,7 +1660,8 @@
       for (var s = 0; s < BD_STATUS_ORDER.length; s++){
         var st = BD_STATUS_ORDER[s];
         var n = sc[st] || 0;
-        if (!n && st === '작업중') continue;
+        /* 2026-12-29 버그 수정: '진행중' 칩 누락 → 0건이 아닌 상태는 순서대로 모두 표시 (합계 = 전체) */
+        if (!n) continue;
         ch += '<button type="button" class="bd-chip' + (BD.status === st ? ' on' : '') + (n ? '' : ' is-zero') + '" data-bd-status="' + esc(st) + '">' +
               esc(st) + ' <b>' + n + '</b></button>';
       }
@@ -1811,6 +1820,7 @@
         BD.data = j;
         BD.err = '';
         renderBoard();
+        renderSync();
       } else {
         BD.err = (j && j.error) || '시트를 읽지 못했어요';
         if (!BD.data) renderBoard(); else toast(BD.err, true);

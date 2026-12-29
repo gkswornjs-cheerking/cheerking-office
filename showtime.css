@@ -25,12 +25,10 @@
 .showbtn-tx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
 .showbtn-tx b{
   display:block; font-size:clamp(16px, 4.3vw, 19px); font-weight:900; line-height:1.15;
-  letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
+  letter-spacing:-.01em; white-space:normal; overflow:visible; overflow-wrap:anywhere; word-break:keep-all; }
 .showbtn-tx i{
   display:block; font-style:normal; font-size:11px; font-weight:700; line-height:1.2;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.9;
-}
+  white-space:normal; overflow:visible; opacity:.9; overflow-wrap:anywhere; word-break:keep-all; }
 .showbtn-go{ flex:0 0 auto; font-size:20px; font-weight:900; line-height:1; opacity:.8; }
 .showbtn-board{
   background:linear-gradient(160deg,#0B1226 0%,#101B38 55%,#0A1022 100%);
@@ -435,7 +433,7 @@
   padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
   border-bottom:1px solid rgba(244,201,93,.26);
 }
-.fl-lb-top b{ flex:1 1 auto; min-width:0; font-size:15px; font-weight:900; color:var(--fl-gold2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fl-lb-top b{ flex:1 1 auto; min-width:0; font-size:15px; font-weight:900; color:var(--fl-gold2); white-space:normal; overflow:visible; overflow-wrap:anywhere; word-break:keep-all; }
 .fl-lb-close{
   flex:0 0 auto; min-height:44px; padding:0 14px; border-radius:999px;
   border:1.5px solid var(--fl-gold); background:#221A2E; color:var(--fl-gold2);
