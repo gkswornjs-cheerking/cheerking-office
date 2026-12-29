@@ -133,54 +133,97 @@ footer{ margin-top:26px; padding:18px 0 calc(26px + env(safe-area-inset-bottom))
 footer b{ color:var(--ink); }
 .load-msg{ margin:18px 0; padding:16px; border-radius:var(--r); background:var(--card); border:1px solid var(--line); color:var(--ink); font-size:16.5px; }
 
-/* 🚶 4분 미니미 워킹 배너 (2026-12-29 대표님 지시 · 0원 CSS 애니메이션만) */
+/* ══════════════════════════════════════════════════════════════════════
+   🚶 4분 미니미 워킹 배너 (2026-12-29 대표님 지시 · 0원 CSS 애니메이션만)
+   한재권 · 이창호 · 최동환 · 김제현 — 피규어(2등신) 전신 투명 누끼.
+   동그라미·테두리 없이 한 줄 트랙 위를 좌우로 뒤뚱뒤뚱 걸어 다닌다.
+   · 벽에서 방향 전환: 좌우 반전(scaleX 1 ↔ -1) — 이름표(em)는 반전 금지
+   · 걸음마다 기울기(waddle ±4°) + 통통 바운스(translateY) + 발밑 타원 그림자 동기화
+   · 4명 시작 위치·속도·걸음 박자 분산 (겹침 최소화)
+   ══════════════════════════════════════════════════════════════════════ */
 .ck-walk{
-  position:relative; width:100%; height:74px; overflow:hidden;
+  position:relative; flex:0 0 auto; width:100%; height:104px; overflow:hidden;
+  --wk-h:70px; --wk-floor:21px;
   background:linear-gradient(180deg,#10131B 0%,#0B0D12 100%);
   border-bottom:1px solid var(--line);
 }
-.ck-walk::before{
-  content:''; position:absolute; left:0; right:0; bottom:5px; height:1px; pointer-events:none;
-  background:repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 10px, transparent 10px 20px);
+.ck-walk::before{ /* 바닥 점선 */
+  content:''; position:absolute; left:0; right:0; bottom:var(--wk-floor); height:1px; pointer-events:none;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 10px, transparent 10px 20px);
 }
 .ck-walk-track{ position:absolute; inset:0; }
 .ck-walk-it{
-  position:absolute; top:3px; left:0; width:52px;
-  display:flex; flex-direction:column; align-items:center;
-  will-change:transform;
-  animation:ckWalkX var(--wk-dur,12s) ease-in-out infinite alternate;
+  position:absolute; left:0; bottom:0; width:68px; height:100%;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  padding-bottom:1px; will-change:transform;
+  animation:ckWalkX var(--wk-dur,17s) ease-in-out infinite alternate;
   animation-delay:var(--wk-delay,0s);
 }
-.ck-walk-bob{ display:block; animation:ckWalkBob .52s ease-in-out infinite; animation-delay:var(--wk-delay,0s); }
+.ck-walk-it.w1{ z-index:4; }
+.ck-walk-it.w2{ z-index:3; }
+.ck-walk-it.w3{ z-index:2; }
+.ck-walk-it.w4{ z-index:1; }
+.ck-walk-fig{
+  position:relative; display:block; height:var(--wk-h);
+  transform-origin:50% 50%; will-change:transform;
+  animation:ckWalkFlip calc(var(--wk-dur,17s) * 2) linear infinite;
+  animation-delay:var(--wk-delay,0s);
+}
+.ck-walk-bob{
+  display:block; height:100%; transform-origin:50% 94%; will-change:transform;
+  animation:ckWalkBob var(--wk-step,.42s) ease-in-out infinite alternate;
+  animation-delay:var(--wk-step-delay,0s);
+}
 .ck-walk-bob img{
-  display:block; width:44px; height:44px; border-radius:50%; object-fit:cover;
-  border:2px solid rgba(255,255,255,.28); background:#fff; box-shadow:0 3px 8px rgba(0,0,0,.45);
+  display:block; height:100%; width:auto; max-width:none;
+  filter:drop-shadow(0 4px 4px rgba(0,0,0,.55));
+  -webkit-user-drag:none; user-select:none; pointer-events:none;
+}
+.ck-walk-shadow{
+  position:absolute; left:50%; bottom:-5px; width:74%; height:10px; border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,.62) 0%, rgba(0,0,0,.30) 50%, rgba(0,0,0,0) 76%);
+  transform:translateX(-50%) scale(1.08); opacity:.46; will-change:transform,opacity;
+  animation:ckWalkShadow var(--wk-step,.42s) ease-in-out infinite alternate;
+  animation-delay:var(--wk-step-delay,0s);
+  pointer-events:none;
 }
 .ck-walk-it em{
-  font-style:normal; margin-top:1px; font-size:11.5px; font-weight:800; line-height:1.25;
+  position:relative; z-index:1;
+  font-style:normal; margin-top:2px; padding:1px 7px;
+  font-size:11.5px; font-weight:800; line-height:1.25;
   color:var(--ink); letter-spacing:-.01em; white-space:nowrap;
+  background:rgba(11,13,18,.78); border:1px solid rgba(255,255,255,.10); border-radius:999px;
 }
-.ck-walk-it.w1{ --wk-dur:11s;   --wk-delay:-20.81s; --wk-x0:3vw;  --wk-x1:4vw; }
-.ck-walk-it.w2{ --wk-dur:14.5s; --wk-delay:-26.06s; --wk-x0:24vw; --wk-x1:26vw; }
-.ck-walk-it.w3{ --wk-dur:12.5s; --wk-delay:-13.19s; --wk-x0:70vw; --wk-x1:36vw; }
-.ck-walk-it.w4{ --wk-dur:16s;   --wk-delay:-14.15s; --wk-x0:18vw; --wk-x1:4vw; }
+/* 4명 속도·출발 위치·걸음 박자 분산 (390px 기준 t=0 출발: w1 291 · w2 8 · w3 190 · w4 78px) */
+.ck-walk-it.w1{ --wk-dur:17.3s;   --wk-delay:-19.91s; --wk-step:.42s; --wk-step-delay:-.12s; }
+.ck-walk-it.w2{ --wk-dur:16.86s;  --wk-delay:-.32s;   --wk-step:.40s; --wk-step-delay:-.27s; }
+.ck-walk-it.w3{ --wk-dur:16.81s;  --wk-delay:-24.08s; --wk-step:.44s; --wk-step-delay:-.05s; }
+.ck-walk-it.w4{ --wk-dur:16.43s;  --wk-delay:-5.15s;  --wk-step:.41s; --wk-step-delay:-.33s; }
 @keyframes ckWalkX{
-  from{ transform:translateX(var(--wk-x0, 2vw)); }
-  to{ transform:translateX(calc(100vw - 56px - var(--wk-x1, 2vw))); }
+  from{ transform:translateX(8px); }
+  to{ transform:translateX(calc(100vw - 68px - 16px)); }
+}
+@keyframes ckWalkFlip{ /* 오른쪽으로 갈 땐 scaleX(1), 왼쪽으로 갈 땐 scaleX(-1) */
+  0%, 49.99%{ transform:scaleX(1); }
+  50%, 100%{ transform:scaleX(-1); }
 }
 @keyframes ckWalkBob{
-  0%,100%{ transform:translateY(0) rotate(-2deg); }
-  50%{ transform:translateY(-3px) rotate(2deg); }
+  from{ transform:translateY(0) rotate(-4deg); }
+  to{ transform:translateY(-5px) rotate(4deg); }
+}
+@keyframes ckWalkShadow{ /* 몸이 내려오면 그림자 크고 진하게, 올라가면 작고 연하게 */
+  from{ transform:translateX(-50%) scale(1.08); opacity:.46; }
+  to{ transform:translateX(-50%) scale(.80); opacity:.16; }
 }
 @media (min-width:600px){
-  .ck-walk{ height:80px; }
-  .ck-walk-it{ width:56px; top:4px; }
-  .ck-walk-bob img{ width:48px; height:48px; }
+  .ck-walk{ height:112px; --wk-h:78px; --wk-floor:23px; }
   .ck-walk-it em{ font-size:12.5px; }
 }
 @media (prefers-reduced-motion: reduce){
-  .ck-walk-it{ animation:none; transform:none; }
+  .ck-walk-it{ animation:none; }
+  .ck-walk-fig{ animation:none; }
   .ck-walk-bob{ animation:none; }
+  .ck-walk-shadow{ animation:none; }
   .ck-walk-it.w1{ left:6%; }
   .ck-walk-it.w2{ left:32%; }
   .ck-walk-it.w3{ left:58%; }
@@ -189,12 +232,12 @@ footer b{ color:var(--ink); }
 </style>
 </head>
 <body>
-<div class="ck-walk" role="img" aria-label="치어킹즈 미니미 한재권, 이창호, 최동환, 김제현이 좌우로 걸어 다니는 배너">
+<div class="ck-walk" role="img" aria-label="치어킹즈 2등신 미니미 한재권, 이창호, 최동환, 김제현이 좌우로 걸어 다니는 배너">
   <div class="ck-walk-track" aria-hidden="true">
-    <span class="ck-walk-it w1"><span class="ck-walk-bob"><img src="../assets/minimi/hanjaegwon.png" alt="" width="44" height="44"></span><em>한재권</em></span>
-    <span class="ck-walk-it w2"><span class="ck-walk-bob"><img src="../assets/minimi/ichangho.png" alt="" width="44" height="44"></span><em>이창호</em></span>
-    <span class="ck-walk-it w3"><span class="ck-walk-bob"><img src="../assets/minimi/choedonghwan.png" alt="" width="44" height="44"></span><em>최동환</em></span>
-    <span class="ck-walk-it w4"><span class="ck-walk-bob"><img src="../assets/minimi/kimjehyeon.png" alt="" width="44" height="44"></span><em>김제현</em></span>
+    <span class="ck-walk-it w1"><span class="ck-walk-fig"><span class="ck-walk-shadow"></span><span class="ck-walk-bob"><img src="../assets/minimi/hanjaegwon.png" alt="" width="39" height="70"></span></span><em>한재권</em></span>
+    <span class="ck-walk-it w2"><span class="ck-walk-fig"><span class="ck-walk-shadow"></span><span class="ck-walk-bob"><img src="../assets/minimi/ichangho.png" alt="" width="37" height="70"></span></span><em>이창호</em></span>
+    <span class="ck-walk-it w3"><span class="ck-walk-fig"><span class="ck-walk-shadow"></span><span class="ck-walk-bob"><img src="../assets/minimi/choedonghwan.png" alt="" width="46" height="70"></span></span><em>최동환</em></span>
+    <span class="ck-walk-it w4"><span class="ck-walk-fig"><span class="ck-walk-shadow"></span><span class="ck-walk-bob"><img src="../assets/minimi/kimjehyeon.png" alt="" width="33" height="70"></span></span><em>김제현</em></span>
   </div>
 </div>
 <div class="wrap">
@@ -262,7 +305,7 @@ footer b{ color:var(--ink); }
 <script>
 (function(){
   'use strict';
-  var DATA_URL = '../data/team_board.json?v=20261229-1625';
+  var DATA_URL = '../data/team_board.json?v=20261229-1654';
   var CAT = { send:'밖으로 보내는 일', sns:'SNS에 올리는 일', inner:'내부 결정' };
   var ST_CLS = { '승인대기':'is-wait', '검수중':'is-check', '실행완료':'is-done', '할일':'is-todo', '보류':'is-hold', '작업중':'is-work', '진행중':'is-work' };
   var DEC_CLS = { '승인':'is-done', '보완 필요':'is-wait', '대기':'is-wait' };
