@@ -324,21 +324,23 @@ body.ck3-body{
 }
 .ck3-ask-btn:active{ transform:scale(.98); }
 
-/* ── 5. 하단 고정 탭바 (딱 4개) ───────────────────────────── */
+/* ── 5. 하단 고정 탭바 (딱 5개 — 2026-12-29 대표님 확정: 공통업무판 · 채널 현황 · 지원사업 · 회의방 · 더보기) ──
+   390px에서 5칸(칸당 약 76px)에 '공통업무판' 5글자가 줄바꿈·잘림 없이 들어가게 글자 크기를 화면 폭에 맞춰 조금 줄인다.
+   (600px 이상 넓은 화면은 아래 미디어쿼리에서 18px 그대로) */
 .ck3-tabbar{
   position:fixed; left:0; right:0; bottom:0; z-index:60;
-  display:grid; grid-template-columns:repeat(4, minmax(0,1fr));
+  display:grid; grid-template-columns:repeat(5, minmax(0,1fr));
   background:rgba(11,13,18,.97);
   border-top:1px solid var(--ck-line);
-  padding:4px 4px calc(4px + env(safe-area-inset-bottom));
+  padding:4px 2px calc(4px + env(safe-area-inset-bottom));
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
 }
 .ck3-tab{
   position:relative;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-  min-height:56px; padding:6px 2px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-width:0; min-height:56px; padding:6px 0;
   background:none; border:0; border-radius:12px;
-  color:var(--ck-ink2); font-size:16px; font-weight:700; line-height:1.1;
+  color:var(--ck-ink2); font-size:clamp(12px, 3.4vw, 16px); font-weight:700; line-height:1.1; letter-spacing:-.02em;
   cursor:pointer; -webkit-tap-highlight-color:transparent;
   white-space:nowrap;
 }
@@ -1403,6 +1405,65 @@ a.ck-walk-brand:focus-visible{ outline:2px solid var(--ck-ink); outline-offset:2
 .bd-top[hidden]{ display:none !important; }
 .bd-stamp[hidden]{ display:none !important; }
 #bdCatChips[hidden]{ display:none !important; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   🏛️ 지원사업 탭 (2026-12-29 대표님 최종 확정 · 하단 5번째 독립 탭 · 0원)
+   · 상단 안내 1줄 + ① 마감 임박/진행 중 공고 ② 사업계획서·증빙 서류 진행 현황 ③ 완료/참고
+   · 말줄임 0건 · 노안 큰 글씨 · 금색 계열로 다른 카드와 구분
+   ══════════════════════════════════════════════════════════════════════ */
+.gt-guide{
+  display:flex; align-items:flex-start; gap:8px;
+  margin:0 0 16px; padding:12px 14px;
+  border-radius:14px; border:1px solid rgba(251,191,36,.42);
+  background:rgba(251,191,36,.08);
+  font-size:16px; font-weight:800; line-height:1.45; color:#FDE68A;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+.gt-group{ margin:0 0 24px; }
+.gt-gh{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin:0 0 10px; }
+.gt-gh h2{
+  margin:0; display:inline-flex; align-items:center; gap:8px;
+  font-size:21px; font-weight:900; line-height:1.3; letter-spacing:-.01em;
+  color:var(--ck-ink); word-break:keep-all;
+}
+.gt-gn{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:30px; height:30px; padding:0 9px; border-radius:999px;
+  font-style:normal; font-size:16px; font-weight:900; line-height:1;
+  color:var(--ck-ink); background:rgba(255,255,255,.1);
+  font-variant-numeric:tabular-nums;
+}
+.gt-gs{ font-size:15px; font-weight:700; color:var(--ck-ink2); word-break:keep-all; }
+.gt-card{ border-color:rgba(251,191,36,.42); }
+.gt-card-ap{ border-color:rgba(196,181,253,.45); }
+.gt-kind{
+  display:inline-flex; align-items:center;
+  padding:3px 10px; border-radius:8px; border:1px solid rgba(251,191,36,.42);
+  font-size:15px; font-weight:800; line-height:1.3; color:#FDE68A;
+  background:rgba(251,191,36,.14); white-space:nowrap;
+}
+.gt-dd{
+  display:inline-flex; align-items:center;
+  padding:3px 11px; border-radius:999px; border:1px solid rgba(148,163,184,.42);
+  font-size:15px; font-weight:900; line-height:1.3; color:#E2E8F0;
+  background:rgba(148,163,184,.18); white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.gt-dd.is-soon{ color:#FFFFFF; background:#BE123C; border-color:#FB7185; }
+.gt-empty{ font-size:16px; padding:18px 12px; }
+.gt-linkwrap{ margin-top:12px; }
+.gt-body > .bd-empty{ margin-top:8px; line-height:1.55; }
+@media (min-width:600px){
+  .gt-guide{ font-size:18px; }
+  .gt-gh h2{ font-size:26px; }
+  .gt-gs{ font-size:17px; }
+  .gt-kind, .gt-dd{ font-size:17px; }
+  .gt-empty{ font-size:18px; }
+}
+
+/* 공통업무판 '할 일' 목록에서도 지원사업 카드는 금색 테두리·🏛 배지로 분명하게 */
+.bd-task-grant{ border-color:rgba(251,191,36,.45); }
+.bd-kind-grant{ color:#FDE68A; background:rgba(251,191,36,.16); border:1px solid rgba(251,191,36,.4); font-weight:800; }
+.bd-gt-hint{ margin:6px 0 0; font-size:15px; font-weight:700; color:#FCD34D; word-break:keep-all; }
 
 /* '더보기' → 공통업무판 도구 안으로 옮겨 단 도구줄 */
 .ck3-more-tools{ margin-top:20px; }

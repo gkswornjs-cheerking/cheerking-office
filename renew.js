@@ -1624,9 +1624,12 @@
     '</div>';
   }
   function bdTaskCard(t){
-    return '<article class="bd-card bd-task" data-bd-task="' + esc(t.id) + '">' +
+    /* 2026-12-29: 할 일 목록에는 그대로 두고, 지원사업 카드만 금색 테두리·🏛 배지·안내줄로 분명하게 표시 */
+    var isGt = String(t.kind || '').indexOf('지원사업') >= 0;
+    return '<article class="bd-card bd-task' + (isGt ? ' bd-task-grant' : '') + '" data-bd-task="' + esc(t.id) + '">' +
       '<div class="bd-card-top"><span class="bd-id">' + esc(t.id) + '</span>' + bdStBadge(t.status) +
-        '<span class="bd-kind">' + esc(t.kind || '') + '</span></div>' +
+        '<span class="bd-kind' + (isGt ? ' bd-kind-grant' : '') + '">' + (isGt ? '🏛 ' : '') + esc(t.kind || '') + '</span></div>' +
+      (isGt ? '<p class="bd-gt-hint">🏛 지원사업 카드 — ‘지원사업’ 탭에 모아 보여요</p>' : '') +
       '<h3 class="bd-card-t">' + esc(t.title) + '</h3>' +
       '<dl class="bd-kv">' +
         bdKV('담당', esc(t.owner || '-'), 'is-main') +
@@ -1755,6 +1758,127 @@
     host.innerHTML = h;
   }
 
+  /* ── 🏛️ 탭3: 지원사업 (2026-12-29 대표님 최종 확정 — 하단 5번째 독립 탭) ─────────
+     시트(오늘_업무판 + 대표님_승인대기함)에서 분류·제목·내용에 '지원사업'이 들어간 항목만 자동으로 모아
+     ① 마감 임박/진행 중 공고 → ② 사업계획서·증빙 서류 진행 현황 → ③ 완료/참고 순서로 크게 보여 준다.
+     · 할 일 목록(renderTodayPane)에는 그대로 전부 남아 있다 (데이터 손실 없음 · 카드에 🏛 표시). */
+  var GT_GROUPS = [
+    { key: 'open', t: '① 마감 임박 · 진행 중 공고', sub: '신청·접수 기한부터 챙겨요', empty: '지금 진행 중인 지원사업 공고가 없어요' },
+    { key: 'doc', t: '② 사업계획서 · 증빙 서류 진행 현황', sub: '사업계획서 치프로 · 증빙 서류 치실장', empty: '아직 사업계획서·증빙 서류 진행 건이 없어요 — 사업계획서는 치프로가 준비해요' },
+    { key: 'done', t: '③ 완료 · 참고', sub: '끝났거나 기억해 둘 항목', empty: '완료·참고로 모인 항목이 없어요' }
+  ];
+  var GT_DONE_ST = { '실행완료': 1, '완료': 1, '승인': 1, '승인 완료': 1, '반려': 1, '보완 필요': 1 };
+  function gtTextOf(o){
+    return [o.kind, o.cat, o.title, o.summary, o.memo, o.next, o.scope, o.note].join(' ');
+  }
+  function gtIsGrant(o, isApproval){
+    if (!o) return false;
+    if (gtTextOf(o).indexOf('지원사업') >= 0) return true;
+    return /GRANT/i.test(String(o.id || ''));
+  }
+  function gtGroupOf(o, isApproval){
+    var st = String((isApproval ? o.decision : o.status) || '').trim();
+    if (GT_DONE_ST[st]) return 'done';
+    var title = String(o.title || '');
+    var all = gtTextOf(o);
+    var notice = /공고|마감|접수|모집|설명회|공모/.test(title);
+    if (!notice && /참고|메모|협의|확인/.test(all)) return 'done';
+    if (!notice && /사업계획서|증빙|서류|제출|신청서|계획서/.test(all)) return 'doc';
+    return 'open';
+  }
+  function gtDueKey(o){
+    var d = String(o && o.due || '');
+    return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : '9999-99-99';
+  }
+  function gtDDayInfo(due){
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(due || ''));
+    if (!m) return null;
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var n = Math.round((d - today) / 86400000);
+    if (n === 0) return { text: '오늘 마감', soon: true };
+    if (n > 0) return { text: 'D-' + n + ' 마감', soon: n <= 3 };
+    return { text: '마감 지남', soon: false };
+  }
+  function gtCard(o, isApproval){
+    var st = String((isApproval ? o.decision : o.status) || '').trim();
+    var done = !!GT_DONE_ST[st];
+    var dd = done ? null : gtDDayInfo(o.due);
+    var top = '<div class="bd-card-top">' +
+      '<span class="bd-id">' + esc(o.id || '') + '</span>' +
+      (isApproval
+        ? '<span class="bd-cat bd-cat-inner">🏛 지원사업 결재' + (st ? ' · ' + esc(st) : '') + '</span>'
+        : '<span class="bd-st ' + (BD_ST_CLS[o.status] || 'is-todo') + '">' + esc(o.status || '-') + '</span>') +
+      '<span class="gt-kind">🏛 지원사업</span>' +
+      (dd ? '<span class="gt-dd' + (dd.soon ? ' is-soon' : '') + '">' + esc(dd.text) + '</span>' : '') +
+    '</div>';
+    var kv, sub;
+    if (isApproval){
+      kv = bdKV('무엇', esc(o.summary || '-'), 'is-main') + bdKV('마감', esc(o.due || '-'), 'is-main') +
+           (o.cost ? bdKV('비용', esc(o.cost), 'is-main') : '');
+      sub = bdKV('범위', esc(o.scope || '-')) + bdKV('비고', esc(o.note || '-'));
+    } else {
+      kv = bdKV('담당', esc(o.owner || '-'), 'is-main') + bdKV('마감', esc(o.due || '-'), 'is-main') +
+           bdKV('다음 인계', esc(o.next || '-'), 'is-main');
+      sub = bdKV('내용', esc(o.memo || '-'));
+    }
+    return '<article class="bd-card gt-card' + (isApproval ? ' gt-card-ap' : '') + '" data-gt-id="' + esc(o.id || '') + '">' +
+      top +
+      '<h3 class="bd-card-t">' + esc(o.title || '-') + '</h3>' +
+      '<dl class="bd-kv">' + kv + '</dl>' +
+      '<dl class="bd-kv bd-kv-sub">' + sub + '</dl>' +
+      (o.link ? '<div class="gt-linkwrap">' + bdLinkHTML(o.link) + '</div>' : '') +
+    '</article>';
+  }
+  function renderGrantPane(){
+    var host = $('#gtList');
+    if (!host) return;
+    var data = BD.data;
+    if (!data){
+      host.innerHTML = '<p class="bd-empty">' + esc(BD.err || '시트를 읽는 중…') + '</p>';
+      return;
+    }
+    var buckets = { open: [], doc: [], done: [] };
+    var total = 0;
+    var tasks = data.tasks || [];
+    for (var i = 0; i < tasks.length; i++){
+      if (!gtIsGrant(tasks[i], false)) continue;
+      buckets[gtGroupOf(tasks[i], false)].push({ o: tasks[i], ap: false }); total++;
+    }
+    var apps = data.approvals || [];
+    for (var j = 0; j < apps.length; j++){
+      if (!gtIsGrant(apps[j], true)) continue;
+      buckets[gtGroupOf(apps[j], true)].push({ o: apps[j], ap: true }); total++;
+    }
+    var byDue = function(a, b){
+      var da = gtDueKey(a.o), db = gtDueKey(b.o);
+      if (da !== db) return da < db ? -1 : 1;
+      return String(a.o.id || '').localeCompare(String(b.o.id || ''));
+    };
+    for (var gk in buckets) buckets[gk].sort(byDue);
+    var h = '';
+    if (!total){
+      h = '<p class="bd-empty">아직 지원사업으로 모인 항목이 없어요.<br>시트에 분류·제목·내용에 ‘지원사업’이 들어온 항목이 생기면 여기에 자동으로 모여요.</p>';
+    } else {
+      for (var g = 0; g < GT_GROUPS.length; g++){
+        var G = GT_GROUPS[g], arr = buckets[G.key];
+        h += '<section class="gt-group" data-gt-group="' + G.key + '">' +
+             '<div class="gt-gh"><h2>' + esc(G.t) + '<em class="gt-gn">' + arr.length + '</em></h2>' +
+             '<span class="gt-gs">' + esc(G.sub) + '</span></div>';
+        if (arr.length){
+          h += '<div class="bd-list gt-list">';
+          for (var n = 0; n < arr.length; n++) h += gtCard(arr[n].o, arr[n].ap);
+          h += '</div>';
+        } else {
+          h += '<p class="bd-empty gt-empty">' + esc(G.empty) + '</p>';
+        }
+        h += '</section>';
+      }
+    }
+    host.innerHTML = h;
+  }
+
   /* ── 공통업무판 탭 전환 · 렌더 ──────────────────────────── */
   function bdCounts(){
     var d = BD.data;
@@ -1804,6 +1928,7 @@
     renderTodayPane();
     renderNumbersPane();
     renderIdeasPane();
+    renderGrantPane();
     bdShowTab(BD.tab);
   }
   function loadBoard(force){
@@ -1888,7 +2013,7 @@
 
   /* ── 탭 이동 · history.pushState / popstate ─────────────── */
   function showTab(tab){
-    if (tab !== 'today' && tab !== 'channels' && tab !== 'more') tab = 'today';
+    if (tab !== 'today' && tab !== 'channels' && tab !== 'grant' && tab !== 'more') tab = 'today';
     if (tab !== 'today' && BD.full) bdSetFull(false);
     HS.tab = tab;
     var panes = $$('.ck3-pane');
@@ -1901,6 +2026,7 @@
     }
     var main = $('#ck3Main'); if (main) main.scrollTop = 0;
     if (tab === 'channels') renderChannels();
+    if (tab === 'grant') renderGrantPane();
     if (tab === 'more') renderMore();
     updateHomeFab();
   }
