@@ -222,6 +222,31 @@ footer b{ color:var(--ink); }
   .ck-walk-brand-i{ width:34px; height:34px; }
   .ck-walk-brand-t{ font-size:21px; }
 }
+/* 2026-12-29 레인 오른쪽 끝 동기화 시각 — 보기 전용이라 누르는 기능 없이 보여 주기만 */
+.ck-walk-sync{
+  position:absolute; right:6px; bottom:2px; z-index:6;
+  display:inline-flex; align-items:center; gap:4px;
+  height:24px; padding:0 8px 0 9px;
+  border-radius:999px; border:1px solid rgba(255,255,255,.14);
+  background:rgba(11,13,18,.84); color:#CBD5E1;
+  font-size:12.5px; font-weight:800; line-height:1;
+  letter-spacing:-.01em; font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.ck-walk-sync b{ font-weight:800; color:#F8FAFC; }
+@media (min-width:600px){ .ck-walk-sync{ font-size:13.5px; height:26px; } }
+
+/* 결재함 — 처리 완료(승인·보완 필요·실행완료)는 아래 접힘 영역으로 */
+details.fold{ margin-top:14px; border:1px solid var(--line); border-radius:var(--r); background:var(--card); }
+details.fold > summary{
+  cursor:pointer; list-style:none; padding:14px 16px;
+  font-size:16px; font-weight:800; color:var(--ink); line-height:1.4;
+}
+details.fold > summary::-webkit-details-marker{ display:none; }
+details.fold > summary::before{ content:'▸ '; color:var(--ink2); }
+details.fold[open] > summary::before{ content:'▾ '; }
+details.fold > .grid{ padding:0 12px 14px; }
+details.fold[hidden]{ display:none !important; }
+
 @keyframes ckWalkX{
   from{ transform:translateX(6px); }
   to{ transform:translateX(calc(100vw - 68px - 10px)); }
@@ -266,6 +291,7 @@ footer b{ color:var(--ink); }
     <img class="ck-walk-brand-i" src="../logo-ck-emblem.jpg" alt="" width="30" height="30">
     <span class="ck-walk-brand-t"><b>CK</b> 치어킹사옥</span>
   </div>
+  <span class="ck-walk-sync" aria-hidden="true">동기화 <b id="walkSyncTime">--:--</b> ↻</span>
 </div>
 <div class="wrap">
 
@@ -277,7 +303,7 @@ footer b{ color:var(--ink); }
   </header>
 
   <nav class="jump" aria-label="섹션 바로가기">
-    <a href="#approvals">결재함 <span class="n" id="nApprovals">0</span></a>
+    <a href="#approvals" aria-label="결재함 승인 대기 건수">결재함 <span class="n" id="nApprovals">0</span></a>
     <a href="#tasks">오늘 업무 <span class="n" id="nTasks">0</span></a>
     <a href="#numbers">숫자판 <span class="n" id="nMetrics">0</span></a>
     <a href="#ideas">아이디어 <span class="n" id="nIdeas">0</span></a>
@@ -286,8 +312,12 @@ footer b{ color:var(--ink); }
   <main>
     <section id="approvals">
       <h2>📋 결재함</h2>
-      <p class="sub">대표님 결정 현황을 보기만 합니다 · 여기서는 승인하거나 보완을 요청할 수 없습니다.</p>
+      <p class="sub" id="approvalsSub">대표님 결정 현황을 보기만 합니다 · 여기서는 승인하거나 보완을 요청할 수 없습니다.</p>
       <div class="grid" id="approvalList"><div class="load-msg">불러오는 중…</div></div>
+      <details class="fold" id="approvalDoneFold" hidden>
+        <summary id="approvalDoneSummary">처리 완료 0건 보기</summary>
+        <div class="grid" id="approvalDoneList"></div>
+      </details>
     </section>
 
     <section id="tasks">
@@ -326,10 +356,11 @@ footer b{ color:var(--ink); }
 <script>
 (function(){
   'use strict';
-  var DATA_URL = '../data/team_board.json?v=20261229-1735';
+  var DATA_URL = '../data/team_board.json?v=20261229-1759';
   var CAT = { send:'밖으로 보내는 일', sns:'SNS에 올리는 일', inner:'내부 결정' };
   var ST_CLS = { '승인대기':'is-wait', '검수중':'is-check', '실행완료':'is-done', '할일':'is-todo', '보류':'is-hold', '작업중':'is-work', '진행중':'is-work' };
-  var DEC_CLS = { '승인':'is-done', '보완 필요':'is-wait', '대기':'is-wait' };
+  var DEC_CLS = { '승인':'is-done', '실행완료':'is-done', '보완 필요':'is-wait', '반려':'is-hold', '대기':'is-wait' };
+  var DEC_DONE = { '승인':1, '실행완료':1, '보완 필요':1, '반려':1 };
   var ST_ORDER = ['승인대기','검수중','작업중','진행중','할일','보류','실행완료'];
 
   function E(tag, cls, text){
@@ -348,27 +379,49 @@ footer b{ color:var(--ink); }
   }
   function empty(msg){ return E('div', 'empty', msg); }
 
+  function approvalPending(a){
+    var d = String(a && a.decision !== undefined && a.decision !== null ? a.decision : '대기').replace(/^\s+|\s+$/g, '') || '대기';
+    return !DEC_DONE[d];
+  }
+  function approvalCard(a){
+    var c = E('article', 'card');
+    var top = E('div', 'card-top');
+    if (a.id) top.appendChild(E('span', 'id', a.id));
+    if (a.cat && CAT[a.cat]) top.appendChild(E('span', 'tag cat-' + a.cat, CAT[a.cat]));
+    var dec = String(a.decision || '대기');
+    top.appendChild(E('span', 'st ' + (DEC_CLS[dec] || 'is-wait'), '대표님 결정: ' + dec));
+    c.appendChild(top);
+    c.appendChild(E('h3', 'card-t', a.title || ''));
+    var kv = E('dl', 'kv');
+    row(kv, '대상·범위', a.scope);
+    row(kv, '마감', a.due);
+    row(kv, '핵심 요약', a.summary, true);
+    row(kv, '비고', a.note);
+    c.appendChild(kv);
+    return c;
+  }
   function renderApprovals(items){
+    /* 메인 사옥과 같은 기준: 결재함 배지 = 아직 결정을 기다리는(대기) 건수.
+       대기 카드는 위에 펼치고, 처리 완료(승인·보완 필요·실행완료)는 아래 접힘 영역으로. */
+    var pending = [], done = [];
+    items.forEach(function(a){ (approvalPending(a) ? pending : done).push(a); });
+    document.getElementById('nApprovals').textContent = String(pending.length);
+    var sub = document.getElementById('approvalsSub');
+    if (sub) sub.textContent = '승인 대기 ' + pending.length + '건 · 처리 완료 ' + done.length + '건 (전체 ' + items.length + '건) · 여기서는 승인하거나 보완을 요청할 수 없습니다.';
     var list = document.getElementById('approvalList');
     clear(list);
-    document.getElementById('nApprovals').textContent = String(items.length);
-    if (!items.length){ list.appendChild(empty('공개할 결재 항목이 없습니다.')); return; }
-    items.forEach(function(a){
-      var c = E('article', 'card');
-      var top = E('div', 'card-top');
-      if (a.id) top.appendChild(E('span', 'id', a.id));
-      if (a.cat && CAT[a.cat]) top.appendChild(E('span', 'tag cat-' + a.cat, CAT[a.cat]));
-      top.appendChild(E('span', 'st ' + (DEC_CLS[a.decision] || 'is-wait'), '대표님 결정: ' + (a.decision || '대기')));
-      c.appendChild(top);
-      c.appendChild(E('h3', 'card-t', a.title || ''));
-      var kv = E('dl', 'kv');
-      row(kv, '대상·범위', a.scope);
-      row(kv, '마감', a.due);
-      row(kv, '핵심 요약', a.summary, true);
-      row(kv, '비고', a.note);
-      c.appendChild(kv);
-      list.appendChild(c);
-    });
+    if (!pending.length) list.appendChild(empty('지금 결정을 기다리는 결재가 없습니다.'));
+    pending.forEach(function(a){ list.appendChild(approvalCard(a)); });
+    var fold = document.getElementById('approvalDoneFold');
+    var dlist = document.getElementById('approvalDoneList');
+    clear(dlist);
+    if (done.length){
+      fold.hidden = false;
+      document.getElementById('approvalDoneSummary').textContent = '처리 완료 ' + done.length + '건 보기';
+      done.forEach(function(a){ dlist.appendChild(approvalCard(a)); });
+    } else {
+      fold.hidden = true;
+    }
   }
 
   function renderTasks(items){
@@ -466,6 +519,8 @@ footer b{ color:var(--ink); }
     var total = 0;
     ['approvals','tasks','metrics','ideas'].forEach(function(k){ total += (j[k] || []).length; });
     document.getElementById('meta').textContent = '동기화 ' + (j.stamp || '—') + ' · 공개 ' + total + '건 · 민감 항목 ' + ex + '건 자동 제외';
+    var wt = document.getElementById('walkSyncTime');
+    if (wt) wt.textContent = (j.stamp && String(j.stamp).length >= 16) ? String(j.stamp).slice(11, 16) : '--:--';
     document.getElementById('footNote').textContent = '동기화 시각 ' + (j.stamp || '—') + ' · 이번 동기화에서 정산·금액 등 민감 항목 ' + ex + '건을 자동으로 제외했습니다.';
     renderApprovals(j.approvals || []);
     renderTasks(j.tasks || []);
