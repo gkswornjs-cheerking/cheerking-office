@@ -832,7 +832,7 @@
      ══════════════════════════════════════════════════════════════════════ */
   var BD = {
     data: null, tab: 'approve', cat: 'all', status: 'all',
-    full: false, queue: false, loading: false, err: '', doneOpen: false
+    full: false, queue: false, loading: false, err: ''
   };
   var BD_DEC_KEY = 'ck_board_decisions';
   /* 2026-12-29 🏛️ 지원사업 '검토중' 카드 [승인 · 준비 시작] 로컬 기록 (평소대로 기기에 먼저 적는다) */
@@ -1442,8 +1442,8 @@
   }
 
   /* ── ① 결재함 ─────────────────────────────────────────── */
-  /* 2026-12-29 대표님 지시: 결재함은 '아직 결정 안 한 대기 카드'만 위쪽에 펼치고,
-     끝난 카드(✅ 승인 완료 · 🛠 보완 요청 완료)는 아래 '처리 완료 N건' 접힘 영역으로 내린다.
+  /* 2026-12-30 대표님 지시: 결재함은 '아직 결정 안 한 대기 카드'만 보여 준다.
+     끝난 카드(✅ 승인 완료 · 🛠 보완 요청 완료 · 실행완료)는 결재함에 표시하지 않는다 (데이터는 시트·기기 기록에 보존).
      최종 상태 = eff (이 기기 기록 || 시트 결정) — bdApprovalCard · 분리 · 탭 배지가 모두 같은 기준을 쓴다. */
   function bdApprovalState(a){
     var decs = BD.decisions || {};
@@ -1454,7 +1454,11 @@
     return { d: d, sheetDec: sheetDec, localNorm: localNorm, sheetNorm: sheetNorm, eff: localNorm || sheetNorm };
   }
   function bdApprovalPending(a){
-    return !bdApprovalState(a).eff;   /* eff 가 없으면 아직 대기 */
+    var st = bdApprovalState(a);
+    if (st.eff) return false;
+    /* 2026-12-30: 시트에 이미 '대기'가 아닌 결정(실행완료·반려 등)이 적혀 있으면 처리 끝난 건으로 본다 (보기 전용 팀 페이지와 같은 기준) */
+    var sd = String(st.sheetDec || '').trim();
+    return !sd || sd === '대기';
   }
   function bdApprovalCard(a){
     var st = bdApprovalState(a);
@@ -1524,27 +1528,20 @@
     if (!list.length){
       host.innerHTML = '<p class="bd-empty bd-empty-wide">' + (all.length ? '이 종류에 해당하는 결재는 없어요' : '시트에 올라온 결재가 없어요') + '</p>';
     } else {
-      var pend = [], done = [], allPend = 0;
+      /* 2026-12-30 대표님 지시: 결재함에는 오직 '대표님 승인을 기다리는 대기 건'만 보여 준다.
+         이미 승인 완료·보완 요청 완료·처리 끝난 건은 결재함에 펼치지 않는다.
+         (데이터 삭제 아님 — 구글 시트와 기기 기록 ck_board_decisions, 할 일·숫자판·아이디어에는 그대로 남아 있다) */
+      var pend = [], allPend = 0;
       for (var k = 0; k < list.length; k++){
-        if (bdApprovalPending(list[k])) pend.push(list[k]); else done.push(list[k]);
+        if (bdApprovalPending(list[k])) pend.push(list[k]);
       }
       for (var q = 0; q < all.length; q++){ if (bdApprovalPending(all[q])) allPend++; }
       var h = '';
-      /* 2026-12-30 대표님 지시: 접기 없이 — 결정을 기다리는 카드 뒤에 처리 완료 카드도 그대로 이어서 보여 준다 */
       if (pend.length){
         for (var m = 0; m < pend.length; m++) h += bdApprovalCard(pend[m]);
       } else {
         h += '<p class="bd-empty bd-empty-wide bd-empty-done">' +
              (allPend ? '이 종류에 대기 중인 결재는 없어요' : '🎉 지금 결재 대기 중인 건이 없어요!') + '</p>';
-      }
-      if (done.length){
-        h += '<div class="bd-donesec is-open">' +
-          '<p class="bd-donetoggle" id="bdDoneToggle" role="status">' +
-            '<span class="bd-donecount">처리 완료 <b>' + done.length + '</b>건</span>' +
-          '</p>' +
-          '<div class="bd-list bd-donelist" id="bdDoneList">';
-        for (var n = 0; n < done.length; n++) h += bdApprovalCard(done[n]);
-        h += '</div></div>';
       }
       host.innerHTML = h;
     }
@@ -1559,20 +1556,6 @@
     }
     var sb = $('#bdSyncSet');
     if (sb) sb.textContent = lsGet(BD_SYNC_KEY, '') ? '시트 자동 반영 주소 바꾸기' : '시트 자동 반영 주소 넣기';
-  }
-
-
-  /* '처리 완료 N건' 접힘 버튼 — 화면만 여닫고 상태(BD.doneOpen)는 다시 그려도 유지 */
-  function bdToggleDone(btn){
-    var on = !(btn && btn.getAttribute('aria-expanded') === 'true');
-    BD.doneOpen = on;
-    var sec = btn ? btn.parentNode : null;
-    var box = $('#bdDoneList');
-    if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
-    if (box) box.hidden = !on;
-    if (sec && sec.classList) sec.classList.toggle('is-open', on);
-    var hint = btn ? btn.querySelector('.bd-donehint') : null;
-    if (hint) hint.textContent = on ? '접기 ▴' : '펼치기 ▾';
   }
 
   function bdSetSyncOpen(on){
@@ -2476,8 +2459,6 @@
       if (cchip){ BD.cat = cchip.getAttribute('data-bd-cat') || 'all'; renderApprovalPane(); return; }
       var schip = t.closest('[data-bd-status]');
       if (schip){ BD.status = schip.getAttribute('data-bd-status') || 'all'; renderTodayPane(); return; }
-      var dtg = t.closest('[data-bd-donetoggle]');
-      if (dtg){ bdToggleDone(dtg); return; }
       if (t.closest('[data-bd-iact]')){ ideaOnClick(t); return; }
       var dec = t.closest('[data-bd-decide]');
       if (dec){ bdApplyDecision(dec.getAttribute('data-bd-id') || '', dec.getAttribute('data-bd-decide') || ''); return; }

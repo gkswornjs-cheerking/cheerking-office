@@ -117,10 +117,18 @@ section .sub{ margin:0 0 12px; color:var(--ink2); font-size:15px; font-weight:60
 .kv dt{ color:var(--ink2); font-size:14.5px; font-weight:700; line-height:1.55; }
 .kv dd{ margin:0; min-width:0; font-size:16px; line-height:1.6; font-weight:500; color:var(--ink); white-space:pre-wrap; }
 .kv .row.is-main dd{ font-size:16.5px; font-weight:600; }
+/* 2026-12-30 대표님 지시: 결재 카드는 라벨을 위 줄, 본문을 아래 줄 전체 너비로 — 좁은 왼쪽 열에 본문이 세로로 눌리지 않는다 */
+.card-ap .kv .row{ grid-template-columns:minmax(0,1fr); gap:2px 0; padding:11px 0; }
+.card-ap .kv dt{ font-size:14.5px; line-height:1.35; }
+.card-ap .kv dd{ font-size:17px; line-height:1.55; }
+.card-ap .kv .row.is-main dd{ font-size:18px; }
 @media (min-width:600px){
   .kv dt{ font-size:15px; }
   .kv dd{ font-size:17px; }
   .kv .row.is-main dd{ font-size:18px; }
+  .card-ap .kv dt{ font-size:15.5px; }
+  .card-ap .kv dd{ font-size:18px; }
+  .card-ap .kv .row.is-main dd{ font-size:19px; }
 }
 
 .big{ font-size:24px; line-height:1.35; font-weight:800; color:#fff; margin:0 0 6px; font-variant-numeric:tabular-nums; }
@@ -131,8 +139,6 @@ section .sub{ margin:0 0 12px; color:var(--ink2); font-size:15px; font-weight:60
 .idea-q{ display:block; margin:0 0 2px; font-size:17px; font-weight:900; line-height:1.45; color:#FCD34D; }
 .idea-p{ display:block; font-size:17px; line-height:1.72; }
 @media (min-width:600px){ .idea-q, .idea-p{ font-size:18px; } }
-.done-title{ margin:18px 0 10px; padding:12px 16px; border-radius:14px; background:var(--card2); border:1px solid var(--line); font-size:17px; font-weight:900; color:var(--ink); }
-.done-block[hidden]{ display:none !important; }
 
 .empty{ color:var(--ink2); font-size:16px; padding:14px 16px; border:1px dashed var(--line2); border-radius:var(--r); }
 
@@ -212,18 +218,19 @@ footer b{ color:var(--ink); }
 .ck-walk-brand{
   position:absolute; left:50%; top:6px; transform:translateX(-50%);
   /* 2026-12-29 겹침 정리: 미니미 트랙(z-index 1)보다 위(5) — 지나가는 미니미가 로고 글자를 덮지 않는다 */
-  z-index:5; display:inline-flex; align-items:center; gap:7px;
-  padding:4px 12px 4px 5px; border-radius:999px;
+  z-index:5; display:inline-flex; align-items:center; gap:5px;
+  padding:3px 10px 3px 4px; border-radius:999px;
   background:rgba(11,13,18,.72); border:1px solid rgba(255,255,255,.14);
   box-shadow:0 2px 10px rgba(0,0,0,.45);
   color:var(--ink); max-width:calc(100vw - 24px);
+  /* 2026-12-30 헤더 간격: 작은 폰(360~390px)에서도 오른쪽 동기화 알약과 닿지 않게 크기를 줄인다 */
 }
 .ck-walk-brand-i{
-  width:30px; height:30px; flex:0 0 auto; border-radius:50%; object-fit:cover;
+  width:26px; height:26px; flex:0 0 auto; border-radius:50%; object-fit:cover;
   display:block; border:1px solid rgba(255,255,255,.18); background:#000;
 }
 .ck-walk-brand-t{
-  font-size:19px; font-weight:900; letter-spacing:-.02em; line-height:1.2;
+  font-size:clamp(15px, 4.3vw, 19px); font-weight:900; letter-spacing:-.02em; line-height:1.2;
   white-space:nowrap; color:var(--ink);
 }
 .ck-walk-brand-t b{ color:#FB7185; font-weight:900; margin-right:1px; }
@@ -235,12 +242,12 @@ footer b{ color:var(--ink); }
 .ck-walk-sync{
   /* 2026-12-29 겹침 정리: 아래쪽 이름표·가운데 로고와 겹치지 않게 레인 우측 상단 · 폭을 조금 줄였다
      2026-12-30: 위 줄 오른쪽 끝으로 고정 — 걷는 레인(--wk-top:44px)은 그 아래에서만 움직인다 */
-  position:absolute; right:6px; top:6px; bottom:auto; z-index:6;
-  display:inline-flex; align-items:center; gap:3px;
-  height:24px; padding:0 7px 0 7px;
+  position:absolute; right:5px; top:6px; bottom:auto; z-index:6;
+  display:inline-flex; align-items:center; gap:2px;
+  height:24px; padding:0 6px 0 6px;
   border-radius:999px; border:1px solid rgba(255,255,255,.14);
   background:rgba(11,13,18,.84); color:#CBD5E1;
-  font-size:12px; font-weight:800; line-height:1;
+  font-size:clamp(10.5px, 3vw, 12px); font-weight:800; line-height:1;
   letter-spacing:-.01em; font-variant-numeric:tabular-nums; white-space:nowrap;
 }
 .ck-walk-sync b{ font-weight:800; color:#F8FAFC; }
@@ -325,10 +332,6 @@ details.fold[hidden]{ display:none !important; }
       <h2>📋 결재함</h2>
       <p class="sub" id="approvalsSub">대표님 결정 현황을 보기만 합니다 · 여기서는 승인하거나 보완을 요청할 수 없습니다.</p>
       <div class="grid" id="approvalList"><div class="load-msg">불러오는 중…</div></div>
-      <div class="done-block" id="approvalDoneBlock" hidden>
-        <p class="done-title" id="approvalDoneSummary">처리 완료 0건</p>
-        <div class="grid" id="approvalDoneList"></div>
-      </div>
     </section>
 
     <section id="tasks">
@@ -367,7 +370,7 @@ details.fold[hidden]{ display:none !important; }
 <script>
 (function(){
   'use strict';
-  var DATA_URL = '../data/team_board.json?v=20261230-1123';
+  var DATA_URL = '../data/team_board.json?v=20261230-1142';
   var CAT = { send:'밖으로 보내는 일', sns:'SNS에 올리는 일', inner:'내부 결정' };
   var ST_CLS = { '승인대기':'is-wait', '검수중':'is-check', '실행완료':'is-done', '할일':'is-todo', '보류':'is-hold', '작업중':'is-work', '진행중':'is-work' };
   var DEC_CLS = { '승인':'is-done', '실행완료':'is-done', '보완 필요':'is-wait', '반려':'is-hold', '대기':'is-wait' };
@@ -415,7 +418,7 @@ details.fold[hidden]{ display:none !important; }
     return !DEC_DONE[d];
   }
   function approvalCard(a){
-    var c = E('article', 'card');
+    var c = E('article', 'card card-ap');
     var top = E('div', 'card-top');
     if (a.id) top.appendChild(E('span', 'id', a.id));
     if (a.cat && CAT[a.cat]) top.appendChild(E('span', 'tag cat-' + a.cat, CAT[a.cat]));
@@ -432,28 +435,18 @@ details.fold[hidden]{ display:none !important; }
     return c;
   }
   function renderApprovals(items){
-    /* 메인 사옥과 같은 기준: 결재함 배지 = 아직 결정을 기다리는(대기) 건수.
-       대기 카드는 위에 펼치고, 처리 완료(승인·보완 필요·실행완료)는 아래 접힘 영역으로. */
-    var pending = [], done = [];
-    items.forEach(function(a){ (approvalPending(a) ? pending : done).push(a); });
+    /* 2026-12-30 대표님 지시: 결재함에는 대표님 승인을 기다리는 대기 건만 보여 준다.
+       이미 승인·보완·실행 완료된 건은 결재함에서 숨긴다 (데이터 삭제 아님 — 시트·기록에 그대로 보존).
+       결재함 배지 = 아직 결정을 기다리는(대기) 건수. */
+    var pending = [];
+    items.forEach(function(a){ if (approvalPending(a)) pending.push(a); });
     document.getElementById('nApprovals').textContent = String(pending.length);
     var sub = document.getElementById('approvalsSub');
-    if (sub) sub.textContent = '승인 대기 ' + pending.length + '건 · 처리 완료 ' + done.length + '건 (전체 ' + items.length + '건) · 여기서는 승인하거나 보완을 요청할 수 없습니다.';
+    if (sub) sub.textContent = '승인 대기 ' + pending.length + '건 · 여기서는 승인하거나 보완을 요청할 수 없습니다.';
     var list = document.getElementById('approvalList');
     clear(list);
-    if (!pending.length) list.appendChild(empty('지금 결정을 기다리는 결재가 없습니다.'));
+    if (!pending.length) list.appendChild(empty('지금 결재 대기 중인 건이 없어요!'));
     pending.forEach(function(a){ list.appendChild(approvalCard(a)); });
-    var block = document.getElementById('approvalDoneBlock');
-    var dlist = document.getElementById('approvalDoneList');
-    clear(dlist);
-    if (done.length){
-      /* 2026-12-30 대표님 지시: 접기 없이 처리 완료 카드도 그대로 이어서 보여 준다 */
-      block.hidden = false;
-      document.getElementById('approvalDoneSummary').textContent = '처리 완료 ' + done.length + '건';
-      done.forEach(function(a){ dlist.appendChild(approvalCard(a)); });
-    } else {
-      block.hidden = true;
-    }
   }
 
   function renderTasks(items){
