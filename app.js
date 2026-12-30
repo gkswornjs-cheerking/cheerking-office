@@ -6,8 +6,11 @@
   function $(s, r){ return (r || document).querySelector(s); }
   function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s){
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    /* 2026-12-30 대표님 지시: 화면에 백틱·마크다운 기호·화살표·cr 축약어가 그대로 찍히지 않게 방어 정제 */
+    var t = String(s == null ? '' : s);
+    t = t.replace(/`+/g, '').replace(/\*\*|__/g, '').replace(/^\s{0,3}#{1,6}\s*/gm, '')
+         .replace(/\s*(?:→|⇒|➔|➜|⟶)\s*/g, '에서 ').replace(/(\d[\d,\.]*)\s*cr\b/g, '$1 크레딧');
+    return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }
@@ -2726,10 +2729,10 @@
     var isMe = (m.who === 'me');
     var w = WHO[m.who] || WHO.doc;
     var txt = m.text || '';
-    var long = txt.length > 260;
-    var show = (long && !M.expanded[m.id]) ? txt.slice(0, 260).replace(/\s+$/, '') + '…' : txt;
+    /* 2026-12-30 대표님 지시: 글자 수 자르기(260자 + 더 보기) 없음 — 처음부터 끝까지 그대로 보여 준다 */
+    var show = txt;
     var tag = (m.src === 'doc') ? '<span class="srctag">회의록</span>' : '';
-    var more = long ? '<button class="more" data-more="' + esc(m.id) + '">' + (M.expanded[m.id] ? '접기' : '더 보기') + '</button>' : '';
+    var more = '';
     var av = '<span class="av2">' + avHTML(m.who, w) + '</span>';
     var nm = isMe ? '한재권 대표님' : (m.name || w.name);
     var tm = m.at ? (String(m.at).length > 10 ? dayLabel(m.at) + ' ' + hhmm(m.at) : dayLabel(m.at)) : '';
@@ -2763,7 +2766,8 @@
         return;
       }
       var txt = (m.text || '');
-      var show = txt.length > 160 ? txt.slice(0, 160) + '…' : txt;
+      /* 2026-12-30: 글자 수 자르기 없음 — 발언 전문을 그대로 보여 준다 */
+      var show = txt;
       html += '<div class="msg"><span class="av2">' + avHTML(id, w) + '</span>' +
         '<div class="col"><span class="nm">' + esc(w.name) + ' · ' + esc(dayLabel(m.at) + ' ' + hhmm(m.at)) + '</span>' +
         '<div class="bubble"><span class="srctag">회의록에서 불러온 발언</span>' + esc(show) + '</div></div></div>';

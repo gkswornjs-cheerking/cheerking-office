@@ -56,10 +56,9 @@
     s = s.replace(/[\u2600-\u27BF\u2B00-\u2BFF\u2300-\u23FF\uFE0F\u200D\u20E3\u2190-\u21FF]/g, '');
     return s.replace(/\s+/g, ' ').trim();
   }
+  /* 2026-12-30 대표님 지시: 글자 수 자르기(…) 없음 — 전문을 그대로 보여 준다 */
   function shortTitle(s, n){
-    s = String(s == null ? '' : s);
-    n = n || 26;
-    return s.length > n ? s.slice(0, n).replace(/\s+$/, '') + '…' : s;
+    return String(s == null ? '' : s);
   }
   /* 제목 겹침(대괄호 주제어)만 떼고 첫 문장을 짧게 */
   function titleOf(s){
@@ -1226,7 +1225,11 @@
     return msg;
   }
   function ideaRunPromptText(text){
-    var t = String(text || '').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim();
+    /* 2026-12-30: 자세히 쓴 카드는 첫 줄(제목)만 요청 문구로 쓴다 — 본문 문장 중간이 잘리지 않게 */
+    var full = String(text || '').replace(/\r/g, '');
+    var nl = full.indexOf('\n');
+    if (nl > 0) full = full.slice(0, nl);
+    var t = full.replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim();
     var cut = t.split(/\s+[—–\-]\s+/)[0];
     if (cut && cut.length >= 4) t = cut;
     var max = 95;   /* '상황실 실행 요청: ' + 제목 + ' 바로 배정해서 시작해 줘' ≤ 120자 */

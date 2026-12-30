@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261230-1120';
+  link.href = 'ops.css?v=20261230-1123';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -205,8 +205,11 @@
   /* ---------- 유틸 ---------- */
   function $(sel){ return root.querySelector(sel); }
   function esc(s){
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    /* 2026-12-30 대표님 지시: 백틱·마크다운 기호·화살표·cr 축약어 방어 정제 */
+    var t = String(s == null ? '' : s);
+    t = t.replace(/`+/g, '').replace(/\*\*|__/g, '').replace(/^\s{0,3}#{1,6}\s*/gm, '')
+         .replace(/\s*(?:→|⇒|➔|➜|⟶)\s*/g, '에서 ').replace(/(\d[\d,\.]*)\s*cr\b/g, '$1 크레딧');
+    return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function member(id){
