@@ -161,10 +161,10 @@ footer b{ color:var(--ink); }
 }
 .ck-walk-track{ position:absolute; left:0; right:0; top:var(--wk-top); bottom:0; }
 .ck-walk-it{
-  position:absolute; left:0; bottom:0; width:68px; height:100%;
+  position:absolute; left:0; bottom:0; width:58px; height:100%;
   display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
   padding-bottom:1px; will-change:transform;
-  animation:ckWalkX var(--wk-dur,17s) ease-in-out infinite alternate;
+  animation:ckWalkX var(--wk-dur,19s) ease-in-out infinite alternate;
   animation-delay:var(--wk-delay,0s);
 }
 .ck-walk-it.w1{ z-index:4; }
@@ -202,11 +202,11 @@ footer b{ color:var(--ink); }
   color:var(--ink); letter-spacing:-.01em; white-space:nowrap;
   background:rgba(11,13,18,.78); border:1px solid rgba(255,255,255,.10); border-radius:999px;
 }
-/* 4명 속도·출발 위치·걸음 박자·오른쪽 끝 위치 분산 (2026-12-30: 끝 위치(--wk-f)를 다르게 둬 이름표가 겹치지 않는다) */
-.ck-walk-it.w1{ --wk-dur:16.8s; --wk-delay:-16.48s; --wk-step:.42s; --wk-step-delay:-.12s; --wk-f:1; }
-.ck-walk-it.w2{ --wk-dur:20.7s; --wk-delay:-1.27s;  --wk-step:.40s; --wk-step-delay:-.27s; --wk-f:.86; }
-.ck-walk-it.w3{ --wk-dur:24.6s; --wk-delay:-10.75s; --wk-step:.44s; --wk-step-delay:-.05s; --wk-f:.95; }
-.ck-walk-it.w4{ --wk-dur:28.5s; --wk-delay:-24.09s; --wk-step:.41s; --wk-step-delay:-.33s; --wk-f:.80; }
+/* 2026-12-30 대표님 지시: 이름표가 겹치지 않게 — 4명이 한 줄 대형으로 같이 걷는다 (--wk-step 간격 유지 + --wk-amp 만큼 함께 이동) */
+.ck-walk-it.w1{ --wk-i:0; --wk-dur:19s; --wk-delay:0s; --wk-step:.42s; --wk-step-delay:-.12s; }
+.ck-walk-it.w2{ --wk-i:1; --wk-dur:19s; --wk-delay:0s; --wk-step:.40s; --wk-step-delay:-.27s; }
+.ck-walk-it.w3{ --wk-i:2; --wk-dur:19s; --wk-delay:0s; --wk-step:.44s; --wk-step-delay:-.05s; }
+.ck-walk-it.w4{ --wk-i:3; --wk-dur:19s; --wk-delay:0s; --wk-step:.41s; --wk-step-delay:-.33s; }
 /* 2026-12-29 상단 초간단 다이어트: 별도 헤더 제목줄 삭제 → 레인 정가운데 CK 치어킹사옥 로고+제목 (보기 전용이라 링크 없음) */
 .ck-walk-track{ z-index:1; }
 .ck-walk-brand{
@@ -259,8 +259,8 @@ details.fold > .grid{ padding:0 12px 14px; }
 details.fold[hidden]{ display:none !important; }
 
 @keyframes ckWalkX{
-  from{ transform:translateX(8px); }
-  to{ transform:translateX(calc(8px + (var(--wk-span, 280px) - 8px) * var(--wk-f, 1)))); }
+  from{ transform:translateX(calc(8px + var(--wk-i, 0) * var(--wk-step, 68px))); }
+  to{ transform:translateX(calc(8px + var(--wk-i, 0) * var(--wk-step, 68px) + var(--wk-amp, 110px))); }
 }
 @keyframes ckWalkFlip{ /* 오른쪽으로 갈 땐 scaleX(1), 왼쪽으로 갈 땐 scaleX(-1) */
   0%, 49.99%{ transform:scaleX(1); }
@@ -367,7 +367,7 @@ details.fold[hidden]{ display:none !important; }
 <script>
 (function(){
   'use strict';
-  var DATA_URL = '../data/team_board.json?v=20261230-1114';
+  var DATA_URL = '../data/team_board.json?v=20261230-1119';
   var CAT = { send:'밖으로 보내는 일', sns:'SNS에 올리는 일', inner:'내부 결정' };
   var ST_CLS = { '승인대기':'is-wait', '검수중':'is-check', '실행완료':'is-done', '할일':'is-todo', '보류':'is-hold', '작업중':'is-work', '진행중':'is-work' };
   var DEC_CLS = { '승인':'is-done', '실행완료':'is-done', '보완 필요':'is-wait', '반려':'is-hold', '대기':'is-wait' };
@@ -390,15 +390,15 @@ details.fold[hidden]{ display:none !important; }
     t = t.replace(/[ \t]{2,}/g, ' ');
     return t.replace(/^\s+|\s+$/g, '');
   }
-  /* 🚶 워킹 배너 — 실제 트랙 폭으로 오른쪽 끝 위치 (이름표 잘림 방지) */
+  /* 🚶 워킹 배너 — 실제 트랙 폭으로 대형 간격·이동 범위를 잡는다 (이름표 잘림·겹침 방지) */
   function fitWalk(){
     var w = document.querySelector('.ck-walk');
     if (!w) return;
     var tr = w.querySelector('.ck-walk-track');
     if (!tr) return;
     var ww = tr.clientWidth || w.clientWidth || 0;
-    var span = Math.max(40, ww - 68 - 8);
-    w.style.setProperty('--wk-span', span + 'px');
+    var amp = Math.max(12, ww - 16 - 58 - 3 * 68);
+    w.style.setProperty('--wk-amp', amp + 'px');
   }
   function clear(n){ while (n.firstChild) n.removeChild(n.firstChild); }
   function row(dl, label, value, main){

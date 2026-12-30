@@ -2508,16 +2508,16 @@
     setInterval(updateMeetDot, 15000);
   }
 
-  /* 🚶 워킹 배너 — 실제 트랙 폭으로 오른쪽 끝 위치를 잡는다 (100vw 금지 · 이름표 잘림 방지)
-     2026-12-30: 트랙 너비 − 68(미니미 칸) − 8(오른쪽 여백) = --wk-span */
+  /* 🚶 워킹 배너 — 실제 트랙 폭으로 4명 대형 간격·이동 범위를 잡는다 (이름표 잘림·겹침 방지)
+     2026-12-30: 트랙 너비 − 16(좌우 여백) − 58(칸 너비) − 3×68(칸 간격) = --wk-amp (네 명이 함께 이동) */
   function fitWalk(){
     var w = document.getElementById('ckWalk');
     if (!w) return;
     var tr = w.querySelector('.ck-walk-track');
     if (!tr) return;
     var ww = tr.clientWidth || w.clientWidth || 0;
-    var span = Math.max(40, ww - 68 - 8);
-    try{ w.style.setProperty('--wk-span', span + 'px'); }catch(e){}
+    var amp = Math.max(12, ww - 16 - 58 - 3 * 68);
+    try{ w.style.setProperty('--wk-amp', amp + 'px'); }catch(e){}
   }
 
   function loadOfficeMeta(){
