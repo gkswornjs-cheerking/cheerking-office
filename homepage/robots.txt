@@ -1,4 +1,51 @@
+# cheerkingkorea.com robots.txt
+# 2026-12-30 치어킹코리아 공식 홈페이지 · 검색엔진 + AI 검색 크롤러 전체 허용
+# 배포 위치: cheerking-office 저장소 homepage/robots.txt (라이브 https://cheerkingkorea.com/robots.txt)
+
+# 기본: 모든 검색·AI 크롤러 허용
 User-agent: *
+Allow: /
+
+# 네이버 검색 (Yeti)
+User-agent: Yeti
+Allow: /
+
+# 구글 검색
+User-agent: Googlebot
+Allow: /
+
+# 빙(Bing) 검색
+User-agent: Bingbot
+Allow: /
+
+# OpenAI · ChatGPT 검색 (OAI-SearchBot)
+User-agent: OAI-SearchBot
+Allow: /
+
+# OpenAI · GPT 학습·수집 (GPTBot)
+User-agent: GPTBot
+Allow: /
+
+# Perplexity 검색
+User-agent: PerplexityBot
+Allow: /
+
+# Anthropic Claude
+User-agent: ClaudeBot
+Allow: /
+
+# Apple (Siri·Spotlight)
+User-agent: Applebot
+Allow: /
+
+# 추가 AI 검색·사용자 요청 크롤러 (모두 허용)
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Perplexity-User
 Allow: /
 
 Sitemap: https://cheerkingkorea.com/sitemap.xml
