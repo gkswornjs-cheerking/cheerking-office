@@ -15,7 +15,7 @@
 
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'ops.css?v=20261230-1142';
+  link.href = 'ops.css?v=20261230-1207';
   root.appendChild(link);
   root.appendChild(tpl.content.cloneNode(true));
 
@@ -210,6 +210,12 @@
     t = t.replace(/`+/g, '').replace(/\*\*|__/g, '').replace(/^\s{0,3}#{1,6}\s*/gm, '')
          .replace(/\s*(?:→|⇒|➔|➜|⟶)\s*/g, '에서 ').replace(/(\d[\d,\.]*)\s*cr\b/g, '$1 크레딧');
     return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  /* 2026-12-30: href 등 URL 속성값 전용 — plainText 정제를 타지 않는 순수 HTML 속성 이스케이프 */
+  function escAttr(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function member(id){
@@ -772,7 +778,7 @@
       '<div class="rcard-f">' +
         '<button class="rbtn" type="button" data-act="toggle" data-ai="' + esc(rep.ai) + '" aria-expanded="' + (opened ? 'true' : 'false') + '">' +
           (opened ? '📄 원문 접기' : '📄 원문 전체 보기') + '</button>' +
-        (link ? '<a class="rbtn doclink" href="' + esc(link) + '" target="_blank" rel="noopener">문서 열기 ↗</a>' : '') +
+        (link ? '<a class="rbtn doclink" href="' + escAttr(link) + '" target="_blank" rel="noopener">문서 열기 ↗</a>' : '') +
       '</div>';
 
     if(opened){
@@ -781,7 +787,7 @@
         html += '<p class="rflag">같은 비서의 다른 문서</p><div class="rxlist">' +
           g.extras.map(function(x){
             var href = x.webViewLink || DOC_URL[x.ai] || '';
-            return '<a class="rbtn" href="' + esc(href) + '" target="_blank" rel="noopener">' +
+            return '<a class="rbtn" href="' + escAttr(href) + '" target="_blank" rel="noopener">' +
               esc(x.title || x.name || '문서') + ' · ' + esc(fmtKst(x.modifiedTime)) + ' ↗</a>';
           }).join('') + '</div>';
       }

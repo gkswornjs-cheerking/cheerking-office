@@ -32,6 +32,13 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  /* 2026-12-30: href 등 URL 속성값 전용 — plainText() 정제를 타지 않는 순수 HTML 속성 이스케이프.
+     (URL 의 '__'·'**'·'#'·'→'·'cr' 를 건드리면 드라이브 링크가 깨진다) */
+  function escAttr(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
   function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
   function lsJson(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }catch(e){ return d; } }
@@ -583,7 +590,7 @@
     if (links.length){
       lh += '<p class="ck3-detail-label">관련 링크</p>';
       for (var k = 0; k < links.length; k++){
-        lh += '<a class="ck3-detail-link" href="' + esc(links[k]) + '" target="_blank" rel="noopener noreferrer">' +
+        lh += '<a class="ck3-detail-link" href="' + escAttr(links[k]) + '" target="_blank" rel="noopener noreferrer">' +
                 '<span class="lk-t"><b>관련 링크 열기</b><span>' + esc(hostOf(links[k])) + '</span></span>' +
                 '<span class="lk-go" aria-hidden="true">↗</span></a>';
       }
@@ -1423,7 +1430,7 @@
     var h = '<div class="bd-filelinks">';
     for (var i = 0; i < urls.length; i++){
       var label = urls.length > 1 ? ('📎 파일 열기 ' + (i + 1) + ' ↗') : '📎 파일 열기 ↗';
-      h += '<a class="bd-filebtn" href="' + esc(urls[i]) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+      h += '<a class="bd-filebtn" href="' + escAttr(urls[i]) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
     }
     h += '</div>';
     if (rest) h += '<span class="bd-plain bd-linkrest">' + esc(rest) + '</span>';

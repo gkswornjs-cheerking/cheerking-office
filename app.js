@@ -12,6 +12,12 @@
          .replace(/\s*(?:→|⇒|➔|➜|⟶)\s*/g, '에서 ').replace(/(\d[\d,\.]*)\s*cr\b/g, '$1 크레딧');
     return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  /* 2026-12-30: href 등 URL 속성값 전용 — plainText 정제를 타지 않는 순수 HTML 속성 이스케이프 */
+  function escAttr(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
@@ -757,7 +763,7 @@
       var link = '';
       if (it.link && /^https?:\/\//i.test(String(it.link))){
         var lab = it.linkLabel || String(it.link).replace(/^https?:\/\//i, '').replace(/\/$/, '');
-        link = '<a class="ceo-rep-link" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">' + esc(lab) + ' ↗</a>';
+        link = '<a class="ceo-rep-link" href="' + escAttr(it.link) + '" target="_blank" rel="noopener noreferrer">' + esc(lab) + ' ↗</a>';
       }
       return '<li class="ceo-rep">' +
         '<span class="ceo-rep-n" aria-hidden="true">' + (i + 1) + '</span>' +
@@ -1544,9 +1550,9 @@
           (flag ? '<span class="mu-mflag ' + pick.toLowerCase() + '">' + flag + '</span>' : '') +
         '</div>' +
         '<div class="mu-mab">' +
-          '<a class="mu-mbtn a' + (pick === 'A' ? ' on' : '') + '" href="' + esc(m.A.url) + '" target="_blank" rel="noopener noreferrer" data-murl="' + esc(m.id) + ':A" aria-label="' + esc(m.title + ' A 버전 듣기 ' + m.A.len) + '">' +
+          '<a class="mu-mbtn a' + (pick === 'A' ? ' on' : '') + '" href="' + escAttr(m.A.url) + '" target="_blank" rel="noopener noreferrer" data-murl="' + esc(m.id) + ':A" aria-label="' + esc(m.title + ' A 버전 듣기 ' + m.A.len) + '">' +
             '<span class="mu-mk">▶ A</span><span class="mu-mt">듣기</span><i>' + esc(m.A.len) + '</i></a>' +
-          '<a class="mu-mbtn b' + (pick === 'B' ? ' on' : '') + '" href="' + esc(m.B.url) + '" target="_blank" rel="noopener noreferrer" data-murl="' + esc(m.id) + ':B" aria-label="' + esc(m.title + ' B 버전 듣기 ' + m.B.len) + '">' +
+          '<a class="mu-mbtn b' + (pick === 'B' ? ' on' : '') + '" href="' + escAttr(m.B.url) + '" target="_blank" rel="noopener noreferrer" data-murl="' + esc(m.id) + ':B" aria-label="' + esc(m.title + ' B 버전 듣기 ' + m.B.len) + '">' +
             '<span class="mu-mk">▶ B</span><span class="mu-mt">듣기</span><i>' + esc(m.B.len) + '</i></a>' +
         '</div>' +
         '<div class="mu-mpick" role="group" aria-label="확정 선택">' +
@@ -2315,7 +2321,7 @@
   function docRow(d){
     var em = d.kind === 'doc' ? '📄' : (d.kind === 'sheet' ? '📊' : '📎');
     var href = d.webViewLink || 'https://drive.google.com/drive/my-drive';
-    return '<a class="fl" href="' + esc(href) + '" target="_blank" rel="noopener">' +
+    return '<a class="fl" href="' + escAttr(href) + '" target="_blank" rel="noopener">' +
       '<span>' + em + '</span><span class="nm">' + esc(d.name) + '</span>' +
       '<span class="mt">' + esc((d.modified || '').slice(5)) + '</span></a>';
   }
@@ -2383,7 +2389,7 @@
         '<div class="rcard-f">' +
           '<button class="rbtn" data-rpt="' + esc(r.ai) + '" aria-expanded="' + (opened ? 'true' : 'false') + '">' +
             (opened ? '📄 원문 접기' : '📄 원문 전체 보기') + '</button>' +
-          (link ? '<a class="rbtn" href="' + esc(link) + '" target="_blank" rel="noopener">문서 열기 ↗</a>' : '') +
+          (link ? '<a class="rbtn" href="' + escAttr(link) + '" target="_blank" rel="noopener">문서 열기 ↗</a>' : '') +
           (r.note ? '<span class="muted" style="font-size:9px">' + esc(r.note) + '</span>' : '') +
         '</div>';
       if (opened){
@@ -2716,7 +2722,7 @@
           '<img src="' + esc(m.url) + '" alt="' + esc(m.name) + '" loading="lazy"></a>';
       }
       var href = m.driveUrl || m.previewUrl || m.url || '#';
-      return '<a class="vid" href="' + esc(href) + '" target="_blank" rel="noopener">' +
+      return '<a class="vid" href="' + escAttr(href) + '" target="_blank" rel="noopener">' +
         '<span class="pl">▶</span><span>' + esc(m.name || '동영상') + '</span></a>';
     }).join('') + '</div>';
   }
@@ -2875,7 +2881,7 @@
           '<span class="lb">' + esc(m.who || '') + '</span></a>';
       }
       var href = m.driveUrl || m.previewUrl || '#';
-      return '<a class="mi" href="' + esc(href) + '" target="_blank" rel="noopener">' +
+      return '<a class="mi" href="' + escAttr(href) + '" target="_blank" rel="noopener">' +
         '<span class="pp">▶</span><span class="lb">' + esc(m.name || '동영상') + '</span></a>';
     }).join('');
   }
@@ -3045,7 +3051,7 @@
       if (m.kind === 'image' && m.url){
         return '<a class="mi" href="javascript:void 0" data-zoom="' + esc(m.url) + '"><img src="' + esc(m.url) + '" alt="" loading="lazy"></a>';
       }
-      return '<a class="mi" href="' + esc(m.driveUrl || m.previewUrl || '#') + '" target="_blank" rel="noopener"><span class="pp">▶</span></a>';
+      return '<a class="mi" href="' + escAttr(m.driveUrl || m.previewUrl || '#') + '" target="_blank" rel="noopener"><span class="pp">▶</span></a>';
     }).join('');
   }
   /* ───────────── 회의 끝 · 3줄 요약 ───────────── */
@@ -3369,7 +3375,7 @@
     d.id = 'appSheet';
     d.setAttribute('style', 'position:fixed;inset:0;z-index:96;background:rgba(60,40,20,.42);display:flex;align-items:flex-end;justify-content:center;padding:16px');
     var links = '';
-    if (web) links += '<a class="btn gold" style="width:100%;margin-bottom:6px" href="' + esc(web) + '" target="_blank" rel="noopener">웹으로 열기</a>';
+    if (web) links += '<a class="btn gold" style="width:100%;margin-bottom:6px" href="' + escAttr(web) + '" target="_blank" rel="noopener">웹으로 열기</a>';
     links += '<a class="btn line" style="width:100%;margin-bottom:6px" href="prompt:' + esc(w.name + ' 앱 열어 줘') + '">치킹이에게 열어 달라고 하기</a>';
     d.innerHTML = '<div style="background:var(--card);border-radius:18px;padding:16px;max-width:340px;width:100%;box-shadow:0 20px 50px rgba(60,40,20,.3)">' +
       '<div style="font-family:var(--font-title);font-size:15px;margin-bottom:6px">' + esc(w.name) + ' 앱이 바로 열리지 않았어요</div>' +
@@ -4635,7 +4641,7 @@
       }
     }
     if (withDrive){
-      h += '<a class="ex-drive" href="https://drive.google.com/file/d/' + esc(withDrive) +
+      h += '<a class="ex-drive" href="https://drive.google.com/file/d/' + escAttr(withDrive) +
            '/view" target="_blank" rel="noopener">📂 드라이브에서 열기</a>';
     } else if ((m.media || []).length){
       h += '<span class="ex-local">이 사옥에 저장됨 · 드라이브에는 아직 안 올라갔어요</span>';
