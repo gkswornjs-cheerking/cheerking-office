@@ -126,6 +126,13 @@ section .sub{ margin:0 0 12px; color:var(--ink2); font-size:15px; font-weight:60
 .big{ font-size:24px; line-height:1.35; font-weight:800; color:#fff; margin:0 0 6px; font-variant-numeric:tabular-nums; }
 .idea-text{ margin:0; white-space:pre-wrap; font-size:16px; line-height:1.65; }
 @media (min-width:600px){ .idea-text{ font-size:17px; } }
+/* 2026-12-30 대표님 지시: 아이디어 카드는 제목 + 항목별 문단으로 처음부터 끝까지 다 보이게 */
+.idea-blk{ margin-top:12px; }
+.idea-q{ display:block; margin:0 0 2px; font-size:17px; font-weight:900; line-height:1.45; color:#FCD34D; }
+.idea-p{ display:block; font-size:17px; line-height:1.72; }
+@media (min-width:600px){ .idea-q, .idea-p{ font-size:18px; } }
+.done-title{ margin:18px 0 10px; padding:12px 16px; border-radius:14px; background:var(--card2); border:1px solid var(--line); font-size:17px; font-weight:900; color:var(--ink); }
+.done-block[hidden]{ display:none !important; }
 
 .empty{ color:var(--ink2); font-size:16px; padding:14px 16px; border:1px dashed var(--line2); border-radius:var(--r); }
 
@@ -142,8 +149,9 @@ footer b{ color:var(--ink); }
    · 4명 시작 위치·속도·걸음 박자 분산 (겹침 최소화)
    ══════════════════════════════════════════════════════════════════════ */
 .ck-walk{
-  position:relative; flex:0 0 auto; width:100%; height:104px; overflow:hidden;
-  --wk-h:70px; --wk-floor:21px;
+  position:relative; flex:0 0 auto; width:100%; height:146px; overflow:hidden;
+  /* 2026-12-30: 위 줄(로고·동기화 알약)과 걷는 레인을 분리 — 미니미가 동기화 버튼을 덮지 않는다 */
+  --wk-h:70px; --wk-floor:21px; --wk-top:44px;
   background:linear-gradient(180deg,#10131B 0%,#0B0D12 100%);
   border-bottom:1px solid var(--line);
 }
@@ -151,7 +159,7 @@ footer b{ color:var(--ink); }
   content:''; position:absolute; left:0; right:0; bottom:var(--wk-floor); height:1px; pointer-events:none;
   background:repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 10px, transparent 10px 20px);
 }
-.ck-walk-track{ position:absolute; inset:0; }
+.ck-walk-track{ position:absolute; left:0; right:0; top:var(--wk-top); bottom:0; }
 .ck-walk-it{
   position:absolute; left:0; bottom:0; width:68px; height:100%;
   display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
@@ -194,15 +202,15 @@ footer b{ color:var(--ink); }
   color:var(--ink); letter-spacing:-.01em; white-space:nowrap;
   background:rgba(11,13,18,.78); border:1px solid rgba(255,255,255,.10); border-radius:999px;
 }
-/* 4명 속도·출발 위치·걸음 박자 분산 (390px 기준 t=0 출발: w1 310 · w2 10 · w3 197 · w4 73px · 2분 겹침 최소) */
-.ck-walk-it.w1{ --wk-dur:17.4s; --wk-delay:-16.48s; --wk-step:.42s; --wk-step-delay:-.12s; }
-.ck-walk-it.w2{ --wk-dur:17.9s; --wk-delay:-1.27s;  --wk-step:.40s; --wk-step-delay:-.27s; }
-.ck-walk-it.w3{ --wk-dur:18.4s; --wk-delay:-10.75s; --wk-step:.44s; --wk-step-delay:-.05s; }
-.ck-walk-it.w4{ --wk-dur:18.9s; --wk-delay:-32.09s; --wk-step:.41s; --wk-step-delay:-.33s; }
+/* 4명 속도·출발 위치·걸음 박자·오른쪽 끝 위치 분산 (2026-12-30: 끝 위치(--wk-f)를 다르게 둬 이름표가 겹치지 않는다) */
+.ck-walk-it.w1{ --wk-dur:16.8s; --wk-delay:-16.48s; --wk-step:.42s; --wk-step-delay:-.12s; --wk-f:1; }
+.ck-walk-it.w2{ --wk-dur:20.7s; --wk-delay:-1.27s;  --wk-step:.40s; --wk-step-delay:-.27s; --wk-f:.86; }
+.ck-walk-it.w3{ --wk-dur:24.6s; --wk-delay:-10.75s; --wk-step:.44s; --wk-step-delay:-.05s; --wk-f:.95; }
+.ck-walk-it.w4{ --wk-dur:28.5s; --wk-delay:-24.09s; --wk-step:.41s; --wk-step-delay:-.33s; --wk-f:.80; }
 /* 2026-12-29 상단 초간단 다이어트: 별도 헤더 제목줄 삭제 → 레인 정가운데 CK 치어킹사옥 로고+제목 (보기 전용이라 링크 없음) */
 .ck-walk-track{ z-index:1; }
 .ck-walk-brand{
-  position:absolute; left:50%; top:calc(50% - 11px); transform:translate(-50%,-50%);
+  position:absolute; left:50%; top:6px; transform:translateX(-50%);
   /* 2026-12-29 겹침 정리: 미니미 트랙(z-index 1)보다 위(5) — 지나가는 미니미가 로고 글자를 덮지 않는다 */
   z-index:5; display:inline-flex; align-items:center; gap:7px;
   padding:4px 12px 4px 5px; border-radius:999px;
@@ -225,8 +233,9 @@ footer b{ color:var(--ink); }
 }
 /* 2026-12-29 레인 오른쪽 끝 동기화 시각 — 보기 전용이라 누르는 기능 없이 보여 주기만 */
 .ck-walk-sync{
-  /* 2026-12-29 겹침 정리: 아래쪽 이름표·가운데 로고와 겹치지 않게 레인 우측 상단 · 폭을 조금 줄였다 */
-  position:absolute; right:4px; top:4px; bottom:auto; z-index:6;
+  /* 2026-12-29 겹침 정리: 아래쪽 이름표·가운데 로고와 겹치지 않게 레인 우측 상단 · 폭을 조금 줄였다
+     2026-12-30: 위 줄 오른쪽 끝으로 고정 — 걷는 레인(--wk-top:44px)은 그 아래에서만 움직인다 */
+  position:absolute; right:6px; top:6px; bottom:auto; z-index:6;
   display:inline-flex; align-items:center; gap:3px;
   height:24px; padding:0 7px 0 7px;
   border-radius:999px; border:1px solid rgba(255,255,255,.14);
@@ -250,8 +259,8 @@ details.fold > .grid{ padding:0 12px 14px; }
 details.fold[hidden]{ display:none !important; }
 
 @keyframes ckWalkX{
-  from{ transform:translateX(6px); }
-  to{ transform:translateX(calc(100vw - 68px - 10px)); }
+  from{ transform:translateX(8px); }
+  to{ transform:translateX(calc(8px + (var(--wk-span, 280px) - 8px) * var(--wk-f, 1)))); }
 }
 @keyframes ckWalkFlip{ /* 오른쪽으로 갈 땐 scaleX(1), 왼쪽으로 갈 땐 scaleX(-1) */
   0%, 49.99%{ transform:scaleX(1); }
@@ -266,7 +275,7 @@ details.fold[hidden]{ display:none !important; }
   to{ transform:translateX(-50%) scale(.80); opacity:.16; }
 }
 @media (min-width:600px){
-  .ck-walk{ height:112px; --wk-h:78px; --wk-floor:23px; }
+  .ck-walk{ height:160px; --wk-h:78px; --wk-floor:23px; --wk-top:48px; }
   .ck-walk-it em{ font-size:12.5px; }
 }
 @media (prefers-reduced-motion: reduce){
@@ -275,9 +284,9 @@ details.fold[hidden]{ display:none !important; }
   .ck-walk-bob{ animation:none; }
   .ck-walk-shadow{ animation:none; }
   .ck-walk-it.w1{ left:6%; }
-  .ck-walk-it.w2{ left:32%; }
-  .ck-walk-it.w3{ left:58%; }
-  .ck-walk-it.w4{ left:82%; }
+  .ck-walk-it.w2{ left:30%; }
+  .ck-walk-it.w3{ left:54%; }
+  .ck-walk-it.w4{ left:74%; }
 }
 </style>
 </head>
@@ -316,10 +325,10 @@ details.fold[hidden]{ display:none !important; }
       <h2>📋 결재함</h2>
       <p class="sub" id="approvalsSub">대표님 결정 현황을 보기만 합니다 · 여기서는 승인하거나 보완을 요청할 수 없습니다.</p>
       <div class="grid" id="approvalList"><div class="load-msg">불러오는 중…</div></div>
-      <details class="fold" id="approvalDoneFold" hidden>
-        <summary id="approvalDoneSummary">처리 완료 0건 보기</summary>
+      <div class="done-block" id="approvalDoneBlock" hidden>
+        <p class="done-title" id="approvalDoneSummary">처리 완료 0건</p>
         <div class="grid" id="approvalDoneList"></div>
-      </details>
+      </div>
     </section>
 
     <section id="tasks">
@@ -358,7 +367,7 @@ details.fold[hidden]{ display:none !important; }
 <script>
 (function(){
   'use strict';
-  var DATA_URL = '../data/team_board.json?v=20261229-1942';
+  var DATA_URL = '../data/team_board.json?v=20261230-1114';
   var CAT = { send:'밖으로 보내는 일', sns:'SNS에 올리는 일', inner:'내부 결정' };
   var ST_CLS = { '승인대기':'is-wait', '검수중':'is-check', '실행완료':'is-done', '할일':'is-todo', '보류':'is-hold', '작업중':'is-work', '진행중':'is-work' };
   var DEC_CLS = { '승인':'is-done', '실행완료':'is-done', '보완 필요':'is-wait', '반려':'is-hold', '대기':'is-wait' };
@@ -368,8 +377,28 @@ details.fold[hidden]{ display:none !important; }
   function E(tag, cls, text){
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text !== undefined && text !== null && text !== '') n.appendChild(document.createTextNode(String(text)));
+    if (text !== undefined && text !== null && text !== '') n.appendChild(document.createTextNode(plainText(String(text))));
     return n;
+  }
+  /* 2026-12-30 대표님 지시: 화면에 백틱·마크다운 기호·화살표·cr 축약어가 그대로 찍히지 않게 방어 정제 */
+  function plainText(s){
+    var t = String(s == null ? '' : s);
+    t = t.replace(/`+/g, '').replace(/\*\*|__/g, '');
+    t = t.replace(/^\s{0,3}#{1,6}\s*/gm, '');
+    t = t.replace(/\s*(?:→|⇒|➔|➜|⟶)\s*/g, '에서 ');
+    t = t.replace(/(\d[\d,\.]*)\s*cr\b/g, '$1 크레딧');
+    t = t.replace(/[ \t]{2,}/g, ' ');
+    return t.replace(/^\s+|\s+$/g, '');
+  }
+  /* 🚶 워킹 배너 — 실제 트랙 폭으로 오른쪽 끝 위치 (이름표 잘림 방지) */
+  function fitWalk(){
+    var w = document.querySelector('.ck-walk');
+    if (!w) return;
+    var tr = w.querySelector('.ck-walk-track');
+    if (!tr) return;
+    var ww = tr.clientWidth || w.clientWidth || 0;
+    var span = Math.max(40, ww - 68 - 8);
+    w.style.setProperty('--wk-span', span + 'px');
   }
   function clear(n){ while (n.firstChild) n.removeChild(n.firstChild); }
   function row(dl, label, value, main){
@@ -414,15 +443,16 @@ details.fold[hidden]{ display:none !important; }
     clear(list);
     if (!pending.length) list.appendChild(empty('지금 결정을 기다리는 결재가 없습니다.'));
     pending.forEach(function(a){ list.appendChild(approvalCard(a)); });
-    var fold = document.getElementById('approvalDoneFold');
+    var block = document.getElementById('approvalDoneBlock');
     var dlist = document.getElementById('approvalDoneList');
     clear(dlist);
     if (done.length){
-      fold.hidden = false;
-      document.getElementById('approvalDoneSummary').textContent = '처리 완료 ' + done.length + '건 보기';
+      /* 2026-12-30 대표님 지시: 접기 없이 처리 완료 카드도 그대로 이어서 보여 준다 */
+      block.hidden = false;
+      document.getElementById('approvalDoneSummary').textContent = '처리 완료 ' + done.length + '건';
       done.forEach(function(a){ dlist.appendChild(approvalCard(a)); });
     } else {
-      fold.hidden = true;
+      block.hidden = true;
     }
   }
 
@@ -497,7 +527,25 @@ details.fold[hidden]{ display:none !important; }
       if (it.status) top.appendChild(E('span', 'st is-todo', it.status));
       if (it.made) top.appendChild(E('span', 'id', String(it.made).slice(0, 10)));
       c.appendChild(top);
-      c.appendChild(E('p', 'idea-text', it.text || ''));
+      /* 2026-12-30 대표님 지시: 제목 한 줄 + 항목별 문단으로 처음부터 끝까지 다 보이게 (잘림·접기 없음) */
+      var txt = plainText(it.text || '').replace(/\r\n?/g, '\n');
+      var nl = txt.indexOf('\n');
+      if (nl >= 0){
+        c.appendChild(E('h3', 'card-t', txt.slice(0, nl).trim()));
+        var body = txt.slice(nl + 1).replace(/^\n+/, '');
+        body.split(/\n\s*\n/).forEach(function(blk){
+          var lines = blk.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+          if (!lines.length) return;
+          var box = E('div', 'idea-blk');
+          lines.forEach(function(ln){
+            if (ln.length <= 24 && /\?$/.test(ln)) box.appendChild(E('b', 'idea-q', ln));
+            else box.appendChild(E('span', 'idea-p', ln));
+          });
+          c.appendChild(box);
+        });
+      } else {
+        c.appendChild(E('p', 'idea-text', txt));
+      }
       list.appendChild(c);
     });
   }
@@ -545,6 +593,9 @@ details.fold[hidden]{ display:none !important; }
     .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(render)
     .catch(function(e){ fail('현황 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.'); });
+  fitWalk();
+  window.addEventListener('resize', fitWalk);
+  window.addEventListener('orientationchange', function(){ setTimeout(fitWalk, 120); });
 })();
 </script>
 </body>

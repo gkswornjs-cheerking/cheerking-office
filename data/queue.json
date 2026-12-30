@@ -2,9 +2,42 @@
  "ok": true,
  "public": true,
  "source": "pwa-snapshot",
- "stamp": "20261229-1942",
- "count": 46,
+ "stamp": "20261230-1114",
+ "count": 49,
  "items": [
+  {
+   "id": "qmy8oy25ik5",
+   "type": "execute",
+   "title": "[대표님 승인] CK-1229-CHEER 12/29 감성응원 쇼츠 《오늘은 네가 응원받을 차례야》 업로드 승인",
+   "owner": "치킹이",
+   "status": "배정됨",
+   "cardId": "board:CK-1229-CHEER",
+   "updatedAt": "2026-12-29T12:53:06.365Z",
+   "hasAnswer": true,
+   "hasResult": false
+  },
+  {
+   "id": "qmy8oy8dz8k",
+   "type": "execute",
+   "title": "[대표님 승인] CK-1229-DW-GEL [제안용 샘플] 대웅제약×치어킹 20초 감성 응원 영상 최종 샘플 검토 승인",
+   "owner": "치킹이",
+   "status": "완료",
+   "cardId": "board:CK-1229-DW-GEL",
+   "updatedAt": "2026-12-29T12:53:06.083Z",
+   "hasAnswer": true,
+   "hasResult": false
+  },
+  {
+   "id": "qmy8oydu79u",
+   "type": "execute",
+   "title": "[대표님 승인] CK-010 서울장평초·12/29 후속 4건 영업 메일 발송 승인",
+   "owner": "치킹이",
+   "status": "배정됨",
+   "cardId": "board:CK-010",
+   "updatedAt": "2026-12-29T12:53:05.783Z",
+   "hasAnswer": true,
+   "hasResult": false
+  },
   {
    "id": "qmy72tucypx",
    "type": "execute",

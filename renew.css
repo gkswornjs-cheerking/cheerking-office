@@ -1125,13 +1125,11 @@ body.ck3-body{
 .bd-donesec{ grid-column:1 / -1; min-width:0; margin-top:6px; }
 .bd-donetoggle{
   display:flex; align-items:center; justify-content:space-between; gap:10px;
-  width:100%; min-height:56px; padding:10px 16px;
-  border-radius:14px; border:1px solid var(--ck-line2); background:var(--ck-card2);
+  width:100%; min-height:52px; margin:0; padding:10px 16px;
+  border-radius:14px; border:1px solid var(--ck-line); background:var(--ck-card2);
   color:var(--ck-ink); font-family:inherit; font-size:19px; font-weight:900; line-height:1.2;
-  letter-spacing:-.01em; cursor:pointer; -webkit-tap-highlight-color:transparent; word-break:keep-all;
+  letter-spacing:-.01em; word-break:keep-all;
 }
-.bd-donetoggle:active{ transform:scale(.99); }
-.bd-donesec.is-open .bd-donetoggle{ border-color:var(--ck-line); }
 .bd-donecount b{ font-weight:900; font-variant-numeric:tabular-nums; }
 .bd-donehint{ flex:0 0 auto; font-size:16px; font-weight:800; color:var(--ck-ink2); white-space:nowrap; }
 .bd-donelist{ margin-top:10px; }
@@ -1169,11 +1167,25 @@ body.ck3-body{
   padding:3px 10px; border-radius:8px; background:rgba(255,255,255,.06);
   white-space:nowrap;
 }
-.bd-idea-txt{
+/* 2026-12-30 대표님 지시: 아이디어 카드는 제목 한 줄 + 항목별 문단(무엇을/누가/어떻게/돈/왜)으로
+   처음부터 끝까지 다 보이게 · 큰 글씨 · 넉넉한 줄간격 · 말줌임 없음 */
+.bd-idea-title{
   margin:10px 0 0;
-  font-size:18px; font-weight:600; line-height:1.6; letter-spacing:-.01em;
+  font-size:21px; font-weight:900; line-height:1.42; letter-spacing:-.01em;
+  color:#FFFFFF; white-space:normal; word-break:keep-all; overflow-wrap:anywhere;
+}
+.bd-idea-txt{
+  margin:2px 0 0;
+  font-size:18px; font-weight:600; line-height:1.75; letter-spacing:-.01em;
   color:var(--ck-ink); white-space:normal; word-break:keep-all; overflow-wrap:anywhere;
 }
+.bd-idea-blk{ margin-top:14px; }
+.bd-idea-q{
+  display:block; margin:0 0 2px;
+  font-size:18px; font-weight:900; line-height:1.45; letter-spacing:-.01em;
+  color:#FCD34D; word-break:keep-all;
+}
+.bd-idea-p{ display:block; }
 .bd-idea-acts{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:14px; }
 .bd-idea-acts .bd-ibtn-run{ grid-column:1 / -1; }
 .bd-ibtn{
@@ -1261,7 +1273,9 @@ body.bd-full #pwaNote{ display:none !important; }
   .bd-h2{ font-size:30px; }
   .bd-drivebtn{ min-height:60px; font-size:21px; }
   .bd-ideas{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
-  .bd-idea-txt{ font-size:19px; }
+  .bd-idea-title{ font-size:23px; }
+  .bd-idea-txt{ font-size:20px; }
+  .bd-idea-q{ font-size:20px; }
   .bd-ibtn{ min-height:60px; font-size:20px; }
 }
 
@@ -1274,8 +1288,9 @@ body.bd-full #pwaNote{ display:none !important; }
    · 4명 시작 위치·속도·걸음 박자 분산 (겹침 최소화)
    ══════════════════════════════════════════════════════════════════════ */
 .ck-walk{
-  position:relative; flex:0 0 auto; width:100%; height:104px; overflow:hidden;
-  --wk-h:70px; --wk-floor:21px;
+  position:relative; flex:0 0 auto; width:100%; height:146px; overflow:hidden;
+  /* 2026-12-30: 위 줄(로고·동기화 알약)과 걷는 레인을 분리 — 미니미가 동기화 버튼을 덮지 않는다 */
+  --wk-h:70px; --wk-floor:21px; --wk-top:44px;
   background:linear-gradient(180deg,#10131B 0%,#0B0D12 100%);
   border-bottom:1px solid var(--ck-line);
 }
@@ -1283,7 +1298,7 @@ body.bd-full #pwaNote{ display:none !important; }
   content:''; position:absolute; left:0; right:0; bottom:var(--wk-floor); height:1px; pointer-events:none;
   background:repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 10px, transparent 10px 20px);
 }
-.ck-walk-track{ position:absolute; inset:0; }
+.ck-walk-track{ position:absolute; left:0; right:0; top:var(--wk-top); bottom:0; }
 .ck-walk-it{
   position:absolute; left:0; bottom:0; width:68px; height:100%;
   display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
@@ -1326,14 +1341,16 @@ body.bd-full #pwaNote{ display:none !important; }
   color:var(--ck-ink); letter-spacing:-.01em; white-space:nowrap;
   background:rgba(11,13,18,.78); border:1px solid rgba(255,255,255,.10); border-radius:999px;
 }
-/* 4명 속도·출발 위치·걸음 박자 분산 (390px 기준 t=0 출발: w1 310 · w2 10 · w3 197 · w4 73px · 2분 겹침 최소) */
-.ck-walk-it.w1{ --wk-dur:17.4s; --wk-delay:-16.48s; --wk-step:.42s; --wk-step-delay:-.12s; }
-.ck-walk-it.w2{ --wk-dur:17.9s; --wk-delay:-1.27s;  --wk-step:.40s; --wk-step-delay:-.27s; }
-.ck-walk-it.w3{ --wk-dur:18.4s; --wk-delay:-10.75s; --wk-step:.44s; --wk-step-delay:-.05s; }
-.ck-walk-it.w4{ --wk-dur:18.9s; --wk-delay:-32.09s; --wk-step:.41s; --wk-step-delay:-.33s; }
+/* 4명 속도·출발 위치·걸음 박자·오른쪽 끝 위치 분산
+   (2026-12-30: 같은 자리에서 되돌아서 이름표가 겹치던 문제 — 끝 위치(--wk-f)를 다르게 두고 속도 차이를 크게 벌림) */
+.ck-walk-it.w1{ --wk-dur:16.8s; --wk-delay:-16.48s; --wk-step:.42s; --wk-step-delay:-.12s; --wk-f:1; }
+.ck-walk-it.w2{ --wk-dur:20.7s; --wk-delay:-1.27s;  --wk-step:.40s; --wk-step-delay:-.27s; --wk-f:.86; }
+.ck-walk-it.w3{ --wk-dur:24.6s; --wk-delay:-10.75s; --wk-step:.44s; --wk-step-delay:-.05s; --wk-f:.95; }
+.ck-walk-it.w4{ --wk-dur:28.5s; --wk-delay:-24.09s; --wk-step:.41s; --wk-step-delay:-.33s; --wk-f:.80; }
 @keyframes ckWalkX{
-  from{ transform:translateX(6px); }
-  to{ transform:translateX(calc(100vw - 68px - 10px)); }
+  from{ transform:translateX(8px); }
+  /* --wk-span = 트랙 너비 - 68 - 8 (renew.js fitWalk 이 넣어 준다) — 100vw 대신 실제 트랙 폭이라 잘리지 않는다 */
+  to{ transform:translateX(calc(8px + (var(--wk-span, 280px) - 8px) * var(--wk-f, 1))); }
 }
 @keyframes ckWalkFlip{ /* 오른쪽으로 갈 땐 scaleX(1), 왼쪽으로 갈 땐 scaleX(-1) */
   0%, 49.99%{ transform:scaleX(1); }
@@ -1348,7 +1365,7 @@ body.bd-full #pwaNote{ display:none !important; }
   to{ transform:translateX(-50%) scale(.80); opacity:.16; }
 }
 @media (min-width:600px){
-  .ck-walk{ height:112px; --wk-h:78px; --wk-floor:23px; }
+  .ck-walk{ height:160px; --wk-h:78px; --wk-floor:23px; --wk-top:48px; }
   .ck-walk-it em{ font-size:12.5px; }
 }
 @media (prefers-reduced-motion: reduce){
@@ -1357,9 +1374,9 @@ body.bd-full #pwaNote{ display:none !important; }
   .ck-walk-bob{ animation:none; }
   .ck-walk-shadow{ animation:none; }
   .ck-walk-it.w1{ left:6%; }
-  .ck-walk-it.w2{ left:32%; }
-  .ck-walk-it.w3{ left:58%; }
-  .ck-walk-it.w4{ left:82%; }
+  .ck-walk-it.w2{ left:30%; }
+  .ck-walk-it.w3{ left:54%; }
+  .ck-walk-it.w4{ left:74%; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -1371,7 +1388,7 @@ body.bd-full #pwaNote{ display:none !important; }
    ══════════════════════════════════════════════════════════════════════ */
 .ck-walk-track{ z-index:1; }
 .ck-walk-brand{
-  position:absolute; left:50%; top:calc(50% - 11px); transform:translate(-50%,-50%);
+  position:absolute; left:50%; top:6px; transform:translateX(-50%);
   /* 2026-12-29 겹침 정리: 미니미 트랙(z-index 1)보다 위(5) — 지나가는 미니미가 로고 글자를 덮지 않는다 */
   z-index:5; display:inline-flex; align-items:center; gap:7px;
   padding:4px 12px 4px 5px; border-radius:999px;
@@ -1392,8 +1409,9 @@ body.bd-full #pwaNote{ display:none !important; }
 a.ck-walk-brand:active{ background:rgba(20,24,33,.92); }
 a.ck-walk-brand:focus-visible{ outline:2px solid var(--ck-ink); outline-offset:2px; }
 .ck-walk-sync{
-  /* 2026-12-29 겹침 정리: 아래쪽 이름표·가운데 로고와 겹치지 않게 레인 우측 상단 · 폭을 조금 줄였다 */
-  position:absolute; right:4px; top:4px; bottom:auto; z-index:6;
+  /* 2026-12-29 겹침 정리: 아래쪽 이름표·가운데 로고와 겹치지 않게 레인 우측 상단 · 폭을 조금 줄였다
+     2026-12-30: 위 줄 오른쪽 끝으로 고정(right:6px · top:6px), 걷는 레인(--wk-top:44px)은 그 아래에서만 움직인다 */
+  position:absolute; right:6px; top:6px; bottom:auto; z-index:6;
   display:inline-flex; align-items:center; gap:3px;
   height:24px; padding:0 7px 0 7px;
   border-radius:999px; border:1px solid rgba(255,255,255,.14);

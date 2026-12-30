@@ -17,8 +17,18 @@
 
   function $(s, r){ return (r || document).querySelector(s); }
   function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  /* 2026-12-30 대표님 지시: 화면에 백틱·마크다운 기호·화살표·cr 같은 축약어가 그대로 찍히지 않게 방어 정제 */
+  function plainText(s){
+    var t = String(s == null ? '' : s);
+    t = t.replace(/`+/g, '').replace(/\*\*|__/g, '');
+    t = t.replace(/^\s{0,3}#{1,6}\s*/gm, '');
+    t = t.replace(/\s*(?:→|⇒|➔|➜|⟶)\s*/g, '에서 ');
+    t = t.replace(/(\d[\d,\.]*)\s*cr\b/g, '$1 크레딧');
+    t = t.replace(/[ \t]{2,}/g, ' ');
+    return t.replace(/^\s+|\s+$/g, '');
+  }
   function esc(s){
-    return String(s == null ? '' : s)
+    return plainText(s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
@@ -1018,9 +1028,10 @@
   function ideaDocItems(){
     var out = [], seen = {};
     (IDEA.doc || []).forEach(function(d){
-      var t = String((d && d.text) || '').replace(/\s+/g, ' ').trim();
-      if (!t) return;
-      var key = ideaKeyOf(t);
+      var raw = String((d && d.text) || '').replace(/\s+/g, ' ').trim();
+      if (!raw) return;
+      /* app.py 가 앞 160자 기준 해시(d.docKey)를 내려 준다 — 다시 쓴 원문에서도 옛 저장 카드·숨김 표시와 짝이 유지된다 */
+      var key = String((d && d.docKey) || '').trim() || ideaKeyOf(raw);
       if (seen[key]) return;
       seen[key] = 1;
       var p = ideaProposerOf(d);
@@ -1028,7 +1039,7 @@
         id: 'd' + key, docKey: key, doc: true,
         by: p ? p.id : '',
         name: p ? p.name : String(d.name || d.title || '회의실'),
-        cat: '', status: IDEA_STATUS[0], text: t,
+        cat: '', status: IDEA_STATUS[0], text: String((d && d.text) || ''),
         made: String(d.modifiedTime || '')
       });
     });
@@ -1226,16 +1237,40 @@
     return '상황실 실행 요청: ' + (t || '실행 요청') + ' 바로 배정해서 시작해 줘';
   }
 
-  /* ── 카드 그리기 (말줄임 없음 · 전체 줄바꿈) ── */
+  /* ── 카드 그리기 (말줄임·접기 없음 · 전체 내용 그대로 · 큰 글씨) ──
+     2026-12-30 대표님 지시: 아이디어 원문을 제목 한 줄 + '무엇을 하나요?' 같은 항목별 문단으로
+     나눠서, 카드 첫 화면에서 처음부터 끝까지 다 보이게 그린다. */
+  function ideaBodyHTML(body){
+    var blocks = String(body || '').split(/\n\s*\n/);
+    var out = '';
+    for (var i = 0; i < blocks.length; i++){
+      var lines = blocks[i].split('\n');
+      var h = '', any = false;
+      for (var j = 0; j < lines.length; j++){
+        var ln = String(lines[j] || '').replace(/^\s+|\s+$/g, '');
+        if (!ln) continue;
+        any = true;
+        if (ln.length <= 24 && /\?$/.test(ln)) h += '<b class="bd-idea-q">' + esc(ln) + '</b>';
+        else h += '<span class="bd-idea-p">' + esc(ln) + '</span>';
+      }
+      if (any) out += '<div class="bd-idea-blk">' + h + '</div>';
+    }
+    return out;
+  }
   function ideaCardHTML(it){
     var who = ideaWhoOf(it);
     var isDoc = !!it.doc;
+    var txt = plainText(it.text).replace(/\r\n?/g, '\n');
+    var nl = txt.indexOf('\n');
+    var title = nl >= 0 ? txt.slice(0, nl).trim() : '';
+    var body = nl >= 0 ? txt.slice(nl + 1).replace(/^\n+/, '') : txt;
     return '<article class="bd-card bd-idea' + (isDoc ? ' is-doc' : '') + '" data-bd-iid="' + esc(it.id) + '">' +
       '<div class="bd-idea-top">' +
         '<span class="bd-idea-who" style="--c:' + esc(who.color) + '"><i class="bd-idea-dot" aria-hidden="true"></i>' + esc(who.name) + '</span>' +
         (isDoc ? '<span class="bd-idea-src">회의실 문서 제안</span>' : '') +
       '</div>' +
-      '<p class="bd-idea-txt">' + esc(it.text) + '</p>' +
+      (title ? '<h3 class="bd-idea-title">' + esc(title) + '</h3>' : '') +
+      '<div class="bd-idea-txt">' + ideaBodyHTML(body) + '</div>' +
       '<div class="bd-idea-acts">' +
         '<button type="button" class="bd-ibtn bd-ibtn-run" data-bd-iact="run">🚀 이거 실행</button>' +
         '<button type="button" class="bd-ibtn" data-bd-iact="ask-open">✍️ 대표님의견</button>' +
@@ -1492,22 +1527,19 @@
       }
       for (var q = 0; q < all.length; q++){ if (bdApprovalPending(all[q])) allPend++; }
       var h = '';
-      /* 위쪽(기본 펼침): 아직 결정 안 한 대기 카드만 */
+      /* 2026-12-30 대표님 지시: 접기 없이 — 결정을 기다리는 카드 뒤에 처리 완료 카드도 그대로 이어서 보여 준다 */
       if (pend.length){
         for (var m = 0; m < pend.length; m++) h += bdApprovalCard(pend[m]);
       } else {
         h += '<p class="bd-empty bd-empty-wide bd-empty-done">' +
              (allPend ? '이 종류에 대기 중인 결재는 없어요' : '🎉 지금 결재 대기 중인 건이 없어요!') + '</p>';
       }
-      /* 아래쪽(기본 닫힘): ✅ 승인 완료 · 🛠 보완 요청 완료 카드 — 누르면 펼쳐서 다시 본다 */
       if (done.length){
-        var open = !!BD.doneOpen;
-        h += '<div class="bd-donesec' + (open ? ' is-open' : '') + '">' +
-          '<button type="button" class="bd-donetoggle" id="bdDoneToggle" data-bd-donetoggle="1" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="bdDoneList">' +
+        h += '<div class="bd-donesec is-open">' +
+          '<p class="bd-donetoggle" id="bdDoneToggle" role="status">' +
             '<span class="bd-donecount">처리 완료 <b>' + done.length + '</b>건</span>' +
-            '<span class="bd-donehint" aria-hidden="true">' + (open ? '접기 ▴' : '펼치기 ▾') + '</span>' +
-          '</button>' +
-          '<div class="bd-list bd-donelist" id="bdDoneList"' + (open ? '' : ' hidden') + '>';
+          '</p>' +
+          '<div class="bd-list bd-donelist" id="bdDoneList">';
         for (var n = 0; n < done.length; n++) h += bdApprovalCard(done[n]);
         h += '</div></div>';
       }
@@ -2476,6 +2508,18 @@
     setInterval(updateMeetDot, 15000);
   }
 
+  /* 🚶 워킹 배너 — 실제 트랙 폭으로 오른쪽 끝 위치를 잡는다 (100vw 금지 · 이름표 잘림 방지)
+     2026-12-30: 트랙 너비 − 68(미니미 칸) − 8(오른쪽 여백) = --wk-span */
+  function fitWalk(){
+    var w = document.getElementById('ckWalk');
+    if (!w) return;
+    var tr = w.querySelector('.ck-walk-track');
+    if (!tr) return;
+    var ww = tr.clientWidth || w.clientWidth || 0;
+    var span = Math.max(40, ww - 68 - 8);
+    try{ w.style.setProperty('--wk-span', span + 'px'); }catch(e){}
+  }
+
   function loadOfficeMeta(){
     fetch('api/load', { cache: 'no-store' })
       .then(function(r){ return r.json(); })
@@ -2508,6 +2552,9 @@
     if (document.getElementById('ck3PaneChannels')) renderChannels();
     if (document.getElementById('ck3PaneMore')) renderMore();
     updateHomeFab();
+    fitWalk();
+    window.addEventListener('resize', fitWalk);
+    window.addEventListener('orientationchange', function(){ setTimeout(fitWalk, 120); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
