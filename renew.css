@@ -1348,9 +1348,9 @@ body.bd-full #pwaNote{ display:none !important; }
 .ck-walk-it.w3{ --wk-i:2; --wk-dur:19s; --wk-delay:0s; --wk-step:.44s; --wk-step-delay:-.05s; }
 .ck-walk-it.w4{ --wk-i:3; --wk-dur:19s; --wk-delay:0s; --wk-step:.41s; --wk-step-delay:-.33s; }
 @keyframes ckWalkX{
-  from{ transform:translateX(calc(8px + var(--wk-i, 0) * var(--wk-step, 68px))); }
+  from{ transform:translateX(calc(8px + var(--wk-i, 0) * var(--wk-gap, 68px))); }
   /* --wk-amp = 트랙 너비 - 16 - 58 - 3*68 (renew.js fitWalk 이 넣어 준다) — 100vw 대신 실제 트랙 폭이라 잘리지 않는다 */
-  to{ transform:translateX(calc(8px + var(--wk-i, 0) * var(--wk-step, 68px) + var(--wk-amp, 110px))); }
+  to{ transform:translateX(calc(8px + var(--wk-i, 0) * var(--wk-gap, 68px) + var(--wk-amp, 110px))); }
 }
 @keyframes ckWalkFlip{ /* 오른쪽으로 갈 땐 scaleX(1), 왼쪽으로 갈 땐 scaleX(-1) */
   0%, 49.99%{ transform:scaleX(1); }
