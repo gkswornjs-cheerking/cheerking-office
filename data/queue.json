@@ -2,9 +2,20 @@
  "ok": true,
  "public": true,
  "source": "pwa-snapshot",
- "stamp": "20261231-2213",
- "count": 49,
+ "stamp": "20270101-0441",
+ "count": 50,
  "items": [
+  {
+   "id": "qmybp4actrd",
+   "type": "execute",
+   "title": "[대표님 승인] CK-CB-1230-KING3 치어킹받네 현실 킹받음 반전 3편(1탄 V2·2탄 V2·3탄 V3) 게시 일정·공개 승인",
+   "owner": "치킹이",
+   "status": "완료",
+   "cardId": "board:CK-CB-1230-KING3",
+   "updatedAt": "2026-12-31T15:23:50.908Z",
+   "hasAnswer": true,
+   "hasResult": true
+  },
   {
    "id": "qmy8oy25ik5",
    "type": "execute",
