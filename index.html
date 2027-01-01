@@ -6,19 +6,19 @@
 <title>치어킹사옥</title>
 <meta name="theme-color" content="#0B0D12">
 <!-- 2027-01-01 19:15: 오늘 발행 완료 반영 — 치어킹받네 3탄 V3 《몇 살이냐고요? (무대사 버전)》 4채널 + 치어킹코리아 공식 《이런 시절이 있었네 03탄》 3채널 PUB_NOTE 갱신 -->
-<link rel="stylesheet" href="office.css?v=20270102-0155">
-<link rel="stylesheet" href="pwa.css?v=20270102-0155">
+<link rel="stylesheet" href="office.css?v=20270102-0214">
+<link rel="stylesheet" href="pwa.css?v=20270102-0214">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 오늘 결정·실행 · 채널 현황 · 임원진 회의방">
 <meta name="theme-color" content="#0B0D12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="치어킹사옥">
-<link rel="manifest" href="manifest.json?v=20270102-0155">
+<link rel="manifest" href="manifest.json?v=20270102-0214">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="showtime.css?v=20270102-0155">
-<link rel="stylesheet" href="renew.css?v=20270102-0155">
+<link rel="stylesheet" href="showtime.css?v=20270102-0214">
+<link rel="stylesheet" href="renew.css?v=20270102-0214">
 </head>
 <body class="ck3-body">
 
@@ -49,7 +49,7 @@
     <!-- 탭1: 공통업무판 (2026-12-28 대표님 확정 — 하단 1번 칸 = 정리된 큰 화면 공통업무판이 기본 첫 화면) -->
     <section class="ck3-pane" id="ck3PaneToday" data-ck3-pane="today" role="tabpanel" aria-label="공통업무판">
 
-      <!-- 📋 공통업무판 — 결재함(기본) · 할 일 · 숫자판 · 아이디어 (2026-12-28 4탭) -->
+      <!-- 📋 공통업무판 — 결재함(기본) · 업무현황 · 숫자판 · 아이디어 (2026-12-28 4탭 · 2027-01-02 '할 일'→'업무현황') -->
       <div class="bd" id="bdRoot">
 
         <!-- 2026-12-29 상단 다이어트: 이 도구줄(원본 시트 크게 열기 · 새로고침 · 전체화면)은 '더보기' 탭 안으로 이동했다.
@@ -62,10 +62,10 @@
           <button class="bd-top-btn bd-top-full" id="bdFullBtn" type="button" aria-label="전체화면으로 크게 보기" aria-pressed="false">전체화면</button>
         </div>
 
-        <!-- 4탭: 결재함(기본) · 할 일 · 숫자판 · 아이디어 (390px 한 줄에 — 라벨은 짧게 '할 일') -->
+        <!-- 4탭: 결재함(기본) · 업무현황 · 숫자판 · 아이디어 (360/390px 한 줄 — 칸 너비는 라벨 길이에 맞춰 배분, renew.css .bd-tabs) -->
         <div class="bd-tabs" role="tablist" aria-label="공통업무판 보기">
           <button class="bd-tab on" type="button" role="tab" data-bd-tab="approve" aria-selected="true">결재함<em class="bd-tabn" id="bdNApprove">-</em></button>
-          <button class="bd-tab" type="button" role="tab" data-bd-tab="today" aria-selected="false">할 일<em class="bd-tabn" id="bdNToday">-</em></button>
+          <button class="bd-tab" type="button" role="tab" data-bd-tab="today" aria-selected="false">업무현황<em class="bd-tabn" id="bdNToday">-</em></button>
           <button class="bd-tab" type="button" role="tab" data-bd-tab="numbers" aria-selected="false">숫자판</button>
           <button class="bd-tab" type="button" role="tab" data-bd-tab="ideas" aria-selected="false">아이디어<em class="bd-tabn" id="bdNIdeas">-</em></button>
         </div>
@@ -87,8 +87,8 @@
           </form>
         </section>
 
-        <!-- ② 오늘 할 일 — 현역 6인 요약(끝난 것 1줄 · 막힌 것 1줄) + 전체 업무 CK-001 ~ CK-021 -->
-        <section class="bd-pane" id="bdPaneToday" data-bd-pane="today" role="tabpanel" aria-label="오늘 할 일" hidden>
+        <!-- ② 업무현황 — 현역 6인 요약(끝난 것 1줄 · 막힌 것 1줄) + 전체 업무 CK-001 ~ CK-021 -->
+        <section class="bd-pane" id="bdPaneToday" data-bd-pane="today" role="tabpanel" aria-label="업무현황" hidden>
           <div class="bd-people" id="bdPeople"></div>
           <div class="bd-subh"><h3>전체 업무</h3><span id="bdTaskCount"></span></div>
           <div class="bd-chips" id="bdStatusChips" role="group" aria-label="상태별로 보기"></div>
@@ -116,7 +116,7 @@
 
       <!-- 2026-12-26 화면 그대로 보존 — 슬림 전광판 · 6인 로스터 · 오늘 결정·실행 카드(실행/질문/빼기) -->
       <div id="ck3QueueSec" hidden>
-        <p class="ck3-archnote" role="note">[보관용] 2026-12-26 옛 화면 그대로 — 평소엔 위 공통업무판(결재함 · 할 일 · 숫자판 · 아이디어)을 써요.</p>
+        <p class="ck3-archnote" role="note">[보관용] 2026-12-26 옛 화면 그대로 — 평소엔 위 공통업무판(결재함 · 업무현황 · 숫자판 · 아이디어)을 써요.</p>
         <button class="bd-backbtn" id="bdBackBtn" type="button">← 공통업무판으로 돌아가기</button>
 
         <!-- ② 슬림 1줄 전광판 바 (공식 5채널 + 치어킹받네 4채널 핵심 숫자 · 오늘 미제출) — 누르면 채널 현황 -->
@@ -1484,13 +1484,13 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="queue.js?v=20270102-0155"></script>
-<script src="data/state.js?v=20270102-0155"></script>
-<script src="data/load.js?v=20270102-0155"></script>
-<script src="pwa-static.js?v=20270102-0155"></script>
-<script src="scene.js?v=20270102-0155"></script>
-<script src="app.js?v=20270102-0155"></script>
-<script src="showtime.js?v=20270102-0155"></script>
-<script src="renew.js?v=20270102-0155"></script>
+<script src="queue.js?v=20270102-0214"></script>
+<script src="data/state.js?v=20270102-0214"></script>
+<script src="data/load.js?v=20270102-0214"></script>
+<script src="pwa-static.js?v=20270102-0214"></script>
+<script src="scene.js?v=20270102-0214"></script>
+<script src="app.js?v=20270102-0214"></script>
+<script src="showtime.js?v=20270102-0214"></script>
+<script src="renew.js?v=20270102-0214"></script>
 </body>
 </html>

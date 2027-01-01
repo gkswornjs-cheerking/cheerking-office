@@ -7,6 +7,36 @@ window.initialData = {
  "docs": [
   {
    "kind": "file",
+   "name": "20270102_v3_tasks_numbers.png",
+   "modified": "2027-01-02 01:57",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "file",
+   "name": "20270102_v3_meeting.png",
+   "modified": "2027-01-02 01:57",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "file",
+   "name": "20270102_v3_ideas.png",
+   "modified": "2027-01-02 01:57",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "file",
+   "name": "20270102_v3_grants_buttons.png",
+   "modified": "2027-01-02 01:57",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "file",
+   "name": "20270102_v3_approvals_9.png",
+   "modified": "2027-01-02 01:57",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "file",
    "name": "20270102_office_no_minime.png",
    "modified": "2027-01-02 01:24",
    "webViewLink": "https://drive.google.com/drive/my-drive"
@@ -45,24 +75,6 @@ window.initialData = {
    "kind": "doc",
    "name": "치어킹회의치부장",
    "modified": "2027-01-02 00:09",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치어킹회의치실장",
-   "modified": "2026-12-31 07:28",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치어킹회의치비서",
-   "modified": "2026-12-31 07:28",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "99_폴더지도_AI공통",
-   "modified": "2026-12-31 07:14",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   }
  ],

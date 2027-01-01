@@ -977,7 +977,7 @@
      · 데이터: fetch('api/board')
          - 피클 미니앱: 시트를 그때그때 읽는다 (gog 읽기 전용 · 2분 캐시)
          - 공개 PWA: 배포 때 구운 data/board.json 스냅샷
-     · 4탭: 결재함(기본) · 할 일 · 숫자판 · 아이디어 (2026-12-28 아이디어 탭 추가)
+     · 4탭: 결재함(기본) · 업무현황 · 숫자판 · 아이디어 (2026-12-28 아이디어 탭 추가 · 2027-01-02 '할 일'→'업무현황')
      · 결재함 [승인] / [보완 필요]: 이 기기(localStorage)에 먼저 적고,
          - 피클 앱(방 토큰 있음): Workers 실행 큐에도 기록
          - Apps Script 자동 반영 주소(ck_board_sync_url)가 있으면 구글 시트에도 기록
@@ -1786,7 +1786,7 @@
     });
   }
 
-  /* ── ② 오늘 할 일 ─────────────────────────────────────── */
+  /* ── ② 업무현황 ─────────────────────────────────────── */
   function bdPersonHTML(p){
     var done = p.done
       ? '<p class="bd-pl bd-pl-done"><i>끝난 것</i><span>' + esc(p.done.title) + '</span></p>'
@@ -1800,7 +1800,7 @@
     '</div>';
   }
   function bdTaskCard(t){
-    /* 2026-12-29: 할 일 목록에는 그대로 두고, 지원사업 카드만 금색 테두리·🏛 배지·안내줄로 분명하게 표시 */
+    /* 2026-12-29: 업무현황 목록에는 그대로 두고, 지원사업 카드만 금색 테두리·🏛 배지·안내줄로 분명하게 표시 */
     var isGt = String(t.kind || '').indexOf('지원사업') >= 0;
     return '<article class="bd-card bd-task' + (isGt ? ' bd-task-grant' : '') + '" data-bd-task="' + esc(t.id) + '">' +
       '<div class="bd-card-top"><span class="bd-id">' + esc(t.id) + '</span>' + bdStBadge(t.status) +
