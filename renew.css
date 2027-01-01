@@ -1440,3 +1440,84 @@ a.ck-walk-brand:focus-visible{ outline:2px solid var(--ck-ink); outline-offset:2
 .bd-fullexit:active{ transform:scale(.97); }
 body.bd-full .bd-fullexit{ display:inline-flex; }
 body.bd-full .ck3-main{ padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   📊 채널 현황 개편 (2027-01-02 대표님 지시)
+   · 맨 위 전날 대비 3줄 요약 카드 · 오늘 발행 1줄 배지 · 9채널 2열 작은 타일
+   · 말줄임 0건 · 가로 넘침 0건 (minmax(0,1fr) + overflow-wrap:anywhere)
+   ══════════════════════════════════════════════════════════════════════ */
+.ch-sum{
+  margin:0 0 14px; padding:14px;
+  background:linear-gradient(180deg,#1B2233 0%, #141821 100%);
+  border:1px solid rgba(96,165,250,.42); border-radius:var(--ck-r);
+}
+.ch-sum-h{ display:flex; align-items:baseline; justify-content:space-between; gap:4px 10px; flex-wrap:wrap; margin-bottom:10px; }
+.ch-sum-h b{ font-size:var(--ck-ft); font-weight:800; color:var(--ck-ink); line-height:1.25; }
+.ch-sum-h span{ font-size:15px; font-weight:700; color:var(--ck-ink2); font-variant-numeric:tabular-nums; }
+.ch-sum-l{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.ch-sum-l li{ display:flex; align-items:flex-start; gap:10px; min-width:0; }
+.ch-sum-l li i{
+  flex:0 0 auto; width:28px; height:28px; border-radius:50%; margin-top:1px;
+  display:grid; place-items:center;
+  background:var(--ck-red); color:#FFFFFF; font-style:normal; font-size:15px; font-weight:900; line-height:1;
+}
+.ch-sum-l li > div{ flex:1 1 auto; min-width:0; }
+.ch-sum-l li b{ display:block; font-size:17px; font-weight:800; color:var(--ck-ink); line-height:1.3; }
+.ch-sum-l li span{ display:block; margin-top:2px; font-size:16px; font-weight:600; line-height:1.5; color:#CBD5E1; word-break:keep-all; overflow-wrap:anywhere; }
+
+.ch-pub1{ display:flex; flex-wrap:wrap; gap:8px; }
+.ch-pb{
+  display:inline-flex; align-items:center; gap:8px; min-width:0;
+  padding:4px 6px 4px 12px; border:1px solid var(--ck-line); border-radius:999px;
+  background:var(--ck-card2);
+}
+.ch-pb b{ font-size:16px; font-weight:800; color:var(--ck-ink); white-space:nowrap; }
+.ch-pb em.ck3-badge{ font-style:normal; padding:2px 10px; }
+.ch-pubnote{ margin:8px 0 0; font-size:15px; font-weight:600; line-height:1.45; color:var(--ck-ink2); word-break:keep-all; overflow-wrap:anywhere; }
+
+.ch-grp{ margin:9px 0 5px; font-size:15px; font-weight:800; color:var(--ck-ink2); }
+.ch-grp:first-of-type{ margin-top:0; }
+.ch-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; }
+.ch-tile{
+  min-width:0; padding:7px 9px;
+  background:#0F131B; border:1px solid var(--ck-line); border-radius:11px;
+}
+.ch-tile.is-up{ border-color:rgba(74,222,128,.5); }
+.ch-tile.is-down{ border-color:rgba(248,113,113,.5); }
+.ch-t-top{ display:flex; align-items:baseline; gap:2px 5px; flex-wrap:wrap; }
+.ch-t-name{ font-size:15px; font-weight:800; color:var(--ck-ink); line-height:1.25; }
+.ch-t-hd{ font-size:11.5px; font-weight:600; color:var(--ck-ink2); letter-spacing:-.02em; overflow-wrap:anywhere; }
+.ch-t-num{ margin-top:2px; font-size:19px; font-weight:800; line-height:1.22; color:var(--ck-ink); word-break:keep-all; overflow-wrap:anywhere; }
+.ch-tile.is-unk .ch-t-num{ color:var(--ck-ink2); }
+.ch-t-sub{ margin-top:1px; font-size:13px; font-weight:600; line-height:1.3; color:#CBD5E1; word-break:keep-all; overflow-wrap:anywhere; }
+.ch-t-foot{ display:flex; align-items:baseline; justify-content:space-between; gap:0 6px; flex-wrap:wrap; margin-top:4px; }
+.ch-t-delta{ font-size:13px; font-weight:800; line-height:1.28; color:var(--ck-ink2); word-break:keep-all; overflow-wrap:anywhere; }
+.ch-tile.is-up .ch-t-delta{ color:#4ADE80; }
+.ch-tile.is-down .ch-t-delta{ color:#F87171; }
+.ch-t-asof{ font-size:11px; font-weight:600; color:var(--ck-ink2); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ch-foot{ margin:7px 0 0; font-size:13.5px; font-weight:600; line-height:1.35; color:var(--ck-ink2); word-break:keep-all; overflow-wrap:anywhere; }
+@media (min-width:600px){
+  .ch-sum-l li b{ font-size:20px; }
+  .ch-sum-l li span{ font-size:18px; }
+  .ch-pb b{ font-size:18px; }
+  .ch-t-name{ font-size:17px; }
+  .ch-t-hd{ font-size:13px; }
+  .ch-t-num{ font-size:21px; }
+  .ch-t-sub, .ch-t-delta{ font-size:15px; }
+  .ch-t-asof{ font-size:12px; }
+}
+
+/* 🏛 지원사업 — 시트 지원사업 탭 상태별 목록 (2027-01-02) */
+.gt-sum{ margin:0 0 14px; font-size:16px; font-weight:800; line-height:1.45; color:#FDE68A; word-break:keep-all; overflow-wrap:anywhere; }
+.gt-st{ font-size:15px; }
+.gt-card.is-review{ border-color:rgba(251,191,36,.55); }
+.gt-card.is-mon{ border-color:rgba(125,211,252,.42); }
+.gt-card.is-plan{ border-color:rgba(148,163,184,.36); }
+.gt-card.is-mon .gt-st{ color:#BAE6FD; background:rgba(56,189,248,.18); border-color:rgba(56,189,248,.48); }
+.gt-card.is-plan .gt-st{ color:#E2E8F0; background:rgba(148,163,184,.2); border-color:rgba(148,163,184,.46); }
+@media (min-width:600px){
+  .gt-sum{ font-size:18px; }
+}
+
+/* 더보기로 옮긴 게시 문구 복사 상자 */
+.ck3-capbox{ margin-top:20px; }

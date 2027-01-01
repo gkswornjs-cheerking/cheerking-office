@@ -219,7 +219,7 @@
   /* ── 2. 슬림 1줄 전광판 바 ───────────────────────────────── */
   function tickerNumOf(r){
     var m = String(r.main || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-    var nums = m.match(/[\d,]+/g);
+    var nums = m.match(/[\d,]+(?:\.\d+)?/g);
     if (nums && nums.length) return nums[0];
     if (/개설|대기/.test(m)) return '대기';
     if (/미확인/.test(m)) return '–';
@@ -700,7 +700,128 @@
     if (HS.detail) renderDetail();
   }
 
-  /* ── 탭2: 채널 현황 (SNS 예약·전광판실 + 흥행 전광판) ──────── */
+  /* ── 탭2: 채널 현황 (2027-01-02 대표님 지시 개편) ────────────────────
+     · 맨 위: 전날 대비 3줄 요약 카드 (1. 달라진 것 / 2. 오른 것 / 3. 모자란 것)
+     · 오늘 발행: 1줄 배지 4건 (CFO_PUB 의 오늘 상태·메모)
+     · 9채널: 2열 작은 타일 (채널명 · 숫자 · 전날 대비 ▲/▼ 증감 · 기준일)
+     · 흥행 전광판은 통째로 뺐고, '게시 문구 복사'는 더보기 탭으로 옮겼다 (renderMore)
+     · 데이터: state ck_ch_live — 없으면 아래 CH_LIVE_DEFAULT (치비서_20270101_21시_성과훅DB 실측 그대로)
+         · 매일 11:10 · 18:10 동기화 때 치비서 최신 실측값을 mini-app state set ... ck_ch_live 로 얹으면 화면이 따라온다
+         · state ck_ch_snaps = { "YYYY-MM-DD": { "asof": "…", "vals": { "yt_ck": {"views":…,"pub":…}, … } } }
+           날짜별 스냅샷 — 더 이른 날짜의 스냅샷이 있으면 타일의 전날 대비 증감(▲/▼)을 스냅샷 차이로 계산한다 */
+  var CH_LIVE_DEFAULT = {
+    asof: '2027-01-01 21:00',
+    base: '2027-01-02',
+    source: '치비서 21시 성과훅DB (20:56~20:59 실측)',
+    summary: {
+      changed: '공식 「이런 시절이 있었네 03탄」 · @치어킹받네3D 「몇 살이냐고요? 무대사 버전」 새 공개 (1/1 19:00 · 7채널)',
+      up: '공식 유튜브 누적 1,770,729회(+1,547) · @치어킹받네3D 39회(+17) · 스레드 기간 조회 2,904(+181)',
+      short: '공식 인스타(미연결)·클립·블로그, 치어킹받네 인스타·스레드·틱톡 6채널 미집계 · 실제 문의·등록·계약 미확인'
+    },
+    tiles: [
+      { id: 'yt_ck', grp: 'official', plat: '유튜브', handle: '@치어킹코리아',
+        main: '구독자 6.17천명', sub: '누적 1,770,729회 · 공개 107편',
+        delta: '▲ +1,547회', dir: 'up', asof: '2027-01-01 21:00' },
+      { id: 'ig_ck', grp: 'official', plat: '인스타', handle: '@cheerking_korea',
+        main: '미집계', sub: '공식 인스타 미연결 · 조회·팔로워 미확인',
+        delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
+      { id: 'th_ck', grp: 'official', plat: '스레드', handle: '@cheerking_korea',
+        main: '팔로워 790명', sub: '기간 조회 2,904회 · 좋아요 102',
+        delta: '▲ +181회', dir: 'up', asof: '2027-01-01 21:00' },
+      { id: 'clip_ck', grp: 'official', plat: '네이버 클립', handle: '@cheerking_korea',
+        main: '미집계', sub: '최동환 총괄팀장님 전달분 발행 회신 대기',
+        delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
+      { id: 'blog_ck', grp: 'official', plat: '네이버 블로그', handle: '단체아이디',
+        main: '미집계', sub: '최동환 총괄팀장님 발행 · 수치 미확인',
+        delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
+      { id: 'yt_batne', grp: 'batne', plat: '유튜브', handle: '@치어킹받네3D',
+        main: '누적 39회', sub: '공개 3편 · 구독자·좋아요 미표시',
+        delta: '▲ +17회', dir: 'up', asof: '2027-01-01 21:00' },
+      { id: 'ig_batne', grp: 'batne', plat: '인스타', handle: '@cheerking_batne',
+        main: '미집계', sub: '이번 실측 없음',
+        delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
+      { id: 'th_batne', grp: 'batne', plat: '스레드', handle: '@cheerking_batne',
+        main: '미집계', sub: '이번 실측 없음',
+        delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
+      { id: 'tt_batne', grp: 'batne', plat: '틱톡', handle: '@.cheerking',
+        main: '미집계', sub: '이번 실측 없음',
+        delta: '—', dir: 'none', asof: '2027-01-01 21:00' }
+    ]
+  };
+  function chLive(){
+    var o = lsJson('ck_ch_live', null);
+    if (o && o.tiles && o.tiles.length) return o;
+    return CH_LIVE_DEFAULT;
+  }
+  function chSnaps(){
+    var o = lsJson('ck_ch_snaps', null);
+    return (o && typeof o === 'object' && !(o instanceof Array)) ? o : {};
+  }
+  function chFmt(n){
+    var s = String(Math.abs(Number(n)));
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function chShortAsOf(s){
+    var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{1,2}:\d{2}))?/);
+    if (!m) return String(s || '');
+    return Number(m[2]) + '/' + Number(m[3]) + (m[4] ? ' ' + m[4] : '');
+  }
+  /* 스냅샷(ck_ch_snaps)으로 전날 대비 증감 계산 — 더 이른 날짜의 스냅샷이 있을 때만. 없으면 null */
+  var CH_SNAP_FIELDS = [
+    ['views', '누적 조회', '회'],
+    ['pub', '공개', '편'],
+    ['followers', '팔로워', '명']
+  ];
+  function chSnapDelta(t, snaps, base){
+    if (!t || !t.id || !snaps || !base) return null;
+    var dates = [], k;
+    for (k in snaps){ if (Object.prototype.hasOwnProperty.call(snaps, k) && /^\d{4}-\d{2}-\d{2}$/.test(k)) dates.push(k); }
+    dates.sort();
+    var prevKey = '';
+    for (var i = 0; i < dates.length; i++){ if (dates[i] < base) prevKey = dates[i]; }
+    if (!prevKey || !snaps[base] || !snaps[base].vals) return null;
+    var cur = snaps[base].vals[t.id] || {};
+    var old = (snaps[prevKey].vals || {})[t.id] || {};
+    var parts = [], up = 0, down = 0;
+    for (var j = 0; j < CH_SNAP_FIELDS.length; j++){
+      var f = CH_SNAP_FIELDS[j][0];
+      if (typeof cur[f] !== 'number' || typeof old[f] !== 'number') continue;
+      var d = cur[f] - old[f];
+      if (d > 0) up++; else if (d < 0) down++;
+      parts.push((d > 0 ? '▲ +' + chFmt(d) : (d < 0 ? '▼ -' + chFmt(d) : '– 0')) + ' ' + CH_SNAP_FIELDS[j][1] + CH_SNAP_FIELDS[j][2]);
+    }
+    if (!parts.length) return null;
+    var dir = (up && !down) ? 'up' : ((down && !up) ? 'down' : 'none');
+    return { text: parts.join(' · '), dir: dir };
+  }
+  function chSummaryOf(live){
+    var s = (live && live.summary) || {};
+    if (s.changed || s.up || s.short) return { changed: s.changed || '', up: s.up || '', short: s.short || '' };
+    var tiles = (live && live.tiles) || [], up = [], unk = [];
+    for (var i = 0; i < tiles.length; i++){
+      if (tiles[i].dir === 'up' && tiles[i].delta) up.push(tiles[i].plat + ' ' + tiles[i].handle + ' ' + tiles[i].delta);
+      if (/^미집계/.test(String(tiles[i].main || ''))) unk.push(tiles[i].plat + ' ' + tiles[i].handle);
+    }
+    return {
+      changed: '새로 바뀐 채널 숫자 없음',
+      up: up.join(' / ') || '오른 채널 없음',
+      short: unk.length ? (unk.length + '개 채널 미집계 — ' + unk.join(', ')) : '모자란 채널 없음'
+    };
+  }
+  function chTileHTML(t, snaps, base){
+    var delta = String(t.delta || ''), dir = String(t.dir || 'none');
+    var sd = chSnapDelta(t, snaps, base);
+    if (sd){ delta = sd.text; dir = sd.dir; }
+    var cls = dir === 'up' ? ' is-up' : (dir === 'down' ? ' is-down' : '');
+    var unk = /^미집계/.test(String(t.main || ''));
+    return '<article class="ch-tile' + cls + (unk ? ' is-unk' : '') + '" data-ch-id="' + escAttr(t.id || '') + '">' +
+      '<div class="ch-t-top"><b class="ch-t-name">' + esc(t.plat || '') + '</b><span class="ch-t-hd">' + esc(t.handle || '') + '</span></div>' +
+      '<div class="ch-t-num">' + esc(t.main || '-') + '</div>' +
+      (t.sub ? '<div class="ch-t-sub">' + esc(t.sub) + '</div>' : '') +
+      '<div class="ch-t-foot"><span class="ch-t-delta">' + esc(delta || '—') + '</span>' +
+        '<span class="ch-t-asof">기준 ' + esc(chShortAsOf(t.asof || '')) + '</span></div>' +
+    '</article>';
+  }
   function stripTags(s){
     return String(s == null ? '' : s).replace(/<br\s*\/?>/gi, ' · ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   }
@@ -731,94 +852,69 @@
     }
     return out;
   }
-  function chRowHTML(r){
-    var main = String(r.main || '').replace(/<br\s*\/?>/gi, ' · ');
-    var res = stripTags(r.reserve);
-    if (!res) res = '미확인';
-    return '<div class="ck3-ch">' +
-      '<div class="ck3-ch-top"><span class="ck3-ch-plat">' + esc(r.plat) + '</span><span class="ck3-ch-hd">' + esc(r.handle) + '</span></div>' +
-      '<div class="ck3-ch-main">' + main + '</div>' +
-      (r.latest ? '<p class="ck3-ch-sub">' + esc(stripTags(r.latest)) + '</p>' : '') +
-      '<p class="ck3-ch-res">다음 예약 · ' + esc(res) + '</p>' +
-    '</div>';
-  }
   function renderChannels(){
     var host = $('#ck3PaneChannels');
     if (!host) return;
-    var h = '<div class="ck3-sec-h"><h2 class="ck3-sec-t">채널 현황</h2><span class="ck3-asof">SNS 예약·전광판실</span></div>';
+    var live = chLive();
+    var snaps = chSnaps();
+    var base = String(live.base || todayYmd());
+    var h = '<div class="ck3-sec-h"><h2 class="ck3-sec-t">채널 현황</h2><span class="ck3-asof">실측 ' + esc(live.asof || '') + '</span></div>';
 
-    /* ① 오늘 발행 — 완료 / 예정 / 미완료 */
+    /* ① 전날 대비 3줄 요약 카드 */
+    var sm = chSummaryOf(live);
+    h += '<section class="ch-sum" aria-label="전날 대비 요약">' +
+      '<div class="ch-sum-h"><b>전날 대비 요약</b><span>' + esc(live.asof ? ('실측 ' + live.asof) : '') + '</span></div>' +
+      '<ol class="ch-sum-l">' +
+        '<li><i>1</i><div><b>달라진 것</b><span>' + esc(sm.changed) + '</span></div></li>' +
+        '<li><i>2</i><div><b>오른 것</b><span>' + esc(sm.up) + '</span></div></li>' +
+        '<li><i>3</i><div><b>모자란 것</b><span>' + esc(sm.short) + '</span></div></li>' +
+      '</ol>' +
+    '</section>';
+
+    /* ② 오늘 발행 — 4건을 1줄 배지로 압축 */
     var rows = todayPubRows();
     var cnt = { done: 0, todo: 0, miss: 0, wait: 0 };
     for (var i = 0; i < rows.length; i++){ if (cnt[rows[i].state] != null) cnt[rows[i].state]++; }
     h += '<section class="ck3-block" aria-label="오늘 발행 현황">' +
       '<div class="ck3-block-h"><h3 class="ck3-block-t">오늘 발행</h3><span class="ck3-block-sub">' +
         esc(todayYmd().slice(5).replace('-', '/')) + ' · 완료 ' + cnt.done + ' · 예정 ' + cnt.todo + ' · 미완료 ' + cnt.miss +
-        (cnt.wait ? ' · 확인 대기 ' + cnt.wait : '') + '</span></div>' +
-      '<div class="ck3-pub-list">';
+        (cnt.wait ? ' · 확인 대기 ' + cnt.wait : '') + '</span></div>';
     if (!rows.length){
       h += '<p class="ck3-empty">오늘 예정된 발행이 없어요</p>';
     } else {
+      h += '<div class="ch-pub1" aria-label="오늘 발행 상태">';
       for (var j = 0; j < rows.length; j++){
         var r = rows[j];
         var bcls = r.state === 'done' ? 'is-work' : (r.state === 'miss' ? 'is-req' : (r.state === 'wait' ? 'is-wait' : 'is-assign'));
-        h += '<div class="ck3-pub">' +
-          '<div class="ck3-pub-top"><span class="ck3-pub-n">' + esc(r.name) + '</span>' +
-            '<span class="ck3-pub-who">' + esc(r.who) + '</span>' +
-            '<span class="ck3-badge ' + bcls + '">' + esc(r.stateLabel) + '</span></div>' +
-          (r.note ? '<p class="ck3-pub-note">' + esc(stripEmoji(r.note)) + '</p>' : '') +
-        '</div>';
+        h += '<span class="ch-pb"><b>' + esc(r.name) + '</b><em class="ck3-badge ' + bcls + '">' + esc(r.stateLabel) + '</em></span>';
       }
-    }
-    h += '</div></section>';
-
-    /* ② 9채널 실측 숫자 — 공식 5 + 치어킹받네 4 */
-    var S = window.CFO_SNS;
-    h += '<section class="ck3-block" aria-label="9채널 실측 숫자">' +
-      '<div class="ck3-block-h"><h3 class="ck3-block-t">9채널 실측 숫자</h3><span class="ck3-block-sub">실측 ' + esc((S && S.asof) || '') + '</span></div>';
-    if (S && S.rows && S.rows.length){
-      var off = [], bat = [];
-      for (var k = 0; k < S.rows.length; k++){ if (S.rows[k].grp === 'official') off.push(S.rows[k]); else bat.push(S.rows[k]); }
-      h += '<div class="ck3-grp-h">공식 치어킹코리아 ' + off.length + '채널</div><div class="ck3-chs">';
-      for (var a = 0; a < off.length; a++) h += chRowHTML(off[a]);
-      h += '</div><div class="ck3-grp-h">치어킹받네 ' + bat.length + '채널</div><div class="ck3-chs">';
-      for (var b = 0; b < bat.length; b++) h += chRowHTML(bat[b]);
       h += '</div>';
-    } else {
-      h += '<p class="ck3-empty">채널 숫자를 불러오지 못했어요</p>';
+      var notes = [];
+      for (var n = 0; n < rows.length; n++){
+        if (rows[n].note && rows[n].state !== 'done') notes.push(rows[n].name + ' · ' + stripEmoji(rows[n].note));
+      }
+      if (notes.length) h += '<p class="ch-pubnote">' + esc(notes.join(' / ')) + '</p>';
     }
     h += '</section>';
 
-    /* ③ 게시 문구 복사 */
-    h += '<section class="ck3-block" aria-label="게시 문구 복사">' +
-      '<div class="ck3-block-h"><h3 class="ck3-block-t">게시 문구 복사</h3><span class="ck3-block-sub">모든 공식 게시물 공통</span></div>' +
-      '<div class="ck3-cap">' +
-        '<div class="ck3-cap-h"><span class="ck3-cap-l">고정 첫 줄</span>' +
-          '<button type="button" class="ck3-cap-btn" data-ck3-copy="ck3Cap1">복사</button></div>' +
-        '<p class="ck3-cap-tx" id="ck3Cap1">' + esc('\uD83D\uDCE3 응원단장 한재권의 …') + '</p>' +
-      '</div>' +
-      '<div class="ck3-cap">' +
-        '<div class="ck3-cap-h"><span class="ck3-cap-l">고정 댓글</span>' +
-          '<button type="button" class="ck3-cap-btn" data-ck3-copy="ck3Cap2">복사</button></div>' +
-        '<p class="ck3-cap-tx" id="ck3Cap2">' + esc('\uD83D\uDE06 보고 싶은 응원단장님이나 영상 아이디어가 있다면 댓글로 편하게 남겨 주세요! 너무 어려운 것만 아니면 뭐든 찍어 올게요!') + '</p>' +
-      '</div>' +
-      '<p class="ck3-pub-note">' + esc((S && S.rule) ? ('규칙 · ' + stripEmoji(S.rule)) : '') + '</p>' +
-    '</section>';
-
-    /* ④ 흥행 전광판 — 핵심 3줄 + 크게 보기 */
-    var top = lsJson('ck_board_top', null), grow = lsJson('ck_board_growth', null), rec = lsJson('ck_board_record', null);
-    h += '<section class="ck3-block" aria-label="흥행 전광판">' +
-      '<div class="ck3-block-h"><h3 class="ck3-block-t">흥행 전광판</h3><span class="ck3-block-sub">공식 채널 실측만</span></div>' +
-      '<div class="ck3-board-nums">';
-    var bn = [top, grow, rec];
-    for (var n = 0; n < bn.length; n++){
-      var o = bn[n]; if (!o) continue;
-      h += '<div class="ck3-board-num"><i>' + esc(o.label || '') + '</i><b>' + esc(o.value || '') + '</b>' +
-           (o.sub ? '<span>' + esc(stripEmoji(o.sub)) + '</span>' : '') + '</div>';
+    /* ③ 9채널 — 큰 카드 대신 2열 작은 타일 (채널명 · 숫자 · 전날 대비 ▲/▼ 증감 · 기준일) */
+    var tiles = live.tiles || [];
+    var off = [], bat = [];
+    for (var a = 0; a < tiles.length; a++){ if (tiles[a].grp === 'official') off.push(tiles[a]); else bat.push(tiles[a]); }
+    h += '<section class="ck3-block" aria-label="9채널 실측 숫자">' +
+      '<div class="ck3-block-h"><h3 class="ck3-block-t">9채널</h3><span class="ck3-block-sub">' +
+        esc(live.source || '') + '</span></div>';
+    if (!tiles.length){
+      h += '<p class="ck3-empty">채널 숫자를 불러오지 못했어요</p>';
+    } else {
+      h += '<div class="ch-grp">공식 치어킹코리아 ' + off.length + '채널</div><div class="ch-grid">';
+      for (var b = 0; b < off.length; b++) h += chTileHTML(off[b], snaps, base);
+      h += '</div><div class="ch-grp">치어킹받네 ' + bat.length + '채널</div><div class="ch-grid">';
+      for (var c = 0; c < bat.length; c++) h += chTileHTML(bat[c], snaps, base);
+      h += '</div>';
+      h += '<p class="ch-foot">' + esc('수치는 치비서 실측 그대로 · 확인되지 않은 채널은 미집계 · 스레드 기간 조회 증감은 일간이 아님 · 매일 11:10·18:10 동기화 때 최신 실측으로 바뀌어요') + '</p>';
     }
-    h += '</div>' +
-      '<button type="button" class="ck3-wide-btn" data-ck3-open="showtime">흥행 전광판 크게 보기</button>' +
-    '</section>';
+    h += '</section>';
 
     host.innerHTML = h;
   }
@@ -1785,33 +1881,22 @@
     host.innerHTML = h;
   }
 
-  /* ── 🏛️ 탭3: 지원사업 (2026-12-29 대표님 최종 확정 — 하단 5번째 독립 탭) ─────────
-     시트(오늘_업무판 + 대표님_승인대기함)에서 분류·제목·내용에 '지원사업'이 들어간 항목만 자동으로 모아
-     ① 마감 임박/진행 중 공고 → ② 사업계획서·증빙 서류 진행 현황 → ③ 완료/참고 순서로 크게 보여 준다.
-     · 할 일 목록(renderTodayPane)에는 그대로 전부 남아 있다 (데이터 손실 없음 · 카드에 🏛 표시). */
-  var GT_GROUPS = [
-    { key: 'open', t: '① 마감 임박 · 진행 중 공고', sub: '신청·접수 기한부터 챙겨요', empty: '지금 진행 중인 지원사업 공고가 없어요' },
-    { key: 'doc', t: '② 사업계획서 · 증빙 서류 진행 현황', sub: '사업계획서 치프로 · 증빙 서류 치실장', empty: '아직 사업계획서·증빙 서류 진행 건이 없어요 — 사업계획서는 치프로가 준비해요' },
-    { key: 'done', t: '③ 완료 · 참고', sub: '끝났거나 기억해 둘 항목', empty: '완료·참고로 모인 항목이 없어요' }
-  ];
-  var GT_DONE_ST = { '실행완료': 1, '완료': 1, '승인': 1, '승인 완료': 1, '반려': 1, '보완 필요': 1 };
-  function gtTextOf(o){
-    return [o.kind, o.cat, o.title, o.summary, o.memo, o.next, o.scope, o.note].join(' ');
-  }
-  function gtIsGrant(o, isApproval){
-    if (!o) return false;
-    if (gtTextOf(o).indexOf('지원사업') >= 0) return true;
-    return /GRANT/i.test(String(o.id || ''));
-  }
-  function gtGroupOf(o, isApproval){
-    var st = String((isApproval ? o.decision : o.status) || '').trim();
-    if (GT_DONE_ST[st]) return 'done';
-    var title = String(o.title || '');
-    var all = gtTextOf(o);
-    var notice = /공고|마감|접수|모집|설명회|공모/.test(title);
-    if (!notice && /참고|메모|협의|확인/.test(all)) return 'done';
-    if (!notice && /사업계획서|증빙|서류|제출|신청서|계획서/.test(all)) return 'doc';
-    return 'open';
+  /* ── 🏛️ 탭3: 지원사업 (2027-01-02 개편 — 시트 '지원사업' 탭 전체 그대로) ─────────
+     · 데이터: api/board 의 grants (office_board.parse_grants 가 시트 지원사업 탭 10건을 그대로 읽어 옴)
+         시트 열: 공고ID · 사업명 · 기관 · 마감일 · 상태 · 담당 · 사업계획서/증빙서류 진행 · 링크 · 비고
+     · 상태별(시트 상태값 그대로: 검토중 · 모니터링 · 예정 …)로 전부 표시 · 신규 공고 검색 없음
+     · '검토중' 카드의 [승인 · 준비 시작] 은 비고에 적힌 오늘_업무판 업무ID(예: CK-1229-GRANT-1)와
+       연결해 기존 결재 흐름(기기 기록 + 실행 큐 api/queue · 외부 신청·제출은 자동 실행 안 함)을 그대로 쓴다. */
+  var GT_STATUS_ORDER = ['검토중', '모니터링', '예정'];
+  var GT_STATUS_META = {
+    '검토중':   { sub: '지금 검토 중인 공고 — 승인 전 내부 준비만', empty: '검토중인 지원사업 공고가 없어요' },
+    '모니터링': { sub: '이어서 지켜보는 사업', empty: '모니터링 중인 사업이 없어요' },
+    '예정':     { sub: '앞으로 열리는 공고 — 일정 확인', empty: '예정된 공고가 없어요' }
+  };
+  function escRaw(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function gtDueKey(o){
     var d = String(o && o.due || '');
@@ -1828,41 +1913,42 @@
     if (n > 0) return { text: 'D-' + n + ' 마감', soon: n <= 3 };
     return { text: '마감 지남', soon: false };
   }
-  function gtCard(o, isApproval){
-    var st = String((isApproval ? o.decision : o.status) || '').trim();
-    var done = !!GT_DONE_ST[st];
-    var dd = done ? null : gtDDayInfo(o.due);
-    var top = '<div class="bd-card-top">' +
-      '<span class="bd-id">' + esc(o.id || '') + '</span>' +
-      (isApproval
-        ? '<span class="bd-cat bd-cat-inner">🏛 지원사업 결재' + (st ? ' · ' + esc(st) : '') + '</span>'
-        : '<span class="bd-st ' + (BD_ST_CLS[o.status] || 'is-todo') + '">' + esc(o.status || '-') + '</span>') +
-      '<span class="gt-kind">🏛 지원사업</span>' +
-      (dd ? '<span class="gt-dd' + (dd.soon ? ' is-soon' : '') + '">' + esc(dd.text) + '</span>' : '') +
-    '</div>';
-    var kv, sub;
-    if (isApproval){
-      kv = bdKV('무엇', esc(o.summary || '-'), 'is-main') + bdKV('마감', esc(o.due || '-'), 'is-main') +
-           (o.cost ? bdKV('비용', esc(o.cost), 'is-main') : '');
-      sub = bdKV('범위', esc(o.scope || '-')) + bdKV('비고', esc(o.note || '-'));
-    } else {
-      kv = bdKV('담당', esc(o.owner || '-'), 'is-main') + bdKV('마감', esc(o.due || '-'), 'is-main') +
-           bdKV('다음 인계', esc(o.next || '-'), 'is-main');
-      sub = bdKV('내용', esc(o.memo || '-'));
-    }
-    return '<article class="bd-card gt-card' + (isApproval ? ' gt-card-ap' : '') + '" data-gt-id="' + esc(o.id || '') + '">' +
-      top +
-      '<h3 class="bd-card-t">' + esc(o.title || '-') + '</h3>' +
-      '<dl class="bd-kv">' + kv + '</dl>' +
-      '<dl class="bd-kv bd-kv-sub">' + sub + '</dl>' +
-      (o.link ? '<div class="gt-linkwrap">' + bdLinkHTML(o.link) + '</div>' : '') +
-      (!isApproval && st === '검토중' ? gtApproveHTML(o) : '') +
-    '</article>';
+  /* 시트 지원사업 행 비고의 "오늘_업무판 CK-1229-GRANT-1 연동" 에서 업무ID 를 찾아 그 업무와 연결 */
+  function gtGrantLinkTask(g){
+    var m = String((g && g.note) || '').match(/CK-[A-Z0-9][A-Z0-9-]*/);
+    if (!m) return null;
+    var list = (BD.data && BD.data.tasks) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === m[0]) return list[i];
+    return null;
   }
-  /* ── 🏛️ 지원사업 '검토중' 카드 → [승인 · 준비 시작] (2026-12-29 대표님 확정) ──
-     · 대표님이 누르면 '대표님 승인 · 지원사업 준비 시작 → 작업중 전환 및 치프로 배정 요청'을
-       결재함 승인(bdApplyDecision)과 같은 방식으로 기기에 먼저 적고, 실행 큐(api/queue · type execute)로 보낸다.
-     · 외부 신청·제출·발송은 절대 자동 실행하지 않는다 (내부 준비 · 배정 요청만) */
+  function gtCard(g, idx){
+    var st = String(g.status || '').trim();
+    var dd = gtDDayInfo(g.due);
+    if (dd && dd.text === '마감 지남') dd = null;   /* 모니터링처럼 기한이 지난 줄은 D-day 배지를 안 단다 (마감일 값은 그대로 보임) */
+    var kcls = /검토중/.test(st) ? ' is-review' : (/모니터링/.test(st) ? ' is-mon' : (/예정/.test(st) ? ' is-plan' : ''));
+    var task = /검토중/.test(st) ? gtGrantLinkTask(g) : null;
+    var h = '<article class="bd-card gt-card' + kcls + '" data-gt-id="' + escAttr(g.id || '') + '">' +
+      '<div class="bd-card-top">' +
+        '<span class="bd-id">' + escRaw(g.id || '') + '</span>' +
+        '<span class="bd-st gt-st' + kcls + '">' + escRaw(st || '-') + '</span>' +
+        (dd ? '<span class="gt-dd' + (dd.soon ? ' is-soon' : '') + '">' + esc(dd.text) + '</span>' : '') +
+      '</div>' +
+      '<h3 class="bd-card-t">' + escRaw(g.title || '-') + '</h3>' +
+      '<dl class="bd-kv">' +
+        bdKV('기관', escRaw(g.org || '-'), 'is-main') +
+        bdKV('마감일', escRaw(g.due || '-'), 'is-main') +
+        bdKV('담당', escRaw(g.owner || '-'), 'is-main') +
+      '</dl>' +
+      '<dl class="bd-kv bd-kv-sub">' +
+        bdKV('사업계획서·증빙서류 진행', escRaw(g.progress || '-')) +
+        bdKV('비고', escRaw(g.note || '-')) +
+      '</dl>' +
+      (g.link ? '<div class="gt-linkwrap">' + bdLinkHTML(g.link) + '</div>' : '') +
+      (task ? gtApproveHTML(task) : '') +
+    '</article>';
+    return h;
+  }
+  /* ── 🏛️ 지원사업 '검토중' 카드 → [승인 · 준비 시작] (2026-12-29 대표님 확정) ── */
   function gtApprovalsLoad(){
     var o = lsJson(GT_AP_KEY, {});
     return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
@@ -1934,42 +2020,40 @@
       host.innerHTML = '<p class="bd-empty">' + esc(BD.err || '시트를 읽는 중…') + '</p>';
       return;
     }
-    var buckets = { open: [], doc: [], done: [] };
-    var total = 0;
-    var tasks = data.tasks || [];
-    for (var i = 0; i < tasks.length; i++){
-      if (!gtIsGrant(tasks[i], false)) continue;
-      buckets[gtGroupOf(tasks[i], false)].push({ o: tasks[i], ap: false }); total++;
+    var grants = data.grants;
+    if (!grants || !grants.length){
+      host.innerHTML = '<p class="bd-empty">' + esc(data.grantsMissing ? '지원사업 탭을 읽지 못했어요 — 잠시 뒤 다시 눌러 주세요' : '시트 지원사업 탭에 올라온 공고가 없어요') + '</p>';
+      return;
     }
-    var apps = data.approvals || [];
-    for (var j = 0; j < apps.length; j++){
-      if (!gtIsGrant(apps[j], true)) continue;
-      buckets[gtGroupOf(apps[j], true)].push({ o: apps[j], ap: true }); total++;
+    var groups = [], byKey = {};
+    for (var i = 0; i < grants.length; i++){
+      var st = String(grants[i].status || '').trim() || '기타';
+      if (!byKey[st]){ byKey[st] = { key: st, items: [] }; groups.push(byKey[st]); }
+      byKey[st].items.push(grants[i]);
     }
-    var byDue = function(a, b){
-      var da = gtDueKey(a.o), db = gtDueKey(b.o);
-      if (da !== db) return da < db ? -1 : 1;
-      return String(a.o.id || '').localeCompare(String(b.o.id || ''));
-    };
-    for (var gk in buckets) buckets[gk].sort(byDue);
-    var h = '';
-    if (!total){
-      h = '<p class="bd-empty">아직 지원사업으로 모인 항목이 없어요.<br>시트에 분류·제목·내용에 ‘지원사업’이 들어온 항목이 생기면 여기에 자동으로 모여요.</p>';
-    } else {
-      for (var g = 0; g < GT_GROUPS.length; g++){
-        var G = GT_GROUPS[g], arr = buckets[G.key];
-        h += '<section class="gt-group" data-gt-group="' + G.key + '">' +
-             '<div class="gt-gh"><h2>' + esc(G.t) + '<em class="gt-gn">' + arr.length + '</em></h2>' +
-             '<span class="gt-gs">' + esc(G.sub) + '</span></div>';
-        if (arr.length){
-          h += '<div class="bd-list gt-list">';
-          for (var n = 0; n < arr.length; n++) h += gtCard(arr[n].o, arr[n].ap);
-          h += '</div>';
-        } else {
-          h += '<p class="bd-empty gt-empty">' + esc(G.empty) + '</p>';
-        }
-        h += '</section>';
-      }
+    groups.sort(function(a, b){
+      var ia = GT_STATUS_ORDER.indexOf(a.key), ib = GT_STATUS_ORDER.indexOf(b.key);
+      if (ia < 0) ia = 99;
+      if (ib < 0) ib = 99;
+      if (ia !== ib) return ia - ib;
+      return a.key < b.key ? -1 : 1;
+    });
+    var counts = [];
+    for (var c = 0; c < groups.length; c++) counts.push(groups[c].key + ' ' + groups[c].items.length);
+    var h = '<p class="gt-sum">시트 지원사업 탭 ' + grants.length + '건 · ' + escRaw(counts.join(' · ')) + '</p>';
+    for (var g = 0; g < groups.length; g++){
+      var G = groups[g], meta = GT_STATUS_META[G.key] || { sub: '시트 상태값 그대로', empty: '' };
+      G.items.sort(function(a, b){
+        var da = gtDueKey(a), db = gtDueKey(b);
+        if (da !== db) return da < db ? -1 : 1;
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      });
+      h += '<section class="gt-group" data-gt-group="' + escAttr(G.key) + '">' +
+           '<div class="gt-gh"><h2>' + escRaw(G.key) + '<em class="gt-gn">' + G.items.length + '</em></h2>' +
+           '<span class="gt-gs">' + esc(meta.sub) + '</span></div>' +
+           '<div class="bd-list gt-list">';
+      for (var n = 0; n < G.items.length; n++) h += gtCard(G.items[n], n);
+      h += '</div></section>';
     }
     host.innerHTML = h;
   }
@@ -2098,6 +2182,22 @@
       '</button>';
     }
     h += '</div>';
+    /* 2027-01-02 대표님 지시: '게시 문구 복사' 카드를 채널 현황에서 이 더보기 탭으로 옮겨 단다 (복사 기능 그대로) */
+    var S = window.CFO_SNS;
+    h += '<section class="ck3-block ck3-capbox" id="ck3CapBox" aria-label="게시 문구 복사">' +
+      '<div class="ck3-block-h"><h3 class="ck3-block-t">게시 문구 복사</h3><span class="ck3-block-sub">모든 공식 게시물 공통</span></div>' +
+      '<div class="ck3-cap">' +
+        '<div class="ck3-cap-h"><span class="ck3-cap-l">고정 첫 줄</span>' +
+          '<button type="button" class="ck3-cap-btn" data-ck3-copy="ck3Cap1">복사</button></div>' +
+        '<p class="ck3-cap-tx" id="ck3Cap1">' + esc('\uD83D\uDCE3 응원단장 한재권의 …') + '</p>' +
+      '</div>' +
+      '<div class="ck3-cap">' +
+        '<div class="ck3-cap-h"><span class="ck3-cap-l">고정 댓글</span>' +
+          '<button type="button" class="ck3-cap-btn" data-ck3-copy="ck3Cap2">복사</button></div>' +
+        '<p class="ck3-cap-tx" id="ck3Cap2">' + esc('\uD83D\uDE06 보고 싶은 응원단장님이나 영상 아이디어가 있다면 댓글로 편하게 남겨 주세요! 너무 어려운 것만 아니면 뭐든 찍어 올게요!') + '</p>' +
+      '</div>' +
+      (S && S.rule ? '<p class="ck3-pub-note">' + esc('규칙 · ' + stripEmoji(S.rule)) + '</p>' : '') +
+    '</section>';
     h += '<div class="ck3-more-tools" id="bdMoreTools"><div class="ck3-sec-h"><h2 class="ck3-sec-t">공통업무판 도구</h2><span class="ck3-asof">원본 시트 · 새로고침 · 전체화면</span></div></div>';
     host.innerHTML = h;
     var box = document.getElementById('bdMoreTools');
@@ -2384,7 +2484,15 @@
     });
     var more = $('#ck3PaneMore');
     if (more) more.addEventListener('click', function(e){
-      var b = e.target && e.target.closest ? e.target.closest('[data-ck3-more]') : null;
+      var mt = e.target;
+      if (!mt || !mt.closest) return;
+      var mcp = mt.closest('[data-ck3-copy]');
+      if (mcp){
+        var mel = document.getElementById(mcp.getAttribute('data-ck3-copy'));
+        copyText(mel ? (mel.textContent || '').trim() : '', '복사했어요 — 붙여넣기만 하세요');
+        return;
+      }
+      var b = mt.closest('[data-ck3-more]');
       if (!b) return;
       var k = b.getAttribute('data-ck3-more');
       if (k === 'finance') openFinance();

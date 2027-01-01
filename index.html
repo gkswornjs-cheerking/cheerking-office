@@ -6,19 +6,19 @@
 <title>치어킹사옥</title>
 <meta name="theme-color" content="#0B0D12">
 <!-- 2027-01-01 19:15: 오늘 발행 완료 반영 — 치어킹받네 3탄 V3 《몇 살이냐고요? (무대사 버전)》 4채널 + 치어킹코리아 공식 《이런 시절이 있었네 03탄》 3채널 PUB_NOTE 갱신 -->
-<link rel="stylesheet" href="office.css?v=20270102-0053">
-<link rel="stylesheet" href="pwa.css?v=20270102-0053">
+<link rel="stylesheet" href="office.css?v=20270102-0122">
+<link rel="stylesheet" href="pwa.css?v=20270102-0122">
 <meta name="description" content="치어킹코리아 AI 통합 사무실 — 오늘 결정·실행 · 채널 현황 · 임원진 회의방">
 <meta name="theme-color" content="#0B0D12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="치어킹사옥">
-<link rel="manifest" href="manifest.json?v=20270102-0053">
+<link rel="manifest" href="manifest.json?v=20270102-0122">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="showtime.css?v=20270102-0053">
-<link rel="stylesheet" href="renew.css?v=20270102-0053">
+<link rel="stylesheet" href="showtime.css?v=20270102-0122">
+<link rel="stylesheet" href="renew.css?v=20270102-0122">
 </head>
 <body class="ck3-body">
 
@@ -146,12 +146,11 @@
       </div>
     </section>
 
-    <!-- 탭2: 채널 현황 (SNS 예약·전광판실 + 흥행 전광판) -->
+    <!-- 탭2: 채널 현황 (2027-01-02 개편 — 전날 대비 3줄 요약 · 오늘 발행 1줄 배지 · 9채널 2열 타일. 흥행 전광판 뺌 · 게시 문구 복사는 더보기로 이동) -->
     <section class="ck3-pane" id="ck3PaneChannels" data-ck3-pane="channels" role="tabpanel" aria-label="채널 현황" hidden></section>
 
     <!-- 탭3: 지원사업 (2026-12-29 대표님 최종 확정 — 하단 5번째 독립 탭 · 0원)
-         시트(오늘_업무판 + 대표님_승인대기함)에서 분류·제목·내용에 '지원사업'이 들어간 항목을 renew.js renderGrantPane 이
-         ① 마감 임박/진행 중 공고 → ② 사업계획서·증빙 서류 진행 현황 → ③ 완료/참고 순서로 자동으로 모아 보여 준다. -->
+         2027-01-02 개편: 시트 '지원사업' 탭 전체(10건)를 상태별(검토중 · 모니터링 · 예정)로 그대로 보여 준다 (api/board 의 grants). -->
     <section class="ck3-pane" id="ck3PaneGrant" data-ck3-pane="grant" role="tabpanel" aria-label="지원사업" hidden>
       <div class="gt" id="gtRoot">
         <div class="ck3-sec-h"><h2 class="ck3-sec-t">🏛 지원사업</h2><span class="ck3-asof">공고 · 서류 · 참고</span></div>
@@ -160,7 +159,7 @@
       </div>
     </section>
 
-    <!-- 탭5: 더보기 (정산·수익실 · AI 티 검사기) — 2026-12-26 AI 영화감독실(영화방) 메뉴는 대표님 지시로 숨김 -->
+    <!-- 탭5: 더보기 (정산·수익실 · AI 티 검사기 · 게시 문구 복사(2027-01-02 이동) · 공통업무판 도구) — 2026-12-26 AI 영화감독실(영화방) 메뉴는 대표님 지시로 숨김 -->
     <section class="ck3-pane" id="ck3PaneMore" data-ck3-pane="more" role="tabpanel" aria-label="더보기" hidden></section>
   </main>
 
@@ -1481,13 +1480,13 @@
 </template>
 <input type="file" id="chatFile" accept="image/*,video/*" multiple hidden>
 
-<script src="queue.js?v=20270102-0053"></script>
-<script src="data/state.js?v=20270102-0053"></script>
-<script src="data/load.js?v=20270102-0053"></script>
-<script src="pwa-static.js?v=20270102-0053"></script>
-<script src="scene.js?v=20270102-0053"></script>
-<script src="app.js?v=20270102-0053"></script>
-<script src="showtime.js?v=20270102-0053"></script>
-<script src="renew.js?v=20270102-0053"></script>
+<script src="queue.js?v=20270102-0122"></script>
+<script src="data/state.js?v=20270102-0122"></script>
+<script src="data/load.js?v=20270102-0122"></script>
+<script src="pwa-static.js?v=20270102-0122"></script>
+<script src="scene.js?v=20270102-0122"></script>
+<script src="app.js?v=20270102-0122"></script>
+<script src="showtime.js?v=20270102-0122"></script>
+<script src="renew.js?v=20270102-0122"></script>
 </body>
 </html>
