@@ -315,6 +315,7 @@
       var sb = $('#snsBody');
       if (sb) sb.scrollTop = 0;
     } else if (which === 'finance'){
+      FI_MONTH = 'dec';          /* 방을 열면 항상 최신 달(26년 12월)부터 — 11월은 방 안 탭으로 */
       renderFinance();
       var fb = $('#financeBody');
       if (fb) fb.scrollTop = 0;
@@ -2165,24 +2166,35 @@
   }
 
   /* ══════════════════════════════════════════════════════════════
-     💸 지하 1층 정산·수익실 — 26년 11월 통합 정산 + 개인 수익 파이프라인
+     💸 지하 1층 정산·수익실 — 26년 12월(기본) · 26년 11월 통합 정산 + 개인 수익 파이프라인
      (응원단장·고수·치어리더·아카데미 합산 → 고정비 차감 최종 순이익.
-      원본: downloads/26년 11월 통합 정산내역서(응원단장·고수·치어리더 자동템플릿).xlsx
-      드라이브  · 0_통합_월간요약 기준)
+      · 26년 12월: downloads/2026-12_치어킹코리아_통합정산_검증본_v4.xlsx (2027-01-01 마감 · 자동 대조 OK)
+      · 26년 11월: downloads/26년 11월 통합 정산내역서(응원단장·고수·치어리더 자동템플릿).xlsx
+        드라이브  · 0_통합_월간요약 기준 · 원본 수치 그대로 보존)
      ══════════════════════════════════════════════════════════════ */
   var FI_SHEET = 'https://docs.google.com/document/u/0/';
   var FI_SHEET_ALL = 'https://docs.google.com/document/u/0/';
   /* 26년 11월 통합 정산 금액 — 공개 PWA 빌드(build_pwa.py)가 이 블록을 null 로 지운다 */
   var FI_NOV = null;
+  /* 26년 12월 통합 정산(v4 · 2027-01-01 마감) 금액 — 공개 PWA 빌드(build_pwa.py)가 null 로 지운다
+     원본: downloads/2026-12_치어킹코리아_통합정산_검증본_v4.xlsx (시트1↔시트2 자동 대조 OK · 차이 0원)
+     · 아카데미 수납(부가세 포함)은 대표님 확인(2026-12-30 · 결제선생 12월) 값 — 아래 academy* 칸
+     · 고정비는 11월 확인분 그대로(12월 확정 전) · 강사료 12월분은 아직 미확정 */
+  var FI_DEC = null;
   var FI_TOP = [];
+  /* 26년 12월 회사 마진 톱 5 — v4 1_단장행사_내역 L열 + KB 23경기 별도 920,000 */
+  var FI_DEC_TOP = [];
   var FI_VENDORS = [];
   function won(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  /* 정산·수익실에서 지금 보고 있는 달 — 방을 열 때마다 26년 12월(최신)로 시작한다 (openFull 에서 'dec' 로 되돌림) */
+  var FI_MONTH = 'dec';
   function renderFinance(){
     var host = $('#financeBody');
     if (!host) return;
-    var F = VIEWER ? null : FI_NOV, html = '';   /* 공개 PWA 는 금액을 그리지 않는다 */
+    var isNov = (FI_MONTH === 'nov');
+    var F = VIEWER ? null : (isNov ? FI_NOV : FI_DEC), html = '';   /* 공개 PWA 는 금액을 그리지 않는다 */
 
-    /* 금액 한 칸 — 공개 PWA(VIEWER)에서는 FI_NOV 가 비어 있어 숫자 대신 — 를 그린다 */
+    /* 금액 한 칸 — 공개 PWA(VIEWER)에서는 FI_NOV·FI_DEC 이 비어 있어 숫자 대신 — 를 그린다 */
     function step(cls, k, note, v, sub){
       return '<div class="fi-step ' + cls + '">' +
         '<span class="k">' + k + (note ? '<i>' + note + '</i>' : '') + '</span>' +
@@ -2193,62 +2205,144 @@
     function parts(list){
       return list.map(function(p){ return p[0] + ' ' + won(p[1]); }).join(' · ');
     }
+    function rate(a, b){ return b ? (a / b * 100).toFixed(1) : '0.0'; }   /* 소수 한 자리 % 문자열 */
 
-    /* ── 26년 11월 통합 정산 — 입금 → 지급 → 현장 총이익 → 고정비 → 최종 순이익 ── */
-    html += '<div class="fi-hero">' +
-      '<h2>26년 11월 통합 정산내역서</h2>' +
-      '<p>응원단장 · 고수 · 치어리더 · 아카데미 4개 사업 합산 · 3.3% 원천징수 / 업체 부가세 10% 반영한 세전 기준</p>' +
-      '<div class="fi-flow">' +
-        step('in', '총 회사 입금액', '', F ? won(F.inAmt) + '원' : '—', F ? parts(F.inParts) : '') +
-        '<div class="fi-op">−</div>' +
-        step('pay', '총 지급 (세전)', '', F ? won(F.payAmt) + '원' : '—',
-             F ? '실지급 ' + won(F.netAmt) + ' · 원천징수 3.3% ' + won(F.taxAmt) + ' · 업체 부가세 10% ' + won(F.vatAmt) : '') +
-        '<div class="fi-op">=</div>' +
-        step('gross', '현장 총이익', '고정비 전', F ? won(F.grossAmt) + '원' : '—', F ? '마진율 ' + F.grossRate + '%' : '') +
-        '<div class="fi-op">−</div>' +
-        step('pay', '월간 고정비', '', F ? won(F.fixedAmt) + '원' : '—', F ? parts(F.fixedParts) : '') +
-        '<div class="fi-op">=</div>' +
-        step('final', '최종 회사 순이익', '', F ? won(F.profitAmt) + '원' : '—', F ? '순이익률 ' + F.profitRate + '%' : '') +
-      '</div>' +
-      (F
-        ? '<div class="fi-margin"><div class="lab">최종 순이익률 <b>' + F.profitRate + '%</b>' +
-            '<span>최종 순이익 ÷ 총 입금</span></div>' +
-            '<div class="fi-bar"><i style="width:' + F.profitRate + '%"></i></div></div>' +
-          '<p class="fi-note">아카데미 부가세 ' + won(F.vatAcademyAmt) + '원까지 빼면 <b>' + won(F.profitAltAmt) +
-            '원 (' + F.profitAltRate + '%)</b> — 부가세는 내는 돈이라 두 계산을 함께 봅니다. ' +
-            '공과금·관리비·4대보험(회사부담)·세무기장료는 아직 0원이라, 채우면 순이익이 그만큼 줄어요.</p>'
-        : '<p class="fi-foot">금액은 공개 페이지에 싣지 않습니다 — 피클 앱 치어킹사옥의 💸 정산·수익실에서 보세요.</p>') +
+    /* ── 월 전환 탭 — 26년 12월(기본 · 최신) ↔ 26년 11월 ── */
+    html += '<div class="fi-ms" role="tablist" aria-label="정산 월 선택">' +
+      '<button class="fi-mt' + (isNov ? '' : ' on') + '" type="button" role="tab" aria-selected="' + (isNov ? 'false' : 'true') + '" data-fi-month="dec">26년 12월</button>' +
+      '<button class="fi-mt' + (isNov ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (isNov ? 'true' : 'false') + '" data-fi-month="nov">26년 11월</button>' +
     '</div>';
 
-    if (!VIEWER && FI_TOP.length){
-      var maxV = FI_TOP[0].v || 1;
-      html += '<div class="fi-sec"><b>📈 응원단장 마진 톱 5</b><span>구단·행사별 회사 마진</span></div>';
-      html += '<div class="fi-card">';
-      FI_TOP.forEach(function(t){
-        html += '<div class="fi-mrow"><span class="nm">' + esc(t.nm) + '</span>' +
-          '<span class="bb"><i style="width:' + Math.round(t.v / maxV * 100) + '%"></i></span>' +
-          '<span class="vl">' + won(t.v) + '원</span></div>';
-      });
-      html += '<p class="fi-warn">맨 아래는 <b>지급이 입금보다 큰 구단</b> — 입금 50만인데 지급이 100만이라 마이너스예요(원본 지급합계 35만 오기를 100만으로 바로잡은 값).</p>';
-      html += '</div>';
-    }
+    if (isNov){
+      /* ── 26년 11월 통합 정산 — 입금 → 지급 → 현장 총이익 → 고정비 → 최종 순이익 ── */
+      html += '<div class="fi-hero">' +
+        '<h2>26년 11월 통합 정산내역서</h2>' +
+        '<p>응원단장 · 고수 · 치어리더 · 아카데미 4개 사업 합산 · 3.3% 원천징수 / 업체 부가세 10% 반영한 세전 기준</p>' +
+        '<div class="fi-flow">' +
+          step('in', '총 회사 입금액', '', F ? won(F.inAmt) + '원' : '—', F ? parts(F.inParts) : '') +
+          '<div class="fi-op">−</div>' +
+          step('pay', '총 지급 (세전)', '', F ? won(F.payAmt) + '원' : '—',
+               F ? '실지급 ' + won(F.netAmt) + ' · 원천징수 3.3% ' + won(F.taxAmt) + ' · 업체 부가세 10% ' + won(F.vatAmt) : '') +
+          '<div class="fi-op">=</div>' +
+          step('gross', '현장 총이익', '고정비 전', F ? won(F.grossAmt) + '원' : '—', F ? '마진율 ' + F.grossRate + '%' : '') +
+          '<div class="fi-op">−</div>' +
+          step('pay', '월간 고정비', '', F ? won(F.fixedAmt) + '원' : '—', F ? parts(F.fixedParts) : '') +
+          '<div class="fi-op">=</div>' +
+          step('final', '최종 회사 순이익', '', F ? won(F.profitAmt) + '원' : '—', F ? '순이익률 ' + F.profitRate + '%' : '') +
+        '</div>' +
+        (F
+          ? '<div class="fi-margin"><div class="lab">최종 순이익률 <b>' + F.profitRate + '%</b>' +
+              '<span>최종 순이익 ÷ 총 입금</span></div>' +
+              '<div class="fi-bar"><i style="width:' + F.profitRate + '%"></i></div></div>' +
+            '<p class="fi-note">아카데미 부가세 ' + won(F.vatAcademyAmt) + '원까지 빼면 <b>' + won(F.profitAltAmt) +
+              '원 (' + F.profitAltRate + '%)</b> — 부가세는 내는 돈이라 두 계산을 함께 봅니다. ' +
+              '공과금·관리비·4대보험(회사부담)·세무기장료는 아직 0원이라, 채우면 순이익이 그만큼 줄어요.</p>'
+          : '<p class="fi-foot">금액은 공개 페이지에 싣지 않습니다 — 피클 앱 치어킹사옥의 💸 정산·수익실에서 보세요.</p>') +
+      '</div>';
 
-    html += '<div class="fi-sec"><b>🏢 거래처 매칭</b><span>약칭 → 정식 상호 · 사업자번호</span></div>';
-    html += '<div class="fi-card"><div class="fi-vsum"><span class="big">16 / 16</span>' +
-      '<span class="tag">정식 상호 확정</span></div>';
-    if (VIEWER){
-      html += '<p class="fi-foot">거래처 상호·사업자번호는 공개 페이지에 싣지 않습니다 — 피클 앱에서 확인하세요.</p>';
-    } else {
-      html += '<p class="fi-foot">12월 29일 세금계산서 발행 때 홈택스 거래처 조회로 이메일만 채우면 됩니다.</p>' +
-        '<div class="fi-vend">';
-      FI_VENDORS.forEach(function(v){
-        html += '<div class="fi-v"><span class="ab">' + esc(v[0]) + '</span>' +
-          '<span class="of">' + esc(v[1]) + (v[3] ? ' <span class="ck">· ' + esc(v[3]) + '</span>' : '') + '</span>' +
-          '<span class="no">' + esc(v[2]) + '</span></div>';
-      });
+      if (!VIEWER && FI_TOP.length){
+        var maxV = FI_TOP[0].v || 1;
+        html += '<div class="fi-sec"><b>📈 응원단장 마진 톱 5</b><span>구단·행사별 회사 마진</span></div>';
+        html += '<div class="fi-card">';
+        FI_TOP.forEach(function(t){
+          html += '<div class="fi-mrow"><span class="nm">' + esc(t.nm) + '</span>' +
+            '<span class="bb"><i style="width:' + Math.round(t.v / maxV * 100) + '%"></i></span>' +
+            '<span class="vl">' + won(t.v) + '원</span></div>';
+        });
+        html += '<p class="fi-warn">맨 아래는 <b>지급이 입금보다 큰 구단</b> — 입금 50만인데 지급이 100만이라 마이너스예요(원본 지급합계 35만 오기를 100만으로 바로잡은 값).</p>';
+        html += '</div>';
+      }
+
+      html += '<div class="fi-sec"><b>🏢 거래처 매칭</b><span>약칭 → 정식 상호 · 사업자번호</span></div>';
+      html += '<div class="fi-card"><div class="fi-vsum"><span class="big">16 / 16</span>' +
+        '<span class="tag">정식 상호 확정</span></div>';
+      if (VIEWER){
+        html += '<p class="fi-foot">거래처 상호·사업자번호는 공개 페이지에 싣지 않습니다 — 피클 앱에서 확인하세요.</p>';
+      } else {
+        html += '<p class="fi-foot">12월 29일 세금계산서 발행 때 홈택스 거래처 조회로 이메일만 채우면 됩니다.</p>' +
+          '<div class="fi-vend">';
+        FI_VENDORS.forEach(function(v){
+          html += '<div class="fi-v"><span class="ab">' + esc(v[0]) + '</span>' +
+            '<span class="of">' + esc(v[1]) + (v[3] ? ' <span class="ck">· ' + esc(v[3]) + '</span>' : '') + '</span>' +
+            '<span class="no">' + esc(v[2]) + '</span></div>';
+        });
+        html += '</div>';
+      }
       html += '</div>';
+    } else {
+      /* ── 26년 12월 통합 정산 (v4 · 2027-01-01 마감) — 입금 → 지급 → 현장 총이익 → 고정비 → 잠정 순이익 ── */
+      html += '<div class="fi-hero">' +
+        '<h2>26년 12월 통합 정산내역서</h2>' +
+        '<p>응원단장 · 고수 · 치어리더 · KB 23경기 · 아카데미(결제선생) 합산 · 2027-01-01 마감 v4 · 3.3% 원천징수 / 업체 부가세 10% 반영</p>' +
+        '<div class="fi-flow">' +
+          step('in', '총 회사 입금액', '', F ? won(F.inAmt) + '원' : '—', F ? parts(F.inParts) : '') +
+          '<div class="fi-op">−</div>' +
+          step('pay', '총 지급 (세전)', '아카데미 강사료 제외', F ? won(F.payAmt) + '원' : '—',
+               F ? '일반 대행 ' + won(F.genPay) + ' + KB 23경기 ' + won(F.kb.pay) + ' · 실지급 ' + won(F.netAmt) +
+                   ' · 원천징수 3.3% ' + won(F.taxAmt) + ' · 업체 부가세 10% ' + won(F.vatAmt) : '') +
+          '<div class="fi-op">=</div>' +
+          step('gross', '현장 총이익', '고정비 전 · 강사료 전', F ? won(F.grossAmt) + '원' : '—',
+               F ? '마진율 ' + rate(F.grossAmt, F.inAmt) + '% · 대행 마진 ' + won(F.genMargin + F.kb.margin) + ' (KB 포함) + 아카데미 수납 ' + won(F.academyAmt) : '') +
+          '<div class="fi-op">−</div>' +
+          step('pay', '월간 고정비', '11월 기준 · 12월 확정 전', F ? won(F.fixedAmt) + '원' : '—', F ? parts(F.fixedParts) : '') +
+          '<div class="fi-op">=</div>' +
+          step('final', '최종 회사 순이익 (잠정)', '강사료·부가세 전', F ? won(F.profitAmt) + '원' : '—',
+               F ? '순이익률 ' + rate(F.profitAmt, F.inAmt) + '% · 잠정값' : '') +
+        '</div>' +
+        (F
+          ? '<div class="fi-margin"><div class="lab">잠정 순이익률 <b>' + rate(F.profitAmt, F.inAmt) + '%</b>' +
+              '<span>최종 순이익 ÷ 총 입금</span></div>' +
+              '<div class="fi-bar"><i style="width:' + rate(F.profitAmt, F.inAmt) + '%"></i></div></div>' +
+            '<p class="fi-note">아직 빠지지 않은 돈이 있어요. <b>아카데미 부가세 ' + won(F.academyVat) + '원</b>을 빼면 <b>' + won(F.profitVatAmt) +
+              '원 (' + rate(F.profitVatAmt, F.inAmt) + '%)</b>, <b>12월 강사료</b>는 아직 미확정이라 빠지지 않았어요 — 11월 강사료 ' +
+              won(F.wageNovAmt) + '원을 그대로 대입하면 <b>' + won(F.profitNovPayAmt) + '원 (' + rate(F.profitNovPayAmt, F.inAmt) + '%)</b>. ' +
+              '고정비는 11월 확인분 기준이고, 공과금·관리비·4대보험(회사부담)·세무기장료는 아직 0원이에요.</p>' +
+            '<p class="fi-ok">✅ 원본 검산: 시트1 ↔ 시트2 자동 대조 OK (차이 0원) · ' + esc(F.src) + '</p>'
+          : '<p class="fi-foot">금액은 공개 페이지에 싣지 않습니다 — 피클 앱 치어킹사옥의 💸 정산·수익실에서 보세요.</p>') +
+      '</div>';
+
+      if (!VIEWER && FI_DEC_TOP.length){
+        var maxDV = FI_DEC_TOP[0].v || 1;
+        html += '<div class="fi-sec"><b>📈 12월 회사 마진 톱 5</b><span>구단·행사별 회사 마진 (KB 23경기 포함)</span></div>';
+        html += '<div class="fi-card">';
+        FI_DEC_TOP.forEach(function(t){
+          html += '<div class="fi-mrow"><span class="nm">' + esc(t.nm) + '</span>' +
+            '<span class="bb"><i style="width:' + Math.round(t.v / maxDV * 100) + '%"></i></span>' +
+            '<span class="vl">' + won(t.v) + '원</span></div>';
+        });
+        html += '<p class="fi-warn">' + esc(F ? F.topNote : '') + '</p>';
+        html += '</div>';
+      }
+
+      if (F){
+        html += '<div class="fi-sec"><b>👥 12월 지급 상세</b><span>v4 2_애들_지급총표 · 전체 실지급 ' + won(F.netAmt) + '원</span></div>';
+        html += '<div class="fi-card">' +
+          '<div class="fi-pay"><span class="nm">3.3% 개인 ' + F.t33.n + '명</span>' +
+            '<span class="sb">세전 ' + won(F.t33.gross) + '원 · 원천징수 ' + won(F.t33.tax) + '원</span>' +
+            '<span class="vl">실수령 ' + won(F.t33.net) + '원</span></div>' +
+          '<div class="fi-pay"><span class="nm">세금계산서 ' + F.inv.n + '곳</span>' +
+            '<span class="sb">공급가 ' + won(F.inv.supply) + '원 + 부가세 ' + won(F.inv.vat) + '원</span>' +
+            '<span class="vl">실지급 ' + won(F.inv.net) + '원</span></div>' +
+          '<div class="fi-pay"><span class="nm">KB 23경기 · 박승건 (3.3%)</span>' +
+            '<span class="sb">세전 ' + won(F.kb.pay) + '원 · 원천징수 ' + won(F.kb.tax) + '원</span>' +
+            '<span class="vl">실수령 ' + won(F.kb.net) + '원</span></div>' +
+          '<p class="fi-foot">일반 대행 실지급 ' + won(F.t33.net + F.inv.net) + '원 + KB ' + won(F.kb.net) + '원 = 전체 실지급 ' + won(F.netAmt) + '원 · 지급 세전 합계 ' + won(F.payAmt) + '원</p>' +
+        '</div>';
+
+        html += '<div class="fi-sec"><b>🧾 12월 세금계산서</b><span>v4 3_세금계산서_목록</span></div>';
+        html += '<div class="fi-card"><div class="fi-vsum"><span class="big">' + F.noIssue.n + '건 미발행</span>' +
+          '<span class="tag warn">공급가 ' + won(F.noIssue.supply) + '원</span></div>' +
+          '<p class="fi-foot">부가세 ' + won(F.noIssue.vat) + '원 포함 합계 ' + won(F.noIssue.total) + '원<br>' + esc(F.noIssue.by) + '</p>' +
+          '<p class="fi-foot">기발행 ' + F.issued.n + '건 · 공급가 ' + won(F.issued.supply) + '원 — ' + esc(F.issued.by) + '</p>' +
+          '<p class="fi-warn">OK읏맨 ' + won(F.okAmt) + '원은 3.3% 수령이라 계산서를 끊지 않아요.</p>' +
+        '</div>';
+
+        html += '<div class="fi-sec"><b>⚠️ 미확정 · 주의</b><span>12월 정산에서 아직 안 정해진 것</span></div>';
+        html += '<div class="fi-card"><ul class="fi-flags">';
+        F.flags.forEach(function(t){ html += '<li>' + esc(t) + '</li>'; });
+        html += '</ul></div>';
+      }
     }
-    html += '</div>';
 
     /* 개인 수익 파이프라인 — 2026-12-18 새벽 기준 (클립·애드센스·쿠팡·김포 대관) */
     var PIPE = F ? [
@@ -2281,15 +2375,15 @@
     html += '</div>';
 
     html += '<div class="fi-links">' +
-      '<a class="fi-link" href="' + FI_SHEET_ALL + '" target="_blank" rel="noopener">📊 11월 통합 정산서 열기</a>' +
+      (isNov ? '<a class="fi-link" href="' + FI_SHEET_ALL + '" target="_blank" rel="noopener">📊 11월 통합 정산서 열기</a>' : '') +
       '<a class="fi-link" href="' + FI_SHEET + '" target="_blank" rel="noopener">📄 응원단장 정산서</a>' +
       '<a class="fi-link" href="https://hourplace.co.kr" target="_blank" rel="noopener">🏢 김포 대관 페이지</a></div>';
-    html += '<p class="fi-foot">이 방은 <b>요약</b>입니다. 금액은 통합 정산서 원본에서 고치고, 바뀌면 치킹이가 이 화면도 같이 맞춥니다.</p>';
+    html += '<p class="fi-foot">이 방은 <b>요약</b>입니다. 금액은 통합 정산서 원본에서 고치고, 바뀌면 치킹이가 이 화면도 같이 맞춥니다. 위 <b>26년 12월 / 26년 11월</b> 탭으로 달을 바꿔 볼 수 있어요.</p>';
     host.innerHTML = html;
     var sub = $('#finSub');
-    if (sub) sub.textContent = F
-      ? ('26년 11월 · 최종 순이익 ' + won(F.profitAmt) + '원 (' + F.profitRate + '%)')
-      : '26년 11월 · 통합 정산';
+    if (sub) sub.textContent = isNov
+      ? (F ? ('26년 11월 · 최종 순이익 ' + won(F.profitAmt) + '원 (' + F.profitRate + '%)') : '26년 11월 · 통합 정산')
+      : (F ? ('26년 12월 · 잠정 순이익 ' + won(F.profitAmt) + '원 (강사료 확정 전)') : '26년 12월 · 통합 정산');
   }
 
   function renderReport(ai){
@@ -3948,6 +4042,18 @@
     var mFab = $('#musicFabBack'); if (mFab) mFab.addEventListener('click', function(){ closeFull(); });
     var fBack = $('#finBack'); if (fBack) fBack.addEventListener('click', function(){ closeFull(); });
     var fFab = $('#finFabBack'); if (fFab) fFab.addEventListener('click', function(){ closeFull(); });
+    /* 💸 정산·수익실 — 26년 12월(기본) ↔ 26년 11월 전환 탭 */
+    var fBody = $('#financeBody');
+    if (fBody) fBody.addEventListener('click', function(e){
+      var b = (e.target && e.target.closest) ? e.target.closest('[data-fi-month]') : null;
+      if (!b) return;
+      var m = b.getAttribute('data-fi-month');
+      if (m !== 'nov' && m !== 'dec') return;
+      if (FI_MONTH === m) return;
+      FI_MONTH = m;
+      renderFinance();
+      var fb = $('#financeBody'); if (fb) fb.scrollTop = 0;
+    });
     var mRef = $('#musicRefresh'); if (mRef) mRef.addEventListener('click', function(){
       renderMusic();
       toast('음악 스튜디오를 다시 그렸어요');
