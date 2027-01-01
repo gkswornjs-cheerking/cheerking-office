@@ -1,6 +1,6 @@
 {
  "ok": true,
- "stamp": "2027-01-01 12:22",
+ "stamp": "2027-01-01 12:24",
  "sheet": {
   "id": "1tNtsZafStjyLPBnXmI9cPiV1Ck8925-WEj8XcboGgQI",
   "name": "치어킹사옥_공통업무판_단일결재함",
@@ -1641,5 +1641,5 @@
   ]
  },
  "source": "snapshot",
- "built": "2027-01-01 12:22"
+ "built": "2027-01-01 12:24"
 }
