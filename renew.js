@@ -1775,6 +1775,7 @@
     d.at = new Date().toISOString();
     d.sheet = false;
     delete d.queue;
+    delete d.notice;
     BD.decisions[id] = d;
     bdDecisionsSave(BD.decisions);
     bdCounts();
@@ -1784,6 +1785,36 @@
     bdPostQueue(a, decision).then(function(ok){
       if (ok){ d.queue = true; bdDecisionsSave(BD.decisions); renderApprovalPane(); }
     });
+    /* 2027-01-02: [승인] 이면 치패밀리 회의방 상단 1줄 알림을 백엔드에 대기로 남긴다 (실패해도 승인은 그대로) */
+    if (decision === BD_DEC_OK) bdPostNotice(a, d);
+  }
+  /* 🗂 결재함 [승인] → 치패밀리 회의방 상단 `[승인완료 — 착수 요청]` 1줄 (2027-01-02 대표님 지시)
+     · 백엔드 POST api/board-notice → DATA_DIR/board_doc_notices.json 에 '대기 알림'만 남긴다
+       (미니앱 백엔드는 플랫폼이 읽기 전용이라 문서에 직접 못 씀)
+     · 15분 감시(⚡-치어킹사옥-실행-큐-15분-감시)가 깨어나 post_board_notices.py 로 문서 머리글 아래에 끼워 넣는다
+     · 같은 승인 ID 는 백엔드가 한 번만 받는다 · 실패는 조용히 무시(승인 막지 않음) */
+  function bdOwnerOf(a){
+    if (!a) return '';
+    if (a.owner) return String(a.owner);
+    var tasks = (BD.data && BD.data.tasks) || [];
+    for (var i = 0; i < tasks.length; i++){
+      if (tasks[i] && tasks[i].id === a.id && tasks[i].owner) return String(tasks[i].owner);
+    }
+    return '';
+  }
+  function bdPostNotice(a, d){
+    if (!a || !a.id || !d) return Promise.resolve(false);
+    try{
+      return fetch('api/board-notice', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: a.id, decision: d.decision, title: a.title || '', owner: bdOwnerOf(a), at: d.at || '' })
+      }).then(function(r){ return (r && typeof r.json === 'function') ? r.json() : r; }).then(function(j){
+        if (j && j.ok && (j.queued || j.duplicate)){
+          d.notice = true; bdDecisionsSave(BD.decisions); return true;
+        }
+        return false;
+      }).catch(function(){ return false; });
+    }catch(e){ return Promise.resolve(false); }
   }
 
   /* ── ② 업무현황 ─────────────────────────────────────── */
