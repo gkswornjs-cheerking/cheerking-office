@@ -1,5 +1,5 @@
 window.initialData = {
- "as_of": "2027-01-01 12:26",
+ "as_of": "2027-01-01 13:33",
  "today": "2027-01-01",
  "count": 4,
  "note": "공개 뷰어 모드 — 일정·보고 원문은 피클 앱 치어킹사옥에서 열립니다.",
@@ -7,14 +7,14 @@ window.initialData = {
  "docs": [
   {
    "kind": "doc",
-   "name": "치패밀리 회의방",
-   "modified": "2027-01-01 12:32",
+   "name": "치어킹회의치킹이",
+   "modified": "2027-01-01 13:33",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
    "kind": "doc",
-   "name": "치어킹회의치킹이",
-   "modified": "2027-01-01 12:26",
+   "name": "치패밀리 회의방",
+   "modified": "2027-01-01 12:32",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {
@@ -47,7 +47,7 @@ window.initialData = {
    "ai": "chiking",
    "name": "치킹이",
    "ok": true,
-   "modified": "2027-01-01 12:26",
+   "modified": "2027-01-01 13:33",
    "done": [],
    "doing": "",
    "decide": "",
