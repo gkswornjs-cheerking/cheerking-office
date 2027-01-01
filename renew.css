@@ -1280,122 +1280,26 @@ body.bd-full #pwaNote{ display:none !important; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════
-   🚶 4분 미니미 워킹 배너 (2026-12-29 대표님 지시 · 0원 CSS 애니메이션만)
-   한재권 · 이창호 · 최동환 · 김제현 — 피규어(2등신) 전신 투명 누끼.
-   동그라미·테두리 없이 한 줄 트랙 위를 좌우로 뒤뚱뒤뚱 걸어 다닌다.
-   · 벽에서 방향 전환: 좌우 반전(scaleX 1 ↔ -1) — 이름표(em)는 반전 금지
-   · 걸음마다 기울기(waddle ±4°) + 통통 바운스(translateY) + 발밑 타원 그림자 동기화
-   · 4명 시작 위치·속도·걸음 박자 분산 (겹침 최소화)
+   🧹 상단 슬림 헤더 (2027-01-02 대표님 지시 — "사옥에 위에 미니미 다 치워 그리고 화면 더 넓개 쓰자")
+   · 2026-12-29 걷던 4명 미니미 줄은 화면에서 제거 — 이미지 파일(minimi)은 그대로 보존
+     (이전 CSS 백업: renew.css.bak-20270102-nomini · 걷기 애니메이션·바닥 점선·이름표 규칙 삭제)
+   · 헤더는 한 줄: 모바일 48px · 600px 이상 52px
+     - 가운데 CK 치어킹사옥 로고+제목 (누르면 공식 사옥 홈페이지 · z-index 5)
+     - 오른쪽 끝 동기화 시각 + ↻ (누르면 새로고침 · z-index 6)
    ══════════════════════════════════════════════════════════════════════ */
 .ck-walk{
-  position:relative; flex:0 0 auto; width:100%; height:146px; overflow:hidden;
-  /* 2026-12-30: 위 줄(로고·동기화 알약)과 걷는 레인을 분리 — 미니미가 동기화 버튼을 덮지 않는다 */
-  --wk-h:70px; --wk-floor:21px; --wk-top:44px;
+  position:relative; flex:0 0 auto; width:100%; height:48px; overflow:hidden;
   background:linear-gradient(180deg,#10131B 0%,#0B0D12 100%);
   border-bottom:1px solid var(--ck-line);
 }
-.ck-walk::before{ /* 바닥 점선 */
-  content:''; position:absolute; left:0; right:0; bottom:var(--wk-floor); height:1px; pointer-events:none;
-  background:repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 10px, transparent 10px 20px);
-}
-.ck-walk-track{ position:absolute; left:0; right:0; top:var(--wk-top); bottom:0; }
-.ck-walk-it{
-  position:absolute; left:0; bottom:0; width:58px; height:100%;
-  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
-  padding-bottom:1px; will-change:transform;
-  animation:ckWalkX var(--wk-dur,19s) ease-in-out infinite alternate;
-  animation-delay:var(--wk-delay,0s);
-}
-.ck-walk-it.w1{ z-index:4; }
-.ck-walk-it.w2{ z-index:3; }
-.ck-walk-it.w3{ z-index:2; }
-.ck-walk-it.w4{ z-index:1; }
-.ck-walk-fig{
-  position:relative; display:block; height:var(--wk-h);
-  transform-origin:50% 50%; will-change:transform;
-  animation:ckWalkFlip calc(var(--wk-dur,17s) * 2) linear infinite;
-  animation-delay:var(--wk-delay,0s);
-}
-.ck-walk-bob{
-  display:block; height:100%; transform-origin:50% 94%; will-change:transform;
-  animation:ckWalkBob var(--wk-step,.42s) ease-in-out infinite alternate;
-  animation-delay:var(--wk-step-delay,0s);
-}
-.ck-walk-bob img{
-  display:block; height:100%; width:auto; max-width:none;
-  filter:drop-shadow(0 4px 4px rgba(0,0,0,.55));
-  -webkit-user-drag:none; user-select:none; pointer-events:none;
-}
-.ck-walk-shadow{
-  position:absolute; left:50%; bottom:-5px; width:74%; height:10px; border-radius:50%;
-  background:radial-gradient(ellipse at center, rgba(0,0,0,.62) 0%, rgba(0,0,0,.30) 50%, rgba(0,0,0,0) 76%);
-  transform:translateX(-50%) scale(1.08); opacity:.46; will-change:transform,opacity;
-  animation:ckWalkShadow var(--wk-step,.42s) ease-in-out infinite alternate;
-  animation-delay:var(--wk-step-delay,0s);
-  pointer-events:none;
-}
-.ck-walk-it em{
-  position:relative; z-index:1;
-  font-style:normal; margin-top:2px; padding:1px 7px;
-  font-size:11.5px; font-weight:800; line-height:1.25;
-  color:var(--ck-ink); letter-spacing:-.01em; white-space:nowrap;
-  background:rgba(11,13,18,.78); border:1px solid rgba(255,255,255,.10); border-radius:999px;
-}
-/* 2026-12-30 대표님 지시: 이름표가 겹치지 않게 — 4명이 한 줄 대형으로 같이 걷는다.
-   칸 간격(--wk-step)은 그대로 두고 네 명이 함께 --wk-amp 만큼 왔다 갔다 한다 (서로 절대 지나치지 않는다). */
-.ck-walk-it.w1{ --wk-i:0; --wk-dur:19s; --wk-delay:0s; --wk-step:.42s; --wk-step-delay:-.12s; }
-.ck-walk-it.w2{ --wk-i:1; --wk-dur:19s; --wk-delay:0s; --wk-step:.40s; --wk-step-delay:-.27s; }
-.ck-walk-it.w3{ --wk-i:2; --wk-dur:19s; --wk-delay:0s; --wk-step:.44s; --wk-step-delay:-.05s; }
-.ck-walk-it.w4{ --wk-i:3; --wk-dur:19s; --wk-delay:0s; --wk-step:.41s; --wk-step-delay:-.33s; }
-@keyframes ckWalkX{
-  from{ transform:translateX(calc(8px + var(--wk-i, 0) * var(--wk-gap, 68px))); }
-  /* --wk-amp = 트랙 너비 - 16 - 58 - 3*68 (renew.js fitWalk 이 넣어 준다) — 100vw 대신 실제 트랙 폭이라 잘리지 않는다 */
-  to{ transform:translateX(calc(8px + var(--wk-i, 0) * var(--wk-gap, 68px) + var(--wk-amp, 110px))); }
-}
-@keyframes ckWalkFlip{ /* 오른쪽으로 갈 땐 scaleX(1), 왼쪽으로 갈 땐 scaleX(-1) */
-  0%, 49.99%{ transform:scaleX(1); }
-  50%, 100%{ transform:scaleX(-1); }
-}
-@keyframes ckWalkBob{
-  from{ transform:translateY(0) rotate(-4deg); }
-  to{ transform:translateY(-5px) rotate(4deg); }
-}
-@keyframes ckWalkShadow{ /* 몸이 내려오면 그림자 크고 진하게, 올라가면 작고 연하게 */
-  from{ transform:translateX(-50%) scale(1.08); opacity:.46; }
-  to{ transform:translateX(-50%) scale(.80); opacity:.16; }
-}
-@media (min-width:600px){
-  .ck-walk{ height:160px; --wk-h:78px; --wk-floor:23px; --wk-top:48px; }
-  .ck-walk-it em{ font-size:12.5px; }
-}
-@media (prefers-reduced-motion: reduce){
-  .ck-walk-it{ animation:none; }
-  .ck-walk-fig{ animation:none; }
-  .ck-walk-bob{ animation:none; }
-  .ck-walk-shadow{ animation:none; }
-  .ck-walk-it.w1{ left:6%; }
-  .ck-walk-it.w2{ left:30%; }
-  .ck-walk-it.w3{ left:54%; }
-  .ck-walk-it.w4{ left:74%; }
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   🧹 상단 초간단 다이어트 (2026-12-29 대표님 확정)
-   · 헤더 제목줄 삭제 → 걷는 미니미 레인 가운데 CK 치어킹사옥 로고(누르면 공식 사옥 홈페이지)
-   · 동기화 시각 + ↻ → 레인 오른쪽 끝에 하나만 (누르면 새로고침)
-   · 공통업무판 도구줄(원본 시트 크게 열기 · 새로고침 · 전체화면)은 '더보기' 안으로 이동
-   · 시트 안내줄 · 결재 종류 칩은 화면에서 숨김(코드·기능은 그대로)
-   ══════════════════════════════════════════════════════════════════════ */
-.ck-walk-track{ z-index:1; }
 .ck-walk-brand{
-  position:absolute; left:50%; top:6px; transform:translateX(-50%);
-  /* 2026-12-29 겹침 정리: 미니미 트랙(z-index 1)보다 위(5) — 지나가는 미니미가 로고 글자를 덮지 않는다 */
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
   z-index:5; display:inline-flex; align-items:center; gap:5px;
   padding:3px 10px 3px 4px; border-radius:999px;
   background:rgba(11,13,18,.72); border:1px solid rgba(255,255,255,.14);
   box-shadow:0 2px 10px rgba(0,0,0,.45);
   text-decoration:none; color:var(--ck-ink); -webkit-tap-highlight-color:transparent;
-  /* 2026-12-30 헤더 간격: 작은 폰(360~390px)에서도 오른쪽 동기화 알약과 닿지 않게 크기를 줄인다 */
+  /* 작은 폰(360~390px)에서도 오른쪽 동기화 알약과 닿지 않게 크기를 줄인다 */
   max-width:calc(100vw - 24px);
 }
 .ck-walk-brand-i{
@@ -1410,9 +1314,8 @@ body.bd-full #pwaNote{ display:none !important; }
 a.ck-walk-brand:active{ background:rgba(20,24,33,.92); }
 a.ck-walk-brand:focus-visible{ outline:2px solid var(--ck-ink); outline-offset:2px; }
 .ck-walk-sync{
-  /* 2026-12-29 겹침 정리: 아래쪽 이름표·가운데 로고와 겹치지 않게 레인 우측 상단 · 폭을 조금 줄였다
-     2026-12-30: 위 줄 오른쪽 끝으로 고정(right:6px · top:6px), 걷는 레인(--wk-top:44px)은 그 아래에서만 움직인다 */
-  position:absolute; right:5px; top:6px; bottom:auto; z-index:6;
+  /* 헤더 오른쪽 끝 — 24px 알약을 48px 헤더 세로 가운데에 (top 12px) · 600px 이상은 26px 알약 (top 13px) */
+  position:absolute; right:5px; top:12px; z-index:6;
   display:inline-flex; align-items:center; gap:2px;
   height:24px; padding:0 6px 0 6px;
   border-radius:999px; border:1px solid rgba(255,255,255,.14);
@@ -1425,6 +1328,13 @@ a.ck-walk-brand:focus-visible{ outline:2px solid var(--ck-ink); outline-offset:2
 .ck-walk-sync:active{ transform:scale(.96); }
 .ck-walk-sync-i{ flex:0 0 auto; opacity:.9; display:block; width:13px; height:13px; }
 .ck-walk-sync.spin .ck-walk-sync-i{ animation:ck3Spin .9s linear infinite; }
+@media (min-width:600px){
+  .ck-walk{ height:52px; }
+  .ck-walk-brand-i{ width:34px; height:34px; }
+  .ck-walk-brand-t{ font-size:21px; }
+  .ck-walk-sync{ top:13px; font-size:13.5px; height:26px; }
+  .ck-walk-sync-i{ width:15px; height:15px; }
+}
 
 .bd-top[hidden]{ display:none !important; }
 .bd-stamp[hidden]{ display:none !important; }
@@ -1530,9 +1440,3 @@ a.ck-walk-brand:focus-visible{ outline:2px solid var(--ck-ink); outline-offset:2
 .bd-fullexit:active{ transform:scale(.97); }
 body.bd-full .bd-fullexit{ display:inline-flex; }
 body.bd-full .ck3-main{ padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
-@media (min-width:600px){
-  .ck-walk-brand-i{ width:34px; height:34px; }
-  .ck-walk-brand-t{ font-size:21px; }
-  .ck-walk-sync{ font-size:13.5px; height:26px; }
-  .ck-walk-sync-i{ width:15px; height:15px; }
-}

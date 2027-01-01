@@ -7,6 +7,12 @@ window.initialData = {
  "docs": [
   {
    "kind": "doc",
+   "name": "치패밀리 회의방",
+   "modified": "2027-01-02 00:39",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "doc",
    "name": "치어킹회의치킹이",
    "modified": "2027-01-02 00:09",
    "webViewLink": "https://drive.google.com/drive/my-drive"
@@ -15,12 +21,6 @@ window.initialData = {
    "kind": "doc",
    "name": "치어킹회의치부장",
    "modified": "2027-01-02 00:09",
-   "webViewLink": "https://drive.google.com/drive/my-drive"
-  },
-  {
-   "kind": "doc",
-   "name": "치패밀리 회의방",
-   "modified": "2027-01-02 00:08",
    "webViewLink": "https://drive.google.com/drive/my-drive"
   },
   {

@@ -2499,8 +2499,8 @@
     setInterval(updateMeetDot, 15000);
   }
 
-  /* 🚶 워킹 배너 — 실제 트랙 폭으로 4명 대형 간격·이동 범위를 잡는다 (이름표 잘림·겹침 방지)
-     2026-12-30: 트랙 너비 − 16(좌우 여백) − 58(칸 너비) − 3×68(칸 간격) = --wk-amp (네 명이 함께 이동) */
+  /* 🧹 2027-01-02 대표님 지시: 상단 미니미 줄 제거 — 걷는 트랙(.ck-walk-track)이 없어졌으니
+     fitWalk 는 트랙이 있을 때만 계산하고 없으면 그냥 빠져나온다 (resize 리스너도 그대로 안전) */
   function fitWalk(){
     var w = document.getElementById('ckWalk');
     if (!w) return;
