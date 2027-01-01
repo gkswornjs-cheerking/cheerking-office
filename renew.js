@@ -2100,7 +2100,7 @@
   }
   function gtMemoHTML(id){
     return '<input type="text" class="gt-memo" data-gt-memo="' + escAttr(id) + '" maxlength="120" autocomplete="off" ' +
-      'placeholder="사유 한 줄 메모 (선택 — 보류·패스 비고에 적혀요)" aria-label="' + escAttr(id + ' 사유 한 줄 메모') + '">';
+      'placeholder="사유 한 줄 메모 (선택 · 비고에 적힘)" aria-label="' + escAttr(id + ' 사유 한 줄 메모') + '">';
   }
   function gtActNoteHTML(){
     return '<p class="gt-actnote">보류·패스(제외)를 누르면 시트 지원사업 탭 상태가 바뀌고 검토중 목록에서 빠져요. 외부 신청·제출·발송은 하지 않아요.</p>';
