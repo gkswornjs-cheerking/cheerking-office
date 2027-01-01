@@ -1521,3 +1521,66 @@ body.bd-full .ck3-main{ padding-bottom:calc(88px + env(safe-area-inset-bottom));
 
 /* 더보기로 옮긴 게시 문구 복사 상자 */
 .ck3-capbox{ margin-top:20px; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   2027-01-02 v3 — 불일치 경고 · 숫자판 입력 대기 안내 · 지원사업 보류/패스 · [보관용]
+   ══════════════════════════════════════════════════════════════════════ */
+.ck3-warn{
+  flex:0 0 auto; margin:0; padding:10px 16px;
+  background:#7F1D1D; color:#FEE2E2; border-bottom:1px solid #B91C1C;
+  font-size:15px; font-weight:900; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;
+}
+.ck3-warn[hidden]{ display:none !important; }
+
+.bd-num.is-wait{ border-color:rgba(148,163,184,.5); }
+.bd-num.is-wait .bd-num-v.is-miss{ font-size:26px; line-height:1.25; }
+.bd-num-wait{ display:block; font-size:15px; font-weight:800; line-height:1.4; color:#FDE68A; word-break:keep-all; }
+.bd-waitnote{
+  margin:0 0 14px; padding:11px 13px; border-radius:12px;
+  border:1px solid rgba(253,230,138,.42); background:rgba(253,230,138,.08);
+  font-size:15px; font-weight:800; line-height:1.45; color:#FDE68A;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+
+.gt-memo{
+  display:block; width:100%; min-height:50px; padding:0 14px; box-sizing:border-box;
+  border-radius:12px; border:1px solid rgba(148,163,184,.55); background:#0F131B; color:var(--ck-ink);
+  font-family:inherit; font-size:16px; font-weight:700;
+}
+.gt-memo::placeholder{ color:#94A3B8; font-weight:600; }
+.gt-memo:focus-visible{ outline:3px solid #FCD34D; outline-offset:2px; }
+.gt-actrow{ display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+.gt-actrow .gt-appr-btn{ flex:1 1 100%; }
+.gt-holdbtn, .gt-passbtn{
+  flex:1 1 140px; min-height:52px; padding:0 14px;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  border-radius:14px; font-family:inherit; font-size:18px; font-weight:900; line-height:1.2;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.gt-holdbtn{ border:1px solid #A78BFA; background:rgba(109,40,217,.34); color:#EDE9FE; }
+.gt-passbtn{ border:1px solid #F87171; background:rgba(153,27,27,.38); color:#FEE2E2; }
+.gt-holdbtn:active, .gt-passbtn:active{ transform:scale(.98); }
+.gt-holdbtn:focus-visible, .gt-passbtn:focus-visible{ outline:3px solid var(--ck-ink); outline-offset:2px; }
+.gt-actnote{ margin:8px 0 0; font-size:13.5px; font-weight:700; line-height:1.4; color:var(--ck-ink2); word-break:keep-all; overflow-wrap:anywhere; }
+.gt-card.is-hold{ border-color:rgba(167,139,250,.55); }
+.gt-card.is-pass{ border-color:rgba(248,113,113,.45); }
+.gt-card.is-hold .gt-st{ color:#EDE9FE; background:rgba(124,58,237,.28); border-color:rgba(167,139,250,.55); }
+.gt-card.is-pass .gt-st{ color:#FEE2E2; background:rgba(153,27,27,.35); border-color:rgba(248,113,113,.5); }
+.gt-appr-done.gt-decided.is-hold{ border-color:rgba(167,139,250,.6); background:rgba(76,29,149,.34); color:#EDE9FE; }
+.gt-appr-done.gt-decided.is-pass{ border-color:rgba(248,113,113,.6); background:rgba(127,29,29,.38); color:#FEE2E2; }
+.gt-appr-done.gt-decided.is-hold span{ color:#DDD6FE; }
+.gt-appr-done.gt-decided.is-pass span{ color:#FECACA; }
+.gt-appr-done.gt-decided .gt-appr-sub{ color:#C4B5FD; }
+.gt-appr-done.gt-decided.is-pass .gt-appr-sub{ color:#FCA5A5; }
+@media (min-width:600px){
+  .gt-holdbtn, .gt-passbtn{ font-size:20px; min-height:56px; }
+  .gt-memo{ font-size:18px; min-height:54px; }
+  .bd-num.is-wait .bd-num-v.is-miss{ font-size:30px; }
+}
+
+.ck3-archnote{
+  margin:6px 0 12px; padding:11px 13px; border-radius:12px;
+  border:1px dashed rgba(148,163,184,.55); background:rgba(148,163,184,.1);
+  color:#CBD5E1; font-size:14.5px; font-weight:800; line-height:1.45;
+  word-break:keep-all; overflow-wrap:anywhere;
+}

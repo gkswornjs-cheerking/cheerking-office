@@ -6,6 +6,30 @@ window.initialData = {
  "events": [],
  "docs": [
   {
+   "kind": "file",
+   "name": "20270102_office_no_minime.png",
+   "modified": "2027-01-02 01:24",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "file",
+   "name": "20270102_v2_more.png",
+   "modified": "2027-01-02 01:24",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "file",
+   "name": "20270102_v2_channels.png",
+   "modified": "2027-01-02 01:23",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
+   "kind": "file",
+   "name": "20270102_v2_grants.png",
+   "modified": "2027-01-02 01:23",
+   "webViewLink": "https://drive.google.com/drive/my-drive"
+  },
+  {
    "kind": "doc",
    "name": "치패밀리 회의방",
    "modified": "2027-01-02 00:39",

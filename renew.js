@@ -713,38 +713,40 @@
     asof: '2027-01-01 21:00',
     base: '2027-01-02',
     source: '치비서 21시 성과훅DB (20:56~20:59 실측)',
+    /* 2027-01-02: 치비서가 매일 10:30 전까지 올리는 7채널 실측 반영 대기 / 네이버 클립·블로그 2곳은 최동환 팀장님 회신분 대기 */
+    pending: { seven: '2027-01-02 10:30 치비서 반영 대기', two: '최동환 팀장님 회신분 대기' },
     summary: {
       changed: '공식 「이런 시절이 있었네 03탄」 · @치어킹받네3D 「몇 살이냐고요? 무대사 버전」 새 공개 (1/1 19:00 · 7채널)',
       up: '공식 유튜브 누적 1,770,729회(+1,547) · @치어킹받네3D 39회(+17) · 스레드 기간 조회 2,904(+181)',
-      short: '공식 인스타(미연결)·클립·블로그, 치어킹받네 인스타·스레드·틱톡 6채널 미집계 · 실제 문의·등록·계약 미확인'
+      short: '7채널 실측 2027-01-02 10:30 치비서 반영 대기 (공식 인스타·받네 인스타·받네 스레드·틱톡 미집계) · 네이버 클립·블로그 2곳 최동환 팀장님 회신분 대기'
     },
     tiles: [
       { id: 'yt_ck', grp: 'official', plat: '유튜브', handle: '@치어킹코리아',
-        main: '구독자 6.17천명', sub: '누적 1,770,729회 · 공개 107편',
+        main: '구독자 6.17천명', sub: '누적 1,770,729회 · 공개 107편 · 2027-01-02 10:30 치비서 반영 대기',
         delta: '▲ +1,547회', dir: 'up', asof: '2027-01-01 21:00' },
       { id: 'ig_ck', grp: 'official', plat: '인스타', handle: '@cheerking_korea',
-        main: '미집계', sub: '공식 인스타 미연결 · 조회·팔로워 미확인',
+        main: '미집계', sub: '2027-01-02 10:30 치비서 반영 대기 · 지시서 참고 3,663 (치비서 출처 · 미검증)',
         delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
       { id: 'th_ck', grp: 'official', plat: '스레드', handle: '@cheerking_korea',
-        main: '팔로워 790명', sub: '기간 조회 2,904회 · 좋아요 102',
+        main: '팔로워 790명', sub: '기간 조회 2,904회 · 좋아요 102 · 2027-01-02 10:30 치비서 반영 대기',
         delta: '▲ +181회', dir: 'up', asof: '2027-01-01 21:00' },
       { id: 'clip_ck', grp: 'official', plat: '네이버 클립', handle: '@cheerking_korea',
-        main: '미집계', sub: '최동환 총괄팀장님 전달분 발행 회신 대기',
+        main: '미집계', sub: '최동환 팀장님 회신분 대기',
         delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
       { id: 'blog_ck', grp: 'official', plat: '네이버 블로그', handle: '단체아이디',
-        main: '미집계', sub: '최동환 총괄팀장님 발행 · 수치 미확인',
+        main: '미집계', sub: '최동환 팀장님 회신분 대기',
         delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
       { id: 'yt_batne', grp: 'batne', plat: '유튜브', handle: '@치어킹받네3D',
-        main: '누적 39회', sub: '공개 3편 · 구독자·좋아요 미표시',
+        main: '누적 39회', sub: '공개 3편 · 구독자·좋아요 미표시 · 2027-01-02 10:30 치비서 반영 대기',
         delta: '▲ +17회', dir: 'up', asof: '2027-01-01 21:00' },
       { id: 'ig_batne', grp: 'batne', plat: '인스타', handle: '@cheerking_batne',
-        main: '미집계', sub: '이번 실측 없음',
+        main: '미집계', sub: '2027-01-02 10:30 치비서 반영 대기 · 지시서 참고 161 (치비서 출처 · 미검증)',
         delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
       { id: 'th_batne', grp: 'batne', plat: '스레드', handle: '@cheerking_batne',
-        main: '미집계', sub: '이번 실측 없음',
+        main: '미집계', sub: '2027-01-02 10:30 치비서 반영 대기 · 지시서 참고 4 (치비서 출처 · 미검증)',
         delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
       { id: 'tt_batne', grp: 'batne', plat: '틱톡', handle: '@.cheerking',
-        main: '미집계', sub: '이번 실측 없음',
+        main: '미집계', sub: '2027-01-02 10:30 치비서 반영 대기 · 지시서 참고 2,417 (30일 · 치비서 출처 · 미검증)',
         delta: '—', dir: 'none', asof: '2027-01-01 21:00' }
     ]
   };
@@ -752,6 +754,55 @@
     var o = lsJson('ck_ch_live', null);
     if (o && o.tiles && o.tiles.length) return o;
     return CH_LIVE_DEFAULT;
+  }
+  /* 2027-01-02: 시트 '채널현황' 탭에 치비서 7채널 실측이 올라오면 자동 반영 (api/board 의 channels)
+     · 11:10·18:10 동기화 때 시트를 읽어 api/board 캐시·PWA 스냅샷이 새로 구워지면 이 값이 우선한다 */
+  function chSignOf(s){
+    s = String(s == null ? '' : s).replace(/[\s,]/g, '');
+    if (!s) return 0;
+    if (/^[-−]/.test(s)) return -1;
+    if (/^[+▲△]/.test(s)) return 1;
+    return /^0+$/.test(s.replace(/[^\d]/g, '')) ? 0 : 1;
+  }
+  function chBoardMerge(live){
+    var b = (BD && BD.data && BD.data.channels) || null;
+    if (!b || !b.rows || !b.rows.length) return live;
+    var byTile = {}, n = 0, asof = '';
+    for (var i = 0; i < b.rows.length; i++){
+      var r = b.rows[i];
+      if (!r || !r.measured || !r.tile) continue;
+      byTile[r.tile] = r;
+      if (r.measureAt && r.measureAt > asof) asof = r.measureAt;
+      n++;
+    }
+    if (!n) return live;
+    var out = {
+      asof: asof || live.asof, base: live.base,
+      source: '시트 채널현황 실측' + (b.source ? ' · ' + b.source : ''),
+      pending: live.pending, summary: chSummaryOf(live), tiles: []
+    };
+    var tiles = live.tiles || [];
+    for (var t = 0; t < tiles.length; t++){
+      var tile = tiles[t], r2 = byTile[tile.id];
+      if (!r2){ out.tiles.push(tile); continue; }
+      var nt = JSON.parse(JSON.stringify(tile));
+      var foll = String(r2.followers || '').trim(), views = String(r2.views || '').trim();
+      if (foll) nt.main = '팔로워 ' + foll;
+      else if (views) nt.main = '누적 ' + views + '회';
+      var subs = [];
+      if (views) subs.push('누적 ' + views + '회');
+      if (r2.todayPub) subs.push('오늘 발행 ' + r2.todayPub);
+      if (r2.status) subs.push(r2.status);
+      if (subs.length) nt.sub = subs.join(' · ');
+      var dv = String(r2.dViews || '').trim(), df = String(r2.dFollowers || '').trim();
+      var dp = [], sign = 0;
+      if (dv){ sign = chSignOf(dv); dp.push((sign < 0 ? '▼ ' : (sign > 0 ? '▲ +' : '– ')) + dv.replace(/^[+▲△]\s*/, '')); }
+      if (df){ var sf = chSignOf(df); if (!sign) sign = sf; dp.push((sf < 0 ? '▼ ' : (sf > 0 ? '▲ +' : '– ')) + df.replace(/^[+▲△]\s*/, '')); }
+      if (dp.length){ nt.delta = dp.join(' · '); nt.dir = (sign < 0 ? 'down' : (sign > 0 ? 'up' : 'none')); }
+      nt.asof = r2.measureAt || r2.date || live.asof;
+      out.tiles.push(nt);
+    }
+    return out;
   }
   function chSnaps(){
     var o = lsJson('ck_ch_snaps', null);
@@ -856,6 +907,8 @@
     var host = $('#ck3PaneChannels');
     if (!host) return;
     var live = chLive();
+    /* 2027-01-02: 시트 '채널현황' 탭에 치비서 실측이 올라와 있으면 그 값을 우선 반영 */
+    live = chBoardMerge(live);
     var snaps = chSnaps();
     var base = String(live.base || todayYmd());
     var h = '<div class="ck3-sec-h"><h2 class="ck3-sec-t">채널 현황</h2><span class="ck3-asof">실측 ' + esc(live.asof || '') + '</span></div>';
@@ -912,7 +965,7 @@
       h += '</div><div class="ch-grp">치어킹받네 ' + bat.length + '채널</div><div class="ch-grid">';
       for (var c = 0; c < bat.length; c++) h += chTileHTML(bat[c], snaps, base);
       h += '</div>';
-      h += '<p class="ch-foot">' + esc('수치는 치비서 실측 그대로 · 확인되지 않은 채널은 미집계 · 스레드 기간 조회 증감은 일간이 아님 · 매일 11:10·18:10 동기화 때 최신 실측으로 바뀌어요') + '</p>';
+      h += '<p class="ch-foot">' + esc('수치는 치비서 실측 그대로 · 7채널 실측은 2027-01-02 10:30 치비서 반영 대기 · 네이버 클립·블로그 2곳은 최동환 팀장님 회신분 대기 · 시트 채널현황에 올라오면 11:10·18:10 동기화 때 자동 반영') + '</p>';
     }
     h += '</section>';
 
@@ -1809,12 +1862,21 @@
   }
 
   /* ── ③ 숫자판 ─────────────────────────────────────────── */
+  /* 2027-01-02 대표님 지시: B13:B18(아카데미·공연 실적)이 비었거나 '미집계'면 '미집계'만 띄우지 않고
+     '입력 대기 중 · 실측 입력 전 (초기값)' 안내 1줄을 보여 준다. */
+  var BD_WAIT_NOTE = '입력 대기 중 · 실측 입력 전 (초기값)';
+  function bdNumMissing(cur){
+    var c = String(cur == null ? '' : cur).trim();
+    return !c || /^미집계/.test(c) || c === '-' || c === '—';
+  }
   function bdNumTile(m){
-    var cur = m.current == null ? '' : String(m.current);
-    var big = cur || '미집계';
-    return '<div class="bd-num">' +
+    var cur = m.current == null ? '' : String(m.current).trim();
+    var miss = bdNumMissing(cur);
+    var big = miss ? '입력 대기 중' : cur;
+    return '<div class="bd-num' + (miss ? ' is-wait' : '') + '">' +
       '<span class="bd-num-k">' + esc(m.name) + '</span>' +
-      '<b class="bd-num-v' + (/^\d/.test(cur) ? '' : ' is-miss') + '">' + esc(big) + '</b>' +
+      '<b class="bd-num-v' + (miss ? ' is-miss' : '') + '">' + esc(big) + '</b>' +
+      (miss ? '<span class="bd-num-wait">' + esc(BD_WAIT_NOTE) + '</span>' : '') +
       '<span class="bd-num-t"><em>목표</em> ' + esc(m.target || '-') + '</span>' +
       '<span class="bd-num-n">' + esc(m.note || '') + '</span>' +
     '</div>';
@@ -1834,6 +1896,9 @@
       (grp[ms[i].group] || grp.etc).push(ms[i]);
     }
     var h = '';
+    var missN = 0;
+    for (var q = 0; q < ms.length; q++){ if (bdNumMissing(ms[q].current)) missN++; }
+    if (missN) h += '<p class="bd-waitnote" role="note">' + esc(BD_WAIT_NOTE + ' — 아카데미·공연 실적 ' + missN + '개 항목은 아직 실측이 입력되지 않았어요 (집계: 치킹이 · 최종보고: 치실장)') + '</p>';
     h += '<section class="bd-block"><h2 class="bd-h2">아카데미</h2><div class="bd-nums">';
     if (grp.academy.length){ for (var a = 0; a < grp.academy.length; a++) h += bdNumTile(grp.academy[a]); }
     else h += '<p class="bd-empty">아카데미 숫자 항목이 아직 없어요</p>';
@@ -1867,7 +1932,7 @@
       h += '<div class="bd-mlist">';
       for (var m = 0; m < ms.length; m++){
         h += '<div class="bd-mrow"><b>' + esc(ms[m].name) + '</b>' +
-             '<span class="bd-mnow">현재 ' + esc(ms[m].current || '-') + ' · 목표 ' + esc(ms[m].target || '-') + '</span>' +
+             '<span class="bd-mnow">현재 ' + esc(bdNumMissing(ms[m].current) ? BD_WAIT_NOTE : ms[m].current) + ' · 목표 ' + esc(ms[m].target || '-') + '</span>' +
              '<span class="bd-mnote">' + esc(ms[m].note || '') + '</span></div>';
       }
       h += '</div>';
@@ -1887,9 +1952,11 @@
      · 상태별(시트 상태값 그대로: 검토중 · 모니터링 · 예정 …)로 전부 표시 · 신규 공고 검색 없음
      · '검토중' 카드의 [승인 · 준비 시작] 은 비고에 적힌 오늘_업무판 업무ID(예: CK-1229-GRANT-1)와
        연결해 기존 결재 흐름(기기 기록 + 실행 큐 api/queue · 외부 신청·제출은 자동 실행 안 함)을 그대로 쓴다. */
-  var GT_STATUS_ORDER = ['검토중', '모니터링', '예정'];
+  var GT_STATUS_ORDER = ['검토중', '보류', '제외', '모니터링', '예정'];
   var GT_STATUS_META = {
     '검토중':   { sub: '지금 검토 중인 공고 — 승인 전 내부 준비만', empty: '검토중인 지원사업 공고가 없어요' },
+    '보류':     { sub: '대표님이 잠시 보류한 공고', empty: '보류한 공고가 없어요' },
+    '제외':     { sub: '대표님이 패스(제외)한 공고', empty: '제외한 공고가 없어요' },
     '모니터링': { sub: '이어서 지켜보는 사업', empty: '모니터링 중인 사업이 없어요' },
     '예정':     { sub: '앞으로 열리는 공고 — 일정 확인', empty: '예정된 공고가 없어요' }
   };
@@ -1922,10 +1989,10 @@
     return null;
   }
   function gtCard(g, idx){
-    var st = String(g.status || '').trim();
+    var st = gtEffectiveStatus(g);
     var dd = gtDDayInfo(g.due);
     if (dd && dd.text === '마감 지남') dd = null;   /* 모니터링처럼 기한이 지난 줄은 D-day 배지를 안 단다 (마감일 값은 그대로 보임) */
-    var kcls = /검토중/.test(st) ? ' is-review' : (/모니터링/.test(st) ? ' is-mon' : (/예정/.test(st) ? ' is-plan' : ''));
+    var kcls = /검토중/.test(st) ? ' is-review' : (/보류/.test(st) ? ' is-hold' : (/제외/.test(st) ? ' is-pass' : (/모니터링/.test(st) ? ' is-mon' : (/예정/.test(st) ? ' is-plan' : ''))));
     var task = /검토중/.test(st) ? gtGrantLinkTask(g) : null;
     var h = '<article class="bd-card gt-card' + kcls + '" data-gt-id="' + escAttr(g.id || '') + '">' +
       '<div class="bd-card-top">' +
@@ -1944,9 +2011,99 @@
         bdKV('비고', escRaw(g.note || '-')) +
       '</dl>' +
       (g.link ? '<div class="gt-linkwrap">' + bdLinkHTML(g.link) + '</div>' : '') +
-      (task ? gtApproveHTML(task) : '') +
+      gtActionsHTML(g, task) +
     '</article>';
     return h;
+  }
+  /* 2027-01-02 대표님 지시: '검토중' 상세 카드에 [승인 · 준비 시작] 옆에 [보류] · [패스(제외)] 버튼과
+     선택적 사유 1줄 메모 칸. 보류·패스는 시트 '지원사업' 탭 상태를 바꿔 검토중 목록에서 뺀다. */
+  function gtFindGrant(id){
+    var gs = (BD.data && BD.data.grants) || [];
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === id) return gs[i];
+    return null;
+  }
+  function gtEffectiveStatus(g){
+    var d = g ? gtApprovalOf(g.id) : null;
+    if (d && (d.decision === '보류' || d.decision === '제외')) return d.decision;
+    return String((g && g.status) || '').trim() || '기타';
+  }
+  function gtMemoOf(id){
+    var els = document.querySelectorAll('[data-gt-memo]');
+    for (var i = 0; i < els.length; i++){
+      if (els[i].getAttribute('data-gt-memo') === id) return String(els[i].value || '').trim().slice(0, 120);
+    }
+    return '';
+  }
+  function gtPostDecision(id, decision, memo){
+    return fetch('api/grant-decision', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: id, decision: decision, memo: memo || '' })
+    }).then(function(r){ return (r && typeof r.json === 'function') ? r.json() : r; })
+      .catch(function(){ return { ok: false, error: '연결이 안 돼요' }; });
+  }
+  function gtApplyHoldPass(id, decision){
+    var g = gtFindGrant(id);
+    if (!g) return;
+    decision = (decision === '제외' || decision === '패스(제외)') ? '제외' : '보류';
+    var memo = gtMemoOf(id);
+    var d = gtApprovalOf(id) || {};
+    d.decision = decision;
+    d.memo = memo;
+    d.by = '대표님';
+    d.at = new Date().toISOString();
+    d.sheet = false;
+    BD.gtApprovals[id] = d;
+    gtApprovalsSave(BD.gtApprovals);
+    renderGrantPane();
+    toast((decision === '보류' ? '⏸ 보류 — ' : '⏭️ 패스(제외) — ') + id + ' · 시트에 반영하는 중…');
+    gtPostDecision(id, decision, memo).then(function(j){
+      if (j && j.ok){
+        d.sheet = true;
+        d.sheetStatus = j.newStatus || decision;
+        if (j.message) d.message = j.message;
+        gtApprovalsSave(BD.gtApprovals);
+        /* 화면 데이터도 바로 바꿔 검토중 목록에서 빼고, 서버는 api/board 캐시를 비웠다 */
+        g.status = d.sheetStatus;
+        if (j.note) g.note = j.note;
+        renderGrantPane();
+        toast('시트에 반영했어요 — ' + id + ' → ' + d.sheetStatus);
+      } else {
+        toast('기기에 기록됐어요 — 피클 앱에서 시트로 반영돼요', true);
+      }
+    });
+  }
+  function gtHoldPassHTML(g, d){
+    var tm = bdDecTime(d && d.at);
+    var word = (d && d.decision === '제외') ? '⏭️ 패스(제외)' : '⏸ 보류';
+    var sub = (d && d.memo) ? ('사유: ' + d.memo) : '사유 메모 없음';
+    var ex = (d && d.sheet) ? ('시트 지원사업 탭 상태 → ' + (d.sheetStatus || d.decision) + ' · 검토중에서 뺐어요')
+                            : '기기에 기록됨 — 피클 앱에서 시트로 반영돼요';
+    return '<div class="gt-appr"><div class="gt-appr-done gt-decided is-' + ((d && d.decision === '제외') ? 'pass' : 'hold') + '" role="status">' +
+      '<b>' + esc(word) + ' — 검토중에서 빠졌어요</b>' +
+      '<span>' + esc(sub) + '</span>' +
+      '<span class="gt-appr-sub">' + esc(ex + (tm ? ' · ' + tm : '')) + '</span>' +
+    '</div></div>';
+  }
+  function gtActionsHTML(g, task){
+    var id = (g && g.id) || '';
+    var d = gtApprovalOf(id);
+    if (d && (d.decision === '보류' || d.decision === '제외')) return gtHoldPassHTML(g, d);
+    if (task) return gtApproveHTML(task, id);
+    if (!/검토중/.test(String(g && g.status || ''))) return '';
+    return '<div class="gt-appr">' + gtMemoHTML(id) +
+      '<div class="gt-actrow gt-actrow-2">' +
+        '<button type="button" class="gt-holdbtn" data-gt-hold="' + escAttr(id) + '" aria-label="' + escAttr(id + ' ' + (g.title || '') + ' — 보류') + '">⏸ 보류</button>' +
+        '<button type="button" class="gt-passbtn" data-gt-pass="' + escAttr(id) + '" aria-label="' + escAttr(id + ' ' + (g.title || '') + ' — 패스(제외)') + '">⏭️ 패스(제외)</button>' +
+      '</div>' +
+      gtActNoteHTML() +
+    '</div>';
+  }
+  function gtMemoHTML(id){
+    return '<input type="text" class="gt-memo" data-gt-memo="' + escAttr(id) + '" maxlength="120" autocomplete="off" ' +
+      'placeholder="사유 한 줄 메모 (선택 — 보류·패스 비고에 적혀요)" aria-label="' + escAttr(id + ' 사유 한 줄 메모') + '">';
+  }
+  function gtActNoteHTML(){
+    return '<p class="gt-actnote">보류·패스(제외)를 누르면 시트 지원사업 탭 상태가 바뀌고 검토중 목록에서 빠져요. 외부 신청·제출·발송은 하지 않아요.</p>';
   }
   /* ── 🏛️ 지원사업 '검토중' 카드 → [승인 · 준비 시작] (2026-12-29 대표님 확정) ── */
   function gtApprovalsLoad(){
@@ -1995,7 +2152,7 @@
       if (ok){ d.queue = true; gtApprovalsSave(BD.gtApprovals); renderGrantPane(); }
     });
   }
-  function gtApproveHTML(o){
+  function gtApproveHTML(o, grantId){
     var id = o.id || '';
     var d = gtApprovalOf(id);
     if (d){
@@ -2008,9 +2165,24 @@
         '<span class="gt-appr-sub">' + esc(ex) + '</span>' +
       '</div></div>';
     }
-    return '<div class="gt-appr">' +
-      '<button type="button" class="gt-appr-btn" data-gt-approve="' + esc(id) + '" aria-label="' + esc(id + ' ' + (o.title || '') + ' — 승인 · 준비 시작 (작업중 전환 및 치프로 배정 요청)') + '">✅ 승인 · 준비 시작</button>' +
+    var gid = grantId || gtGrantIdOfTask(o);
+    return '<div class="gt-appr">' + gtMemoHTML(gid) +
+      '<div class="gt-actrow">' +
+        '<button type="button" class="gt-appr-btn" data-gt-approve="' + esc(id) + '" aria-label="' + esc(id + ' ' + (o.title || '') + ' — 승인 · 준비 시작 (작업중 전환 및 치프로 배정 요청)') + '">✅ 승인 · 준비 시작</button>' +
+        (gid ? '<button type="button" class="gt-holdbtn" data-gt-hold="' + escAttr(gid) + '" aria-label="' + escAttr(gid + ' — 보류') + '">⏸ 보류</button>' +
+        '<button type="button" class="gt-passbtn" data-gt-pass="' + escAttr(gid) + '" aria-label="' + escAttr(gid + ' — 패스(제외)') + '">⏭️ 패스(제외)</button>' : '') +
+      '</div>' +
+      gtActNoteHTML() +
     '</div>';
+  }
+  /* 업무 카드(오늘_업무판)와 연결된 지원사업 공고ID — 시트 지원사업 비고의 CK-… 업무ID 로 찾는다 */
+  function gtGrantIdOfTask(o){
+    var tid = (o && o.id) || '';
+    var gs = (BD.data && BD.data.grants) || [];
+    for (var i = 0; i < gs.length; i++){
+      if (String(gs[i].note || '').indexOf(tid) >= 0) return gs[i].id;
+    }
+    return '';
   }
   function renderGrantPane(){
     var host = $('#gtList');
@@ -2027,7 +2199,7 @@
     }
     var groups = [], byKey = {};
     for (var i = 0; i < grants.length; i++){
-      var st = String(grants[i].status || '').trim() || '기타';
+      var st = gtEffectiveStatus(grants[i]) || '기타';
       if (!byKey[st]){ byKey[st] = { key: st, items: [] }; groups.push(byKey[st]); }
       byKey[st].items.push(grants[i]);
     }
@@ -2059,6 +2231,18 @@
   }
 
   /* ── 공통업무판 탭 전환 · 렌더 ──────────────────────────── */
+  /* 2027-01-02 대표님 지시: 결재함 대기(대표님_승인대기함 '대기') 수와 업무판 승인대기(오늘_업무판 '승인대기') 수가
+     다를 때만 사옥 상단에 불일치 경고 1줄을 자동으로 뜨게 한다 (같으면 숨김) */
+  function bdUpdateMismatch(){
+    var el = document.getElementById('ck3Mismatch');
+    if (!el) return;
+    var d = BD.data;
+    if (!d || !d.mismatch){ el.hidden = true; el.textContent = ''; return; }
+    var a = (d.approvalPendingCount == null ? '-' : d.approvalPendingCount);
+    var t = (d.taskWaitingCount == null ? '-' : d.taskWaitingCount);
+    el.textContent = '⚠️ 결재함·업무판 불일치 — 결재함 대기 ' + a + '건 ≠ 업무판 승인대기 ' + t + '건 · 시트를 맞춰 주세요';
+    el.hidden = false;
+  }
   function bdCounts(){
     var d = BD.data;
     if (!d) return;
@@ -2109,6 +2293,7 @@
     renderNumbersPane();
     renderIdeasPane();
     renderGrantPane();
+    bdUpdateMismatch();
     bdShowTab(BD.tab);
   }
   function loadBoard(force){
@@ -2170,7 +2355,7 @@
     var chev = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
     /* 2026-12-26 대표님 지시: AI 영화감독실(영화방) 메뉴는 숨김 — 화면(#directorFull)·저장 키(ck_film_*)는 아카이브로 보존 */
     var items = [
-      { key: 'queue', t: '기존 실행 큐', d: '오늘 결정·실행 — 실행 · 질문 · 빼기 (2026-12-26 화면 그대로)' },
+      { key: 'queue', t: '[보관용] 기존 실행 큐', d: '보관용 — 2026-12-26 옛 화면 그대로 (평소엔 공통업무판을 써요)' },
       { key: 'finance', t: '정산·수익실', d: '월 1회 정산 — 공개 PWA에선 금액 비공개' },
       { key: 'aitick', t: 'AI 티 검사기', d: '별도 도구 — 초안을 붙여 넣으면 사람다움 점수' }
     ];
@@ -2584,6 +2769,18 @@
       var t = e.target; if (!t || !t.closest) return;
       var gb = t.closest('[data-gt-approve]');
       if (gb){ gtApplyApprove(gb.getAttribute('data-gt-approve') || ''); return; }
+      var hb = t.closest('[data-gt-hold]');
+      if (hb){
+        var hid = hb.getAttribute('data-gt-hold') || '';
+        if (hid) gtApplyHoldPass(hid, '보류');
+        return;
+      }
+      var pb = t.closest('[data-gt-pass]');
+      if (pb){
+        var pid = pb.getAttribute('data-gt-pass') || '';
+        if (pid) gtApplyHoldPass(pid, '제외');
+        return;
+      }
     });
     var bdRefreshBtn = $('#bdRefresh');
     if (bdRefreshBtn) bdRefreshBtn.addEventListener('click', function(){ loadBoard(true); toast('시트를 다시 읽는 중…'); });
