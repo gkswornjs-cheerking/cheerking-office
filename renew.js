@@ -761,7 +761,8 @@
   /* 숫자 꺼내기 — "6170" · "+29" · "▲ +29명" · "-3회" → 숫자 (없거나 숫자가 아니면 null) */
   function chNumOf(v){
     if (typeof v === 'number') return isFinite(v) ? v : null;
-    var s = String(v == null ? '' : v).replace(/[\s,]/g, '').replace(/[▲△]/g, '+').replace(/[−–—]/g, '-').replace(/(명|회|편)$/g, '');
+    var s = String(v == null ? '' : v).replace(/[\s,]/g, '').replace(/[▲△]/g, '+').replace(/▼/g, '-').replace(/[−–—]/g, '-').replace(/(명|회|편)$/g, '');
+    s = s.replace(/^\++/, '+').replace(/^-+/, '-');
     if (!/^[+-]?\d+(?:\.\d+)?$/.test(s)) return null;
     return Number(s);
   }

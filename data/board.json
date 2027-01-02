@@ -1,6 +1,6 @@
 {
  "ok": true,
- "stamp": "2027-01-02 12:39",
+ "stamp": "2027-01-02 12:41",
  "sheet": {
   "id": "1tNtsZafStjyLPBnXmI9cPiV1Ck8925-WEj8XcboGgQI",
   "name": "치어킹사옥_공통업무판_단일결재함",
@@ -2173,12 +2173,12 @@
   "asof": "10:04",
   "source": "Upload-Post 정확 계정 .cheerking, as_of 10:02:34 KST. 30일 조회2,543·게시9(누적 아님), video_count8; 최신 1/1 19시. 연결 도구 예약0이나 타 경로 미확인. 전일 동일 오전 없음.",
   "pendingNote": "",
-  "stamp": "2027-01-02 12:39"
+  "stamp": "2027-01-02 12:41"
  },
  "approvalPendingCount": 9,
  "taskWaitingCount": 9,
  "mismatch": false,
  "mismatchNote": "결재함 대기 9건 = 업무판 승인대기 9건",
  "source": "snapshot",
- "built": "2027-01-02 12:39"
+ "built": "2027-01-02 12:41"
 }
