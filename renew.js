@@ -700,54 +700,57 @@
     if (HS.detail) renderDetail();
   }
 
-  /* ── 탭2: 채널 현황 (2027-01-02 대표님 지시 개편) ────────────────────
+  /* ── 탭2: 채널 현황 (2027-01-02 대표님 지시 개편 · 같은 날 증감 자동계산 보강) ──
      · 맨 위: 전날 대비 3줄 요약 카드 (1. 달라진 것 / 2. 오른 것 / 3. 모자란 것)
      · 오늘 발행: 1줄 배지 4건 (CFO_PUB 의 오늘 상태·메모)
      · 9채널: 2열 작은 타일 (채널명 · 숫자 · 전날 대비 ▲/▼ 증감 · 기준일)
      · 흥행 전광판은 통째로 뺐고, '게시 문구 복사'는 더보기 탭으로 옮겼다 (renderMore)
-     · 데이터: state ck_ch_live — 없으면 아래 CH_LIVE_DEFAULT (치비서_20270101_21시_성과훅DB 실측 그대로)
-         · 매일 11:10 · 18:10 동기화 때 치비서 최신 실측값을 mini-app state set ... ck_ch_live 로 얹으면 화면이 따라온다
-         · state ck_ch_snaps = { "YYYY-MM-DD": { "asof": "…", "vals": { "yt_ck": {"views":…,"pub":…}, … } } }
-           날짜별 스냅샷 — 더 이른 날짜의 스냅샷이 있으면 타일의 전날 대비 증감(▲/▼)을 스냅샷 차이로 계산한다 */
+     · 데이터: state ck_ch_live — 없으면 아래 CH_LIVE_DEFAULT (2027-01-02 10:02~10:04 시트 채널현황 실측)
+         · 11:10 · 18:10 동기화 때 시트 '채널현황' 실측을 api/board.channels 로 읽어 타일에 덮어쓴다 (chBoardMerge)
+         · state ck_ch_snaps = { "YYYY-MM-DD": { "asof": "…", "vals": { "yt_ck": {"followers":…,"views":…}, … } } }
+           날짜별 스냅샷 — 11:10·18:10 동기화(refresh_snapshots.py → channel_snaps.py)가 그날 실측을 쌓는다
+     · 증감(2027-01-02 대표님 지시): 오늘 스냅샷의 팔로워 − 그 전날 스냅샷의 팔로워 를 자동 계산해
+         ▲ +N명 / ▼ -N명 / 0명 으로 타일 + 3줄 요약에 띄운다.
+         비교할 전날 스냅샷이 없으면(오늘 1/2) null → '—' (숫자를 지어내지 않는다). */
   var CH_LIVE_DEFAULT = {
-    asof: '2027-01-01 21:00',
+    asof: '2027-01-02 10:04',
     base: '2027-01-02',
-    source: '치비서 21시 성과훅DB (20:56~20:59 실측)',
-    /* 2027-01-02: 치비서가 매일 10:30 전까지 올리는 7채널 실측 반영 대기 / 네이버 클립·블로그 2곳은 최동환 팀장님 회신분 대기 */
-    pending: { seven: '2027-01-02 10:30 치비서 반영 대기', two: '최동환 팀장님 회신분 대기' },
+    source: '치비서 실측 (시트 채널현황)',
+    /* 2027-01-02: 7채널 실측은 10:02~10:04에 다 들어왔다 — 남은 건 네이버 클립·블로그 2곳 공개 수치뿐 */
+    pending: { seven: '', two: '네이버 클립·블로그 공개 수치 확인 전' },
     summary: {
       changed: '공식 「이런 시절이 있었네 03탄」 · @치어킹받네3D 「몇 살이냐고요? 무대사 버전」 새 공개 (1/1 19:00 · 7채널)',
-      up: '공식 유튜브 누적 1,770,729회(+1,547) · @치어킹받네3D 39회(+17) · 스레드 기간 조회 2,904(+181)',
-      short: '7채널 실측 2027-01-02 10:30 치비서 반영 대기 (공식 인스타·받네 인스타·받네 스레드·틱톡 미집계) · 네이버 클립·블로그 2곳 최동환 팀장님 회신분 대기'
+      up: '',
+      short: '네이버 클립·블로그 2곳 공개 수치 확인 전'
     },
     tiles: [
       { id: 'yt_ck', grp: 'official', plat: '유튜브', handle: '@치어킹코리아',
-        main: '구독자 6.17천명', sub: '누적 1,770,729회 · 공개 107편 · 2027-01-02 10:30 치비서 반영 대기',
-        delta: '▲ +1,547회', dir: 'up', asof: '2027-01-01 21:00' },
+        main: '팔로워 6,170명', sub: '누적 1,770,808회 · 오늘 발행 0 · 실측(공개 구독 반올림)',
+        delta: '', dir: 'none', asof: '2027-01-02 10:04' },
       { id: 'ig_ck', grp: 'official', plat: '인스타', handle: '@cheerking_korea',
-        main: '미집계', sub: '2027-01-02 10:30 치비서 반영 대기 · 지시서 참고 3,663 (치비서 출처 · 미검증)',
-        delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
+        main: '팔로워 3,663명', sub: '오늘 발행 0 · 부분 실측',
+        delta: '', dir: 'none', asof: '2027-01-02 10:03' },
       { id: 'th_ck', grp: 'official', plat: '스레드', handle: '@cheerking_korea',
-        main: '팔로워 790명', sub: '기간 조회 2,904회 · 좋아요 102 · 2027-01-02 10:30 치비서 반영 대기',
-        delta: '▲ +181회', dir: 'up', asof: '2027-01-01 21:00' },
+        main: '팔로워 790명', sub: '오늘 발행 0 · 부분 실측',
+        delta: '', dir: 'none', asof: '2027-01-02 10:02' },
       { id: 'clip_ck', grp: 'official', plat: '네이버 클립', handle: '@cheerking_korea',
-        main: '미집계', sub: '최동환 팀장님 회신분 대기',
-        delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
+        main: '미집계', sub: '공개 수치 확인 전',
+        delta: '—', dir: 'none', asof: '' },
       { id: 'blog_ck', grp: 'official', plat: '네이버 블로그', handle: '단체아이디',
-        main: '미집계', sub: '최동환 팀장님 회신분 대기',
-        delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
+        main: '미집계', sub: '공개 수치 확인 전',
+        delta: '—', dir: 'none', asof: '' },
       { id: 'yt_batne', grp: 'batne', plat: '유튜브', handle: '@치어킹받네3D',
-        main: '누적 39회', sub: '공개 3편 · 구독자·좋아요 미표시 · 2027-01-02 10:30 치비서 반영 대기',
-        delta: '▲ +17회', dir: 'up', asof: '2027-01-01 21:00' },
+        main: '누적 40회', sub: '누적 40회 · 오늘 발행 0 · 부분 실측',
+        delta: '', dir: 'none', asof: '2027-01-02 10:04' },
       { id: 'ig_batne', grp: 'batne', plat: '인스타', handle: '@cheerking_batne',
-        main: '미집계', sub: '2027-01-02 10:30 치비서 반영 대기 · 지시서 참고 161 (치비서 출처 · 미검증)',
-        delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
+        main: '팔로워 161명', sub: '오늘 발행 0 · 부분 실측',
+        delta: '', dir: 'none', asof: '2027-01-02 10:03' },
       { id: 'th_batne', grp: 'batne', plat: '스레드', handle: '@cheerking_batne',
-        main: '미집계', sub: '2027-01-02 10:30 치비서 반영 대기 · 지시서 참고 4 (치비서 출처 · 미검증)',
-        delta: '—', dir: 'none', asof: '2027-01-01 21:00' },
+        main: '팔로워 4명', sub: '오늘 발행 0 · 부분 실측',
+        delta: '', dir: 'none', asof: '2027-01-02 10:03' },
       { id: 'tt_batne', grp: 'batne', plat: '틱톡', handle: '@.cheerking',
-        main: '미집계', sub: '2027-01-02 10:30 치비서 반영 대기 · 지시서 참고 2,417 (30일 · 치비서 출처 · 미검증)',
-        delta: '—', dir: 'none', asof: '2027-01-01 21:00' }
+        main: '팔로워 0명', sub: '오늘 발행 0 · 부분 실측',
+        delta: '', dir: 'none', asof: '2027-01-02 10:02' }
     ]
   };
   function chLive(){
@@ -755,15 +758,36 @@
     if (o && o.tiles && o.tiles.length) return o;
     return CH_LIVE_DEFAULT;
   }
-  /* 2027-01-02: 시트 '채널현황' 탭에 치비서 7채널 실측이 올라오면 자동 반영 (api/board 의 channels)
-     · 11:10·18:10 동기화 때 시트를 읽어 api/board 캐시·PWA 스냅샷이 새로 구워지면 이 값이 우선한다 */
-  function chSignOf(s){
-    s = String(s == null ? '' : s).replace(/[\s,]/g, '');
-    if (!s) return 0;
-    if (/^[-−]/.test(s)) return -1;
-    if (/^[+▲△]/.test(s)) return 1;
-    return /^0+$/.test(s.replace(/[^\d]/g, '')) ? 0 : 1;
+  /* 숫자 꺼내기 — "6170" · "+29" · "▲ +29명" · "-3회" → 숫자 (없거나 숫자가 아니면 null) */
+  function chNumOf(v){
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var s = String(v == null ? '' : v).replace(/[\s,]/g, '').replace(/[▲△]/g, '+').replace(/[−–—]/g, '-').replace(/(명|회|편)$/g, '');
+    if (!/^[+-]?\d+(?:\.\d+)?$/.test(s)) return null;
+    return Number(s);
   }
+  /* 증감 표기 — 2027-01-02 대표님 지시: ▲ +N명 / ▼ -N명 / 0명 */
+  function chDeltaText(d, unit){
+    if (d > 0) return '▲ +' + chFmt(d) + unit;
+    if (d < 0) return '▼ -' + chFmt(d) + unit;
+    return '0' + unit;
+  }
+  function chDirOf(d){ return d > 0 ? 'up' : (d < 0 ? 'down' : 'none'); }
+  function chShortDate(ymd){
+    var m = String(ymd || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+    return m ? (Number(m[1]) + '/' + Number(m[2])) : String(ymd || '');
+  }
+  /* 내일 날짜 M/D — KST 기준 (스냅샷이 아직 없을 때 '내일(M/D)부터 자동 표시' 문구에 쓴다) */
+  function chTomorrowMD(){
+    var d = new Date(Date.now() + 9 * 3600 * 1000 + 24 * 3600 * 1000);
+    return (d.getUTCMonth() + 1) + '/' + d.getUTCDate();
+  }
+  function chName(t){
+    var who = (t && t.grp === 'official') ? '공식' : '받네';
+    return who + ' ' + ((t && t.plat) || '');
+  }
+  /* 2027-01-02: 시트 '채널현황' 탭에 치비서 7채널 실측이 올라오면 자동 반영 (api/board 의 channels)
+     · 시트에 '전일대비 구독·팔로워 / 전일대비 누적조회'가 적혀 있으면 그 숫자를 ▲ +N명 / ▼ -N명 / 0명 으로
+     · 적혀 있지 않으면 '' → 타일은 '—' (지난 측정 때의 옛 증감 숫자를 그대로 남기지 않는다) */
   function chBoardMerge(live){
     var b = (BD && BD.data && BD.data.channels) || null;
     if (!b || !b.rows || !b.rows.length) return live;
@@ -772,34 +796,34 @@
       var r = b.rows[i];
       if (!r || !r.measured || !r.tile) continue;
       byTile[r.tile] = r;
-      if (r.measureAt && r.measureAt > asof) asof = r.measureAt;
+      var at = r.date ? (r.date + (r.measureAt ? ' ' + r.measureAt : '')) : (r.measureAt || '');
+      if (at > asof) asof = at;
       n++;
     }
     if (!n) return live;
     var out = {
       asof: asof || live.asof, base: live.base,
-      source: '시트 채널현황 실측' + (b.source ? ' · ' + b.source : ''),
-      pending: live.pending, summary: chSummaryOf(live), tiles: []
+      source: '시트 채널현황 실측',
+      pending: live.pending, summary: live.summary, tiles: []
     };
     var tiles = live.tiles || [];
     for (var t = 0; t < tiles.length; t++){
       var tile = tiles[t], r2 = byTile[tile.id];
       if (!r2){ out.tiles.push(tile); continue; }
       var nt = JSON.parse(JSON.stringify(tile));
-      var foll = String(r2.followers || '').trim(), views = String(r2.views || '').trim();
-      if (foll) nt.main = '팔로워 ' + foll;
-      else if (views) nt.main = '누적 ' + views + '회';
+      var foll = chNumOf(r2.followers), views = chNumOf(r2.views);
+      if (foll !== null) nt.main = '팔로워 ' + chFmt(foll) + '명';
+      else if (views !== null) nt.main = '누적 ' + chFmt(views) + '회';
       var subs = [];
-      if (views) subs.push('누적 ' + views + '회');
+      if (views !== null) subs.push('누적 ' + chFmt(views) + '회');
       if (r2.todayPub) subs.push('오늘 발행 ' + r2.todayPub);
       if (r2.status) subs.push(r2.status);
       if (subs.length) nt.sub = subs.join(' · ');
-      var dv = String(r2.dViews || '').trim(), df = String(r2.dFollowers || '').trim();
-      var dp = [], sign = 0;
-      if (dv){ sign = chSignOf(dv); dp.push((sign < 0 ? '▼ ' : (sign > 0 ? '▲ +' : '– ')) + dv.replace(/^[+▲△]\s*/, '')); }
-      if (df){ var sf = chSignOf(df); if (!sign) sign = sf; dp.push((sf < 0 ? '▼ ' : (sf > 0 ? '▲ +' : '– ')) + df.replace(/^[+▲△]\s*/, '')); }
-      if (dp.length){ nt.delta = dp.join(' · '); nt.dir = (sign < 0 ? 'down' : (sign > 0 ? 'up' : 'none')); }
-      nt.asof = r2.measureAt || r2.date || live.asof;
+      nt.delta = ''; nt.dir = 'none';
+      var df = chNumOf(r2.dFollowers), dv = chNumOf(r2.dViews);
+      if (df !== null){ nt.delta = chDeltaText(df, '명'); nt.dir = chDirOf(df); }
+      else if (dv !== null){ nt.delta = chDeltaText(dv, '회'); nt.dir = chDirOf(dv); }
+      nt.asof = r2.date ? (r2.date + (r2.measureAt ? ' ' + r2.measureAt : '')) : (r2.measureAt || tile.asof || '');
       out.tiles.push(nt);
     }
     return out;
@@ -817,12 +841,10 @@
     if (!m) return String(s || '');
     return Number(m[2]) + '/' + Number(m[3]) + (m[4] ? ' ' + m[4] : '');
   }
-  /* 스냅샷(ck_ch_snaps)으로 전날 대비 증감 계산 — 더 이른 날짜의 스냅샷이 있을 때만. 없으면 null */
-  var CH_SNAP_FIELDS = [
-    ['views', '누적 조회', '회'],
-    ['pub', '공개', '편'],
-    ['followers', '팔로워', '명']
-  ];
+  /* 스냅샷(ck_ch_snaps)으로 전날 대비 증감 계산 — 비교할 전날 스냅샷이 있을 때만. 없으면 null
+     · 순서: 팔로워(명) 먼저 → 없으면 누적 조회(회)
+     · 오늘 스냅샷(snaps[base])과 그보다 앞선 가장 최근 날짜 스냅샷의 같은 숫자를 뺀다 = '오늘 팔로워 − 전일 팔로워' */
+  var CH_SNAP_METRICS = [['followers', '명'], ['views', '회']];
   function chSnapDelta(t, snaps, base){
     if (!t || !t.id || !snaps || !base) return null;
     var dates = [], k;
@@ -833,30 +855,46 @@
     if (!prevKey || !snaps[base] || !snaps[base].vals) return null;
     var cur = snaps[base].vals[t.id] || {};
     var old = (snaps[prevKey].vals || {})[t.id] || {};
-    var parts = [], up = 0, down = 0;
-    for (var j = 0; j < CH_SNAP_FIELDS.length; j++){
-      var f = CH_SNAP_FIELDS[j][0];
+    for (var j = 0; j < CH_SNAP_METRICS.length; j++){
+      var f = CH_SNAP_METRICS[j][0];
       if (typeof cur[f] !== 'number' || typeof old[f] !== 'number') continue;
       var d = cur[f] - old[f];
-      if (d > 0) up++; else if (d < 0) down++;
-      parts.push((d > 0 ? '▲ +' + chFmt(d) : (d < 0 ? '▼ -' + chFmt(d) : '– 0')) + ' ' + CH_SNAP_FIELDS[j][1] + CH_SNAP_FIELDS[j][2]);
+      return { d: d, text: chDeltaText(d, CH_SNAP_METRICS[j][1]), dir: chDirOf(d), key: f, prevKey: prevKey, prev: old[f], cur: cur[f] };
     }
-    if (!parts.length) return null;
-    var dir = (up && !down) ? 'up' : ((down && !up) ? 'down' : 'none');
-    return { text: parts.join(' · '), dir: dir };
+    return null;
   }
-  function chSummaryOf(live){
+  /* 상단 3줄 요약 — 스냅샷 증감이 계산되면 그 숫자(▲ +N명 / ▼ -N명 / 0명)로 2·3번 줄을 다시 만든다.
+     계산된 증감이 하나도 없으면(오늘 1/2 — 비교할 어제 값 없음) 2번 줄은 '비교할 어제 값 없음 — 내일(1/3)부터 자동 표시' */
+  function chSummaryOf(live, snaps, base){
     var s = (live && live.summary) || {};
-    if (s.changed || s.up || s.short) return { changed: s.changed || '', up: s.up || '', short: s.short || '' };
-    var tiles = (live && live.tiles) || [], up = [], unk = [];
+    var tiles = (live && live.tiles) || [];
+    var ups = [], downs = [], zeros = [], miss = [], any = false, prevKey = '';
     for (var i = 0; i < tiles.length; i++){
-      if (tiles[i].dir === 'up' && tiles[i].delta) up.push(tiles[i].plat + ' ' + tiles[i].handle + ' ' + tiles[i].delta);
-      if (/^미집계/.test(String(tiles[i].main || ''))) unk.push(tiles[i].plat + ' ' + tiles[i].handle);
+      var t = tiles[i];
+      var dd = chSnapDelta(t, snaps, base);
+      if (dd){
+        any = true; if (dd.prevKey) prevKey = dd.prevKey;
+        if (dd.d > 0) ups.push(chName(t) + ' ' + dd.text);
+        else if (dd.d < 0) downs.push(chName(t) + ' ' + dd.text);
+        else zeros.push(chName(t));
+      }
+      if (/^미집계/.test(String(t.main || ''))) miss.push(chName(t));
     }
+    var shortTxt = s.short || (miss.length ? '미집계 — ' + miss.join(', ') : '모자란 채널 없음');
+    if (!any){
+      return {
+        changed: s.changed || '',
+        up: '비교할 어제 값 없음 — 내일(' + chTomorrowMD() + ')부터 자동 표시',
+        short: shortTxt
+      };
+    }
+    var l3 = shortTxt ? [shortTxt] : [];
+    if (downs.length) l3.push(downs.join(' · '));
+    if (zeros.length) l3.push('그대로 0명: ' + zeros.join(', '));
     return {
-      changed: '새로 바뀐 채널 숫자 없음',
-      up: up.join(' / ') || '오른 채널 없음',
-      short: unk.length ? (unk.length + '개 채널 미집계 — ' + unk.join(', ')) : '모자란 채널 없음'
+      changed: s.changed || ('전일(' + chShortDate(prevKey) + ') 대비 ' + (ups.length + downs.length + zeros.length) + '개 채널 비교'),
+      up: ups.length ? ups.join(' · ') : '오른 채널 없음',
+      short: l3.join(' · ')
     };
   }
   function chTileHTML(t, snaps, base){
@@ -870,7 +908,8 @@
       '<div class="ch-t-num">' + esc(t.main || '-') + '</div>' +
       (t.sub ? '<div class="ch-t-sub">' + esc(t.sub) + '</div>' : '') +
       '<div class="ch-t-foot"><span class="ch-t-delta">' + esc(delta || '—') + '</span>' +
-        '<span class="ch-t-asof">기준 ' + esc(chShortAsOf(t.asof || '')) + '</span></div>' +
+        (unk ? '' : '<span class="ch-t-asof">기준 ' + esc(chShortAsOf(t.asof || '')) + '</span>') +
+      '</div>' +
     '</article>';
   }
   function stripTags(s){
@@ -910,11 +949,13 @@
     /* 2027-01-02: 시트 '채널현황' 탭에 치비서 실측이 올라와 있으면 그 값을 우선 반영 */
     live = chBoardMerge(live);
     var snaps = chSnaps();
-    var base = String(live.base || todayYmd());
+    /* 오늘(KST) 스냅샷이 있으면 오늘 ↔ 그 전날 스냅샷을 비교한다. 없으면 live.base (오늘 1/2 은 비교할 전날이 없어 '—') */
+    var today = todayYmd();
+    var base = snaps[today] ? today : String(live.base || today);
     var h = '<div class="ck3-sec-h"><h2 class="ck3-sec-t">채널 현황</h2><span class="ck3-asof">실측 ' + esc(live.asof || '') + '</span></div>';
 
-    /* ① 전날 대비 3줄 요약 카드 */
-    var sm = chSummaryOf(live);
+    /* ① 전날 대비 3줄 요약 카드 — 스냅샷 증감이 계산되면 그 숫자로 다시 만든다 */
+    var sm = chSummaryOf(live, snaps, base);
     h += '<section class="ch-sum" aria-label="전날 대비 요약">' +
       '<div class="ch-sum-h"><b>전날 대비 요약</b><span>' + esc(live.asof ? ('실측 ' + live.asof) : '') + '</span></div>' +
       '<ol class="ch-sum-l">' +
@@ -965,7 +1006,16 @@
       h += '</div><div class="ch-grp">치어킹받네 ' + bat.length + '채널</div><div class="ch-grid">';
       for (var c = 0; c < bat.length; c++) h += chTileHTML(bat[c], snaps, base);
       h += '</div>';
-      h += '<p class="ch-foot">' + esc('수치는 치비서 실측 그대로 · 7채널 실측은 2027-01-02 10:30 치비서 반영 대기 · 네이버 클립·블로그 2곳은 최동환 팀장님 회신분 대기 · 시트 채널현황에 올라오면 11:10·18:10 동기화 때 자동 반영') + '</p>';
+      /* 하단 안내 — 2027-01-02: 이미 7채널 실측이 10:02~10:04에 다 들어왔으므로 옛 '반영 대기' 문구를 지운다.
+         비교할 전날 스냅샷이 없으면 '내일(1/3)부터 전일 대비 증감 자동 표시', 계산되면 그 스냅샷 날짜를 밝힌다 */
+      var anyDelta = false, prevKey = '';
+      for (var q = 0; q < tiles.length; q++){
+        var qd = chSnapDelta(tiles[q], snaps, base);
+        if (qd){ anyDelta = true; prevKey = qd.prevKey || ''; break; }
+      }
+      h += '<p class="ch-foot">' + esc('수치는 치비서 실측 그대로 · ' +
+        (anyDelta ? ('전일 대비 증감은 전일(' + chShortDate(prevKey) + ') 스냅샷과 비교해 자동 계산') : ('내일(' + chTomorrowMD() + ')부터 전일 대비 증감 자동 표시')) +
+        ' · 네이버 클립·블로그 2곳 공개 수치 확인 전') + '</p>';
     }
     h += '</section>';
 
